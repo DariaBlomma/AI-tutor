@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { DatePreset, DateRange, FilterChipType } from '@/task/types/ui';
+import type { DatePreset, DateRange, FilterChipType, UITaskStatus } from '@/task/types/ui';
 import type { StudentBrief, StudentWorkCard } from '@/student/types/models';
 
 /** Props общего компонента фильтров-чипов списка назначений. */
@@ -35,4 +35,37 @@ export interface ReportsStudentSelectProps {
     value: number | null;
     onChange: (studentId: number | null) => void;
     isLoading?: boolean;
+}
+
+/** Props карточки назначения. */
+export interface ReportsAssignmentItemProps {
+    card: StudentWorkCard;
+    /** Если задан — рендерит прогресс-бар под мета-информацией. */
+    showProgress?: ReactNode;
+}
+
+/** Props бейджа статуса назначения. */
+export interface ReportsStatusBadgeProps {
+    type: UITaskStatus;
+    children?: ReactNode;
+}
+
+/** Props прогресс-бара выполнения. */
+export interface ReportsProgressBarProps {
+    completed: number;
+    total: number;
+}
+
+/** Props блока дат карточки назначения. */
+export interface ReportsAssignmentDateProps {
+    /** Основная дата (дедлайн). */
+    deadline: string;
+    /** UI-статус задачи. */
+    statusType: UITaskStatus;
+    /** Дата выполнения (опционально). */
+    completedAt?: string;
+    /** Дата создания (опционально). */
+    assignedAt?: string;
+    /** Статус работы. */
+    workStatus: string;
 }

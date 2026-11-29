@@ -1,17 +1,5 @@
-import type { ReportsAssignmentResponse } from '@/reports/types';
 import type { StudentWorkCard } from '@/student/types/models/studentWorkCard.ts';
-import type { UITaskStatus } from '@/task/types/ui';
 import type { ReactNode } from 'react';
-
-export interface StudentHomeworkItemProps {
-    work: ReportsAssignmentResponse;
-    onClick: () => void;
-}
-
-export interface StudentHomeworkProgressBarProps {
-    completed: number;
-    total: number;
-}
 
 export interface StudentSectionProps {
     title: string;
@@ -19,21 +7,10 @@ export interface StudentSectionProps {
     children: ReactNode;
 }
 
-export interface StudentStatusBadgeProps {
-    type: UITaskStatus;
-    children?: ReactNode;
-}
-
 export interface StudentAssignmentListProps {
     block1: StudentWorkCard[]; // «Нужно сделать»
     block2: StudentWorkCard[]; // «Новые задания»
     isLoading: boolean;
-}
-
-export interface StudentHomeworkListProps {
-    works: ReportsAssignmentResponse[];
-    isLoading: boolean;
-    onItemPress: (workId: number) => void;
 }
 
 export interface WorkExecutionViewProps {

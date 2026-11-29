@@ -1,7 +1,7 @@
-import type { StudentHomeworkProgressBarProps } from '@/student/types/ui';
-import styles from './StudentHomeworkProgressBar.module.scss';
+import type { ReportsProgressBarProps } from '@/reports/types/ui';
+import styles from './ReportsProgressBar.module.scss';
 
-export function StudentHomeworkProgressBar({ completed, total }: StudentHomeworkProgressBarProps) {
+export function ReportsProgressBar({ completed, total }: ReportsProgressBarProps) {
     const percentage = total > 0 ? Math.round((completed / total) * 100) : 0;
 
     return (

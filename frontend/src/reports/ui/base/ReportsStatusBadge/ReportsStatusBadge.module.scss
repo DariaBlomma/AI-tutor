@@ -19,6 +19,16 @@
     color: #3b82f6;
 }
 
+.pending-review {
+    background: rgba(59, 130, 246, 0.15);
+    color: #2563eb;
+}
+
+.needs-revision {
+    background: rgba(245, 158, 11, 0.15);
+    color: #f59e0b;
+}
+
 .overdue {
     background: rgba(255, 107, 107, 0.15);
     color: $err;

@@ -1,20 +1,14 @@
 import { useNavigate } from '@tanstack/react-router';
-import type { StudentWorkCard } from '@/student/types/models/studentWorkCard';
-import { StudentStatusBadge } from '@/student/ui/base/StudentStatusBadge/StudentStatusBadge.tsx';
-import { TaskAssignmentDate } from '@/task/ui/base/TaskAssignmentDate/TaskAssignmentDate.tsx';
-import { getBadgeType } from '@/student/utils/assignmentStatus.ts';
-import styles from './TaskAssignmentItem.module.scss';
-import { formatDeadline, formatCompletedAt, formatAssignedAt } from '@/student/utils';
+import type { ReportsAssignmentItemProps } from '@/reports/types/ui';
+import { ReportsStatusBadge } from '@/reports/ui/base/ReportsStatusBadge/ReportsStatusBadge';
+import { ReportsAssignmentDate } from '@/reports/ui/base/ReportsAssignmentDate/ReportsAssignmentDate';
+import { getReportsAssignmentBadgeType } from '@/reports/utils';
+import { formatDeadline, formatCompletedAt, formatAssignedAt } from '@/reports/utils';
+import styles from './ReportsAssignmentItem.module.scss';
 
-interface TaskAssignmentItemProps {
-    card: StudentWorkCard;
-    /** Если задан — рендерит прогресс-бар под мета-информацией. */
-    showProgress?: React.ReactNode;
-}
-
-export function TaskAssignmentItem({ card, showProgress }: TaskAssignmentItemProps) {
+export function ReportsAssignmentItem({ card, showProgress }: ReportsAssignmentItemProps) {
     const navigate = useNavigate();
-    const statusType = getBadgeType(card);
+    const statusType = getReportsAssignmentBadgeType(card);
     const deadlineFormatted = formatDeadline(card.deadline);
     const completedAtFormatted = formatCompletedAt(card.completedAt ?? undefined);
     const assignedAtFormatted = formatAssignedAt(card.createdAt);
@@ -36,7 +30,7 @@ export function TaskAssignmentItem({ card, showProgress }: TaskAssignmentItemPro
         >
             <div className={styles.hwHeader}>
                 <div className={styles.hwTitle}>{card.taskName ?? card.taskPublicId}</div>
-                <StudentStatusBadge type={statusType} />
+                <ReportsStatusBadge type={statusType} />
             </div>
             <div className={styles.hwMeta}>
                 <div className={styles.chips}>
@@ -54,7 +48,7 @@ export function TaskAssignmentItem({ card, showProgress }: TaskAssignmentItemPro
                         <span className={styles.chip}>{card.topics[0].name}</span>
                     )}
                 </div>
-                <TaskAssignmentDate
+                <ReportsAssignmentDate
                     deadline={deadlineFormatted}
                     statusType={statusType}
                     completedAt={completedAtFormatted}
@@ -62,9 +56,7 @@ export function TaskAssignmentItem({ card, showProgress }: TaskAssignmentItemPro
                     workStatus={card.status}
                 />
             </div>
-            {showProgress && (
-                <div className={styles.progress}>{showProgress}</div>
-            )}
+            {showProgress && <div className={styles.progress}>{showProgress}</div>}
         </div>
     );
 }
