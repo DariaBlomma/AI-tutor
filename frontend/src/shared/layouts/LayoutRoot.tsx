@@ -10,8 +10,6 @@ import { useEffect, useState } from 'react';
 // Активный пункт нижнего меню по текущему маршруту.
 const NAV_ACTIVE_BY_PATH: Record<string, AppBottomNavActive> = {
     '/': 'home',
-    '/student/homework': 'homework',
-    '/teacher/reports': 'reports',
     // Страницы банка заданий (список, просмотр задания, создание, справочники) — под общим нижним меню.
     '/tasks-bank': 'bank',
     '/profile': 'profile',
@@ -40,10 +38,16 @@ export function LayoutRoot() {
     const pathname = useLocation({ select: (location) => location.pathname });
     const isDesktop = useIsDesktop();
     const { collapsed } = useSidebar();
-    // Дочерние маршруты наследуют активный пункт родителя (уровень 2/3 отчётов -> «Отчёты»).
-    const navActive =
+    const isTeacher = AuthService.getUserRole() === 'TEACHER';
+
+    // Дочерние маршруты наследуют активный пункт родителя.
+    // /reports/tasks — общий путь: студент видит его как «ДЗ», учитель — как «Отчёты».
+    const baseNavActive =
         NAV_ACTIVE_BY_PATH[pathname] ??
         Object.entries(NAV_ACTIVE_BY_PATH).find(([path]) => path !== '/' && pathname.startsWith(`${path}/`))?.[1];
+    const navActive: AppBottomNavActive | undefined = pathname.startsWith('/reports/tasks')
+        ? (isTeacher ? 'reports' : 'homework')
+        : baseNavActive;
 
     // Устанавливаем класс на body для управления padding через CSS.
     useEffect(() => {
@@ -53,8 +57,8 @@ export function LayoutRoot() {
         } catch { /* ignore */ }
     }, [isDesktop, collapsed]);
 
-    const isTeacher = AuthService.getUserRole() === 'TEACHER';
-    const hiddenIds: AppBottomNavActive[] = isTeacher ? [] : ['bank'];
+    // Студент: без «Банк заданий» и «Отчёты». Учитель: без «ДЗ».
+    const hiddenIds: AppBottomNavActive[] = isTeacher ? ['homework'] : ['bank', 'reports'];
     const isAuthPage = pathname.startsWith('/auth');
 
     return (

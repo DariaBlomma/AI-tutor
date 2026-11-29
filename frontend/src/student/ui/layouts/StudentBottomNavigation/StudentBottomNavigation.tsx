@@ -1,11 +1,11 @@
 import { useLocation } from '@tanstack/react-router';
 import styles from './StudentBottomNavigation.module.scss';
 
-type NavRoute = '/' | '/student/homework' | '/profile';
+type NavRoute = '/' | '/reports/tasks' | '/profile';
 
 const NAV_ITEMS: Array<{ route: NavRoute; icon: string; label: string }> = [
     { route: '/', icon: 'i-home', label: 'Главная' },
-    { route: '/student/homework', icon: 'i-hw', label: 'ДЗ' },
+    { route: '/reports/tasks', icon: 'i-hw', label: 'ДЗ' },
     { route: '/profile', icon: 'i-profile', label: 'Профиль' },
 ];
 

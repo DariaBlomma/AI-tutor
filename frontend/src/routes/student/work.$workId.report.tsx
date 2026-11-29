@@ -21,7 +21,7 @@ export const Route = createFileRoute('/student/work/$workId/report')({
             <ReportDetailView
                 workId={workId}
                 fetcher={() => StudentReportsService.getWorkReportDetail(workId)}
-                backLinkProps={{ to: '/student/homework', label: 'К домашним заданиям' }}
+                backLinkProps={{ to: '/reports/tasks', label: 'К домашним заданиям' }}
             />
         );
     },

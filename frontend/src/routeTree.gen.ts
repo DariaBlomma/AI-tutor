@@ -17,13 +17,11 @@ import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
 import { Route as AuthSignUpRouteImport } from './routes/auth/sign-up'
 import { Route as ReportsTasksRouteImport } from './routes/reports/tasks'
-import { Route as StudentHomeworkRouteImport } from './routes/student/homework'
 import { Route as TasksBankIndexRouteImport } from './routes/tasks-bank/index'
 import { Route as TasksBankPublicIdRouteImport } from './routes/tasks-bank/$publicId'
 import { Route as TasksBankCreateRouteImport } from './routes/tasks-bank/create'
 import { Route as TasksBankGrammarTypesRouteImport } from './routes/tasks-bank/grammar-types'
 import { Route as TasksBankTopicsRouteImport } from './routes/tasks-bank/topics'
-import { Route as TeacherReportsRouteImport } from './routes/teacher/reports'
 import { Route as StudentWorkWorkIdRouteImport } from './routes/student/work.$workId'
 import { Route as TasksBankEditPublicIdRouteImport } from './routes/tasks-bank/edit.$publicId'
 import { Route as StudentWorkWorkIdExecutionRouteImport } from './routes/student/work.$workId.execution'
@@ -70,11 +68,6 @@ const ReportsTasksRoute = ReportsTasksRouteImport.update({
   path: '/reports/tasks',
   getParentRoute: () => rootRouteImport,
 } as any)
-const StudentHomeworkRoute = StudentHomeworkRouteImport.update({
-  id: '/student/homework',
-  path: '/student/homework',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const TasksBankIndexRoute = TasksBankIndexRouteImport.update({
   id: '/tasks-bank/',
   path: '/tasks-bank/',
@@ -98,11 +91,6 @@ const TasksBankGrammarTypesRoute = TasksBankGrammarTypesRouteImport.update({
 const TasksBankTopicsRoute = TasksBankTopicsRouteImport.update({
   id: '/tasks-bank/topics',
   path: '/tasks-bank/topics',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TeacherReportsRoute = TeacherReportsRouteImport.update({
-  id: '/teacher/reports',
-  path: '/teacher/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
 const StudentWorkWorkIdRoute = StudentWorkWorkIdRouteImport.update({
@@ -142,12 +130,10 @@ export interface FileRoutesByFullPath {
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/reports/tasks': typeof ReportsTasksRoute
-  '/student/homework': typeof StudentHomeworkRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
-  '/teacher/reports': typeof TeacherReportsRoute
   '/tasks-bank/': typeof TasksBankIndexRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
@@ -164,12 +150,10 @@ export interface FileRoutesByTo {
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/reports/tasks': typeof ReportsTasksRoute
-  '/student/homework': typeof StudentHomeworkRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
-  '/teacher/reports': typeof TeacherReportsRoute
   '/tasks-bank': typeof TasksBankIndexRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
@@ -187,12 +171,10 @@ export interface FileRoutesById {
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
   '/reports/tasks': typeof ReportsTasksRoute
-  '/student/homework': typeof StudentHomeworkRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
-  '/teacher/reports': typeof TeacherReportsRoute
   '/tasks-bank/': typeof TasksBankIndexRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
@@ -211,12 +193,10 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/auth/sign-up'
     | '/reports/tasks'
-    | '/student/homework'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
-    | '/teacher/reports'
     | '/tasks-bank/'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
@@ -233,12 +213,10 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/auth/sign-up'
     | '/reports/tasks'
-    | '/student/homework'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
-    | '/teacher/reports'
     | '/tasks-bank'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
@@ -255,12 +233,10 @@ export interface FileRouteTypes {
     | '/auth/reset-password'
     | '/auth/sign-up'
     | '/reports/tasks'
-    | '/student/homework'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
-    | '/teacher/reports'
     | '/tasks-bank/'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
@@ -274,12 +250,10 @@ export interface RootRouteChildren {
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   ProfileRoute: typeof ProfileRoute
   ReportsTasksRoute: typeof ReportsTasksRoute
-  StudentHomeworkRoute: typeof StudentHomeworkRoute
   TasksBankPublicIdRoute: typeof TasksBankPublicIdRoute
   TasksBankCreateRoute: typeof TasksBankCreateRoute
   TasksBankGrammarTypesRoute: typeof TasksBankGrammarTypesRoute
   TasksBankTopicsRoute: typeof TasksBankTopicsRoute
-  TeacherReportsRoute: typeof TeacherReportsRoute
   TasksBankIndexRoute: typeof TasksBankIndexRoute
   StudentWorkWorkIdRoute: typeof StudentWorkWorkIdRouteWithChildren
   TasksBankEditPublicIdRoute: typeof TasksBankEditPublicIdRoute
@@ -344,13 +318,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ReportsTasksRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/student/homework': {
-      id: '/student/homework'
-      path: '/student/homework'
-      fullPath: '/student/homework'
-      preLoaderRoute: typeof StudentHomeworkRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/tasks-bank/': {
       id: '/tasks-bank/'
       path: '/tasks-bank'
@@ -384,13 +351,6 @@ declare module '@tanstack/react-router' {
       path: '/tasks-bank/topics'
       fullPath: '/tasks-bank/topics'
       preLoaderRoute: typeof TasksBankTopicsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/teacher/reports': {
-      id: '/teacher/reports'
-      path: '/teacher/reports'
-      fullPath: '/teacher/reports'
-      preLoaderRoute: typeof TeacherReportsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/student/work/$workId': {
@@ -467,12 +427,10 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRouteRoute: AuthRouteRouteWithChildren,
   ProfileRoute: ProfileRoute,
   ReportsTasksRoute: ReportsTasksRoute,
-  StudentHomeworkRoute: StudentHomeworkRoute,
   TasksBankPublicIdRoute: TasksBankPublicIdRoute,
   TasksBankCreateRoute: TasksBankCreateRoute,
   TasksBankGrammarTypesRoute: TasksBankGrammarTypesRoute,
   TasksBankTopicsRoute: TasksBankTopicsRoute,
-  TeacherReportsRoute: TeacherReportsRoute,
   TasksBankIndexRoute: TasksBankIndexRoute,
   StudentWorkWorkIdRoute: StudentWorkWorkIdRouteWithChildren,
   TasksBankEditPublicIdRoute: TasksBankEditPublicIdRoute,

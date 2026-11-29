@@ -1,5 +1,4 @@
-// Мок-данные уровня 1 «Отчёты»: заглушки до подключения GET /teacher/reports
-// (см. SHOW_TMP_DATA в TeacherReportsView).
+// Мок-данные уровня 1 «Отчёты»: заглушки до подключения GET /teacher/reports.
 import type { StudentReportSummary } from '@/teacher/types';
 
 export const MOCK_TEACHER_REPORTS: StudentReportSummary[] = [
