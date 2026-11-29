@@ -47,32 +47,23 @@ public class TeacherReportService {
 
     /**
      * Пагинированный список назначений ученика (вкладка «Отчёты»).
-     * Даты применяются в зависимости от статуса: COMPLETED → completedAt, EXPIRED → deadline,
-     * для остальных статусов параметры дат игнорируются. Права — через привязку ученика к учителю.
+     * По смыслу повторяет «Мои задания» ученика: фронт уже формирует нужные параметры дат под
+     * выбранный чип (дедлайн для «Скоро дедлайн», completedAt для «Выполнено» и т.д.), поэтому
+     * все параметры прокидываются в getMyWorkPage без дополнительной фильтрации по статусу.
+     * Права — через привязку ученика к учителю.
      */
     @Transactional(readOnly = true)
     public Page<StudentWorkResponse> getStudentWorks(Long teacherId, Long studentId, int page, int size,
                                                      String sortBy, String sortDirection,
                                                      TaskAssignmentStatus status,
                                                      Instant deadlineFrom, Instant deadlineTo,
+                                                     Instant deadlineExcludeFrom, Instant createdAtFrom,
                                                      Instant completedAtFrom, Instant completedAtTo) {
         assertTeacherOwnsStudent(teacherId, studentId);
 
-        Instant effectiveDeadlineFrom = null;
-        Instant effectiveDeadlineTo = null;
-        Instant effectiveCompletedFrom = null;
-        Instant effectiveCompletedTo = null;
-        if (status == TaskAssignmentStatus.EXPIRED) {
-            effectiveDeadlineFrom = deadlineFrom;
-            effectiveDeadlineTo = deadlineTo;
-        } else if (status == TaskAssignmentStatus.COMPLETED) {
-            effectiveCompletedFrom = completedAtFrom;
-            effectiveCompletedTo = completedAtTo;
-        }
-
         return studentWorkService.getMyWorkPage(studentId, page, size, sortBy, sortDirection, status,
-                effectiveDeadlineFrom, effectiveDeadlineTo, null, null,
-                effectiveCompletedFrom, effectiveCompletedTo);
+                deadlineFrom, deadlineTo, deadlineExcludeFrom, createdAtFrom,
+                completedAtFrom, completedAtTo);
     }
 
     /**

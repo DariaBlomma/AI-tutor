@@ -40,11 +40,14 @@ public class TeacherReportController {
             @RequestParam(required = false) TaskAssignmentStatus status,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant deadlineFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant deadlineTo,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant deadlineExcludeFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant createdAtFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         return teacherReportService.getStudentWorks(userDetails.getId(), studentId, page, size,
-                sortBy, sortDirection, status, deadlineFrom, deadlineTo, completedAtFrom, completedAtTo);
+                sortBy, sortDirection, status, deadlineFrom, deadlineTo, deadlineExcludeFrom,
+                createdAtFrom, completedAtFrom, completedAtTo);
     }
 
     /** Детали выполненной работы: текст задания с эталонами + ответы ученика; 409 на невыполненные. */
