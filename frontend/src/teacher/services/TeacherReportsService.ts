@@ -1,6 +1,6 @@
 import { api } from '@/core/api/AxiosInstance';
 import type { ReportsAssignmentFilters, ReportsAssignmentPage } from '@/reports/types';
-import { buildWorkQueryParams } from '@/reports/utils';
+import { buildReportsWorkQueryParams } from '@/reports/utils';
 
 const TEACHER_PATH = '/teacher';
 
@@ -13,7 +13,7 @@ export class TeacherReportsService {
     ): Promise<ReportsAssignmentPage> {
         const response = await api.get<ReportsAssignmentPage>(
             `${TEACHER_PATH}/reports/${studentId}/works`,
-            { params: buildWorkQueryParams(filters) },
+            { params: buildReportsWorkQueryParams(filters) },
         );
         return response.data;
     }

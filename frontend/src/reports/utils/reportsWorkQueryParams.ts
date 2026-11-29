@@ -4,7 +4,7 @@ import type { ReportsAssignmentFilters } from '@/reports/types';
  * Формирует query-параметры для списка назначений (общие для ученика и учителя).
  * Пустые/незаданные значения не передаются.
  */
-export function buildWorkQueryParams(filters?: ReportsAssignmentFilters): Record<string, string> {
+export function buildReportsWorkQueryParams(filters?: ReportsAssignmentFilters): Record<string, string> {
     const params = new URLSearchParams();
     params.append('page', String(filters?.page ?? 0));
     params.append('size', String(filters?.size ?? 100));

@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { ReportsAssignmentPage, ReportsAssignmentResponse } from '@/reports/types';
 
-export interface UseWorksPageResult {
+export interface UseReportsWorksPageResult {
     works: ReportsAssignmentResponse[];
     totalElements: number;
     totalPages: number;
@@ -15,11 +15,11 @@ export interface UseWorksPageResult {
  * Общий хук загрузки страницы назначений (для ученика и учителя).
  * Принимает готовый queryKey и функцию запроса — чтобы не дублировать boilerplate useQuery.
  */
-export function useWorksPage(
+export function useReportsWorksPage(
     queryKey: unknown[],
     fetchPage: () => Promise<ReportsAssignmentPage>,
     enabled: boolean = true,
-): UseWorksPageResult {
+): UseReportsWorksPageResult {
     const { data, isLoading, isError, error, refetch } = useQuery({
         queryKey,
         queryFn: fetchPage,

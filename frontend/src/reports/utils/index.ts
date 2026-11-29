@@ -1,1 +1,1 @@
-export * from './workQueryParams';
+export * from './reportsWorkQueryParams';

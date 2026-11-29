@@ -1,9 +1,9 @@
-import { useWorksPage } from '@/reports/hooks/useWorksPage';
+import { useReportsWorksPage } from '@/reports/hooks/useReportsWorksPage';
 import { TeacherReportsService } from '@/teacher/services';
-import type { UseWorksPageResult } from '@/reports/hooks/useWorksPage';
+import type { UseReportsWorksPageResult } from '@/reports/hooks/useReportsWorksPage';
 import type { ReportsAssignmentFilters } from '@/reports/types';
 
-export type UseTeacherStudentWorksResult = UseWorksPageResult;
+export type UseTeacherStudentWorksResult = UseReportsWorksPageResult;
 
 /**
  * Назначения выбранного ученика (вкладка «Отчёты» учителя).
@@ -13,7 +13,7 @@ export function useTeacherStudentWorks(
     studentId: number | null,
     filters: ReportsAssignmentFilters,
 ): UseTeacherStudentWorksResult {
-    return useWorksPage(
+    return useReportsWorksPage(
         [
             'teacher-student-works',
             studentId,

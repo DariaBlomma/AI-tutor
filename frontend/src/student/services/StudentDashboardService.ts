@@ -1,6 +1,6 @@
 import { api } from '@/core/api/AxiosInstance';
 import type { ReportsAssignmentFilters, ReportsAssignmentPage } from '@/reports/types';
-import { buildWorkQueryParams } from '@/reports/utils';
+import { buildReportsWorkQueryParams } from '@/reports/utils';
 
 const STUDENT_PATH = '/student';
 
@@ -14,7 +14,7 @@ export class StudentDashboardService {
     /** GET /api/student/work — задания ученика с пагинацией и фильтрацией. */
     static async getWorks(filters?: ReportsAssignmentFilters): Promise<ReportsAssignmentPage> {
         const response = await api.get<ReportsAssignmentPage>(`${STUDENT_PATH}/work`, {
-            params: buildWorkQueryParams(filters),
+            params: buildReportsWorkQueryParams(filters),
         });
         return response.data;
     }
