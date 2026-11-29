@@ -1,4 +1,4 @@
-import type { StudentWorkResponse } from '@/student/services/StudentDashboardService.ts';
+import type { StudentWorkResponse } from '@/student/types/models';
 import type { StudentWorkCard } from '@/student/types/models/studentWorkCard.ts';
 
 // Преобразовать StudentWorkResponse → StudentWorkCard.

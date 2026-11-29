@@ -49,7 +49,7 @@ const MAX_ATTEMPTS = 3;
 
 /** Проверяет, является ли ошибка признаком истечения срока (EXPIRED). */
 function isExpiredError(error: unknown): boolean {
-    const msg = extractErrorMessage(error) ?? '';
+    const msg = extractErrorMessage(error as Error | null) ?? '';
     return msg.includes('EXPIRED') || msg.includes('истёк') || msg.includes('Срок');
 }
 

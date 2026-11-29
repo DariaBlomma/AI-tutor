@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { StudentWorkResponse } from '@/student/services/StudentDashboardService';
+import type { StudentWorkResponse } from '@/student/types/models';
 import type { StudentWorkCard } from '@/student/types/models/studentWorkCard';
 import { mapToStudentWorkCard } from '@/student/utils/dashboardUtils.ts';
 

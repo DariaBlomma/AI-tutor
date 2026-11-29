@@ -1,7 +1,7 @@
 import { api } from '@/core/api/AxiosInstance';
 import type { TaskAssignmentStatus } from '@/task/types';
 import type { DatePreset } from '@/task/types/ui';
-import {StudentWorkResponse} from "@/student/types/models";
+import type { StudentWorkResponse } from '@/student/types/models';
 
 const STUDENT_PATH = '/student';
 

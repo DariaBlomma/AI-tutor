@@ -1,6 +1,6 @@
 import { useQueries } from '@tanstack/react-query';
 import { StudentDashboardService } from '@/student/services/StudentDashboardService';
-import type { StudentWorkResponse } from '@/student/services/StudentDashboardService';
+import type { StudentWorkResponse } from '@/student/types/models';
 import { extractErrorMessage } from '@/core/api/utils/errors';
 
 /** Результат хука useStudentDashboardData — два блока с данными. */

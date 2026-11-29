@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { StudentDashboardService } from '@/student/services/StudentDashboardService';
 import type { HomeworkFilters } from '@/student/services/StudentDashboardService';
-import type { StudentWorkResponse } from '@/student/services/StudentDashboardService';
+import type { StudentWorkResponse } from '@/student/types/models';
 
 export interface UseStudentHomeworkDataResult {
     works: StudentWorkResponse[];
