@@ -1,0 +1,116 @@
+import { useCallback, useState } from 'react';
+import { useTaskFilters } from '@/task/hooks/useTaskFilters';
+import { useMappedHomework } from '@/student/hooks/useMappedHomework';
+import { useTeacherStudents } from '@/teacher/hooks/useTeacherStudents';
+import { useTeacherStudentWorks } from '@/teacher/hooks/useTeacherStudentWorks';
+import type { DatePreset, DateRange, FilterChipType } from '@/task/types/ui';
+import type { StudentBrief, StudentWorkCard } from '@/student/types/models';
+
+export interface UseTeacherReportsTaskViewResult {
+    // Выбор ученика
+    students: StudentBrief[];
+    studentsLoading: boolean;
+    studentsError: boolean;
+    selectedStudentId: number | null;
+    handleStudentChange: (studentId: number | null) => void;
+
+    // Фильтры
+    statusFilter: FilterChipType;
+    datePreset: DatePreset;
+    dateRange: DateRange;
+    page: number;
+
+    // Данные
+    cards: StudentWorkCard[];
+    totalElements: number;
+    totalPages: number;
+    isLoading: boolean;
+    isError: boolean;
+
+    // Обработчики
+    handleStatusChange: (status: FilterChipType) => void;
+    handleDatePresetChange: (preset: DatePreset) => void;
+    handleDatePresetClear: () => void;
+    handleDateRangeChange: (range: DateRange) => void;
+    handlePageChange: (page: number) => void;
+}
+
+/**
+ * Оркестрация страницы отчётов учителя: список учеников + фильтры + назначения выбранного ученика.
+ * Показывает данные только после выбора ученика.
+ */
+export function useTeacherReportsTaskView(): UseTeacherReportsTaskViewResult {
+    const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
+
+    const {
+        statusFilter,
+        setStatusFilter,
+        datePreset,
+        setDatePreset,
+        dateRange,
+        setDateRange,
+        page,
+        setPage,
+        apiParams,
+    } = useTaskFilters();
+
+    const { students, isLoading: studentsLoading, isError: studentsError } = useTeacherStudents();
+
+    const handleStudentChange = useCallback((studentId: number | null) => {
+        setSelectedStudentId(studentId);
+        setPage(0);
+    }, [setPage]);
+
+    const handleStatusChange = useCallback((status: FilterChipType) => {
+        setStatusFilter(status);
+        setPage(0);
+    }, [setStatusFilter, setPage]);
+
+    const handleDatePresetChange = useCallback((preset: DatePreset) => {
+        setDatePreset(preset);
+        setPage(0);
+    }, [setDatePreset, setPage]);
+
+    const handleDatePresetClear = useCallback(() => {
+        setDatePreset('all');
+        setDateRange({ from: null, to: null });
+        setPage(0);
+    }, [setDatePreset, setDateRange, setPage]);
+
+    const handleDateRangeChange = useCallback((range: DateRange) => {
+        setDateRange(range);
+    }, [setDateRange]);
+
+    const handlePageChange = useCallback((nextPage: number) => {
+        setPage(nextPage);
+    }, [setPage]);
+
+    const { works, totalElements, totalPages, isLoading, isError } = useTeacherStudentWorks(
+        selectedStudentId,
+        { ...apiParams, page },
+    );
+
+    const cards = useMappedHomework(works);
+
+    return {
+        students,
+        studentsLoading,
+        studentsError,
+        selectedStudentId,
+        handleStudentChange,
+        statusFilter,
+        datePreset,
+        dateRange,
+        page,
+        cards,
+        totalElements,
+        totalPages,
+        isLoading,
+        isError,
+        handleStatusChange,
+        handleDatePresetChange,
+        handleDatePresetClear,
+        handleDateRangeChange,
+        handlePageChange,
+    };
+}

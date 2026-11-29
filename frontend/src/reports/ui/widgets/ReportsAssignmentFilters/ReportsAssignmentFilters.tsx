@@ -1,23 +1,29 @@
 import { useMemo, useCallback } from 'react';
 import { PRESET_LABELS } from '@/student/utils/datePresets.ts';
-import { UITaskStatus, type FilterChipType } from '@/task/types/ui';
+import { UITaskStatus, FILTER_CHIP_LABELS, type FilterChipType } from '@/task/types/ui';
 import { DateTimePicker } from '@/shared/ui-kit/DateTimePicker/DateTimePicker';
-import type { StudentHomeworkFiltersProps, DatePreset } from '@/student/types/ui';
-import styles from './StudentHomeworkFilters.module.scss';
+import type { DatePreset } from '@/task/types/ui';
+import type { ReportsAssignmentFiltersProps } from '@/reports/types/ui';
+import styles from './ReportsAssignmentFilters.module.scss';
 
-/** Статусы, для которых datePreset показывается (только для завершённых). */
+/** Статусы, для которых показывается выбор периода (только закрытые). */
 const PRESET_STATUSES: FilterChipType[] = [UITaskStatus.COMPLETED, UITaskStatus.OVERDUE];
 
-const STATUS_OPTIONS: Array<{ value: FilterChipType; label: string }> = [
-    { value: 'all', label: 'Все' },
-    { value: UITaskStatus.NEW, label: 'Новое' },
-    { value: UITaskStatus.URGENT, label: 'Скоро дедлайн' },
-    { value: UITaskStatus.IN_PROGRESS, label: 'В процессе' },
-    { value: UITaskStatus.COMPLETED, label: 'Выполнено' },
-    { value: UITaskStatus.OVERDUE, label: 'Просрочено' },
+/** Порядок чипов-статусов в фильтре (общий для ученика и учителя). */
+const STATUS_ORDER: FilterChipType[] = [
+    'all',
+    UITaskStatus.NEW,
+    UITaskStatus.URGENT,
+    UITaskStatus.IN_PROGRESS,
+    UITaskStatus.PENDING_REVIEW,
+    UITaskStatus.NEEDS_REVISION,
+    UITaskStatus.COMPLETED,
+    UITaskStatus.OVERDUE,
 ];
 
-export function StudentHomeworkFilters({
+const STATUS_OPTIONS = STATUS_ORDER.map((value) => ({ value, label: FILTER_CHIP_LABELS[value] }));
+
+export function ReportsAssignmentFilters({
     statusFilter,
     onStatusChange,
     datePreset,
@@ -25,7 +31,7 @@ export function StudentHomeworkFilters({
     onDatePresetClear,
     dateRange,
     onDateRangeChange,
-}: StudentHomeworkFiltersProps) {
+}: ReportsAssignmentFiltersProps) {
     const isCustom = datePreset === 'custom';
     const showPresets = PRESET_STATUSES.includes(statusFilter);
 
@@ -44,7 +50,6 @@ export function StudentHomeworkFilters({
 
     return (
         <div className={styles.filters}>
-            {/* Фильтр по статусу */}
             <div className={styles.statusChips}>
                 {STATUS_OPTIONS.map((option) => (
                     <button
@@ -57,10 +62,8 @@ export function StudentHomeworkFilters({
                 ))}
             </div>
 
-            {/* Фильтр по дате */}
             {showPresets && (
                 <div className={styles.dateFilters}>
-                    {/* Пресеты */}
                     <div className={styles.presetChips}>
                         {(['today', 'week', 'month', 'custom'] as DatePreset[]).map((preset) => (
                             <button
@@ -81,7 +84,7 @@ export function StudentHomeworkFilters({
                                         }}
                                     >
                                         <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                            <path d="M2 2L10 10M10 2L2 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+                                            <path d="M2 2L10 10M10 2L2 10" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                                         </svg>
                                     </span>
                                 )}
@@ -89,7 +92,6 @@ export function StudentHomeworkFilters({
                         ))}
                     </div>
 
-                    {/* DateTimePicker для custom */}
                     {isCustom && (
                         <div className={styles.datePickers}>
                             <div className={styles.datePickerGroup}>

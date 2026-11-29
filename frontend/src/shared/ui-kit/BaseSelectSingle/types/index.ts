@@ -14,6 +14,8 @@ export interface BaseSelectSingleProps<TValue extends string = string> {
     ariaLabel?: string;
     /** Показывать крестик очистки. По умолчанию — true. */
     isClearable?: boolean;
+    /** Включить поиск по опциям. По умолчанию — false. */
+    isSearchable?: boolean;
     /** Видимый лейбл над полем. */
     label?: string;
     /** Показывать красную звёздочку перед лейблом. */

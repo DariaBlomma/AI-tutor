@@ -48,6 +48,7 @@ export function BaseSelectSingle<TValue extends string = string>({
   className,
   ariaLabel,
   isClearable = true,
+  isSearchable = false,
   label,
   isRequired,
 }: BaseSelectSingleProps<TValue>) {
@@ -75,7 +76,7 @@ export function BaseSelectSingle<TValue extends string = string>({
         placeholder={placeholder}
         isDisabled={isDisabled}
         isClearable={isClearable}
-        isSearchable={false}
+        isSearchable={isSearchable}
         aria-label={ariaLabel}
         styles={selectStyles}
         menuPortalTarget={

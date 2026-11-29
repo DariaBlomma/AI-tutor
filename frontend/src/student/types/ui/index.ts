@@ -1,7 +1,5 @@
 import type { ReportsAssignmentResponse } from '@/reports/types';
 import type { StudentWorkCard } from '@/student/types/models/studentWorkCard.ts';
-import type { FilterChipType } from '@/task/types/ui';
-import type { DatePreset, DateRange } from '@/student/utils/datePresets.ts';
 import type { UITaskStatus } from '@/task/types/ui';
 import type { ReactNode } from 'react';
 
@@ -24,16 +22,6 @@ export interface StudentSectionProps {
 export interface StudentStatusBadgeProps {
     type: UITaskStatus;
     children?: ReactNode;
-}
-
-export interface StudentHomeworkFiltersProps {
-    statusFilter: FilterChipType;
-    onStatusChange: (status: FilterChipType) => void;
-    datePreset: DatePreset;
-    onDatePresetChange: (preset: DatePreset) => void;
-    onDatePresetClear: () => void;
-    dateRange: DateRange;
-    onDateRangeChange: (range: DateRange) => void;
 }
 
 export interface StudentAssignmentListProps {

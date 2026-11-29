@@ -1,0 +1,20 @@
+@use '@/shared/styles/variables' as *;
+
+.loading {
+    display: flex;
+    justify-content: center;
+    padding: 40px 0;
+}
+
+.empty {
+    text-align: center;
+    color: var(--c3);
+    font-size: 14px;
+    padding: 40px 0;
+}
+
+.list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
