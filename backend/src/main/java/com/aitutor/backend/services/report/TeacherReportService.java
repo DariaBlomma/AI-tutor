@@ -1,11 +1,8 @@
 package com.aitutor.backend.services.report;
 
-import com.aitutor.backend.dto.report.StudentReportSummaryDto;
-import com.aitutor.backend.dto.report.StudentWorkReportItemDto;
 import com.aitutor.backend.dto.report.WorkItemAnswerDto;
 import com.aitutor.backend.dto.report.WorkReportDetailDto;
 import com.aitutor.backend.dto.student.StudentWorkResponse;
-import com.aitutor.backend.entities.StudentProfile;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.StudentWorkItemProgress;
 import com.aitutor.backend.entities.Task;
@@ -48,16 +45,6 @@ public class TeacherReportService {
     private final StudentProfileRepository studentProfileRepository;
     private final StudentWorkService studentWorkService;
 
-    /** Уровень 1: вкладка «Отчёты» — все свои ученики + счётчики только активных назначений. */
-    @Transactional(readOnly = true)
-    public List<StudentReportSummaryDto> getReportsOverview(Long teacherId) {
-        return studentProfileRepository.findByTeacherId(teacherId).stream()
-                .map(this::toSummary)
-                .sorted(Comparator.comparing(StudentReportSummaryDto::getStudentName,
-                        Comparator.nullsLast(String.CASE_INSENSITIVE_ORDER)))
-                .toList();
-    }
-
     /**
      * Пагинированный список назначений ученика (вкладка «Отчёты»).
      * Даты применяются в зависимости от статуса: COMPLETED → completedAt, EXPIRED → deadline,
@@ -86,26 +73,6 @@ public class TeacherReportService {
         return studentWorkService.getMyWorkPage(studentId, page, size, sortBy, sortDirection, status,
                 effectiveDeadlineFrom, effectiveDeadlineTo, null, null,
                 effectiveCompletedFrom, effectiveCompletedTo);
-    }
-
-    /**
-     * Уровень 2: карточка ученика — все его работы (дубль студенческого интерфейса).
-     * from/to фильтруют по completed_at (пресеты «неделя/месяц» конвертирует фронт).
-     */
-    @Transactional(readOnly = true)
-    public List<StudentWorkReportItemDto> getStudentWorkFeed(Long teacherId, Long studentId,
-                                                             TaskAssignmentStatus status,
-                                                             Instant from, Instant to) {
-        assertTeacherOwnsStudent(teacherId, studentId);
-        if (from != null && to != null && from.isAfter(to)) {
-            throw new ConflictException("Начало периода не может быть позже конца");
-        }
-        List<StudentWork> works = studentWorkRepository
-                .findByStudentIdAndDeletedAtIsNullOrderByCreatedAtDesc(studentId).stream()
-                .filter(w -> status == null || w.getStatus() == status)
-                .filter(w -> withinCompletedPeriod(w, from, to))
-                .toList();
-        return works.stream().map(this::toFeedItem).toList();
     }
 
     /**
@@ -158,48 +125,6 @@ public class TeacherReportService {
 
     // ---------- helpers ----------
 
-    private StudentReportSummaryDto toSummary(StudentProfile profile) {
-        User student = profile.getUser();
-        List<StudentWork> active = studentWorkRepository
-                .findByStudentIdAndDeletedAtIsNullOrderByCreatedAtDesc(student.getId()).stream()
-                .filter(StudentWork::isActive)
-                .toList();
-        int inProgress = (int) active.stream()
-                .filter(w -> w.getStatus() == TaskAssignmentStatus.IN_PROGRESS)
-                .count();
-        return StudentReportSummaryDto.builder()
-                .studentId(student.getId())
-                .studentName(displayName(student))
-                .email(student.getEmail())
-                .assignedCount(active.size())
-                .inProgressCount(inProgress)
-                .build();
-    }
-
-    private StudentWorkReportItemDto toFeedItem(StudentWork work) {
-        Task task = work.getTask();
-        boolean completed = work.getStatus() == TaskAssignmentStatus.COMPLETED;
-        Integer errors = completed
-                ? countFinalErrors(progressRepository.findByWorkIdWithItem(work.getId()))
-                : null;
-        return StudentWorkReportItemDto.builder()
-                .workId(work.getId())
-                .taskId(task.getId())
-                .taskPublicId(task.getPublicId())
-                .taskName(task.getName())
-                .topics(topicNames(task.getTopics()))
-                .taskTypes(taskTypeNames(task.getTaskTypes()))
-                .isMixed(task.getIsMixed())
-                .status(work.getStatus())
-                .deadline(work.getDeadline())
-                .assignedAt(work.getCreatedAt())
-                .startedAt(work.getStartedAt())
-                .completedAt(work.getCompletedAt())
-                .durationSeconds(completed ? durationSeconds(work) : null)
-                .errorsCount(errors)
-                .build();
-    }
-
     private WorkItemAnswerDto toItemAnswer(StudentWorkItemProgress progress, TaskItem item) {
         String correct = item.getCorrectAnswer();
         String answer = progress.getStudentAnswer();
@@ -237,18 +162,6 @@ public class TeacherReportService {
             return null;
         }
         return Duration.between(work.getStartedAt(), work.getCompletedAt()).getSeconds();
-    }
-
-    private boolean withinCompletedPeriod(StudentWork work, Instant from, Instant to) {
-        if (from == null && to == null) {
-            return true;
-        }
-        Instant completedAt = work.getCompletedAt();
-        if (completedAt == null) {
-            return false; // фильтр по датам применяется к ленте выполненных
-        }
-        return (from == null || !completedAt.isBefore(from))
-                && (to == null || !completedAt.isAfter(to));
     }
 
     private void assertTeacherOwnsStudent(Long teacherId, Long studentId) {

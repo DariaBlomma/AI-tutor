@@ -23,7 +23,6 @@ import org.springframework.web.bind.annotation.*;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 
 import java.time.Instant;
-import java.util.List;
 
 /**
  * Назначения заданий ученикам (student_work). Маршруты разведены по ролям в SecurityConfig:
@@ -53,13 +52,6 @@ public class StudentWorkController {
     public StudentWorkResponse cancel(@PathVariable Long workId,
                                       @AuthenticationPrincipal CustomUserDetails userDetails) {
         return studentWorkService.cancel(userDetails.getId(), workId);
-    }
-
-    /** Назначения конкретного своего ученика (для карточки ученика у учителя). */
-    @GetMapping("/teacher/students/{studentId}/work")
-    public List<StudentWorkResponse> getStudentWork(@PathVariable Long studentId,
-                                                    @AuthenticationPrincipal CustomUserDetails userDetails) {
-        return studentWorkService.getStudentWork(userDetails.getId(), studentId);
     }
 
     /**

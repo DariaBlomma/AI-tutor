@@ -1,7 +1,5 @@
 package com.aitutor.backend.controllers;
 
-import com.aitutor.backend.dto.report.StudentReportSummaryDto;
-import com.aitutor.backend.dto.report.StudentWorkReportItemDto;
 import com.aitutor.backend.dto.report.WorkReportDetailDto;
 import com.aitutor.backend.dto.student.StudentWorkResponse;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
@@ -14,7 +12,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
-import java.util.List;
 
 /**
  * Отчёты учителя: прогресс учеников без оценок (только факт выполнения и статистика).
@@ -27,13 +24,6 @@ import java.util.List;
 public class TeacherReportController {
 
     private final TeacherReportService teacherReportService;
-
-    /** Вкладка «Отчёты»: все свои ученики + счётчики только активных назначений. */
-    @GetMapping("/reports")
-    public List<StudentReportSummaryDto> getReportsOverview(
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
-        return teacherReportService.getReportsOverview(userDetails.getId());
-    }
 
     /**
      * Пагинированный список назначений ученика для вкладки «Отчёты».
@@ -55,17 +45,6 @@ public class TeacherReportController {
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         return teacherReportService.getStudentWorks(userDetails.getId(), studentId, page, size,
                 sortBy, sortDirection, status, deadlineFrom, deadlineTo, completedAtFrom, completedAtTo);
-    }
-
-    /** Карточка ученика: все его работы со всеми статусами; фильтр по статусу и периоду завершения. */
-    @GetMapping("/students/{studentId}/work/report")
-    public List<StudentWorkReportItemDto> getStudentWorkFeed(
-            @PathVariable Long studentId,
-            @RequestParam(required = false) TaskAssignmentStatus status,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant from,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant to,
-            @AuthenticationPrincipal CustomUserDetails userDetails) {
-        return teacherReportService.getStudentWorkFeed(userDetails.getId(), studentId, status, from, to);
     }
 
     /** Детали выполненной работы: текст задания с эталонами + ответы ученика; 409 на невыполненные. */

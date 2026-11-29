@@ -138,15 +138,6 @@ public class StudentWorkService {
         return toResponse(work);
     }
 
-    /** «Мои задания» ученика: все активные (не удалённые) назначения, свежие сверху. */
-    @Transactional(readOnly = true)
-    public List<StudentWorkResponse> getMyWork(Long studentId) {
-        return studentWorkRepository.findByStudentIdAndDeletedAtIsNullOrderByCreatedAtDesc(studentId)
-                .stream()
-                .map(this::toResponse)
-                .toList();
-    }
-
     /** Поля, по которым разрешена сортировка списка назначений (защита от произвольных полей). */
     private static final Map<String, String> SORT_WHITELIST = Map.of(
             "deadline", "deadline",
@@ -227,13 +218,6 @@ public class StudentWorkService {
 
         return studentWorkRepository.findAll(spec, request)
                 .map(this::toResponse);
-    }
-
-    /** Список назначений конкретного своего ученика — базовый строительный блок будущих отчётов. */
-    @Transactional(readOnly = true)
-    public List<StudentWorkResponse> getStudentWork(Long teacherId, Long studentId) {
-        assertTeacherOwnsStudent(teacherId, studentId);
-        return getMyWork(studentId);
     }
 
     /**
