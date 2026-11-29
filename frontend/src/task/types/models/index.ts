@@ -1,8 +1,18 @@
 // Типы модуля «Банк заданий» — зеркалят DTO бэкенда
 // (com.aitutor.backend.dto.task / topic / tasktype).
 
-import {WorkStatus} from "@/student/types/work.ts";
 import {DatePreset} from "@/task/types";
+
+// Зеркалит com.aitutor.backend.enums.WorkStatus.
+// Общий тип статуса назначения задания (student_work.status) для модулей task/student/teacher.
+export type TaskAssignmentStatus =
+    | 'ASSIGNED'
+    | 'IN_PROGRESS'
+    | 'COMPLETED'
+    | 'CANCELLED'
+    | 'EXPIRED'
+    | 'PENDING_REVIEW' // Ожидает проверки учителем
+    | 'NEEDS_REVISION'; // Требует доработки (возвращено ученику)
 
 /** com.aitutor.backend.enums.ItemType — механика пункта задания. */
 export type ItemType = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
@@ -263,7 +273,7 @@ export interface TaskApiFilters {
     size: number;
     sortBy?: 'deadline' | 'status' | 'createdAt';
     sortDirection?: 'asc' | 'desc';
-    status?: WorkStatus;
+    status?: TaskAssignmentStatus;
     deadlineFrom?: string | null;
     deadlineTo?: string | null;
     deadlineExcludeFrom?: string | null;

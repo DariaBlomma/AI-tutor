@@ -1,5 +1,7 @@
 // Контракты бэкенда (см. com.aitutor.backend.dto.student.StudentStatsDto).
 
+import type { TaskAssignmentStatus } from '@/task/types';
+
 // Агрегированная статистика ученика для профиля — вложенный DTO ответа
 // GET /api/user/me (поле stats, только для роли STUDENT).
 export interface StudentStats {
@@ -13,7 +15,6 @@ export interface StudentStats {
 
 // Реэкспорт типов для выполнения работ.
 export type {
-    WorkStatus,
     WorkItemType,
     ItemProgressStatus,
     StudentWorkDetailResponse,
@@ -33,7 +34,7 @@ export interface StudentWorkResponse {
     taskId: number;
     taskPublicId: string;
     taskName: string;
-    status: WorkStatus;
+    status: TaskAssignmentStatus;
     deadline: string | null;
     createdAt: string;
     startedAt: string | null;

@@ -1,4 +1,4 @@
-import type { WorkStatus } from '@/student/types/work';
+import type { TaskAssignmentStatus } from '@/task/types';
 
 /** Пресеты дат для фильтрации. */
 export type DatePreset = 'all' | 'today' | 'week' | 'month' | 'custom';
@@ -51,7 +51,7 @@ export const FILTER_CHIP_LABELS: Record<FilterChipType, string> = {
 
 /** Параметры фильтрации для API. */
 export interface BackendFilterParams {
-    status?: WorkStatus;
+    status?: TaskAssignmentStatus;
     deadlineFrom?: () => string;
     deadlineTo?: () => string;
     deadlineExcludeFrom?: () => string;
@@ -95,7 +95,7 @@ export const UI_STATUS_TO_BACKEND: Record<Exclude<FilterChipType, 'all'>, Backen
  * - EXPIRED → OVERDUE
  */
 export function mapBackendStatusToUI(
-    status: WorkStatus,
+    status: TaskAssignmentStatus,
     deadline: string | null | undefined,
     createdAt: string | null | undefined,
 ): UITaskStatus {

@@ -1,10 +1,10 @@
 import { useState, useCallback, useMemo } from 'react';
-import type { WorkStatus } from '@/student/types/work';
+import type { TaskAssignmentStatus } from '@/task/types';
 import type { DatePreset, DateRange } from '@/student/utils/datePresets.ts';
 import { getDateRange } from '@/student/utils/datePresets.ts';
 import type { HomeworkFilters } from '@/student/services/StudentDashboardService';
 
-export type StatusFilter = 'all' | WorkStatus;
+export type StatusFilter = 'all' | TaskAssignmentStatus;
 
 export interface UseStudentHomeworkFiltersResult {
     // Статус-фильтр

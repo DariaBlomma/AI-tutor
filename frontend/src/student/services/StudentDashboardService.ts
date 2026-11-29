@@ -1,5 +1,5 @@
 import { api } from '@/core/api/AxiosInstance';
-import type { WorkStatus } from '@/student/types/work';
+import type { TaskAssignmentStatus } from '@/task/types';
 import type { DatePreset } from '@/task/types/ui';
 import {StudentWorkResponse} from "@/student/types/models";
 
@@ -18,7 +18,7 @@ export interface HomeworkFilters {
     size: number;
     sortBy?: 'deadline' | 'status' | 'createdAt';
     sortDirection?: 'asc' | 'desc';
-    status?: WorkStatus;
+    status?: TaskAssignmentStatus;
     deadlineFrom?: string | null;
     deadlineTo?: string | null;
     deadlineExcludeFrom?: string | null;

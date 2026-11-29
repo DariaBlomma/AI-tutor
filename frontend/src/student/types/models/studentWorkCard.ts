@@ -1,4 +1,4 @@
-import type { WorkStatus } from '@/student/types/work';
+import type { TaskAssignmentStatus } from '@/task/types';
 
 // Модель для отображения карточки работы студента в UI.
 // Преобразуется из StudentWorkResponse (сырой DTO с API).
@@ -6,8 +6,8 @@ export interface StudentWorkCard {
     id: number;
     taskPublicId: string;
     taskName: string;
-    status: WorkStatus;
-    rawStatus: WorkStatus;
+    status: TaskAssignmentStatus;
+    rawStatus: TaskAssignmentStatus;
     deadline: string | null; // ISO-8601
     createdAt: string; // ISO-8601, date when assignment was created
     completedAt: string | null; // ISO-8601, date when assignment was completed

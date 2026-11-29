@@ -1,5 +1,4 @@
-// Зеркалит com.aitutor.backend.enums.WorkStatus.
-export type WorkStatus = 'ASSIGNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | 'EXPIRED';
+import type { TaskAssignmentStatus } from '@/task/types';
 
 // Зеркалит com.aitutor.backend.enums.ItemType.
 export type WorkItemType = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
@@ -14,7 +13,7 @@ export interface StudentWorkListItemResponse {
     taskId: number;
     taskPublicId: string;
     taskName: string;
-    status: WorkStatus;
+    status: TaskAssignmentStatus;
     deadline: string | null;
     createdAt: string;
     startedAt: string | null;
@@ -37,7 +36,7 @@ export interface StudentWorkDetailResponse {
     taskId: number;
     taskPublicId: string;
     taskName: string;
-    status: WorkStatus;
+    status: TaskAssignmentStatus;
     deadline: string | null;
     startedAt: string | null;
     completedAt: string | null;
@@ -85,7 +84,7 @@ export interface StudentSubmitAnswerRequest {
 export interface StudentSubmitAnswerResponse {
     taskItemId: number;
     correct: boolean;
-    status: WorkStatus;
+    status: TaskAssignmentStatus;
     attemptsCount: number;
     hintsGiven: number;
     hintsRemaining: number;
@@ -99,7 +98,7 @@ export interface StudentSubmitAnswerResponse {
 export interface StudentWorkSummaryResponse {
     workId: number;
     taskName?: string;
-    status?: WorkStatus;
+    status?: TaskAssignmentStatus;
     startedAt?: string | null;
     completedAt?: string | null;
     durationSeconds?: number | null;

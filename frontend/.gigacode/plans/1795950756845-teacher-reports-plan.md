@@ -16,8 +16,8 @@
 ## Шаг 1: Переименовать и перенести статус выполнения
 
 - Переименовать тип `WorkStatus` в `TaskAssignmentStatus`.
-- Переместить его в модуль `task` (например, `src/task/types/models/task-assignment-status.ts`).
-- Добавить новые значения: `PENDING_REVIEW`, `NEEDS_REVISION`.
+- Переместить его в модуль `task` (например, `src/task/types/models/index.ts`).
+- Добавить новые значения: `PENDING_REVIEW`, `NEEDS_REVISION`. (на фронте и бэке)
 - Обновить все импорты в проекте (ИИ-агент должен сам найти через поиск и обновить все файлы, где использовался `WorkStatus`).
 - Удалить старый файл после миграции.
 
