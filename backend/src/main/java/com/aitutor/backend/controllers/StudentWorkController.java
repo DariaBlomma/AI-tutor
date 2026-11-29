@@ -20,7 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
-import com.aitutor.backend.enums.WorkStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 
 import java.time.Instant;
 import java.util.List;
@@ -76,7 +76,7 @@ public class StudentWorkController {
                                                @RequestParam(defaultValue = "100") int size,
                                                @RequestParam(required = false) String sort,
                                                @RequestParam(required = false) String direction,
-                                               @RequestParam(required = false) WorkStatus status,
+                                               @RequestParam(required = false) TaskAssignmentStatus status,
                                                @RequestParam(required = false) Instant deadlineFrom,
                                                @RequestParam(required = false) Instant deadlineTo,
                                                @RequestParam(required = false) Instant deadlineExcludeFrom,

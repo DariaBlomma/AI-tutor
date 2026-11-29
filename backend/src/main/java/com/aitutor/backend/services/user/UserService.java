@@ -8,7 +8,7 @@ import com.aitutor.backend.entities.StudentProfile;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.enums.UserRole;
-import com.aitutor.backend.enums.WorkStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.InvalidRequestException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
@@ -140,10 +140,10 @@ public class UserService {
         List<StudentWork> works = studentWorkRepository
                 .findByStudentIdAndDeletedAtIsNullOrderByCreatedAtDesc(studentId);
         int completedCount = (int) works.stream()
-                .filter(w -> w.getStatus() == WorkStatus.COMPLETED)
+                .filter(w -> w.getStatus() == TaskAssignmentStatus.COMPLETED)
                 .count();
         Long avgTimeSeconds = works.stream()
-                .filter(w -> w.getStatus() == WorkStatus.COMPLETED
+                .filter(w -> w.getStatus() == TaskAssignmentStatus.COMPLETED
                         && w.getStartedAt() != null && w.getCompletedAt() != null)
                 .mapToLong(w -> Duration.between(w.getStartedAt(), w.getCompletedAt()).getSeconds())
                 .average()
@@ -154,7 +154,7 @@ public class UserService {
                 .orElse(null);
 
         Set<Long> completedIds = works.stream()
-                .filter(w -> w.getStatus() == WorkStatus.COMPLETED)
+                .filter(w -> w.getStatus() == TaskAssignmentStatus.COMPLETED)
                 .map(StudentWork::getId)
                 .collect(Collectors.toSet());
         // В счётчик ошибок попадают только реально выполненные работы: у назначений,

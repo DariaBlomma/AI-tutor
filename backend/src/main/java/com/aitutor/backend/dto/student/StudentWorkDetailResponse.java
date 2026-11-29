@@ -2,7 +2,7 @@ package com.aitutor.backend.dto.student;
 
 import com.aitutor.backend.dto.tasktype.TaskTypeResponse;
 import com.aitutor.backend.dto.topic.TopicResponse;
-import com.aitutor.backend.enums.WorkStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,7 +26,7 @@ public class StudentWorkDetailResponse {
     private Long taskId;
     private String taskPublicId;
     private String taskName;
-    private WorkStatus status;
+    private TaskAssignmentStatus status;
     private Instant deadline;
     private Instant startedAt;
     private Instant completedAt;

@@ -9,7 +9,7 @@ import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.enums.UserRole;
-import com.aitutor.backend.enums.WorkStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.InvalidRequestException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.repositories.StudentProfileRepository;
@@ -110,7 +110,7 @@ public class StudentWorkService {
                 toSave.add(StudentWork.builder()
                         .student(student)
                         .task(task)
-                        .status(WorkStatus.ASSIGNED)
+                        .status(TaskAssignmentStatus.ASSIGNED)
                         .deadline(request.getDeadline())
                         .build());
                 created++;
@@ -131,10 +131,10 @@ public class StudentWorkService {
         StudentWork work = studentWorkRepository.findByIdAndDeletedAtIsNull(workId)
                 .orElseThrow(() -> new ResourceNotFoundException("Назначение не найдено: id=" + workId));
         assertTeacherOwnsStudent(teacherId, work.getStudent().getId());
-        if (work.getStatus() != WorkStatus.ASSIGNED && work.getStatus() != WorkStatus.IN_PROGRESS) {
+        if (work.getStatus() != TaskAssignmentStatus.ASSIGNED && work.getStatus() != TaskAssignmentStatus.IN_PROGRESS) {
             throw new InvalidRequestException("Нельзя отменить назначение со статусом " + work.getStatus());
         }
-        work.setStatus(WorkStatus.CANCELLED);
+        work.setStatus(TaskAssignmentStatus.CANCELLED);
         return toResponse(work);
     }
 
@@ -165,7 +165,7 @@ public class StudentWorkService {
     @Transactional(readOnly = true)
     public Page<StudentWorkResponse> getMyWorkPage(Long studentId, int page, int size,
                                                    String sort, String direction,
-                                                   WorkStatus status,
+                                                   TaskAssignmentStatus status,
                                                    Instant deadlineFrom, Instant deadlineTo,
                                                    Instant deadlineExcludeFrom,
                                                    Instant createdAtFrom,
@@ -191,7 +191,7 @@ public class StudentWorkService {
                 cb.isNull(root.get("deletedAt"))
         );
         if (status != null) {
-            final WorkStatus s = status;
+            final TaskAssignmentStatus s = status;
             spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), s));
         }
         if (deadlineFrom != null) {

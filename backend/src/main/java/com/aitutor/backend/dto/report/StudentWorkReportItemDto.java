@@ -1,6 +1,6 @@
 package com.aitutor.backend.dto.report;
 
-import com.aitutor.backend.enums.WorkStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -28,7 +28,7 @@ public class StudentWorkReportItemDto {
     private List<String> taskTypes;
     private Boolean isMixed;
 
-    private WorkStatus status;
+    private TaskAssignmentStatus status;
     private Instant deadline;
     private Instant assignedAt;
     private Instant startedAt;

@@ -1,6 +1,6 @@
 package com.aitutor.backend.dto.student;
 
-import com.aitutor.backend.enums.WorkStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -21,7 +21,7 @@ public class StudentWorkSummaryResponse {
 
     private Long workId;
     private String taskName;
-    private WorkStatus status;
+    private TaskAssignmentStatus status;
     private Instant startedAt;
     private Instant completedAt;
     /** Время решения (completedAt - startedAt), секунды; null — работа не завершена. */

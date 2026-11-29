@@ -4,6 +4,7 @@ import com.aitutor.backend.dto.report.StudentReportSummaryDto;
 import com.aitutor.backend.dto.report.StudentWorkReportItemDto;
 import com.aitutor.backend.dto.report.WorkItemAnswerDto;
 import com.aitutor.backend.dto.report.WorkReportDetailDto;
+import com.aitutor.backend.dto.student.StudentWorkResponse;
 import com.aitutor.backend.entities.StudentProfile;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.StudentWorkItemProgress;
@@ -12,13 +13,15 @@ import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.entities.User;
-import com.aitutor.backend.enums.WorkStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
+import com.aitutor.backend.services.student.StudentWorkService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +46,7 @@ public class TeacherReportService {
     private final StudentWorkRepository studentWorkRepository;
     private final StudentWorkItemProgressRepository progressRepository;
     private final StudentProfileRepository studentProfileRepository;
+    private final StudentWorkService studentWorkService;
 
     /** Уровень 1: вкладка «Отчёты» — все свои ученики + счётчики только активных назначений. */
     @Transactional(readOnly = true)
@@ -55,12 +59,42 @@ public class TeacherReportService {
     }
 
     /**
+     * Пагинированный список назначений ученика (вкладка «Отчёты»).
+     * Даты применяются в зависимости от статуса: COMPLETED → completedAt, EXPIRED → deadline,
+     * для остальных статусов параметры дат игнорируются. Права — через привязку ученика к учителю.
+     */
+    @Transactional(readOnly = true)
+    public Page<StudentWorkResponse> getStudentWorks(Long teacherId, Long studentId, int page, int size,
+                                                     String sortBy, String sortDirection,
+                                                     TaskAssignmentStatus status,
+                                                     Instant deadlineFrom, Instant deadlineTo,
+                                                     Instant completedAtFrom, Instant completedAtTo) {
+        assertTeacherOwnsStudent(teacherId, studentId);
+
+        Instant effectiveDeadlineFrom = null;
+        Instant effectiveDeadlineTo = null;
+        Instant effectiveCompletedFrom = null;
+        Instant effectiveCompletedTo = null;
+        if (status == TaskAssignmentStatus.EXPIRED) {
+            effectiveDeadlineFrom = deadlineFrom;
+            effectiveDeadlineTo = deadlineTo;
+        } else if (status == TaskAssignmentStatus.COMPLETED) {
+            effectiveCompletedFrom = completedAtFrom;
+            effectiveCompletedTo = completedAtTo;
+        }
+
+        return studentWorkService.getMyWorkPage(studentId, page, size, sortBy, sortDirection, status,
+                effectiveDeadlineFrom, effectiveDeadlineTo, null, null,
+                effectiveCompletedFrom, effectiveCompletedTo);
+    }
+
+    /**
      * Уровень 2: карточка ученика — все его работы (дубль студенческого интерфейса).
      * from/to фильтруют по completed_at (пресеты «неделя/месяц» конвертирует фронт).
      */
     @Transactional(readOnly = true)
     public List<StudentWorkReportItemDto> getStudentWorkFeed(Long teacherId, Long studentId,
-                                                             WorkStatus status,
+                                                             TaskAssignmentStatus status,
                                                              Instant from, Instant to) {
         assertTeacherOwnsStudent(teacherId, studentId);
         if (from != null && to != null && from.isAfter(to)) {
@@ -87,7 +121,7 @@ public class TeacherReportService {
             // Работа принадлежит другому ученику — не раскрываем чужие данные.
             throw new ResourceNotFoundException("Работа не найдена у этого ученика: id=" + workId);
         }
-        if (work.getStatus() != WorkStatus.COMPLETED) {
+        if (work.getStatus() != TaskAssignmentStatus.COMPLETED) {
             throw new ConflictException("Детали доступны только для выполненных работ. Текущий статус: "
                     + work.getStatus());
         }
@@ -131,7 +165,7 @@ public class TeacherReportService {
                 .filter(StudentWork::isActive)
                 .toList();
         int inProgress = (int) active.stream()
-                .filter(w -> w.getStatus() == WorkStatus.IN_PROGRESS)
+                .filter(w -> w.getStatus() == TaskAssignmentStatus.IN_PROGRESS)
                 .count();
         return StudentReportSummaryDto.builder()
                 .studentId(student.getId())
@@ -144,7 +178,7 @@ public class TeacherReportService {
 
     private StudentWorkReportItemDto toFeedItem(StudentWork work) {
         Task task = work.getTask();
-        boolean completed = work.getStatus() == WorkStatus.COMPLETED;
+        boolean completed = work.getStatus() == TaskAssignmentStatus.COMPLETED;
         Integer errors = completed
                 ? countFinalErrors(progressRepository.findByWorkIdWithItem(work.getId()))
                 : null;

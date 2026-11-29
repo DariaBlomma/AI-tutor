@@ -18,7 +18,7 @@ import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.enums.ItemProgressStatus;
-import com.aitutor.backend.enums.WorkStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.InvalidRequestException;
@@ -71,8 +71,8 @@ public class StudentExecutionService {
     public StudentWorkDetailResponse start(Long studentId, Long workId) {
         StudentWork work = loadOwnedWork(studentId, workId);
         assertNotTerminal(work);
-        if (work.getStatus() == WorkStatus.ASSIGNED) {
-            work.setStatus(WorkStatus.IN_PROGRESS);
+        if (work.getStatus() == TaskAssignmentStatus.ASSIGNED) {
+            work.setStatus(TaskAssignmentStatus.IN_PROGRESS);
             work.setStartedAt(Instant.now());
             studentWorkRepository.save(work);
         }
@@ -157,10 +157,10 @@ public class StudentExecutionService {
         StudentWork work = loadOwnedWork(studentId, workId);
         assertNotTerminal(work);
 
-        if (work.getStatus() == WorkStatus.COMPLETED) {
+        if (work.getStatus() == TaskAssignmentStatus.COMPLETED) {
             return toCompleteResponse(work);
         }
-        if (work.getStatus() != WorkStatus.IN_PROGRESS) {
+        if (work.getStatus() != TaskAssignmentStatus.IN_PROGRESS) {
             throw new ConflictException("Нельзя завершить работу со статусом " + work.getStatus());
         }
 
@@ -179,7 +179,7 @@ public class StudentExecutionService {
         List<StudentWorkItemProgress> solvedProgresses = items.stream()
                 .map(i -> byItemId.get(i.getId()))
                 .toList();
-        work.setStatus(WorkStatus.COMPLETED);
+        work.setStatus(TaskAssignmentStatus.COMPLETED);
         work.setCompletedAt(Instant.now());
         work.setFirstTryCorrect((int) solvedProgresses.stream()
                 .filter(p -> Boolean.TRUE.equals(p.getFirstTryCorrect())).count());
@@ -214,7 +214,7 @@ public class StudentExecutionService {
         int firstTryCorrect;
         int correctAfterHints;
         int totalHintsGiven;
-        if (work.getStatus() == WorkStatus.COMPLETED) {
+        if (work.getStatus() == TaskAssignmentStatus.COMPLETED) {
             // Доверяем сохранённым при complete агрегатам — они финальны.
             firstTryCorrect = nullToZero(work.getFirstTryCorrect());
             correctAfterHints = nullToZero(work.getCorrectAfterHints());
@@ -255,7 +255,7 @@ public class StudentExecutionService {
     @Transactional(readOnly = true)
     public WorkReportDetailDto getWorkReport(Long studentId, Long workId) {
         StudentWork work = loadOwnedWork(studentId, workId);
-        if (work.getStatus() != WorkStatus.COMPLETED && work.getStatus() != WorkStatus.EXPIRED) {
+        if (work.getStatus() != TaskAssignmentStatus.COMPLETED) {
             throw new ConflictException("Детали доступны только для выполненных или просроченных работ. Текущий статус: "
                     + work.getStatus());
         }
@@ -302,10 +302,10 @@ public class StudentExecutionService {
 
     /** EXPIRED / CANCELLED — терминальные состояния: start / submit / complete запрещены. */
     private void assertNotTerminal(StudentWork work) {
-        if (work.getStatus() == WorkStatus.EXPIRED) {
+        if (work.getStatus() == TaskAssignmentStatus.EXPIRED) {
             throw new ConflictException("Срок выполнения истёк, работа помечена EXPIRED");
         }
-        if (work.getStatus() == WorkStatus.CANCELLED) {
+        if (work.getStatus() == TaskAssignmentStatus.CANCELLED) {
             throw new ConflictException("Назначение отменено учителем");
         }
     }

@@ -1,7 +1,7 @@
 package com.aitutor.backend.repositories;
 
 import com.aitutor.backend.entities.StudentWork;
-import com.aitutor.backend.enums.WorkStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -52,8 +52,8 @@ public interface StudentWorkRepository extends JpaRepository<StudentWork, Long>,
             SELECT sw.id FROM StudentWork sw
             WHERE sw.student.id = :studentId
               AND sw.deletedAt IS NULL
-              AND sw.status IN (com.aitutor.backend.enums.WorkStatus.ASSIGNED,
-                                com.aitutor.backend.enums.WorkStatus.IN_PROGRESS)
+              AND sw.status IN (com.aitutor.backend.enums.TaskAssignmentStatus.ASSIGNED,
+                                com.aitutor.backend.enums.TaskAssignmentStatus.IN_PROGRESS)
             """)
     List<Long> findActiveWorkIds(@Param("studentId") Long studentId);
 
@@ -63,8 +63,8 @@ public interface StudentWorkRepository extends JpaRepository<StudentWork, Long>,
             WHERE sw.student.id = :studentId
               AND sw.task.id = :taskId
               AND sw.deletedAt IS NULL
-              AND sw.status IN (com.aitutor.backend.enums.WorkStatus.ASSIGNED,
-                                com.aitutor.backend.enums.WorkStatus.IN_PROGRESS)
+              AND sw.status IN (com.aitutor.backend.enums.TaskAssignmentStatus.ASSIGNED,
+                                com.aitutor.backend.enums.TaskAssignmentStatus.IN_PROGRESS)
             """)
     List<StudentWork> findActiveByStudentAndTask(@Param("studentId") Long studentId,
                                                  @Param("taskId") Long taskId);
@@ -73,19 +73,19 @@ public interface StudentWorkRepository extends JpaRepository<StudentWork, Long>,
      * Есть ли у задания незавершённые назначения (ASSIGNED / IN_PROGRESS) — блокировка
      * содержательных полей при редактировании (TaskService#update). Удалённые (CANCELLED-soft) не считаем.
      */
-    boolean existsByTaskIdAndDeletedAtIsNullAndStatusIn(Long taskId, Set<WorkStatus> statuses);
+    boolean existsByTaskIdAndDeletedAtIsNullAndStatusIn(Long taskId, Set<TaskAssignmentStatus> statuses);
 
     /**
      * Список активных назначений для задания — для UI учителя (список учеников).
      * Только ACTIVE (ASSIGNED / IN_PROGRESS), без удалённых.
      */
-    List<StudentWork> findByTaskIdAndDeletedAtIsNullAndStatusIn(Long taskId, Set<WorkStatus> statuses);
+    List<StudentWork> findByTaskIdAndDeletedAtIsNullAndStatusIn(Long taskId, Set<TaskAssignmentStatus> statuses);
 
     /**
      * Есть ли у задания сдачи (COMPLETED). deletedAt НЕ фильтруем: удалённое назначение
      * не отменяет того, что ученик уже решал задание и видел его текст и ответы.
      */
-    boolean existsByTaskIdAndStatus(Long taskId, WorkStatus status);
+    boolean existsByTaskIdAndStatus(Long taskId, TaskAssignmentStatus status);
 
     /** Множество task_id с активным назначением — пакетная проверка дублей при назначении. */
     @Query("""
@@ -93,8 +93,8 @@ public interface StudentWorkRepository extends JpaRepository<StudentWork, Long>,
             WHERE sw.student.id = :studentId
               AND sw.task.id IN :taskIds
               AND sw.deletedAt IS NULL
-              AND sw.status IN (com.aitutor.backend.enums.WorkStatus.ASSIGNED,
-                                com.aitutor.backend.enums.WorkStatus.IN_PROGRESS)
+              AND sw.status IN (com.aitutor.backend.enums.TaskAssignmentStatus.ASSIGNED,
+                                com.aitutor.backend.enums.TaskAssignmentStatus.IN_PROGRESS)
             """)
     Set<Long> findActiveTaskIds(@Param("studentId") Long studentId,
                                 @Param("taskIds") List<Long> taskIds);
@@ -106,12 +106,12 @@ public interface StudentWorkRepository extends JpaRepository<StudentWork, Long>,
     @Modifying(clearAutomatically = true)
     @Query("""
             UPDATE StudentWork sw
-            SET sw.status = com.aitutor.backend.enums.WorkStatus.EXPIRED
+            SET sw.status = com.aitutor.backend.enums.TaskAssignmentStatus.EXPIRED
             WHERE sw.deletedAt IS NULL
               AND sw.deadline IS NOT NULL
               AND sw.deadline < :now
-              AND sw.status IN (com.aitutor.backend.enums.WorkStatus.ASSIGNED,
-                                com.aitutor.backend.enums.WorkStatus.IN_PROGRESS)
+              AND sw.status IN (com.aitutor.backend.enums.TaskAssignmentStatus.ASSIGNED,
+                                com.aitutor.backend.enums.TaskAssignmentStatus.IN_PROGRESS)
             """)
     int expireOverdue(@Param("now") Instant now);
 }

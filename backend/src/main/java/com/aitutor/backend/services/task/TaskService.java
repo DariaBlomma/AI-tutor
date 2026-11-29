@@ -14,7 +14,7 @@ import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.enums.CefrLevel;
 import com.aitutor.backend.enums.ExamType;
 import com.aitutor.backend.enums.ItemType;
-import com.aitutor.backend.enums.WorkStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.exceptions.InvalidRequestException;
@@ -185,7 +185,7 @@ public class TaskService {
         findActiveWithRelations(taskId);
 
         return studentWorkRepository
-                .findByTaskIdAndDeletedAtIsNullAndStatusIn(taskId, Set.of(WorkStatus.ASSIGNED, WorkStatus.IN_PROGRESS))
+                .findByTaskIdAndDeletedAtIsNullAndStatusIn(taskId, Set.of(TaskAssignmentStatus.ASSIGNED, TaskAssignmentStatus.IN_PROGRESS))
                 .stream()
                 .map(sw -> {
                     User student = sw.getStudent();
@@ -336,12 +336,12 @@ public class TaskService {
     /** Есть ли у задания незавершённые назначения (ASSIGNED / IN_PROGRESS), без удалённых. */
     private boolean isAssigned(Long taskId) {
         return studentWorkRepository.existsByTaskIdAndDeletedAtIsNullAndStatusIn(
-                taskId, Set.of(WorkStatus.ASSIGNED, WorkStatus.IN_PROGRESS));
+                taskId, Set.of(TaskAssignmentStatus.ASSIGNED, TaskAssignmentStatus.IN_PROGRESS));
     }
 
     /** Есть ли у задания сдачи (COMPLETED); удалённое назначение не отменяет факта решения. */
     private boolean isSolved(Long taskId) {
-        return studentWorkRepository.existsByTaskIdAndStatus(taskId, WorkStatus.COMPLETED);
+        return studentWorkRepository.existsByTaskIdAndStatus(taskId, TaskAssignmentStatus.COMPLETED);
     }
 
     /** Контент защищён, если задание кому-то назначено или уже кем-то решено. */

@@ -1,6 +1,6 @@
 package com.aitutor.backend.entities;
 
-import com.aitutor.backend.enums.WorkStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -40,7 +40,7 @@ public class StudentWork {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     @Builder.Default
-    private WorkStatus status = WorkStatus.ASSIGNED;
+    private TaskAssignmentStatus status = TaskAssignmentStatus.ASSIGNED;
 
     /** Опциональный срок выполнения; по истечении фоновая задача переводит в EXPIRED. */
     @Column(name = "deadline")
@@ -80,6 +80,6 @@ public class StudentWork {
 
     public boolean isActive() {
         return deletedAt == null
-                && (status == WorkStatus.ASSIGNED || status == WorkStatus.IN_PROGRESS);
+                && (status == TaskAssignmentStatus.ASSIGNED || status == TaskAssignmentStatus.IN_PROGRESS);
     }
 }
