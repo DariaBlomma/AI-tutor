@@ -17,6 +17,8 @@ export enum UITaskStatus {
     NEW = 'new',
     URGENT = 'urgent',
     IN_PROGRESS = 'in-progress',
+    PENDING_REVIEW = 'pending-review',
+    NEEDS_REVISION = 'needs-revision',
     COMPLETED = 'completed',
     OVERDUE = 'overdue',
 }
@@ -35,6 +37,8 @@ export const UITASK_STATUS_LABELS: Record<UITaskStatus, string> = {
     [UITaskStatus.NEW]: 'Новое',
     [UITaskStatus.URGENT]: 'Скоро дедлайн',
     [UITaskStatus.IN_PROGRESS]: 'В процессе',
+    [UITaskStatus.PENDING_REVIEW]: 'На проверке',
+    [UITaskStatus.NEEDS_REVISION]: 'На доработке',
     [UITaskStatus.COMPLETED]: 'Выполнено',
     [UITaskStatus.OVERDUE]: 'Просрочено',
 };
@@ -45,6 +49,8 @@ export const FILTER_CHIP_LABELS: Record<FilterChipType, string> = {
     [UITaskStatus.NEW]: 'Новое',
     [UITaskStatus.URGENT]: 'Скоро дедлайн',
     [UITaskStatus.IN_PROGRESS]: 'В процессе',
+    [UITaskStatus.PENDING_REVIEW]: 'На проверке',
+    [UITaskStatus.NEEDS_REVISION]: 'На доработке',
     [UITaskStatus.COMPLETED]: 'Выполнено',
     [UITaskStatus.OVERDUE]: 'Просрочено',
 };
@@ -78,6 +84,12 @@ export const UI_STATUS_TO_BACKEND: Record<Exclude<FilterChipType, 'all'>, Backen
     [UITaskStatus.IN_PROGRESS]: {
         status: 'IN_PROGRESS',
     },
+    [UITaskStatus.PENDING_REVIEW]: {
+        status: 'PENDING_REVIEW',
+    },
+    [UITaskStatus.NEEDS_REVISION]: {
+        status: 'NEEDS_REVISION',
+    },
     [UITaskStatus.COMPLETED]: {
         status: 'COMPLETED',
     },
@@ -91,6 +103,8 @@ export const UI_STATUS_TO_BACKEND: Record<Exclude<FilterChipType, 'all'>, Backen
  * - ASSIGNED + deadline > 14 дней + createdAt within 14 дней → NEW
  * - ASSIGNED + deadline > 14 дней + createdAt > 14 дней → URGENT (старые задачи)
  * - IN_PROGRESS → IN_PROGRESS
+ * - PENDING_REVIEW → PENDING_REVIEW
+ * - NEEDS_REVISION → NEEDS_REVISION
  * - COMPLETED → COMPLETED
  * - EXPIRED → OVERDUE
  */
@@ -100,6 +114,8 @@ export function mapBackendStatusToUI(
     createdAt: string | null | undefined,
 ): UITaskStatus {
     if (status === 'IN_PROGRESS') return UITaskStatus.IN_PROGRESS;
+    if (status === 'PENDING_REVIEW') return UITaskStatus.PENDING_REVIEW;
+    if (status === 'NEEDS_REVISION') return UITaskStatus.NEEDS_REVISION;
     if (status === 'COMPLETED') return UITaskStatus.COMPLETED;
     if (status === 'EXPIRED') return UITaskStatus.OVERDUE;
 
