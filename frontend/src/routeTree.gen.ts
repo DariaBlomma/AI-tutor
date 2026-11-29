@@ -16,6 +16,7 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-pas
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
 import { Route as AuthSignUpRouteImport } from './routes/auth/sign-up'
+import { Route as ReportsTasksRouteImport } from './routes/reports/tasks'
 import { Route as StudentHomeworkRouteImport } from './routes/student/homework'
 import { Route as TasksBankIndexRouteImport } from './routes/tasks-bank/index'
 import { Route as TasksBankPublicIdRouteImport } from './routes/tasks-bank/$publicId'
@@ -63,6 +64,11 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   id: '/sign-up',
   path: '/sign-up',
   getParentRoute: () => AuthRouteRoute,
+} as any)
+const ReportsTasksRoute = ReportsTasksRouteImport.update({
+  id: '/reports/tasks',
+  path: '/reports/tasks',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const StudentHomeworkRoute = StudentHomeworkRouteImport.update({
   id: '/student/homework',
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
+  '/reports/tasks': typeof ReportsTasksRoute
   '/student/homework': typeof StudentHomeworkRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
@@ -156,6 +163,7 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
+  '/reports/tasks': typeof ReportsTasksRoute
   '/student/homework': typeof StudentHomeworkRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
@@ -178,6 +186,7 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
+  '/reports/tasks': typeof ReportsTasksRoute
   '/student/homework': typeof StudentHomeworkRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reset-password'
     | '/auth/sign-up'
+    | '/reports/tasks'
     | '/student/homework'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
@@ -222,6 +232,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reset-password'
     | '/auth/sign-up'
+    | '/reports/tasks'
     | '/student/homework'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
@@ -243,6 +254,7 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reset-password'
     | '/auth/sign-up'
+    | '/reports/tasks'
     | '/student/homework'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
@@ -261,6 +273,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   ProfileRoute: typeof ProfileRoute
+  ReportsTasksRoute: typeof ReportsTasksRoute
   StudentHomeworkRoute: typeof StudentHomeworkRoute
   TasksBankPublicIdRoute: typeof TasksBankPublicIdRoute
   TasksBankCreateRoute: typeof TasksBankCreateRoute
@@ -323,6 +336,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/sign-up'
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRouteRoute
+    }
+    '/reports/tasks': {
+      id: '/reports/tasks'
+      path: '/reports/tasks'
+      fullPath: '/reports/tasks'
+      preLoaderRoute: typeof ReportsTasksRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/student/homework': {
       id: '/student/homework'
@@ -446,6 +466,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   ProfileRoute: ProfileRoute,
+  ReportsTasksRoute: ReportsTasksRoute,
   StudentHomeworkRoute: StudentHomeworkRoute,
   TasksBankPublicIdRoute: TasksBankPublicIdRoute,
   TasksBankCreateRoute: TasksBankCreateRoute,

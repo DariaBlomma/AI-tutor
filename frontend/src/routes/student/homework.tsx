@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { AuthService } from '@/auth/services/AuthService';
-import { StudentHomeworkView } from '@/student/ui/views/StudentHomeworkView/StudentHomeworkView';
+import { ReportsTaskView } from '@/reports/ui/views/ReportsTaskView/ReportsTaskView';
 
 export const Route = createFileRoute('/student/homework')({
     loader: async () => {
@@ -9,5 +9,5 @@ export const Route = createFileRoute('/student/homework')({
             throw new Error('Доступ запрещён');
         }
     },
-    component: StudentHomeworkView,
+    component: ReportsTaskView,
 });
