@@ -2,6 +2,8 @@
 
 import type { TaskAssignmentStatus } from '@/task/types';
 
+export * from './student-brief';
+
 // Агрегированная статистика ученика для профиля — вложенный DTO ответа
 // GET /api/user/me (поле stats, только для роли STUDENT).
 export interface StudentStats {

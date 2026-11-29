@@ -1,1 +1,1 @@
-export type { WorkReportDetailDto, WorkItemAnswerDto } from './models';
+export * from './models';

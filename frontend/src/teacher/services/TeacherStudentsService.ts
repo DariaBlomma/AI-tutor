@@ -1,5 +1,6 @@
 import { api } from '@/core/api/AxiosInstance';
-import type { AssignTasksRequestDto, AssignmentResult, StudentBrief } from '@/teacher/types';
+import type { AssignTasksRequestDto, AssignmentResult } from '@/teacher/types';
+import type { StudentBrief } from '@/student/types/models';
 
 // Базовый путь учителских эндпоинтов работы с учениками (TeacherController +
 // StudentWorkController /teacher/**, context-path /api уже в baseURL).

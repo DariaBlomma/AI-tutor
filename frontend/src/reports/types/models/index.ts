@@ -1,5 +1,7 @@
 // Зеркалит DTO бэкенда из пакета com.aitutor.backend.dto.report.
 
+export * from './reports-assignment';
+
 /** GET /teacher/students/{studentId}/work/{workId}/report */
 export interface WorkReportDetailDto {
     workId: number;

@@ -63,15 +63,6 @@ export interface CourseBulkAddRequestDto {
     courseIds: number[];
 }
 
-// GET /api/teacher/students -> StudentBriefResponse (ученик в списке назначения).
-export interface StudentBrief {
-    id: number;
-    userName: string;
-    firstName: string | null;
-    lastName: string | null;
-    email: string;
-}
-
 // POST /api/teacher/assignments -> AssignTasksRequest. deadline — ISO-8601 UTC или null.
 export interface AssignTasksRequestDto {
     studentIds: number[];

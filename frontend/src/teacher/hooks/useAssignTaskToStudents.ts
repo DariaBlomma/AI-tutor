@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { extractErrorMessage } from '@/core/api/utils/errors';
 import { TeacherStudentsService } from '@/teacher/services/TeacherStudentsService';
-import type { AssignmentResult, StudentBrief } from '@/teacher/types';
+import type { AssignmentResult } from '@/teacher/types';
+import type { StudentBrief } from '@/student/types/models';
 
 export interface UseAssignTaskToStudentsResult {
     students: StudentBrief[];
