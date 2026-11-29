@@ -1,32 +1,8 @@
 import { api } from '@/core/api/AxiosInstance';
-import type { TaskAssignmentStatus } from '@/task/types';
-import type { DatePreset } from '@/task/types/ui';
-import type { StudentWorkResponse } from '@/student/types/models';
+import type { ReportsAssignmentFilters, ReportsAssignmentPage } from '@/reports/types';
+import { buildWorkQueryParams } from '@/reports/utils';
 
 const STUDENT_PATH = '/student';
-
-export interface StudentWorkPage {
-    content: StudentWorkResponse[];
-    totalElements: number;
-    totalPages: number;
-    number: number;
-    size: number;
-}
-
-export interface HomeworkFilters {
-    page: number;
-    size: number;
-    sortBy?: 'deadline' | 'status' | 'createdAt';
-    sortDirection?: 'asc' | 'desc';
-    status?: TaskAssignmentStatus;
-    deadlineFrom?: string | null;
-    deadlineTo?: string | null;
-    deadlineExcludeFrom?: string | null;
-    createdAtFrom?: string | null;
-    completedAtFrom?: string | null;
-    completedAtTo?: string | null;
-    datePreset?: DatePreset;
-}
 
 /**
  * Сервис для дашборда ученика.
@@ -36,22 +12,9 @@ export interface HomeworkFilters {
  */
 export class StudentDashboardService {
     /** GET /api/student/work — задания ученика с пагинацией и фильтрацией. */
-    static async getWorks(filters?: HomeworkFilters): Promise<StudentWorkPage> {
-        const params = new URLSearchParams();
-        params.append('page', String(filters?.page ?? 0));
-        params.append('size', String(filters?.size ?? 100));
-        if (filters?.sortBy) params.append('sort', filters.sortBy);
-        if (filters?.sortDirection) params.append('direction', filters.sortDirection);
-        if (filters?.status) params.append('status', filters.status);
-        if (filters?.deadlineFrom) params.append('deadlineFrom', filters.deadlineFrom);
-        if (filters?.deadlineTo) params.append('deadlineTo', filters.deadlineTo);
-        if (filters?.deadlineExcludeFrom) params.append('deadlineExcludeFrom', filters.deadlineExcludeFrom);
-        if (filters?.createdAtFrom) params.append('createdAtFrom', filters.createdAtFrom);
-        if (filters?.completedAtFrom) params.append('completedAtFrom', filters.completedAtFrom);
-        if (filters?.completedAtTo) params.append('completedAtTo', filters.completedAtTo);
-
-        const response = await api.get<StudentWorkPage>(`${STUDENT_PATH}/work`, {
-            params: Object.fromEntries(params),
+    static async getWorks(filters?: ReportsAssignmentFilters): Promise<ReportsAssignmentPage> {
+        const response = await api.get<ReportsAssignmentPage>(`${STUDENT_PATH}/work`, {
+            params: buildWorkQueryParams(filters),
         });
         return response.data;
     }

@@ -1,8 +1,8 @@
-import type { StudentWorkResponse } from '@/student/types/models';
+import type { ReportsAssignmentResponse } from '@/reports/types';
 import type { StudentWorkCard } from '@/student/types/models/studentWorkCard.ts';
 
-// Преобразовать StudentWorkResponse → StudentWorkCard.
-export function mapToStudentWorkCard(work: StudentWorkResponse): StudentWorkCard {
+// Преобразовать ReportsAssignmentResponse → StudentWorkCard.
+export function mapToStudentWorkCard(work: ReportsAssignmentResponse): StudentWorkCard {
     return {
         id: work.id,
         taskPublicId: work.taskPublicId,

@@ -1,4 +1,4 @@
-import type { StudentWorkResponse } from '@/student/types/models';
+import type { ReportsAssignmentResponse } from '@/reports/types';
 import type { StudentWorkCard } from '@/student/types/models/studentWorkCard.ts';
 import type { FilterChipType } from '@/task/types/ui';
 import type { DatePreset, DateRange } from '@/student/utils/datePresets.ts';
@@ -6,7 +6,7 @@ import type { UITaskStatus } from '@/task/types/ui';
 import type { ReactNode } from 'react';
 
 export interface StudentHomeworkItemProps {
-    work: StudentWorkResponse;
+    work: ReportsAssignmentResponse;
     onClick: () => void;
 }
 
@@ -43,7 +43,7 @@ export interface StudentAssignmentListProps {
 }
 
 export interface StudentHomeworkListProps {
-    works: StudentWorkResponse[];
+    works: ReportsAssignmentResponse[];
     isLoading: boolean;
     onItemPress: (workId: number) => void;
 }

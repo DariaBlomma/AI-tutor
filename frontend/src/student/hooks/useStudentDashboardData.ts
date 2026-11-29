@@ -1,12 +1,12 @@
 import { useQueries } from '@tanstack/react-query';
 import { StudentDashboardService } from '@/student/services/StudentDashboardService';
-import type { StudentWorkResponse } from '@/student/types/models';
+import type { ReportsAssignmentResponse } from '@/reports/types';
 import { extractErrorMessage } from '@/core/api/utils/errors';
 
 /** Результат хука useStudentDashboardData — два блока с данными. */
 export interface UseStudentDashboardDataResult {
-    block1: StudentWorkResponse[]; // «Нужно сделать» — HIGH priority
-    block2: StudentWorkResponse[]; // «Новые задания» — LOW priority
+    block1: ReportsAssignmentResponse[]; // «Нужно сделать» — HIGH priority
+    block2: ReportsAssignmentResponse[]; // «Новые задания» — LOW priority
     isLoading: boolean;
     isError: boolean;
     error: string | null;
