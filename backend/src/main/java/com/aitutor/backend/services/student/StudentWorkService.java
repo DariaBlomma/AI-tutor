@@ -8,6 +8,7 @@ import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.User;
+import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.enums.UserRole;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.InvalidRequestException;
@@ -89,6 +90,10 @@ public class StudentWorkService {
         for (Task task : tasks) {
             if (task.getDeletedAt() != null) {
                 throw new InvalidRequestException("Нельзя назначить удалённое задание: id=" + task.getId());
+            }
+            if (task.getExamMechanic() != null
+                    && task.getExamMechanic().getStatus() == ExamMechanicStatus.ARCHIVED) {
+                throw new InvalidRequestException("Задание использует архивную экзамен-механику — нельзя назначить: id=" + task.getId());
             }
         }
 

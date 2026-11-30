@@ -8,6 +8,7 @@ import com.aitutor.backend.dto.course.CourseTaskAddRequest;
 import com.aitutor.backend.entities.Course;
 import com.aitutor.backend.entities.CourseTask;
 import com.aitutor.backend.entities.Task;
+import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.InvalidRequestException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
@@ -143,6 +144,7 @@ public class CourseService {
         if (task.getDeletedAt() != null) {
             throw new InvalidRequestException("Нельзя добавить удалённое задание в курс");
         }
+        assertMechanicNotArchived(task);
         if (courseTaskRepository.existsByCourseIdAndTaskId(course.getId(), task.getId())) {
             throw new ConflictException("Задание уже в курсе: id=" + task.getId());
         }
@@ -237,6 +239,14 @@ public class CourseService {
         courseTaskRepository.flush();
     }
 
+    /** Guard: задание на ARCHIVED-механике нельзя добавлять в курс (grandfather для уже добавленных). */
+    private void assertMechanicNotArchived(Task task) {
+        if (task.getExamMechanic() != null
+                && task.getExamMechanic().getStatus() == ExamMechanicStatus.ARCHIVED) {
+            throw new InvalidRequestException("Задание использует архивную экзамен-механику — нельзя добавить в курс");
+        }
+    }
+
     /** Курс виден и редактируется только его владельцем; чужой/удалённый курс — как несуществующий или 403. */
     private Course findOwnedActiveCourse(Long id, Long teacherId) {
         Course course = courseRepository.findByIdAndDeletedAtIsNull(id)
@@ -307,6 +317,7 @@ public class CourseService {
                 if (task.getDeletedAt() != null) {
                     throw new InvalidRequestException("Нельзя добавить удалённое задание в курс");
                 }
+                assertMechanicNotArchived(task);
 
                 // Добавляем в конец курса
                 courseTaskRepository.save(CourseTask.builder()
