@@ -9,12 +9,15 @@ import com.aitutor.backend.dto.tasktype.TaskTypeResponse;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 @Mapper(componentModel = "spring",
         uses = {com.aitutor.backend.mappers.TopicMapper.class,
                 com.aitutor.backend.mappers.TaskTypeMapper.class})
 public interface TaskMapper {
 
+    @Mapping(source = "parentTask.id", target = "parentTaskId")
+    @Mapping(source = "examMechanic.id", target = "examMechanicId")
     TaskResponse toResponse(Task task);
 
     TaskItemResponse toResponse(TaskItem item);
@@ -44,6 +47,10 @@ public interface TaskMapper {
                                 .distinct()
                                 .toList())
                 .createdById(task.getCreatedBy() == null ? null : task.getCreatedBy().getId())
+                .isPrimary(task.getIsPrimary())
+                .parentTaskId(task.getParentTask() == null ? null : task.getParentTask().getId())
+                .examMechanicId(task.getExamMechanic() == null ? null : task.getExamMechanic().getId())
+                .examTaskNumber(task.getExamTaskNumber())
                 .build();
     }
 

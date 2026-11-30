@@ -31,4 +31,12 @@ public class TaskResponse {
     private Instant createdAt;
     /** Курсы, в которые добавлено задание. */
     private Set<Long> courseIds;
+    /** Первичность: true — обычное/родительское, false — потомок. */
+    private Boolean isPrimary;
+    /** id родительского задания (для потомков). */
+    private Long parentTaskId;
+    /** id экзамен-механики (null для обычных заданий). */
+    private Long examMechanicId;
+    /** Номер задания экзамена (снимок). */
+    private String examTaskNumber;
 }
