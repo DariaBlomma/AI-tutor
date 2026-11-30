@@ -11,6 +11,7 @@ import com.aitutor.backend.mappers.report.CompletedReportMapper;
 import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -32,6 +33,7 @@ import java.util.Map;
  * диапазону completedAt (параметры дат приходят с фронта из существующих чипов периода).
  * Логика общая для ученика и учителя; права учителя проверяются через привязку ученика.
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class CompletedReportsService {
@@ -40,29 +42,50 @@ public class CompletedReportsService {
     private final StudentProfileRepository studentProfileRepository;
     private final CompletedReportMapper mapper;
 
-    /** Сводка по собственным выполненным работам ученика. */
+    /** Сводка по собственным выполненным работам ученика. exam=true — экзамен (заглушка). */
     @Transactional(readOnly = true)
     public CompletedReportsResponse getStudentCompleted(Long studentId,
-                                                        Instant completedAtFrom, Instant completedAtTo) {
+                                                        Instant completedAtFrom, Instant completedAtTo,
+                                                        boolean exam) {
+        if (exam) {
+            return emptyExamNotImplemented();
+        }
         return build(loadCompletedWorks(studentId, completedAtFrom, completedAtTo));
     }
 
     /** Сводка по выполненным работам выбранного ученика (с проверкой привязки к учителю). */
     @Transactional(readOnly = true)
     public CompletedReportsResponse getTeacherCompleted(Long teacherId, Long studentId,
-                                                        Instant completedAtFrom, Instant completedAtTo) {
+                                                        Instant completedAtFrom, Instant completedAtTo,
+                                                        boolean exam) {
         assertTeacherOwnsStudent(teacherId, studentId);
+        if (exam) {
+            return emptyExamNotImplemented();
+        }
         return build(loadCompletedWorks(studentId, completedAtFrom, completedAtTo));
+    }
+
+    /**
+     * Отчёт по экзаменационным заданиям пока не реализован — всегда отдаём пустой список.
+     * TODO: реализовать агрегацию экзаменов (task.examType != null) в отдельной итерации.
+     */
+    private CompletedReportsResponse emptyExamNotImplemented() {
+        log.debug("Запрошен отчёт по экзаменационным заданиям — раздел в разработке, возвращаем пустой список");
+        return CompletedReportsResponse.builder()
+                .months(List.of())
+                .build();
     }
 
     // ---------- загрузка и агрегация ----------
 
     private List<StudentWork> loadCompletedWorks(Long studentId, Instant from, Instant to) {
+        // Обычные задания — только работы без экзаменационного типа (task.examType IS NULL).
         Specification<StudentWork> spec = Specification.<StudentWork>where((root, query, cb) ->
                 cb.and(
                         cb.equal(root.get("student").get("id"), studentId),
                         cb.equal(root.get("status"), TaskAssignmentStatus.COMPLETED),
-                        cb.isNull(root.get("deletedAt"))
+                        cb.isNull(root.get("deletedAt")),
+                        cb.isNull(root.get("task").get("examType"))
                 )
         );
         if (from != null) {

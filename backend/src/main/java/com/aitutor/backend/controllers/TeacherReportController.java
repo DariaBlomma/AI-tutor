@@ -56,15 +56,17 @@ public class TeacherReportController {
     /**
      * Сводка по выполненным заданиям ученика (вкладка «Завершено» → «Обычные задания»).
      * Проверка привязки ученика к учителю — в сервисе. Фильтр по дате выполнения (completedAt).
+     * exam=true — экзаменационные задания (пока заглушка: пустой список).
      */
     @GetMapping("/reports/{studentId}/completed")
     public CompletedReportsResponse getCompletedReports(
             @PathVariable Long studentId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo,
+            @RequestParam(defaultValue = "false") boolean exam,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         return completedReportsService.getTeacherCompleted(userDetails.getId(), studentId,
-                completedAtFrom, completedAtTo);
+                completedAtFrom, completedAtTo, exam);
     }
 
     /** Детали выполненной работы: текст задания с эталонами + ответы ученика; 409 на невыполненные. */

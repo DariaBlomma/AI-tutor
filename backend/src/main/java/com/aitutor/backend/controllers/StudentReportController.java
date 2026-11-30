@@ -27,12 +27,14 @@ public class StudentReportController {
     /**
      * Сводка по выполненным заданиям ученика для вкладки «Завершено» → «Обычные задания».
      * Фильтр по дате выполнения (completedAt) — из существующих чипов периода на фронте.
+     * exam=true — экзаменационные задания (пока заглушка: пустой список).
      */
     @GetMapping("/reports/completed")
     public CompletedReportsResponse getCompletedReports(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo) {
-        return completedReportsService.getStudentCompleted(userDetails.getId(), completedAtFrom, completedAtTo);
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo,
+            @RequestParam(defaultValue = "false") boolean exam) {
+        return completedReportsService.getStudentCompleted(userDetails.getId(), completedAtFrom, completedAtTo, exam);
     }
 }
