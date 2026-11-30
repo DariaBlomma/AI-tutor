@@ -1,9 +1,11 @@
 package com.aitutor.backend.controllers;
 
+import com.aitutor.backend.dto.report.CompletedReportsResponse;
 import com.aitutor.backend.dto.report.WorkReportDetailDto;
 import com.aitutor.backend.dto.student.StudentWorkResponse;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.security.CustomUserDetails;
+import com.aitutor.backend.services.report.CompletedReportsService;
 import com.aitutor.backend.services.report.TeacherReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -24,6 +26,7 @@ import java.time.Instant;
 public class TeacherReportController {
 
     private final TeacherReportService teacherReportService;
+    private final CompletedReportsService completedReportsService;
 
     /**
      * Пагинированный список назначений ученика для вкладки «Отчёты».
@@ -48,6 +51,20 @@ public class TeacherReportController {
         return teacherReportService.getStudentWorks(userDetails.getId(), studentId, page, size,
                 sortBy, sortDirection, status, deadlineFrom, deadlineTo, deadlineExcludeFrom,
                 createdAtFrom, completedAtFrom, completedAtTo);
+    }
+
+    /**
+     * Сводка по выполненным заданиям ученика (вкладка «Завершено» → «Обычные задания»).
+     * Проверка привязки ученика к учителю — в сервисе. Фильтр по дате выполнения (completedAt).
+     */
+    @GetMapping("/reports/{studentId}/completed")
+    public CompletedReportsResponse getCompletedReports(
+            @PathVariable Long studentId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return completedReportsService.getTeacherCompleted(userDetails.getId(), studentId,
+                completedAtFrom, completedAtTo);
     }
 
     /** Детали выполненной работы: текст задания с эталонами + ответы ученика; 409 на невыполненные. */
