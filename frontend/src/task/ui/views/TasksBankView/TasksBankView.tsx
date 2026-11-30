@@ -27,7 +27,7 @@ const SEARCH_DEBOUNCE_MS = 300;
 // Управление справочниками (создание/редактирование/удаление) — на отдельных страницах
 // /tasks-bank/topics и /tasks-bank/grammar-types (кнопка «+» у чипов, только учитель).
 export function TasksBankView() {
-    const isTeacher = AuthService.getUserRole() === 'TEACHER';
+    const isTeacher = AuthService.hasTeacherAccess();
     // Действия с заданием (удаление) доступны только владельцу — бэк это же проверяет (403).
     const currentUserId = AuthService.getUserId();
 

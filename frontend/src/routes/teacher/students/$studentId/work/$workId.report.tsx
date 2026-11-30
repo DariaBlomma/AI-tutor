@@ -5,8 +5,7 @@ import { AuthService } from '@/auth/services/AuthService';
 
 export const Route = createFileRoute('/teacher/students/$studentId/work/$workId/report')({
     loader: async ({ params }) => {
-        const role = AuthService.getUserRole();
-        if (role !== 'TEACHER') {
+        if (!AuthService.hasTeacherAccess()) {
             throw new Error('Доступ запрещён');
         }
         const studentId = Number(params.studentId);

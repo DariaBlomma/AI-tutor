@@ -86,11 +86,12 @@ export function UserProfileView() {
 
                         <div className={styles.topPersonalContent}>
                             <div className={`${styles.field} ${styles.fieldName}`}>{displayName}</div>
+                            {profile.role === 'ADMIN' && <span className={styles.adminBadge}>Админ</span>}
                             <div className={`${styles.field} ${styles.fieldEmail}`}>{profile.email}</div>
                         </div>
 
                     </div>
-                    {profile.role === 'TEACHER' ? (
+                    {(profile.role === 'TEACHER' || profile.role === 'ADMIN') ? (
                         <div className={styles.bottomTriangleContent}>
                             <div className={`${styles.field} ${styles.fieldCode}`}>
                                 <span className={styles.codeValue}>{profile.teacherCode}</span>

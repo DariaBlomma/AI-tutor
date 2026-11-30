@@ -4,6 +4,6 @@ import { ReportsTeacherTasks } from '@/reports/ui/widgets/ReportsTeacherTasks/Re
 
 /** Вкладка «Отчёты/ДЗ»: для учителя — отчёты по ученику, для ученика — свои задания. */
 export function ReportsTaskView() {
-    const isTeacher = AuthService.getUserRole() === 'TEACHER';
+    const isTeacher = AuthService.hasTeacherAccess();
     return isTeacher ? <ReportsTeacherTasks /> : <ReportsStudentTasks />;
 }

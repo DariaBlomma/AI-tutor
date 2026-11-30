@@ -113,7 +113,7 @@ export class AuthService {
     // Роль пользователя: из AuthResponse (localStorage) либо из access-токена (JWT claim "role").
     static getUserRole(): UserRole | undefined {
         const stored = localStorage.getItem(ROLE_KEY);
-        if (stored === 'TEACHER' || stored === 'STUDENT') {
+        if (stored === 'TEACHER' || stored === 'STUDENT' || stored === 'ADMIN') {
             return stored;
         }
 
@@ -125,9 +125,15 @@ export class AuthService {
         if (!value) return undefined;
 
         const normalized = value.replace(/^ROLE_/, '').toUpperCase();
-        return normalized === 'TEACHER' || normalized === 'STUDENT'
+        return normalized === 'TEACHER' || normalized === 'STUDENT' || normalized === 'ADMIN'
             ? normalized
             : undefined;
+    }
+
+    /** Учительский доступ: TEACHER или ADMIN (ADMIN — надмножество TEACHER). */
+    static hasTeacherAccess(): boolean {
+        const role = this.getUserRole();
+        return role === 'TEACHER' || role === 'ADMIN';
     }
 
     private static decodeJwtPayload(token?: string): Record<string, unknown> | undefined {

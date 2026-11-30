@@ -26,7 +26,7 @@ export interface UseCompletedReportsResult {
  */
 export function useCompletedReports(params: UseCompletedReportsParams = {}): UseCompletedReportsResult {
     const role = AuthService.getUserRole();
-    const isTeacher = role === 'TEACHER';
+    const isTeacher = AuthService.hasTeacherAccess();
     const { studentId = null, completedAtFrom = null, completedAtTo = null, exam = false } = params;
 
     const query = useQuery({

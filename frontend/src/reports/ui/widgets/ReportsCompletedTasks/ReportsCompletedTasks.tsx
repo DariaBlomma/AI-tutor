@@ -17,7 +17,7 @@ export function ReportsCompletedTasks({
     exam,
 }: ReportsCompletedTasksProps) {
     const navigate = useNavigate();
-    const isTeacher = AuthService.getUserRole() === 'TEACHER';
+    const isTeacher = AuthService.hasTeacherAccess();
     const { months, isLoading, isError, reload } = useCompletedReports({
         studentId,
         completedAtFrom,

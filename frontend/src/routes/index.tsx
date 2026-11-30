@@ -4,7 +4,7 @@ import {StudentHomeView} from "@/student/ui/views/StudentHomeView/StudentHomeVie
 import {AuthService} from "@/auth/services/AuthService.ts";
 
 export const Route = createFileRoute('/')({
-    loader: () => ({isTeacher: AuthService.getUserRole() === 'TEACHER'}),
+    loader: () => ({isTeacher: AuthService.hasTeacherAccess()}),
     component: Home,
 });
 

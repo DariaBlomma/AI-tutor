@@ -15,7 +15,7 @@ export const Route = createFileRoute('/tasks-bank/edit/$publicId')({
         if (!AuthService.isAuthenticated) {
             throw redirect({ to: '/auth/login' });
         }
-        if (AuthService.getUserRole() !== 'TEACHER') {
+        if (!AuthService.hasTeacherAccess()) {
             throw redirect({ to: '/' });
         }
     },

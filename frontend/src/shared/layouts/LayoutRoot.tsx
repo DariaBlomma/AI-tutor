@@ -38,7 +38,7 @@ export function LayoutRoot() {
     const pathname = useLocation({ select: (location) => location.pathname });
     const isDesktop = useIsDesktop();
     const { collapsed } = useSidebar();
-    const isTeacher = AuthService.getUserRole() === 'TEACHER';
+    const isTeacher = AuthService.hasTeacherAccess();
 
     // Дочерние маршруты наследуют активный пункт родителя.
     // «Зона отчётов» — это и страница /reports, и детальный отчёт (drill-down):

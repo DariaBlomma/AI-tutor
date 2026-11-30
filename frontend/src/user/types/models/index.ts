@@ -3,7 +3,7 @@
 import type { StudentStats } from '@/student/types/models';
 import type { TeacherBrief } from '@/teacher/types/models';
 
-export type UserRole = 'TEACHER' | 'STUDENT';
+export type UserRole = 'TEACHER' | 'STUDENT' | 'ADMIN';
 
 // GET /api/user/me -> UserResponse
 export interface UserProfile {

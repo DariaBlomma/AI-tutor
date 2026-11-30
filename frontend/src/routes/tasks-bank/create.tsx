@@ -5,7 +5,7 @@ import { AuthService } from '@/auth/services/AuthService.ts';
 export const Route = createFileRoute('/tasks-bank/create')({
     loader: () => {
         // Экран создания задания только для учителя (смотреть банк могут все, создавать — нет).
-        if (AuthService.getUserRole() !== 'TEACHER') {
+        if (!AuthService.hasTeacherAccess()) {
             throw redirect({ to: '/tasks-bank' });
         }
     },
