@@ -23,11 +23,11 @@ ALTER TABLE tasks
     ADD CONSTRAINT fk_tasks_parent FOREIGN KEY (parent_task_id) REFERENCES tasks(id) ON DELETE CASCADE,
     ADD CONSTRAINT fk_tasks_exam_mechanic FOREIGN KEY (exam_mechanic_id) REFERENCES exam_mechanics(id);
 
--- 3) exam_type: NULL -> NONE, NOT NULL DEFAULT 'NONE', CHECK с NONE
+-- 3) exam_type: сначала снять старый CHECK, затем NULL -> NONE, NOT NULL DEFAULT 'NONE', новый CHECK с NONE
+ALTER TABLE tasks DROP CONSTRAINT IF EXISTS chk_tasks_exam_type;
 UPDATE tasks SET exam_type = 'NONE' WHERE exam_type IS NULL;
 ALTER TABLE tasks ALTER COLUMN exam_type SET DEFAULT 'NONE';
 ALTER TABLE tasks ALTER COLUMN exam_type SET NOT NULL;
-ALTER TABLE tasks DROP CONSTRAINT IF EXISTS chk_tasks_exam_type;
 ALTER TABLE tasks ADD CONSTRAINT chk_tasks_exam_type CHECK (exam_type IN ('NONE', 'EGE', 'OGE'));
 
 -- 4) Backfill is_primary (DEFAULT уже проставил true для существующих строк — фиксируем явно)

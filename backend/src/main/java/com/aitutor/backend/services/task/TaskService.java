@@ -294,7 +294,7 @@ public class TaskService {
         // пересчитываем по нему; деактивация типа в справочнике обрабатывается TaskTypeService.
         task.setIsMixed(taskTypes.size() > 1);
         // Уровни — обязательный набор тегов (whole-list сеттер, см. TaskEntityTest),
-        // тип экзамена — необязательное поле: null в запросе очищает значение (edit in place).
+        // тип экзамена — необязательное поле: null в запросе = обычное задание (NONE).
         task.setLevels(request.getLevels() == null ? Set.of() : request.getLevels());
         task.setExamType(request.getExamType() == null ? ExamType.NONE : request.getExamType());
 
