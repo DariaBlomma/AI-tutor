@@ -1,6 +1,7 @@
 package com.aitutor.backend.repositories;
 
 import com.aitutor.backend.entities.StudentWorkItemProgress;
+import com.aitutor.backend.enums.ItemProgressStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -25,6 +26,12 @@ public interface StudentWorkItemProgressRepository extends JpaRepository<Student
               AND t.deletedAt IS NULL
             """)
     List<StudentWorkItemProgress> findByWorkIdWithItem(@Param("workId") Long workId);
+
+    /**
+     * Количество пунктов работы в заданном статусе. Для строки отчёта о выполненных заданиях
+     * используем ItemProgressStatus.SOLVED — считаем только верно решённые пункты (correctItems).
+     */
+    long countByStudentWorkIdAndStatus(Long workId, ItemProgressStatus status);
 
     /** Строка прогресса одного пункта одной работы — для ленивого создания при первом submit. */
     @Query("""
