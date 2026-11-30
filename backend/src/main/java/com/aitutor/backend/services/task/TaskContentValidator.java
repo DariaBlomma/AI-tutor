@@ -54,6 +54,9 @@ public class TaskContentValidator {
             case GAP_FILL -> validateGapFill(item);
             case TFNS -> validateTfns(item);
             case MATCHING -> validateMatching(item);
+            // Формат выбирает один вариант на каждый вопрос; строгая валидация — в следующей итерации.
+            case CHOICE_SEQUENCE -> throw new InvalidRequestException(
+                    "CHOICE_SEQUENCE: создание заданий этого формата ещё не поддерживается");
         }
     }
 

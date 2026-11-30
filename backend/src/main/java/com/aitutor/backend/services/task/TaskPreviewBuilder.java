@@ -63,6 +63,8 @@ public class TaskPreviewBuilder {
             case TFNS -> truncate(item.getPrompt());
             // MATCHING: промпта может не быть — показываем левую часть пары из content.
             case MATCHING -> matchingLine(item);
+            // CHOICE_SEQUENCE: показываем текст вопроса из prompt.
+            case CHOICE_SEQUENCE -> truncate(item.getPrompt());
         };
     }
 
