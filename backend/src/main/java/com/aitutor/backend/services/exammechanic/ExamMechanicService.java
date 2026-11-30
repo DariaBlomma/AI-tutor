@@ -1,5 +1,6 @@
 package com.aitutor.backend.services.exammechanic;
 
+import com.aitutor.backend.dto.exammechanic.ExamMechanicDropdownItem;
 import com.aitutor.backend.dto.exammechanic.ExamMechanicRequest;
 import com.aitutor.backend.dto.exammechanic.ExamMechanicResponse;
 import com.aitutor.backend.dto.exammechanic.ExamMechanicSummaryResponse;
@@ -102,6 +103,30 @@ public class ExamMechanicService {
         ExamMechanic mechanic = findOrThrow(id);
         mechanic.setDeletedAt(Instant.now());
         log.info("Soft-deleted exam mechanic id={}", id);
+    }
+
+    /**
+     * Drop-down: только ACTIVE-механики выбранного examType. Год опционален — если не задан,
+     * берём последний ACTIVE-год. Для examType=NONE механики не используются — пустой список.
+     */
+    @Transactional(readOnly = true)
+    public List<ExamMechanicDropdownItem> activeForDropdown(ExamType examType, Integer year) {
+        if (examType == null) {
+            throw new InvalidRequestException("Параметр examType обязателен");
+        }
+        if (examType == ExamType.NONE) {
+            return List.of();
+        }
+        Integer targetYear = year != null
+                ? year
+                : examMechanicRepository.findLatestActiveYear(examType).orElse(null);
+        if (targetYear == null) {
+            return List.of();
+        }
+        List<ExamMechanic> mechanics = examMechanicRepository
+                .findByExamTypeAndExamYearAndStatusAndDeletedAtIsNullOrderByExamTaskNumberAsc(
+                        examType, targetYear, ExamMechanicStatus.ACTIVE);
+        return examMechanicMapper.toDropdownList(mechanics);
     }
 
     private ExamMechanic findOrThrow(Long id) {
