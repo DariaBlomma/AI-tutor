@@ -64,6 +64,9 @@ public class SecurityConfig {
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
 
+                        // Админский раздел (каталог экзамен-механик и т.п.) — только ADMIN.
+                        .requestMatchers("/admin/**").hasRole("ADMIN")
+
                         // Курсы — полностью закрытая зона учителя
                         .requestMatchers("/courses/**").hasRole("TEACHER")
 
@@ -73,7 +76,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/task-types/**").authenticated()
                         .requestMatchers("/task-types/**").hasRole("TEACHER")
 
-                        .requestMatchers("/teacher/**").hasRole("TEACHER")
+                        // Зона учителя доступна и админу (ADMIN — надмножество TEACHER).
+                        .requestMatchers("/teacher/**").hasAnyRole("TEACHER", "ADMIN")
                         .requestMatchers("/student/**").hasRole("STUDENT")
                         .anyRequest().authenticated()
                 )

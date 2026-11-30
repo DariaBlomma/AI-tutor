@@ -51,6 +51,9 @@ public class UserService {
      */
     @Transactional
     public UserResponse create(SignUpRequest request) {
+        if (request.getRole() == UserRole.ADMIN) {
+            throw new InvalidRequestException("Самостоятельная регистрация с ролью ADMIN запрещена");
+        }
         // Нормализация: username trim (хранится как ввёл пользователь), email — в нижний регистр.
         // Меняем DTO до маппинга, чтобы userMapper.toEntityWithoutPassword не мог их перезаписать.
         request.setUserName(request.getUserName().trim());
