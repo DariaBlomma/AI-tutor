@@ -1,5 +1,5 @@
 import { useReportsWorksPage } from '@/reports/hooks/useReportsWorksPage';
-import { TeacherReportsService } from '@/teacher/services';
+import { ReportsService } from '@/reports/services';
 import type { UseReportsWorksPageResult } from '@/reports/hooks/useReportsWorksPage';
 import type { ReportsAssignmentFilters } from '@/reports/types';
 
@@ -25,7 +25,7 @@ export function useTeacherStudentWorks(
             filters.completedAtTo,
             filters.datePreset,
         ],
-        () => TeacherReportsService.getStudentWorks(studentId as number, filters),
+        () => ReportsService.getStudentWorks(studentId as number, filters),
         studentId !== null,
     );
 }
