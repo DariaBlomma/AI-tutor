@@ -168,7 +168,7 @@
 
 .bottomTriangleText {
   position: absolute;
-  top: 450px;
+  top: 410px;
   right: 40px;
 }
 
@@ -246,8 +246,9 @@
 
 // Небольшая метка «Админ» под именем в профиле администратора.
 .adminBadge {
-  display: inline-block;
-  margin-top: 4px;
+  display: block;
+  width: fit-content;
+  margin: 0 auto 6px;
   padding: 1px 10px;
   border: 1px solid $p;
   border-radius: 8px;
