@@ -1,4 +1,5 @@
-import { EXAM_TYPE_OPTIONS, MECHANIC_CHIP_LABELS } from '@/task/types';
+import { EXAM_TYPE_OPTIONS } from '@/task/types';
+import { MECHANIC_CHIP_LABELS } from '@/task/data';
 import type { ItemType } from '@/task/types';
 import type { TaskPreviewChipsProps } from './types';
 import styles from './TaskPreviewChips.module.scss';

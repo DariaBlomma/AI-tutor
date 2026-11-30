@@ -1,6 +1,6 @@
 import { Fragment } from 'react';
 import type { ReportsCompletedTableProps, ResultTone } from '@/reports/types/ui';
-import { formatAttemptDate, formatMonthLabel, getResultTone } from '@/reports/utils';
+import { formatAttemptDate, formatMechanic, formatMonthLabel, getResultTone } from '@/reports/utils';
 import styles from './ReportsCompletedTable.module.scss';
 
 /** Соответствие тона результата CSS-классу модуля. */
@@ -48,7 +48,7 @@ export function ReportsCompletedTable({ months, onDateClick }: ReportsCompletedT
                             </tr>
                             {month.rows.map((row, rowIndex) => (
                                 <tr key={rowIndex} className={styles.taskRow}>
-                                    <td>{row.mechanic ?? '—'}</td>
+                                    <td>{formatMechanic(row.mechanic)}</td>
                                     <td>{row.grammarTypes.length > 0 ? row.grammarTypes.join(', ') : '—'}</td>
                                     <td>{row.topics.length > 0 ? row.topics.join(', ') : '—'}</td>
                                     <td>{row.levels.length > 0 ? row.levels.join(', ') : '—'}</td>

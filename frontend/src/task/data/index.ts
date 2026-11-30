@@ -10,13 +10,31 @@ export const REF_NAME_MAX_LENGTH = 100; // topics/task-types name @Size(max=100)
 export const GAP_MARK = '___';
 
 // Механики пунктов — enum ItemType бэка (TaskContentValidator).
-// Названия — устоявшиеся термины преподавания, не переводим.
-export const ITEM_TYPES: ItemTypeInfo[] = [
-    { value: 'WORD_FORMATION', label: 'WORD_FORMATION — Словообразование' },
-    { value: 'GAP_FILL', label: 'GAP_FILL — Gap fill' },
-    { value: 'TFNS', label: 'TFNS — True / False / Not stated' },
-    { value: 'MATCHING', label: 'MATCHING — Matching' },
-];
+// Единый источник человекочитаемых подписей — ITEM_TYPE_LABELS (конструктор, фильтры банка,
+// чипы и отчёты). Gap fill / Matching — устоявшиеся термины, не переводим.
+export const ITEM_TYPE_LABELS: Record<ItemType, string> = {
+    WORD_FORMATION: 'Словообразование',
+    GAP_FILL: 'Gap fill',
+    TFNS: 'True / False / Not stated',
+    MATCHING: 'Matching',
+};
+
+const ITEM_TYPE_ORDER: ItemType[] = ['WORD_FORMATION', 'GAP_FILL', 'TFNS', 'MATCHING'];
+
+/** Опции селекта механики в конструкторе: «КЛЮЧ — подпись». */
+export const ITEM_TYPES: ItemTypeInfo[] = ITEM_TYPE_ORDER.map((value) => ({
+    value,
+    label: `${value} — ${ITEM_TYPE_LABELS[value]}`,
+}));
+
+/** Опции механики для фильтров банка (только человекочитаемая подпись). */
+export const ITEM_TYPE_OPTIONS: ItemTypeInfo[] = ITEM_TYPE_ORDER.map((value) => ({
+    value,
+    label: ITEM_TYPE_LABELS[value],
+}));
+
+/** Подписи механик для чипов (единый человекочитаемый набор). */
+export const MECHANIC_CHIP_LABELS: Record<ItemType, string> = ITEM_TYPE_LABELS;
 
 /** Типы, для которых бэк требует tasks.context с текстом (validateContext). */
 export const TEXT_REQUIRED_ITEM_TYPES: ItemType[] = ['TFNS', 'MATCHING'];

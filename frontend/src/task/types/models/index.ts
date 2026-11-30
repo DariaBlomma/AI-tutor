@@ -67,14 +67,6 @@ export interface TasksQueryParams {
     size?: number;
 }
 
-/** Механики пунктов (enum ItemType) с подписями для фильтра банка заданий. */
-export const ITEM_TYPE_OPTIONS: Array<{ value: ItemType; label: string }> = [
-    { value: 'WORD_FORMATION', label: 'Словообразование' },
-    { value: 'GAP_FILL', label: 'Gap fill' },
-    { value: 'TFNS', label: 'True / False / Not stated' },
-    { value: 'MATCHING', label: 'Matching' },
-];
-
 /** com.aitutor.backend.enums.CefrLevel — уровень CEFR задания (фильтр банка заданий). */
 export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
 
@@ -157,14 +149,6 @@ export interface MatchingContentDto {
     right_label?: string;
     explanation?: string;
 }
-
-/** Подписи механик пунктов (enum ItemType) — короткие чипы в карточке банка и на просмотре задания. */
-export const MECHANIC_CHIP_LABELS: Record<ItemType, string> = {
-    WORD_FORMATION: 'word formation',
-    GAP_FILL: 'gap fill',
-    TFNS: 'TFNS',
-    MATCHING: 'matching',
-};
 
 /** POST /api/tasks -> TaskItemRequest. content — JSON-строка по схеме ItemType. */
 export interface TaskItemRequestDto {
