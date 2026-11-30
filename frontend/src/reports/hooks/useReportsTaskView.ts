@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useTaskFilters } from '@/task/hooks/useTaskFilters';
 import { useStudentHomeworkData } from '@/student/hooks/useStudentHomeworkData';
 import { useMappedHomework } from '@/student/hooks/useMappedHomework';
@@ -15,11 +15,16 @@ export interface UseReportsTaskViewResult {
     totalPages: number;
     isLoading: boolean;
     isError: boolean;
+    /** Режим вкладки «Завершено»: false — обычные задания, true — экзамен. */
+    exam: boolean;
+    completedAtFrom: string | null;
+    completedAtTo: string | null;
     handleStatusChange: (status: FilterChipType) => void;
     handleDatePresetChange: (preset: DatePreset) => void;
     handleDatePresetClear: () => void;
     handleDateRangeChange: (range: DateRange) => void;
     handlePageChange: (page: number) => void;
+    handleExamChange: (exam: boolean) => void;
 }
 
 /**
@@ -38,6 +43,12 @@ export function useReportsTaskView(): UseReportsTaskViewResult {
         setPage,
         apiParams,
     } = useTaskFilters();
+
+    const [exam, setExam] = useState(false);
+
+    const handleExamChange = useCallback((next: boolean) => {
+        setExam(next);
+    }, []);
 
     const handleStatusChange = useCallback((status: FilterChipType) => {
         setStatusFilter(status);
@@ -80,10 +91,14 @@ export function useReportsTaskView(): UseReportsTaskViewResult {
         totalPages,
         isLoading,
         isError,
+        exam,
+        completedAtFrom: apiParams.completedAtFrom ?? null,
+        completedAtTo: apiParams.completedAtTo ?? null,
         handleStatusChange,
         handleDatePresetChange,
         handleDatePresetClear,
         handleDateRangeChange,
         handlePageChange,
+        handleExamChange,
     };
 }

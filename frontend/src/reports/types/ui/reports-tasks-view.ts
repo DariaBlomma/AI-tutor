@@ -11,6 +11,9 @@ export interface ReportsAssignmentFiltersProps {
     onDatePresetClear: () => void;
     dateRange: DateRange;
     onDateRangeChange: (range: DateRange) => void;
+    /** Режим вкладки «Завершено»: false — обычные задания, true — экзамен. */
+    examMode: boolean;
+    onExamModeChange: (exam: boolean) => void;
 }
 
 /** Props шаблона страницы списка назначений (заголовок + контент). */

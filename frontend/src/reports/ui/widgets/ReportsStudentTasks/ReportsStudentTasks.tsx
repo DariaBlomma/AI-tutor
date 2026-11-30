@@ -1,10 +1,12 @@
+import { UITaskStatus } from '@/task/types/ui';
 import { ReportsTasksLayout } from '@/reports/ui/layouts/ReportsTasksLayout/ReportsTasksLayout';
 import { ReportsAssignmentFilters } from '@/reports/ui/widgets/ReportsAssignmentFilters/ReportsAssignmentFilters';
 import { ReportsTasksList } from '@/reports/ui/base/ReportsTasksList/ReportsTasksList';
+import { ReportsCompletedTasks } from '@/reports/ui/widgets/ReportsCompletedTasks/ReportsCompletedTasks';
 import { useReportsTaskView } from '@/reports/hooks/useReportsTaskView';
 import styles from './ReportsStudentTasks.module.scss';
 
-/** Страница списка назначений ученика (вкладка «ДЗ»). */
+/** Страница списка назначений ученика (вкладка «ДЗ»/«Отчёты»). */
 export function ReportsStudentTasks() {
     const {
         statusFilter,
@@ -16,20 +18,18 @@ export function ReportsStudentTasks() {
         totalPages,
         isLoading,
         isError,
+        exam,
+        completedAtFrom,
+        completedAtTo,
         handleStatusChange,
         handleDatePresetChange,
         handleDatePresetClear,
         handleDateRangeChange,
         handlePageChange,
+        handleExamChange,
     } = useReportsTaskView();
 
-    if (isError) {
-        return (
-            <ReportsTasksLayout title="Домашние задания">
-                <div className={styles.error}>Ошибка загрузки данных</div>
-            </ReportsTasksLayout>
-        );
-    }
+    const isCompleted = statusFilter === UITaskStatus.COMPLETED;
 
     return (
         <ReportsTasksLayout title="Домашние задания">
@@ -41,15 +41,28 @@ export function ReportsStudentTasks() {
                 onDatePresetClear={handleDatePresetClear}
                 dateRange={dateRange}
                 onDateRangeChange={handleDateRangeChange}
+                examMode={exam}
+                onExamModeChange={handleExamChange}
             />
-            <ReportsTasksList
-                cards={cards}
-                isLoading={isLoading}
-                page={page}
-                totalPages={totalPages}
-                totalElements={totalElements}
-                onPageChange={handlePageChange}
-            />
+
+            {isCompleted ? (
+                <ReportsCompletedTasks
+                    exam={exam}
+                    completedAtFrom={completedAtFrom}
+                    completedAtTo={completedAtTo}
+                />
+            ) : isError ? (
+                <div className={styles.error}>Ошибка загрузки данных</div>
+            ) : (
+                <ReportsTasksList
+                    cards={cards}
+                    isLoading={isLoading}
+                    page={page}
+                    totalPages={totalPages}
+                    totalElements={totalElements}
+                    onPageChange={handlePageChange}
+                />
+            )}
         </ReportsTasksLayout>
     );
 }

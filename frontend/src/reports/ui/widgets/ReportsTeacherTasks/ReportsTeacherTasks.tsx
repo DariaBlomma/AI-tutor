@@ -1,11 +1,13 @@
+import { UITaskStatus } from '@/task/types/ui';
 import { ReportsTasksLayout } from '@/reports/ui/layouts/ReportsTasksLayout/ReportsTasksLayout';
 import { ReportsStudentSelect } from '@/reports/ui/widgets/ReportsStudentSelect/ReportsStudentSelect';
 import { ReportsAssignmentFilters } from '@/reports/ui/widgets/ReportsAssignmentFilters/ReportsAssignmentFilters';
 import { ReportsTasksList } from '@/reports/ui/base/ReportsTasksList/ReportsTasksList';
+import { ReportsCompletedTasks } from '@/reports/ui/widgets/ReportsCompletedTasks/ReportsCompletedTasks';
 import { useTeacherReportsTaskView } from '@/reports/hooks/useTeacherReportsTaskView';
 import styles from './ReportsTeacherTasks.module.scss';
 
-/** Страница отчётов учителя: выбор ученика + список его назначений. */
+/** Страница отчётов учителя: выбор ученика + список его назначений / сводка по выполненным. */
 export function ReportsTeacherTasks() {
     const {
         students,
@@ -22,12 +24,18 @@ export function ReportsTeacherTasks() {
         totalPages,
         isLoading,
         isError,
+        exam,
+        completedAtFrom,
+        completedAtTo,
         handleStatusChange,
         handleDatePresetChange,
         handleDatePresetClear,
         handleDateRangeChange,
         handlePageChange,
+        handleExamChange,
     } = useTeacherReportsTaskView();
+
+    const isCompleted = statusFilter === UITaskStatus.COMPLETED;
 
     return (
         <ReportsTasksLayout title="Отчёты">
@@ -46,28 +54,36 @@ export function ReportsTeacherTasks() {
 
             {!studentsError && selectedStudentId !== null && (
                 <>
-                    {isError ? (
+                    <ReportsAssignmentFilters
+                        statusFilter={statusFilter}
+                        onStatusChange={handleStatusChange}
+                        datePreset={datePreset}
+                        onDatePresetChange={handleDatePresetChange}
+                        onDatePresetClear={handleDatePresetClear}
+                        dateRange={dateRange}
+                        onDateRangeChange={handleDateRangeChange}
+                        examMode={exam}
+                        onExamModeChange={handleExamChange}
+                    />
+
+                    {isCompleted ? (
+                        <ReportsCompletedTasks
+                            studentId={selectedStudentId}
+                            exam={exam}
+                            completedAtFrom={completedAtFrom}
+                            completedAtTo={completedAtTo}
+                        />
+                    ) : isError ? (
                         <div className={styles.error}>Ошибка загрузки данных</div>
                     ) : (
-                        <>
-                            <ReportsAssignmentFilters
-                                statusFilter={statusFilter}
-                                onStatusChange={handleStatusChange}
-                                datePreset={datePreset}
-                                onDatePresetChange={handleDatePresetChange}
-                                onDatePresetClear={handleDatePresetClear}
-                                dateRange={dateRange}
-                                onDateRangeChange={handleDateRangeChange}
-                            />
-                            <ReportsTasksList
-                                cards={cards}
-                                isLoading={isLoading}
-                                page={page}
-                                totalPages={totalPages}
-                                totalElements={totalElements}
-                                onPageChange={handlePageChange}
-                            />
-                        </>
+                        <ReportsTasksList
+                            cards={cards}
+                            isLoading={isLoading}
+                            page={page}
+                            totalPages={totalPages}
+                            totalElements={totalElements}
+                            onPageChange={handlePageChange}
+                        />
                     )}
                 </>
             )}

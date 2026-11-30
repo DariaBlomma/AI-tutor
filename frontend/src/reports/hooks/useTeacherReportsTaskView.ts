@@ -27,12 +27,18 @@ export interface UseTeacherReportsTaskViewResult {
     isLoading: boolean;
     isError: boolean;
 
+    // Режим вкладки «Завершено»
+    exam: boolean;
+    completedAtFrom: string | null;
+    completedAtTo: string | null;
+
     // Обработчики
     handleStatusChange: (status: FilterChipType) => void;
     handleDatePresetChange: (preset: DatePreset) => void;
     handleDatePresetClear: () => void;
     handleDateRangeChange: (range: DateRange) => void;
     handlePageChange: (page: number) => void;
+    handleExamChange: (exam: boolean) => void;
 }
 
 /**
@@ -55,6 +61,12 @@ export function useTeacherReportsTaskView(): UseTeacherReportsTaskViewResult {
     } = useTaskFilters();
 
     const { students, isLoading: studentsLoading, isError: studentsError } = useTeacherStudents();
+
+    const [exam, setExam] = useState(false);
+
+    const handleExamChange = useCallback((next: boolean) => {
+        setExam(next);
+    }, []);
 
     const handleStudentChange = useCallback((studentId: number | null) => {
         setSelectedStudentId(studentId);
@@ -107,10 +119,14 @@ export function useTeacherReportsTaskView(): UseTeacherReportsTaskViewResult {
         totalPages,
         isLoading,
         isError,
+        exam,
+        completedAtFrom: apiParams.completedAtFrom ?? null,
+        completedAtTo: apiParams.completedAtTo ?? null,
         handleStatusChange,
         handleDatePresetChange,
         handleDatePresetClear,
         handleDateRangeChange,
         handlePageChange,
+        handleExamChange,
     };
 }

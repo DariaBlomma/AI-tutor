@@ -1,0 +1,42 @@
+@use '@/shared/styles/variables' as *;
+
+.loading {
+    display: flex;
+    justify-content: center;
+    padding: 40px 0;
+}
+
+.empty,
+.placeholder {
+    text-align: center;
+    color: var(--c3);
+    font-size: 14px;
+    padding: 40px 0;
+}
+
+.error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    color: var(--err);
+    font-size: 14px;
+    padding: 40px 0;
+}
+
+.retry {
+    padding: 8px 16px;
+    background: var(--p);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+
+    &:active {
+        transform: scale(0.97);
+    }
+}

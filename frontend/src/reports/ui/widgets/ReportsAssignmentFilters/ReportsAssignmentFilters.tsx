@@ -31,6 +31,8 @@ export function ReportsAssignmentFilters({
     onDatePresetClear,
     dateRange,
     onDateRangeChange,
+    examMode,
+    onExamModeChange,
 }: ReportsAssignmentFiltersProps) {
     const isCustom = datePreset === 'custom';
     const showPresets = PRESET_STATUSES.includes(statusFilter);
@@ -64,7 +66,8 @@ export function ReportsAssignmentFilters({
 
             {showPresets && (
                 <div className={styles.dateFilters}>
-                    <div className={styles.presetChips}>
+                    <div className={styles.controlsRow}>
+                        <div className={styles.presetChips}>
                         {(['today', 'week', 'month', 'custom'] as DatePreset[]).map((preset) => (
                             <button
                                 key={preset}
@@ -90,6 +93,26 @@ export function ReportsAssignmentFilters({
                                 )}
                             </button>
                         ))}
+                    </div>
+
+                        {statusFilter === UITaskStatus.COMPLETED && (
+                            <div className={styles.examSwitch}>
+                                <button
+                                    type="button"
+                                    className={`${styles.examOption} ${!examMode ? styles.examActive : ''}`}
+                                    onClick={() => onExamModeChange(false)}
+                                >
+                                    Обычные
+                                </button>
+                                <button
+                                    type="button"
+                                    className={`${styles.examOption} ${examMode ? styles.examActive : ''}`}
+                                    onClick={() => onExamModeChange(true)}
+                                >
+                                    Экзамен
+                                </button>
+                            </div>
+                        )}
                     </div>
 
                     {isCustom && (

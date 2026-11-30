@@ -1,0 +1,80 @@
+@use '@/shared/styles/variables' as *;
+
+.wrapper {
+    overflow-x: auto;
+}
+
+.table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    color: var(--c1);
+
+    th {
+        text-align: left;
+        padding: 10px 12px;
+        font-weight: 600;
+        color: var(--c3);
+        white-space: nowrap;
+        border-bottom: 1px solid rgba(157, 124, 242, 0.2);
+    }
+
+    td {
+        padding: 10px 12px;
+        vertical-align: top;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+}
+
+.monthCell {
+    padding: 0;
+    background: rgba(157, 124, 242, 0.08);
+}
+
+.monthInner {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px;
+}
+
+.monthName {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c1);
+}
+
+.monthAvg {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--p);
+}
+
+.attempts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.dateButton {
+    padding: 0;
+    background: none;
+    border: none;
+    font-size: 13px;
+    color: var(--p);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+
+    &:hover {
+        color: var(--pl);
+    }
+}
+
+.result {
+    color: var(--c1);
+}
