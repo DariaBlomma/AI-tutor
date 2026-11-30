@@ -16,7 +16,7 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-pas
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
 import { Route as AuthSignUpRouteImport } from './routes/auth/sign-up'
-import { Route as ReportsTasksRouteImport } from './routes/reports/tasks'
+import { Route as ReportsIndexRouteImport } from './routes/reports/index'
 import { Route as TasksBankIndexRouteImport } from './routes/tasks-bank/index'
 import { Route as TasksBankPublicIdRouteImport } from './routes/tasks-bank/$publicId'
 import { Route as TasksBankCreateRouteImport } from './routes/tasks-bank/create'
@@ -63,9 +63,9 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   path: '/sign-up',
   getParentRoute: () => AuthRouteRoute,
 } as any)
-const ReportsTasksRoute = ReportsTasksRouteImport.update({
-  id: '/reports/tasks',
-  path: '/reports/tasks',
+const ReportsIndexRoute = ReportsIndexRouteImport.update({
+  id: '/reports/',
+  path: '/reports/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TasksBankIndexRoute = TasksBankIndexRouteImport.update({
@@ -129,11 +129,11 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
-  '/reports/tasks': typeof ReportsTasksRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
+  '/reports/': typeof ReportsIndexRoute
   '/tasks-bank/': typeof TasksBankIndexRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
@@ -149,11 +149,11 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
-  '/reports/tasks': typeof ReportsTasksRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
+  '/reports': typeof ReportsIndexRoute
   '/tasks-bank': typeof TasksBankIndexRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
@@ -170,11 +170,11 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
-  '/reports/tasks': typeof ReportsTasksRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
+  '/reports/': typeof ReportsIndexRoute
   '/tasks-bank/': typeof TasksBankIndexRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
@@ -192,11 +192,11 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reset-password'
     | '/auth/sign-up'
-    | '/reports/tasks'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
+    | '/reports/'
     | '/tasks-bank/'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
@@ -212,11 +212,11 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reset-password'
     | '/auth/sign-up'
-    | '/reports/tasks'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
+    | '/reports'
     | '/tasks-bank'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
@@ -232,11 +232,11 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reset-password'
     | '/auth/sign-up'
-    | '/reports/tasks'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
+    | '/reports/'
     | '/tasks-bank/'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
@@ -249,11 +249,11 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   ProfileRoute: typeof ProfileRoute
-  ReportsTasksRoute: typeof ReportsTasksRoute
   TasksBankPublicIdRoute: typeof TasksBankPublicIdRoute
   TasksBankCreateRoute: typeof TasksBankCreateRoute
   TasksBankGrammarTypesRoute: typeof TasksBankGrammarTypesRoute
   TasksBankTopicsRoute: typeof TasksBankTopicsRoute
+  ReportsIndexRoute: typeof ReportsIndexRoute
   TasksBankIndexRoute: typeof TasksBankIndexRoute
   StudentWorkWorkIdRoute: typeof StudentWorkWorkIdRouteWithChildren
   TasksBankEditPublicIdRoute: typeof TasksBankEditPublicIdRoute
@@ -311,11 +311,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRouteRoute
     }
-    '/reports/tasks': {
-      id: '/reports/tasks'
-      path: '/reports/tasks'
-      fullPath: '/reports/tasks'
-      preLoaderRoute: typeof ReportsTasksRouteImport
+    '/reports/': {
+      id: '/reports/'
+      path: '/reports'
+      fullPath: '/reports/'
+      preLoaderRoute: typeof ReportsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tasks-bank/': {
@@ -426,11 +426,11 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   ProfileRoute: ProfileRoute,
-  ReportsTasksRoute: ReportsTasksRoute,
   TasksBankPublicIdRoute: TasksBankPublicIdRoute,
   TasksBankCreateRoute: TasksBankCreateRoute,
   TasksBankGrammarTypesRoute: TasksBankGrammarTypesRoute,
   TasksBankTopicsRoute: TasksBankTopicsRoute,
+  ReportsIndexRoute: ReportsIndexRoute,
   TasksBankIndexRoute: TasksBankIndexRoute,
   StudentWorkWorkIdRoute: StudentWorkWorkIdRouteWithChildren,
   TasksBankEditPublicIdRoute: TasksBankEditPublicIdRoute,
