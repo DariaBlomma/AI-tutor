@@ -47,3 +47,7 @@ databaseChangeLog:
       file: db/changelog/changes/024-add-failed-status-to-progress-check.sql
   - include:
       file: db/changelog/changes/025-add-teacher-review-statuses-to-student-work.sql
+  - include:
+      file: db/changelog/changes/026-create-exam-mechanics-table.sql
+  - include:
+      file: db/changelog/changes/027-tasks-exam-model.sql

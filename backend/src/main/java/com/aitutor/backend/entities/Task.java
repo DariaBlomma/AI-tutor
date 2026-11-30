@@ -56,10 +56,40 @@ public class Task {
     @Builder.Default
     private Set<com.aitutor.backend.enums.CefrLevel> levels = new HashSet<>();
 
-    /** Тип экзамена (миграция 020): OGE / EGE, nullable = не указан. */
+    /** Тип экзамена (миграции 020/027): NONE / OGE / EGE; NONE — обычное задание (по умолчанию). */
     @Enumerated(EnumType.STRING)
-    @Column(name = "exam_type", length = 30)
-    private com.aitutor.backend.enums.ExamType examType;
+    @Column(name = "exam_type", nullable = false, length = 30)
+    @Builder.Default
+    private com.aitutor.backend.enums.ExamType examType = com.aitutor.backend.enums.ExamType.NONE;
+
+    /**
+     * Первичность задания (миграция 027): true — обычное/родительское задание, false — потомок.
+     */
+    @Column(name = "is_primary", nullable = false)
+    @Builder.Default
+    private Boolean isPrimary = true;
+
+    /** Родительское (primary) задание для потомков (миграция 027). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_task_id")
+    private Task parentTask;
+
+    /** Конкретная версия экзамен-механики (миграция 027). */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "exam_mechanic_id")
+    private ExamMechanic examMechanic;
+
+    /** Снимок номера задания экзамена на момент создания (миграция 027). */
+    @Column(name = "exam_task_number", length = 16)
+    private String examTaskNumber;
+
+    /** Снимок модели скоринга на момент создания (миграция 027). */
+    @Column(name = "scoring_model", length = 40)
+    private String scoringModel;
+
+    /** Снимок версии формата на момент создания (миграция 027). */
+    @Column(name = "format_version")
+    private Integer formatVersion;
 
     @Column(name = "deleted_at")
     private Instant deletedAt;

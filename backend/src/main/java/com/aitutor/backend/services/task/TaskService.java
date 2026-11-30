@@ -241,7 +241,7 @@ public class TaskService {
                 // Бизнес-правило: больше одного типа => задание "смешанное"
                 .isMixed(taskTypes.size() > 1)
                 .levels(request.getLevels() == null ? new HashSet<>() : new HashSet<>(request.getLevels()))
-                .examType(request.getExamType())
+                .examType(request.getExamType() == null ? ExamType.NONE : request.getExamType())
                 .items(items)
                 .build();
 
@@ -296,7 +296,7 @@ public class TaskService {
         // Уровни — обязательный набор тегов (whole-list сеттер, см. TaskEntityTest),
         // тип экзамена — необязательное поле: null в запросе очищает значение (edit in place).
         task.setLevels(request.getLevels() == null ? Set.of() : request.getLevels());
-        task.setExamType(request.getExamType());
+        task.setExamType(request.getExamType() == null ? ExamType.NONE : request.getExamType());
 
         // Полная синхронизация курсов в той же транзакции
         courseService.syncTaskCourses(id, request.getCourseIds(), teacherId);

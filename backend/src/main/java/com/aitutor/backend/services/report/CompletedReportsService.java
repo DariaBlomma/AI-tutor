@@ -6,6 +6,7 @@ import com.aitutor.backend.dto.report.TaskAttempt;
 import com.aitutor.backend.dto.report.TaskReportRow;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.Task;
+import com.aitutor.backend.enums.ExamType;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.mappers.report.CompletedReportMapper;
 import com.aitutor.backend.repositories.StudentProfileRepository;
@@ -79,13 +80,13 @@ public class CompletedReportsService {
     // ---------- загрузка и агрегация ----------
 
     private List<StudentWork> loadCompletedWorks(Long studentId, Instant from, Instant to) {
-        // Обычные задания — только работы без экзаменационного типа (task.examType IS NULL).
+        // Обычные задания — только работы с examType = NONE (обычное задание, не экзамен).
         Specification<StudentWork> spec = Specification.<StudentWork>where((root, query, cb) ->
                 cb.and(
                         cb.equal(root.get("student").get("id"), studentId),
                         cb.equal(root.get("status"), TaskAssignmentStatus.COMPLETED),
                         cb.isNull(root.get("deletedAt")),
-                        cb.isNull(root.get("task").get("examType"))
+                        cb.equal(root.get("task").get("examType"), ExamType.NONE)
                 )
         );
         if (from != null) {
