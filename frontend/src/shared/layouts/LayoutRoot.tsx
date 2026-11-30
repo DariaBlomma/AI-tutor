@@ -41,11 +41,14 @@ export function LayoutRoot() {
     const isTeacher = AuthService.getUserRole() === 'TEACHER';
 
     // Дочерние маршруты наследуют активный пункт родителя.
-    // /reports — общий путь: студент видит его как «ДЗ», учитель — как «Отчёты».
+    // «Зона отчётов» — это и страница /reports, и детальный отчёт (drill-down):
+    // /student/work/{workId}/report и /teacher/students/{studentId}/work/{workId}/report.
+    // Ученик видит эту зону как «ДЗ» (homework), учитель — как «Отчёты» (reports).
     const baseNavActive =
         NAV_ACTIVE_BY_PATH[pathname] ??
         Object.entries(NAV_ACTIVE_BY_PATH).find(([path]) => path !== '/' && pathname.startsWith(`${path}/`))?.[1];
-    const navActive: AppBottomNavActive | undefined = pathname.startsWith('/reports')
+    const isReportsArea = pathname.startsWith('/reports') || pathname.endsWith('/report');
+    const navActive: AppBottomNavActive | undefined = isReportsArea
         ? (isTeacher ? 'reports' : 'homework')
         : baseNavActive;
 
