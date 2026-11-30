@@ -1,0 +1,65 @@
+.section {
+  margin-bottom: 20px;
+}
+
+.sectionTitle {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(157, 124, 242, 0.2);
+}
+
+.req {
+  color: #ff6b6b;
+}
+
+.field {
+  margin-bottom: 12px;
+}
+
+.fieldLabel {
+  display: block;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c3);
+  margin-bottom: 6px;
+}
+
+.textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 10px 12px;
+  border: 1px solid rgba(157, 124, 242, 0.3);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c1);
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.4;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.15s;
+
+  &:focus {
+    border-color: var(--p);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.textareaError {
+  border-color: #ff6b6b;
+}
+
+.fieldError {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #ff6b6b;
+}
