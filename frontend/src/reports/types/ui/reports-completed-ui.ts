@@ -1,5 +1,8 @@
 import type { MonthReport } from '@/reports/types/models';
 
+/** Тоновка результата выполнения по проценту (цветовая градация). */
+export type ResultTone = 'low' | 'belowAverage' | 'average' | 'good' | 'perfect';
+
 /** Props виджета сводки по выполненным заданиям (вкладка «Завершено»). */
 export interface ReportsCompletedTasksProps {
     /** Для учителя — выбранный ученик. Ученику не нужен. */

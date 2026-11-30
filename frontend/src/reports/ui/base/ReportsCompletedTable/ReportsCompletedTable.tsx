@@ -1,7 +1,16 @@
 import { Fragment } from 'react';
-import type { ReportsCompletedTableProps } from '@/reports/types/ui';
-import { formatAttemptDate, formatMonthLabel } from '@/reports/utils';
+import type { ReportsCompletedTableProps, ResultTone } from '@/reports/types/ui';
+import { formatAttemptDate, formatMonthLabel, getResultTone } from '@/reports/utils';
 import styles from './ReportsCompletedTable.module.scss';
+
+/** Соответствие тона результата CSS-классу модуля. */
+const TONE_CLASS: Record<ResultTone, string> = {
+    low: styles.toneLow,
+    belowAverage: styles.toneBelowAverage,
+    average: styles.toneAverage,
+    good: styles.toneGood,
+    perfect: styles.tonePerfect,
+};
 
 /**
  * Презентационная таблица выполненных заданий (обычные задачи).
@@ -61,7 +70,10 @@ export function ReportsCompletedTable({ months, onDateClick }: ReportsCompletedT
                                     <td>
                                         <ul className={styles.attempts}>
                                             {row.attempts.map((attempt) => (
-                                                <li key={attempt.workId} className={styles.result}>
+                                                <li
+                                                    key={attempt.workId}
+                                                    className={`${styles.result} ${TONE_CLASS[getResultTone(attempt.percent)]}`}
+                                                >
                                                     {attempt.correctItems}/{attempt.totalItems} · {attempt.percent}%
                                                 </li>
                                             ))}
