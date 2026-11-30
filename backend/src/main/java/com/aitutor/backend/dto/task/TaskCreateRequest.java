@@ -34,8 +34,17 @@ public class TaskCreateRequest {
     @Size(min = 1, max = 2, message = "Максимум 2 уровня языка")
     private Set<CefrLevel> levels;
 
-    /** Тип экзамена: OGE / EGE (nullable = не указан) — фильтр банка заданий. */
+    /** Тип экзамена: NONE / OGE / EGE (nullable = NONE) — фильтр банка заданий. */
     private ExamType examType;
+
+    /** Экзамен-механика (конкретная версия); null — обычное задание (examType=NONE). */
+    private Long examMechanicId;
+
+    /** Первичность: true — обычное/родительское, false — потомок. null -> true. */
+    private Boolean isPrimary;
+
+    /** Родительское задание (обязателен, если isPrimary=false). */
+    private Long parentTaskId;
 
     private Set<Long> topicIds;
 

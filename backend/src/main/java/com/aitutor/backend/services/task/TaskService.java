@@ -8,10 +8,12 @@ import com.aitutor.backend.dto.task.TaskSummaryResponse;
 import com.aitutor.backend.dto.task.TaskUpdateRequest;
 import com.aitutor.backend.dto.task.TaskAssignmentDto;
 import com.aitutor.backend.dto.task.TaskUsageResponse;
+import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.enums.CefrLevel;
+import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.enums.ExamType;
 import com.aitutor.backend.enums.ItemType;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
@@ -22,9 +24,11 @@ import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.helpers.PublicIdGenerator;
 import com.aitutor.backend.mappers.TaskMapper;
 import com.aitutor.backend.services.course.CourseService;
+import com.aitutor.backend.services.task.format.FormatValidatorRegistry;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.TopicRepository;
 import com.aitutor.backend.repositories.UserRepository;
+import com.aitutor.backend.repositories.ExamMechanicRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
 import com.aitutor.backend.repositories.task.TaskTypeRepository;
 import lombok.RequiredArgsConstructor;
@@ -61,6 +65,8 @@ public class TaskService {
     private final TaskPreviewBuilder previewBuilder;
     private final TaskContentValidator contentValidator;
     private final PublicIdGenerator publicIdGenerator;
+    private final ExamMechanicRepository examMechanicRepository;
+    private final FormatValidatorRegistry formatValidatorRegistry;
 
     /**
      * Лёгкий список банка заданий: без контента (items), только мета + превью.
@@ -220,7 +226,12 @@ public class TaskService {
         User teacher = userRepository.findActiveById(teacherId)
                 .orElseThrow(() -> new ResourceNotFoundException("Учитель не найден: id=" + teacherId));
 
-        validateContent(request.getContext(), request.getItems());
+        ExamType examType = request.getExamType() == null ? ExamType.NONE : request.getExamType();
+        ExamMechanic mechanic = resolveMechanic(request.getExamMechanicId(), examType, true, null);
+        validateExamOrGeneric(mechanic, request.getContext(), request.getItems());
+
+        Boolean isPrimary = request.getIsPrimary() == null ? Boolean.TRUE : request.getIsPrimary();
+        Task parentTask = resolveParentTask(isPrimary, request.getParentTaskId(), null);
 
         Set<Topic> topics = resolveTopics(request.getTopicIds());
         Set<TaskType> taskTypes = resolveTaskTypes(request.getTaskTypeIds());
@@ -241,7 +252,13 @@ public class TaskService {
                 // Бизнес-правило: больше одного типа => задание "смешанное"
                 .isMixed(taskTypes.size() > 1)
                 .levels(request.getLevels() == null ? new HashSet<>() : new HashSet<>(request.getLevels()))
-                .examType(request.getExamType() == null ? ExamType.NONE : request.getExamType())
+                .examType(examType)
+                .examMechanic(mechanic)
+                .examTaskNumber(mechanic != null ? mechanic.getExamTaskNumber() : null)
+                .scoringModel(mechanic != null ? mechanic.getScoringModel() : null)
+                .formatVersion(mechanic != null ? mechanic.getFormatVersion() : null)
+                .isPrimary(isPrimary)
+                .parentTask(parentTask)
                 .items(items)
                 .build();
 
@@ -261,15 +278,18 @@ public class TaskService {
     public TaskResponse update(Long id, TaskUpdateRequest request, Long teacherId) {
         Task task = findOwnedActiveTask(id, teacherId);
 
-        validateContent(request.getContext(), request.getItems());
+        ExamType examType = request.getExamType() == null ? ExamType.NONE : request.getExamType();
+        // Пункты/материал и экзамен-поля нельзя менять, если задание назначено/решено.
+        boolean itemsLocked = isContentLocked(task.getId());
+        if (itemsLocked) {
+            assertExamFieldsUnchanged(task, examType, request.getExamMechanicId());
+        }
+        ExamMechanic mechanic = resolveMechanic(request.getExamMechanicId(), examType, false, task);
+        validateExamOrGeneric(mechanic, request.getContext(), request.getItems());
 
         Set<Topic> topics = resolveTopics(request.getTopicIds());
         Set<TaskType> taskTypes = resolveTaskTypes(request.getTaskTypeIds());
 
-        // Название и инструкция всегда редактируемые. Пункты и текст материала нельзя менять,
-        // если задание кому-то назначено или уже кем-то решено: ученик видел именно эти
-        // формулировки и ответы. Разрешаем только метаданные (теги). Механику менять нельзя всегда.
-        boolean itemsLocked = isContentLocked(task.getId());
         // Название и инструкция всегда обновляются
         task.setName(request.getName());
         task.setInstruction(request.getInstruction());
@@ -296,7 +316,18 @@ public class TaskService {
         // Уровни — обязательный набор тегов (whole-list сеттер, см. TaskEntityTest),
         // тип экзамена — необязательное поле: null в запросе = обычное задание (NONE).
         task.setLevels(request.getLevels() == null ? Set.of() : request.getLevels());
-        task.setExamType(request.getExamType() == null ? ExamType.NONE : request.getExamType());
+
+        // Экзамен-поля: снимок из механики (или очистка для обычного задания).
+        task.setExamType(examType);
+        task.setExamMechanic(mechanic);
+        task.setExamTaskNumber(mechanic != null ? mechanic.getExamTaskNumber() : null);
+        task.setScoringModel(mechanic != null ? mechanic.getScoringModel() : null);
+        task.setFormatVersion(mechanic != null ? mechanic.getFormatVersion() : null);
+
+        // Родитель/потомок.
+        Boolean isPrimary = request.getIsPrimary() == null ? Boolean.TRUE : request.getIsPrimary();
+        task.setIsPrimary(isPrimary);
+        task.setParentTask(resolveParentTask(isPrimary, request.getParentTaskId(), id));
 
         // Полная синхронизация курсов в той же транзакции
         courseService.syncTaskCourses(id, request.getCourseIds(), teacherId);
@@ -310,6 +341,72 @@ public class TaskService {
         // Проверку «не удалено» делает findOwnedActiveTask: повторный DELETE вернёт 404, а не 500.
         Task task = findOwnedActiveTask(id, teacherId);
         task.setDeletedAt(Instant.now());
+    }
+
+    // ---------- экзамен-механика / parent-child ----------
+
+    private ExamMechanic resolveMechanic(Long examMechanicId, ExamType examType, boolean creating, Task existing) {
+        if (examMechanicId == null) {
+            if (examType != ExamType.NONE) {
+                throw new InvalidRequestException("Для задания EGE/OGE нужно выбрать экзамен-механику");
+            }
+            return null;
+        }
+        if (examType == ExamType.NONE) {
+            throw new InvalidRequestException("Для обычного задания (examType=NONE) механика не указывается");
+        }
+        ExamMechanic mechanic = examMechanicRepository.findByIdAndDeletedAtIsNull(examMechanicId)
+                .orElseThrow(() -> new InvalidRequestException("Экзамен-механика не найдена: id=" + examMechanicId));
+        if (mechanic.getExamType() != examType) {
+            throw new InvalidRequestException("Тип экзамена задания не совпадает с типом механики");
+        }
+        boolean sameAsExisting = existing != null && existing.getExamMechanic() != null
+                && existing.getExamMechanic().getId().equals(examMechanicId);
+        if ((creating || !sameAsExisting) && mechanic.getStatus() != ExamMechanicStatus.ACTIVE) {
+            throw new InvalidRequestException("Механика архивирована — нельзя использовать для новых заданий");
+        }
+        return mechanic;
+    }
+
+    /** Для экзамен-заданий структуру проверяет только ExamFormatValidator (не общий contentValidator). */
+    private void validateExamOrGeneric(ExamMechanic mechanic, String context, List<TaskItemRequest> items) {
+        if (mechanic != null) {
+            formatValidatorRegistry.validate(mechanic, context, items);
+        } else {
+            validateContent(context, items);
+        }
+    }
+
+    private Task resolveParentTask(Boolean isPrimary, Long parentTaskId, Long selfId) {
+        boolean primary = isPrimary == null || isPrimary;
+        if (primary) {
+            if (parentTaskId != null) {
+                throw new InvalidRequestException("Для primary-задания parentTaskId должен быть пустым");
+            }
+            return null;
+        }
+        if (parentTaskId == null) {
+            throw new InvalidRequestException("Для дочернего задания (isPrimary=false) обязателен parentTaskId");
+        }
+        if (selfId != null && selfId.equals(parentTaskId)) {
+            throw new InvalidRequestException("Задание не может быть родителем само себе");
+        }
+        Task parent = taskRepository.findWithRelationsById(parentTaskId)
+                .orElseThrow(() -> new InvalidRequestException("Родительское задание не найдено: id=" + parentTaskId));
+        if (parent.getDeletedAt() != null) {
+            throw new InvalidRequestException("Родительское задание удалено");
+        }
+        if (!Boolean.TRUE.equals(parent.getIsPrimary())) {
+            throw new InvalidRequestException("Родительское задание должно быть primary");
+        }
+        return parent;
+    }
+
+    private void assertExamFieldsUnchanged(Task task, ExamType requestedExamType, Long requestedMechanicId) {
+        Long existingMechanicId = task.getExamMechanic() != null ? task.getExamMechanic().getId() : null;
+        if (task.getExamType() != requestedExamType || !Objects.equals(existingMechanicId, requestedMechanicId)) {
+            throw new InvalidRequestException("Задание уже назначено/решено — нельзя менять тип экзамена и механику.");
+        }
     }
 
     private Task findActiveWithRelations(Long id) {
