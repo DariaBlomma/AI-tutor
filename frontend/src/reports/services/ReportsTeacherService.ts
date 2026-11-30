@@ -11,7 +11,7 @@ import { buildCompletedReportsQueryParams, buildReportsWorkQueryParams } from '@
 const REPORTS_PATH = '/teacher';
 
 // Отчёты учителя: детальный отчёт по работе, список назначений и сводка по выполненным заданиям ученика.
-export class ReportsService {
+export class ReportsTeacherService {
     /** GET /api/teacher/students/{studentId}/work/{workId}/report — детали выполненной работы. */
     static async getWorkReportDetail(
         studentId: number,

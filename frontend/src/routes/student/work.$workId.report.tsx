@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ReportDetailView } from '@/reports/ui/views/ReportDetailView/ReportDetailView';
-import { StudentReportsService } from '@/reports/services/StudentReportsService';
+import { ReportsStudentService } from '@/reports/services/ReportsStudentService';
 import { AuthService } from '@/auth/services/AuthService';
 
 export const Route = createFileRoute('/student/work/$workId/report')({
@@ -20,7 +20,7 @@ export const Route = createFileRoute('/student/work/$workId/report')({
         return (
             <ReportDetailView
                 workId={workId}
-                fetcher={() => StudentReportsService.getWorkReportDetail(workId)}
+                fetcher={() => ReportsStudentService.getWorkReportDetail(workId)}
                 backLinkProps={{ to: '/reports/tasks', label: 'К домашним заданиям' }}
             />
         );

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { AuthService } from '@/auth/services/AuthService';
-import { ReportsService, StudentReportsService } from '@/reports/services';
+import { ReportsStudentService, ReportsTeacherService } from '@/reports/services';
 import type { MonthReport } from '@/reports/types';
 
 export interface UseCompletedReportsParams {
@@ -33,8 +33,8 @@ export function useCompletedReports(params: UseCompletedReportsParams = {}): Use
         queryKey: ['completed-reports', role, studentId, exam, completedAtFrom, completedAtTo],
         queryFn: () =>
             isTeacher
-                ? ReportsService.getCompletedReports(studentId as number, { completedAtFrom, completedAtTo, exam })
-                : StudentReportsService.getCompletedReports({ completedAtFrom, completedAtTo, exam }),
+                ? ReportsTeacherService.getCompletedReports(studentId as number, { completedAtFrom, completedAtTo, exam })
+                : ReportsStudentService.getCompletedReports({ completedAtFrom, completedAtTo, exam }),
         enabled: !isTeacher || studentId !== null,
         staleTime: 0,
     });

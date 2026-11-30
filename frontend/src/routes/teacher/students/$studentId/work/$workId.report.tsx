@@ -1,6 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { ReportDetailView } from '@/reports/ui/views/ReportDetailView/ReportDetailView';
-import { ReportsService } from '@/reports/services/ReportsService';
+import { ReportsTeacherService } from '@/reports/services/ReportsTeacherService';
 import { AuthService } from '@/auth/services/AuthService';
 
 export const Route = createFileRoute('/teacher/students/$studentId/work/$workId/report')({
@@ -20,7 +20,7 @@ export const Route = createFileRoute('/teacher/students/$studentId/work/$workId/
         const { studentId, workId } = Route.useLoaderData();
         return <ReportDetailView
             workId={workId}
-            fetcher={() => ReportsService.getWorkReportDetail(studentId, workId)}
+            fetcher={() => ReportsTeacherService.getWorkReportDetail(studentId, workId)}
             showStudentName={false}
         />;
     },

@@ -4,7 +4,7 @@ import { buildCompletedReportsQueryParams } from '@/reports/utils';
 
 const STUDENT_PATH = '/student';
 
-export class StudentReportsService {
+export class ReportsStudentService {
     /** GET /api/student/work/{workId}/report — детали выполненной работы. */
     static async getWorkReportDetail(workId: number): Promise<WorkReportDetailDto> {
         const response = await api.get<WorkReportDetailDto>(

@@ -1,2 +1,2 @@
-export * from './ReportsService';
-export * from './StudentReportsService';
+export * from './ReportsTeacherService';
+export * from './ReportsStudentService';
