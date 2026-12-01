@@ -72,8 +72,9 @@ teacher/
 │   ├── nav-items.ts            # моки внутри — только под SHOW_TMP_DATA; barrel
 │   └── index.ts
 ├── utils/                      # чистые функции модуля (без React); barrel
-│   ├── format-report.ts
-│   └── index.ts
+- │   ├── format-report.ts
++ │   ├── report-utils.ts         # группировка связанных функций в одном файле
+  │   └── index.ts
 └── ui/                         # 4 папки; НЕТ components/, НЕТ lib/, НЕТ вложенных widgets/,
                                 # НЕТ types/ внутри
     ├── views/                  # страницы по URL, суффикс View
@@ -149,7 +150,7 @@ teacher/
 | хук .ts              | camelCase useX | useTeacherReports.ts         | да      | один хук = один файл |
 | сервис .ts           | PascalCase     | TeacherReportsService.ts     | да      | один сервис = один файл |
 | тип .ts              | kebab-case     | teacher-report.ts            | да      | ВСЕ связанные типы в одном файле |
-| утилита .ts          | kebab-case     | format-report.ts             | да      | одна функция = один файл |
+| утилита .ts          | kebab-case     | report-utils.ts               | да      | группировка по смыслу/домену в один файл |
 | данные/конфиг .ts    | kebab-case     | nav-items.ts                 | да      | связанные константы в одном файле |
 | константы-значения   | UPPER_SNAKE    | REPORTS_PATH, SHOW_TMP_DATA  | —       | —           |
 | тип пропсов          | PascalCase     | TeacherHomeViewProps         | —       | в файле компонента (teacher-home-view.ts) |
@@ -161,6 +162,12 @@ teacher/
 #   teacher.ts или teacher-common.ts.
 # - Исключение: если файл становится >200 строк, можно разделить на
 #   teacher-report-core.ts и teacher-report-filters.ts.
+
+# ПРАВИЛО ГРУППИРОВКИ УТИЛИТ:
+# - Один файл = одна семантическая группа функций (например, report-utils.ts содержит
+#   formatDate, calcTotal, mapStatus).
+# - НЕ создавать format-date.ts, calc-total.ts, map-status.ts — это один файл report-utils.ts.
+# - Исключение: если файл становится >200 строк, можно разделить на логические части.
 
 ## 5. ИМПОРТ / ЭКСПОРТ
 - Компонент: import { TeacherHomeView } from '@/teacher/ui/views/TeacherHomeView/TeacherHomeView.tsx'
@@ -240,8 +247,9 @@ export * from './student-work';
 4. Тип? -> DTO бэка в types/models/, фронт-тип/Props в types/ui/, форма в types/forms.ts;
    kebab-case; barrel на месте; НЕ объявлять в .tsx; НЕ создавать папку types/ внутри ui/;
    ГРУППИРОВАТЬ семантически связанные типы в ОДИН файл (не один тип = один файл).
-5. Есть логика с React? -> hooks/useX.ts. Чистая функция? -> utils/.
-   Константа/объект? -> data/.
+5. Есть логика с React? -> hooks/useX.ts. Чистая функция? -> utils/
+(группировать связанные функции в один файл по смыслу/домену).
+Константа/объект? -> data/.
 6. Импорт вне папки через @/; типы через barrel types/;
    импорт конкретного файла — всегда с расширением (.tsx для верстки, .ts для логики/типов).
 7. Нет lib/, нет components/, нет вложенных widgets/, нет types/ внутри ui/,
@@ -283,3 +291,7 @@ export * from './student-work';
   ✅ Каждый новый файл в папке СРАЗУ подключается к barrel через `export *`.
 - ❌ В barrel-файле только часть файлов папки (неполный barrel).
   ✅ Barrel содержит `export *` для ВСЕХ .ts-файлов папки.
+- ❌ teacher/utils/format-date.ts + teacher/utils/calc-total.ts + teacher/utils/map-status.ts
+    ✅ teacher/utils/report-utils.ts (все связанные функции для работы с отчётами в одном файле)
+- ❌ teacher/utils/format-report.ts (если есть другие функции для отчётов — объединить)
+  ✅ teacher/utils/report-utils.ts (все функции по отчётам — в одном файле)
