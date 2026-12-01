@@ -21,7 +21,7 @@ export function TaskPreviewChips({ grammarTypes, topics, itemTypes, isMixed, lev
                     {level}
                 </span>
             ))}
-            {examType && <span className={styles.tag}>{EXAM_LABEL[examType] ?? examType}</span>}
+            {examType && examType !== 'NONE' && <span className={styles.tag}>{EXAM_LABEL[examType] ?? examType}</span>}
             {grammarTypes.map((type) => (
                 <span key={`tt-${type.id}`} className={styles.tag}>
                     {type.name}

@@ -10,6 +10,7 @@ import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreview
 import { TaskAssignPopup } from '@/task/ui/widgets/TaskAssignPopup/TaskAssignPopup';
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
 import { TaskDetailItem } from '@/task/ui/widgets/TaskDetailItem/TaskDetailItem';
+import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
 import { StudentAssignmentBadgeContainer } from '@/student/ui/widgets/StudentAssignmentBadgeContainer/StudentAssignmentBadgeContainer.tsx';
 import { parseTaskContext } from '@/task/utils/parseTaskContent';
 import styles from './TaskDetailView.module.scss';
@@ -127,8 +128,14 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
             {context && (
                 <section className={styles.section}>
                     <h2 className={styles.sectionTitle}>Материал</h2>
-                    {context.title && <p className={styles.materialTitle}>{context.title}</p>}
-                    <p className={styles.materialText}>{context.text}</p>
+                    {context.type === 'AUDIO' && context.url ? (
+                        <TaskListeningMaterial audioUrl={context.url} title={context.title} statements={context.statements} />
+                    ) : (
+                        <>
+                            {context.title && <p className={styles.materialTitle}>{context.title}</p>}
+                            <p className={styles.materialText}>{context.text}</p>
+                        </>
+                    )}
                 </section>
             )}
 

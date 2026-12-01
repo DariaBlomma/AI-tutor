@@ -140,6 +140,7 @@ public class TaskService {
 
     private Specification<Task> buildSpec(Long taskTypeId, boolean includeMixed, String search) {
         return TaskSpecifications.notDeleted()
+                .and(TaskSpecifications.excludingArchivedMechanics())
                 .and(TaskSpecifications.byTaskType(taskTypeId, includeMixed))
                 .and(TaskSpecifications.byNameOrPublicId(search));
     }

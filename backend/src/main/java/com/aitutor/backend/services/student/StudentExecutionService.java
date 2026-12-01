@@ -413,6 +413,7 @@ public class StudentExecutionService {
                 .taskId(task.getId())
                 .taskPublicId(task.getPublicId())
                 .taskName(task.getName())
+                .context(task.getContext())
                 .status(work.getStatus())
                 .deadline(work.getDeadline())
                 .startedAt(work.getStartedAt())

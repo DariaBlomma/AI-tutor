@@ -3,7 +3,7 @@ import { useNavigate } from '@tanstack/react-router';
 import { Loader } from '@/shared/ui-kit/Loader/Loader';
 import { TaskForm } from '@/task/ui/widgets/TaskForm/TaskForm';
 import { useUpdateTask } from '@/task/hooks/useCreateTask';
-import type { CreateTaskFormState } from '@/task/hooks/useCreateTask';
+import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
 import { useTaskDetail } from '@/task/hooks/useTaskDetail';
 import { useTaskUsage } from '@/task/hooks/useTaskUsage';
 import { taskToFormState } from '@/task/utils/taskFormHydration';
@@ -37,9 +37,9 @@ export function TaskEditView({ publicId }: TaskEditViewProps) {
     const initial = useMemo(() => (task ? taskToFormState(task) : null), [task]);
 
     const handleSubmit = useMemo(
-        () => (form: CreateTaskFormState) => {
+        () => (form: CreateTaskFormState, exam: TaskExamContext) => {
             if (!task) return;
-            void submit(task.id, form);
+            void submit(task.id, form, exam);
         },
         [submit, task],
     );

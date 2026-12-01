@@ -35,6 +35,20 @@ public class PairsInputFormatValidator extends AbstractExamFormatValidator {
         int pairs = rules.path("answer").path("pairs").asInt(6);
         int statements = rules.path("statements").asInt(7);
 
+        // Кол-во утверждений (вариантов сопоставления) — строго по format_rules.statements (для EGE #1 = 7).
+        JsonNode ctx = parse(contextJson, "tasks.context");
+        JsonNode statementsNode = ctx.get("statements");
+        if (statementsNode == null || !statementsNode.isArray() || statementsNode.size() != statements) {
+            throw new InvalidRequestException(
+                    "pairs_input: в tasks.context.statements должно быть ровно " + statements + " утверждений");
+        }
+        for (JsonNode statement : statementsNode) {
+            if (!statement.isTextual() || statement.asText().isBlank()) {
+                throw new InvalidRequestException(
+                        "pairs_input: каждое утверждение в tasks.context.statements должно быть непустой строкой");
+            }
+        }
+
         if (items == null || items.size() != 1) {
             throw new InvalidRequestException("pairs_input: ожидается ровно один пункт с ответом-последовательностью пар");
         }

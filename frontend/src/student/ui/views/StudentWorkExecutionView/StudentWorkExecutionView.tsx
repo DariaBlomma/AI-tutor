@@ -5,7 +5,8 @@ import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
 import { Loader } from '@/shared/ui-kit/Loader/Loader';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
-import { parseWordFormationContent, parseGapFillContent } from '@/task/utils/parseTaskContent';
+import { parseWordFormationContent, parseGapFillContent, parseTaskContext } from '@/task/utils/parseTaskContent';
+import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
 import type { CefrLevel, ItemType } from '@/task/types';
 import type { WorkExecutionViewProps } from '@/student/types/ui';
 import styles from './StudentWorkExecutionView.module.scss';
@@ -151,6 +152,9 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
         return null;
     }
 
+    // Контекст задания: аудирование — плеер + утверждения (для экзамен-аудирования).
+    const context = parseTaskContext(workDetail.context ?? null);
+
     const attemptsExhausted =
         feedback && !feedback.correct && feedback.attemptsCount >= MAX_ATTEMPTS;
 
@@ -169,6 +173,12 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 isMixed={workDetail.isMixed ?? false}
                 levels={(workDetail.levels ?? []) as CefrLevel[]}
             />
+
+            {context?.type === 'AUDIO' && context.url && (
+                <div className={styles.listening}>
+                    <TaskListeningMaterial audioUrl={context.url} title={context.title} statements={context.statements} />
+                </div>
+            )}
 
             {/* Progress */}
             <div className={styles.progress}>
@@ -253,7 +263,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
 
                 <BaseInputText
                     id="answer-input"
-                    placeholder="Введите ответ"
+                    placeholder={currentItem.itemType === 'MATCHING' ? 'A3 B1 C5 D7 E2 F4' : 'Введите ответ'}
                     value={answer}
                     onChange={(e) => setAnswer(e.target.value)}
                     disabled={

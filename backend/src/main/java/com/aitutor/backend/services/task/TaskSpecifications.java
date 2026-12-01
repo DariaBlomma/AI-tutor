@@ -2,8 +2,10 @@ package com.aitutor.backend.services.task;
 
 import com.aitutor.backend.entities.Course;
 import com.aitutor.backend.entities.CourseTask;
+import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
+import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.enums.ItemType;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
@@ -124,6 +126,25 @@ public final class TaskSpecifications {
                             cb.isNull(course.get("deletedAt"))
                     ));
             return cb.exists(sub);
+        };
+    }
+
+    /**
+     * Скрыть из банка задания, привязанные к АРХИВНОЙ экзамен-механике.
+     * Обычные задания (exam_mechanic_id IS NULL) остаются. Статус механики читается динамически
+     * (join на exam_mechanics), снимок на задании не дублируется — единый источник истины.
+     * Коррелированный NOT EXISTS без дублей строк (пагинация/подсчёт не ломаются).
+     */
+    public static Specification<Task> excludingArchivedMechanics() {
+        return (root, query, cb) -> {
+            Subquery<Long> sub = query.subquery(Long.class);
+            Root<Task> t2 = sub.from(Task.class);
+            Join<Task, ExamMechanic> mechanic = t2.join("examMechanic");
+            sub.select(cb.literal(1L)).where(
+                    cb.equal(t2.get("id"), root.get("id")),
+                    cb.equal(mechanic.get("status"), ExamMechanicStatus.ARCHIVED)
+            );
+            return cb.not(cb.exists(sub));
         };
     }
 

@@ -36,6 +36,8 @@ export interface StudentWorkDetailResponse {
     taskId: number;
     taskPublicId: string;
     taskName: string;
+    /** JSON-контекст задания (tasks.context): материал TEXT/AUDIO и, для аудирования, утверждения. */
+    context?: string | null;
     status: TaskAssignmentStatus;
     deadline: string | null;
     startedAt: string | null;

@@ -14,15 +14,16 @@ export type TaskAssignmentStatus =
     | 'PENDING_REVIEW' // Ожидает проверки учителем
     | 'NEEDS_REVISION'; // Требует доработки (возвращено ученику)
 
-/** com.aitutor.backend.enums.ItemType — механика пункта задания. */
-export type ItemType = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
+/** com.aitutor.backend.enums.ItemType — механика пункта задания.
+ * CHOICE_SEQUENCE — выбор одного из N вариантов (аудирование ОГЭ №1), используется только экзамен-механиками. */
+export type ItemType = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING' | 'CHOICE_SEQUENCE';
 
 /**
  * Формат материала задания (tasks.context.type).
- * БЭК формально допускает AUDIO (TaskContentValidator: type=AUDIO требует url), но загрузка
- * аудио не реализована ни на бэке, ни на фронте — на UI поддерживается только TEXT.
+ * TEXT — чтение/грамматика (tasks.context.text), AUDIO — аудирование (tasks.context.url).
+ * Загрузка файла не реализована: для аудирования на форме задаётся URL аудио.
  */
-export type MaterialFormat = 'TEXT';
+export type MaterialFormat = 'TEXT' | 'AUDIO';
 
 /** GET /api/topics -> TopicResponse. */
 export interface Topic {
@@ -79,14 +80,63 @@ export const CEFR_LEVEL_OPTIONS: Array<{ value: CefrLevel; label: string }> = [
     { value: 'C1', label: 'C1' },
 ];
 
-/** com.aitutor.backend.enums.ExamType — тип экзамена (закрытый enum: сейчас ОГЭ и ЕГЭ). */
-export type ExamType = 'OGE' | 'EGE';
+/** com.aitutor.backend.enums.ExamType — тип экзамена (закрытый enum: NONE/ОГЭ/ЕГЭ).
+ * NONE — обычное задание (не привязано к экзамен-механике). */
+export type ExamType = 'NONE' | 'OGE' | 'EGE';
 
-/** Варианты экзамена для фильтра (enum ExamType) с подписями для UI. */
+/** Варианты экзамена (enum ExamType) с подписями для UI. Только реальные экзамены:
+ * «обычное задание» на форме — это пустое значение + очистка (крестик), без опции NONE. */
 export const EXAM_TYPE_OPTIONS: Array<{ value: ExamType; label: string }> = [
     { value: 'OGE', label: 'ОГЭ' },
     { value: 'EGE', label: 'ЕГЭ' },
 ];
+
+/** Layout экзамен-формата (exam_mechanics.format_rules.layout). */
+export type ExamFormatLayout = 'pairs_input' | 'sequence_input' | 'per_item';
+
+/**
+ * Правила ответа экзамен-формата (format_rules.answer). Параметры — по layout:
+ * pairs_input -> { type:'pairs', pairs, letterOnce, digitRange, digitUnique, separator, example };
+ * sequence_input -> { type:'choice_sequence', length, values, example };
+ * per_item -> { type:'text' } или { type:'enum', values }.
+ */
+export interface ExamFormatAnswerRules {
+    type?: 'pairs' | 'choice_sequence' | 'text' | 'enum';
+    pairs?: number;
+    length?: number;
+    values?: Array<number | string>;
+    letterOnce?: string;
+    digitRange?: [number, number];
+    digitUnique?: boolean;
+    separator?: string;
+    example?: string;
+}
+
+/** Параметры экзамен-формата (exam_mechanics.format_rules, JSON). */
+export interface ExamFormatRules {
+    layout: ExamFormatLayout;
+    statements?: number;
+    speakers?: string[];
+    questions?: number;
+    optionsPerQuestion?: number;
+    items?: { count?: number };
+    answer?: ExamFormatAnswerRules;
+}
+
+/**
+ * GET /tasks/exam-mechanics/active -> ExamMechanicDropdownItem.
+ * Только ACTIVE-механики выбранного examType (год — последний доступный).
+ * formatRules/scoring — JSON-строки (парсятся на фронте).
+ */
+export interface ExamMechanicDropdownItem {
+    id: number;
+    name: string;
+    examTaskNumber: string;
+    formatVersion: number;
+    baseItemType: ItemType | null;
+    formatRules: string;
+    scoring: string;
+}
 
 /** GET /api/tasks -> TaskSummaryResponse (лёгкая карточка банка, без контента). */
 export interface TaskSummary {
@@ -98,8 +148,14 @@ export interface TaskSummary {
     isMixed: boolean;
     /** Уровни CEFR задания (пусто = не указаны, старые данные до заполнения). */
     levels?: CefrLevel[] | null;
-    /** Тип экзамена (OGE/EGE); null = не указан. */
+    /** Тип экзамена (NONE/OGE/EGE); null = не указан (трактуется как NONE). */
     examType?: ExamType | null;
+    /** Экзамен-механика и снимок номера задания (для экзамен-заданий). */
+    examMechanicId?: number | null;
+    examTaskNumber?: string | null;
+    /** Признак primary-задания (обычное создание — всегда true). */
+    isPrimary?: boolean;
+    parentTaskId?: number | null;
     topics: Topic[];
     /** JSON-поле бэкенда TaskSummaryResponse.taskTypes (фронтенд-именование — grammarTypes). */
     taskTypes: GrammarType[];
@@ -124,6 +180,8 @@ export interface TaskContextDto {
     title?: string;
     text?: string;
     url?: string;
+    /** Для аудирования EGE Listening #1 — список утверждений 1–N, с которыми сопоставляют говорящих. */
+    statements?: string[];
 }
 
 /** task_items.content для WORD_FORMATION: base + explanation. */
@@ -167,8 +225,14 @@ export interface TaskCreateRequestDto {
     context?: string | null;
     /** Уровни CEFR (enum CefrLevel): минимум один — как на бэке (@NotEmpty). */
     levels: CefrLevel[];
-    /** Необязательный тип экзамена (enum ExamType: OGE/EGE). */
+    /** Тип экзамена (enum ExamType: NONE/OGE/EGE); null = NONE. */
     examType?: ExamType | null;
+    /** Экзамен-механика (ACTIVE, совпадает по examType); null = обычное задание. */
+    examMechanicId?: number | null;
+    /** Признак primary-задания; null → true на бэке. */
+    isPrimary?: boolean | null;
+    /** Родитель для дочернего задания (isPrimary=false); в обычном создании не задаётся. */
+    parentTaskId?: number | null;
     items: TaskItemRequestDto[];
     topicIds?: number[];
     /** Имя поля бэкенда TaskCreateRequest — не переименовывается. */
@@ -186,6 +250,9 @@ export interface TaskUpdateRequestDto {
     items: TaskItemRequestDto[];
     levels: CefrLevel[];
     examType?: ExamType | null;
+    examMechanicId?: number | null;
+    isPrimary?: boolean | null;
+    parentTaskId?: number | null;
     topicIds?: number[];
     taskTypeIds: number[];
     /** Актуальный список курсов задания — полная синхронизация при обновлении. */
@@ -230,8 +297,14 @@ export interface TaskResponseDto {
     isMixed: boolean;
     /** Уровни CEFR задания (пусто = не заполнены). */
     levels?: CefrLevel[] | null;
-    /** Тип экзамена (OGE/EGE); null = не заполнен. */
+    /** Тип экзамена (NONE/OGE/EGE); null = не заполнен (трактуется как NONE). */
     examType?: ExamType | null;
+    /** Экзамен-механика и снимок номера задания (для экзамен-заданий). */
+    examMechanicId?: number | null;
+    examTaskNumber?: string | null;
+    /** Признак primary-задания. */
+    isPrimary?: boolean;
+    parentTaskId?: number | null;
     topics: Topic[];
     /** JSON-поле бэкенда TaskResponse.taskTypes. */
     taskTypes: GrammarType[];

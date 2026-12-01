@@ -8,24 +8,34 @@ import styles from './TaskItemCard.module.scss';
 // Карточка одного пункта задания. Механика выбирается на уровне всего задания
 // (ItemTypeSelect в TaskCreateView), поэтому здесь только поля под неё —
 // без лишних для типа полей (у WORD_FORMATION/GAP_FILL нет материала, у MATCHING нет ответа).
-export function TaskItemCard({ item, index, isFirst, isLast, error, onChange, onMoveUp, onMoveDown, onRemove, disabled = false }: TaskItemCardProps) {
+export function TaskItemCard({ item, index, isFirst, isLast, error, onChange, onMoveUp, onMoveDown, onRemove, disabled = false, removable = true, reorderable = true, tfnsOptions }: TaskItemCardProps) {
     const patch = (changes: Partial<TaskItemDraft>) => onChange(item.id, changes);
+    // Варианты чипов TFNS: по умолчанию TRUE/FALSE/NOT STATED; для экзамена — 1/2/3 (enum).
+    const tfnsChips: ReadonlyArray<{ value: string; label: string }> = tfnsOptions ?? TFNS_ANSWERS.map((a) => ({ value: a, label: a }));
 
     return (
         <div className={`${styles.card} ${error ? styles.cardError : ''} ${disabled ? styles.locked : ''}`}>
             <div className={styles.header}>
                 <div className={styles.num}>Пункт {index + 1}</div>
-                <div className={styles.controls}>
-                    <button type="button" className={styles.iconBtn} title="Вверх" disabled={isFirst || disabled} onClick={() => onMoveUp(index)}>
-                        ↑
-                    </button>
-                    <button type="button" className={styles.iconBtn} title="Вниз" disabled={isLast || disabled} onClick={() => onMoveDown(index)}>
-                        ↓
-                    </button>
-                    <button type="button" className={`${styles.iconBtn} ${styles.danger}`} title="Удалить" disabled={disabled} onClick={() => onRemove(index)}>
-                        ✕
-                    </button>
-                </div>
+                {(reorderable || removable) && (
+                    <div className={styles.controls}>
+                        {reorderable && (
+                            <>
+                                <button type="button" className={styles.iconBtn} title="Вверх" disabled={isFirst || disabled} onClick={() => onMoveUp(index)}>
+                                    ↑
+                                </button>
+                                <button type="button" className={styles.iconBtn} title="Вниз" disabled={isLast || disabled} onClick={() => onMoveDown(index)}>
+                                    ↓
+                                </button>
+                            </>
+                        )}
+                        {removable && (
+                            <button type="button" className={`${styles.iconBtn} ${styles.danger}`} title="Удалить" disabled={disabled} onClick={() => onRemove(index)}>
+                                ✕
+                            </button>
+                        )}
+                    </div>
+                )}
             </div>
 
             <div className={styles.body}>
@@ -93,15 +103,15 @@ export function TaskItemCard({ item, index, isFirst, isLast, error, onChange, on
                         />
                         <div className={styles.field}>
                             <div className={styles.chips}>
-                                {TFNS_ANSWERS.map((answer) => (
+                                {tfnsChips.map((option) => (
                                     <button
-                                        key={answer}
+                                        key={option.value}
                                         type="button"
-                                        className={`${styles.chip} ${item.answer === answer ? styles.chipSelected : ''}`}
+                                        className={`${styles.chip} ${item.answer === option.value ? styles.chipSelected : ''}`}
                                         disabled={disabled}
-                                        onClick={() => patch({ answer })}
+                                        onClick={() => patch({ answer: option.value })}
                                     >
-                                        {answer}
+                                        {option.label}
                                     </button>
                                 ))}
                             </div>

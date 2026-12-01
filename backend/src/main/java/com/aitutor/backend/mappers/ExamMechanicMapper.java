@@ -56,6 +56,9 @@ public class ExamMechanicMapper {
                 .name(m.getName())
                 .examTaskNumber(m.getExamTaskNumber())
                 .formatVersion(m.getFormatVersion())
+                .baseItemType(m.getBaseItemType())
+                .formatRules(m.getFormatRules())
+                .scoring(m.getScoring())
                 .build();
     }
 

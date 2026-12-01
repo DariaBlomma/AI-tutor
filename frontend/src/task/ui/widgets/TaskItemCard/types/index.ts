@@ -13,4 +13,10 @@ export interface TaskItemCardProps {
     onRemove: (index: number) => void;
     /** Блокировка правки пункта (текст/ответы), если задание уже назначено/решено учениками. */
     disabled?: boolean;
+    /** Показывать кнопку удаления пункта (false — фиксированный состав, экзамен per_item). */
+    removable?: boolean;
+    /** Показывать кнопки перемещения пункта (false — порядок фиксирован). */
+    reorderable?: boolean;
+    /** Варианты чипов для TFNS. По умолчанию TRUE/FALSE/NOT STATED; для экзамена — 1/2/3. */
+    tfnsOptions?: ReadonlyArray<{ value: string; label: string }>;
 }

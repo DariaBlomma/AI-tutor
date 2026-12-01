@@ -3,7 +3,7 @@ import { extractErrorMessage } from '@/core/api/utils/errors';
 import { TasksBankService } from '@/task/services/TasksBankService';
 import { buildTaskPayload } from '@/task/utils/buildTaskPayload';
 import { isFormValid, validateTaskForm } from '@/task/utils/validateTaskForm';
-import type { CefrLevel, ExamType, ItemType, TaskItemDraft } from '@/task/types';
+import type { CefrLevel, ExamFormatRules, ExamMechanicDropdownItem, ExamType, ItemType, TaskItemDraft } from '@/task/types';
 
 export interface CreateTaskFormState {
     name: string;
@@ -11,21 +11,44 @@ export interface CreateTaskFormState {
     instruction: string;
     topicIds: number[];
     grammarTypeIds: number[];
-    /** Механика всего задания (выбирается до конструктора пунктов). */
+    /** Механика пункта задания. Для экзамена — base_item_type выбранной механики. */
     itemType: ItemType;
     /** Уровни CEFR (enum CefrLevel), минимум один — серверный фильтр банка заданий. */
     levels: CefrLevel[];
-    /** Тип экзамена (enum ExamType: OGE/EGE), null = не указан. */
-    examType: ExamType | null;
+    /** Тип экзамена (enum ExamType: NONE/OGE/EGE). NONE — обычное задание. */
+    examType: ExamType;
+    /** Экзамен-механика (ACTIVE, совпадает по examType); null для обычного задания. */
+    examMechanicId: number | null;
+    /** Признак primary-задания: обычное создание — всегда true. */
+    isPrimary: boolean;
+    /** Родитель дочернего задания; в обычном создании null. */
+    parentTaskId: number | null;
     materialTitle: string;
     materialText: string;
+    /** URL аудио (tasks.context.url) — для аудирования (pairs_input/sequence_input). */
+    audioUrl: string;
+    /** Утверждения 1–N (аудирование EGE #1): список, с которым сопоставляют говорящих. */
+    examStatements: string[];
+    /** Ответ-последовательность пар «A3 B1 …» для pairs_input. */
+    pairsAnswer: string;
+    /** Ответ-последовательность цифр «2314» для sequence_input. */
+    sequenceAnswer: string;
     items: TaskItemDraft[];
     /** Курсы, в которые добавляется задание. */
     courseIds: number[];
 }
 
+/**
+ * Контекст выбранной экзамен-механики для валидации и сборки payload.
+ * Резолвится в форме (TaskForm) по examMechanicId из drop-down; null — обычное задание.
+ */
+export interface TaskExamContext {
+    mechanic: ExamMechanicDropdownItem | null;
+    rules: ExamFormatRules | null;
+}
+
 interface UseTaskSubmitResult {
-    submit: (form: CreateTaskFormState) => Promise<boolean>;
+    submit: (form: CreateTaskFormState, exam: TaskExamContext) => Promise<boolean>;
     isSubmitting: boolean;
     /** Сообщение об ошибке (локальная валидация или ответ бэка). */
     error: string | null;
@@ -33,7 +56,7 @@ interface UseTaskSubmitResult {
 
 /** Результат useUpdateTask: submit принимает id задания (PUT /api/tasks/{id}). */
 interface UseTaskUpdateSubmitResult {
-    submit: (id: number, form: CreateTaskFormState) => Promise<boolean>;
+    submit: (id: number, form: CreateTaskFormState, exam: TaskExamContext) => Promise<boolean>;
     isSubmitting: boolean;
     error: string | null;
 }
@@ -45,8 +68,8 @@ export function useCreateTask(onSuccess: () => void): UseTaskSubmitResult {
     const [error, setError] = useState<string | null>(null);
 
     const submit = useCallback(
-        async (form: CreateTaskFormState): Promise<boolean> => {
-            const errors = validateTaskForm(form);
+        async (form: CreateTaskFormState, exam: TaskExamContext): Promise<boolean> => {
+            const errors = validateTaskForm(form, exam);
             if (!isFormValid(errors, form.grammarTypeIds.length > 0)) {
                 setError('Проверьте выделенные поля — форма заполнена не полностью.');
                 return false;
@@ -55,7 +78,7 @@ export function useCreateTask(onSuccess: () => void): UseTaskSubmitResult {
             try {
                 setIsSubmitting(true);
                 setError(null);
-                await TasksBankService.createTask(buildTaskPayload(form));
+                await TasksBankService.createTask(buildTaskPayload(form, exam));
                 onSuccess();
                 return true;
             } catch (e) {
@@ -81,8 +104,8 @@ export function useUpdateTask(onSuccess: () => void): UseTaskUpdateSubmitResult 
     const [error, setError] = useState<string | null>(null);
 
     const submit = useCallback(
-        async (id: number, form: CreateTaskFormState): Promise<boolean> => {
-            const errors = validateTaskForm(form);
+        async (id: number, form: CreateTaskFormState, exam: TaskExamContext): Promise<boolean> => {
+            const errors = validateTaskForm(form, exam);
             if (!isFormValid(errors, form.grammarTypeIds.length > 0)) {
                 setError('Проверьте выделенные поля — форма заполнена не полностью.');
                 return false;
@@ -91,7 +114,7 @@ export function useUpdateTask(onSuccess: () => void): UseTaskUpdateSubmitResult 
             try {
                 setIsSubmitting(true);
                 setError(null);
-                await TasksBankService.updateTask(id, buildTaskPayload(form));
+                await TasksBankService.updateTask(id, buildTaskPayload(form, exam));
                 onSuccess();
                 return true;
             } catch (e) {

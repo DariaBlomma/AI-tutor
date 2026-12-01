@@ -26,6 +26,8 @@ public class StudentWorkDetailResponse {
     private Long taskId;
     private String taskPublicId;
     private String taskName;
+    /** JSON-контекст задания (tasks.context): материал (TEXT/AUDIO) и, для аудирования, утверждения. */
+    private String context;
     private TaskAssignmentStatus status;
     private Instant deadline;
     private Instant startedAt;

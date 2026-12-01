@@ -6,6 +6,8 @@ export type { TaskInstructionSectionProps } from './task-instruction-section';
 export type { TaskItemTypeSelectProps } from './task-item-type-select';
 export type { TaskRefItem, TaskRefCrudPanelProps } from './task-ref-crud-panel';
 export type { TaskBulkActionsBarProps } from './task-bulk-actions-bar';
+export type { TaskExamFormatFieldsProps } from './exam-format-fields';
+export type { TaskListeningMaterialProps } from './task-listening-material';
 
 import type { ItemType } from '../models';
 

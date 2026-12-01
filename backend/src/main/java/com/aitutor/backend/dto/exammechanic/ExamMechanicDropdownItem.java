@@ -1,10 +1,13 @@
 package com.aitutor.backend.dto.exammechanic;
 
+import com.aitutor.backend.enums.ItemType;
 import lombok.*;
 
 /**
  * Элемент выпадающего списка экзамен-механик (drop-down для формы создания задания):
  * только ACTIVE-механики выбранного examType/года. Доступен учителю и админу.
+ * Помимо подписи отдаём параметры формата (baseItemType, formatRules, scoring), чтобы
+ * форма создания могла отрисовать поля формата и провалидировать ответ по тем же правилам.
  */
 @Data
 @Builder
@@ -17,4 +20,10 @@ public class ExamMechanicDropdownItem {
     private String name;
     private String examTaskNumber;
     private Integer formatVersion;
+    /** Базовая механика пункта (ItemType бэка); null для новых форматов. */
+    private ItemType baseItemType;
+    /** JSON-правила формата (layout/statements/answer/...). */
+    private String formatRules;
+    /** JSON-модель скоринга (per_correct/deduction). */
+    private String scoring;
 }

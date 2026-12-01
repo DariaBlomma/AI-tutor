@@ -1,5 +1,7 @@
 import type { ItemTypeInfo, ItemType } from '@/task/types';
 
+export * from './exam-instructions';
+
 // Максимумы, зеркалящие валидацию бэка (TaskCreateRequest / TaskContentValidator).
 export const TASK_NAME_MAX_LENGTH = 200;
 export const INSTRUCTION_MAX_LENGTH = 1000; // tasks.instruction @Size(max=1000)
@@ -17,6 +19,9 @@ export const ITEM_TYPE_LABELS: Record<ItemType, string> = {
     GAP_FILL: 'Gap fill',
     TFNS: 'True / False / Not stated',
     MATCHING: 'Matching',
+    // CHOICE_SEQUENCE — механика аудирования ОГЭ (последовательность из цифр); не входит
+    // в обычный селект типа задания (ITEM_TYPE_ORDER), используется только экзамен-механиками.
+    CHOICE_SEQUENCE: 'Выбор из вариантов',
 };
 
 const ITEM_TYPE_ORDER: ItemType[] = ['WORD_FORMATION', 'GAP_FILL', 'TFNS', 'MATCHING'];

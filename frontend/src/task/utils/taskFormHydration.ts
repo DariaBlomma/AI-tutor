@@ -1,5 +1,5 @@
 import type { CreateTaskFormState } from '@/task/hooks/useCreateTask';
-import type { TaskItemDraft, TaskResponseDto } from '@/task/types';
+import type { ExamType, TaskItemDraft, TaskResponseDto } from '@/task/types';
 import { TFNS_ANSWERS } from '@/task/data';
 import { parseGapFillContent, parseMatchingContent, parseTaskContext, parseWordFormationContent } from './parseTaskContent';
 
@@ -61,17 +61,31 @@ function itemResponseToDraft(item: TaskResponseDto['items'][number]): TaskItemDr
 export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
     const context = parseTaskContext(task.context);
     const sortedItems = [...task.items].sort((a, b) => a.position - b.position);
+    const firstItem = sortedItems[0];
+
+    const isAudio = context?.type === 'AUDIO';
+    const examType: ExamType = task.examType && task.examType !== 'NONE' ? task.examType : 'NONE';
 
     return {
         name: task.name ?? '',
         instruction: task.instruction ?? '',
         topicIds: task.topics.map((t) => t.id),
         grammarTypeIds: task.taskTypes.map((t) => t.id),
-        itemType: sortedItems[0]?.itemType ?? 'WORD_FORMATION',
+        itemType: firstItem?.itemType ?? 'WORD_FORMATION',
         levels: task.levels ?? [],
-        examType: task.examType ?? null,
-        materialTitle: context?.title ?? '',
-        materialText: context?.text ?? '',
+        examType,
+        examMechanicId: task.examMechanicId ?? null,
+        isPrimary: task.isPrimary ?? true,
+        parentTaskId: task.parentTaskId ?? null,
+        materialTitle: !isAudio ? (context?.title ?? '') : '',
+        materialText: context?.type === 'TEXT' ? (context.text ?? '') : '',
+        audioUrl: isAudio ? (context?.url ?? '') : '',
+        // Утверждения аудирования (EGE #1) хранятся в context.statements.
+        examStatements: isAudio ? (context?.statements ?? []) : [],
+        // Ответ-последовательность хранится в correctAnswer единственного пункта
+        // для pairs (MATCHING) и sequence (CHOICE_SEQUENCE) форматов.
+        pairsAnswer: firstItem?.itemType === 'MATCHING' ? (firstItem.correctAnswer ?? '') : '',
+        sequenceAnswer: firstItem?.itemType === 'CHOICE_SEQUENCE' ? (firstItem.correctAnswer ?? '') : '',
         items: sortedItems.map(itemResponseToDraft),
         courseIds: task.courseIds ?? [],
     };
