@@ -266,7 +266,7 @@ public class TaskService {
         // Явная двусторонняя связь item -> task (task_id NOT NULL в БД)
         items.forEach(i -> i.setTask(task));
 
-        task.setPreviewText(previewBuilder.build(task.getItems()));
+        task.setPreviewText(previewBuilder.build(task.getItems(), task.getContext()));
         taskRepository.saveAndFlush(task); // flush -> INSERT с уже заполненным public_id
 
         // Синхронизация курсов в той же транзакции
@@ -306,7 +306,7 @@ public class TaskService {
             // Явная двусторонняя связь: task_id в БД NOT NULL; на managed-сущности cascade её не проставит сам
             newItems.forEach(i -> i.setTask(task));
             task.getItems().addAll(newItems);
-            task.setPreviewText(previewBuilder.build(task.getItems()));
+            task.setPreviewText(previewBuilder.build(task.getItems(), task.getContext()));
         }
 
         task.setTopics(topics);

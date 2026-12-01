@@ -5,11 +5,14 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Строит превью задания для отображения в общем списке банка заданий.
- * Зависит от типа пунктов:
+ * Зависит от содержимого:
+ * - утверждения аудирования (tasks.context.statements) — первые несколько утверждений
+ *   (в приоритете над пунктами — у аудирования пунктов нет);
  * - пропуски (WORD_FORMATION, GAP_FILL) — первые несколько prompt'ов с "___";
  *   если в content есть options (список-подсказка), они дописываются через " / " после prompt;
  * - форматы с материалом/вариантами (TFNS, MATCHING) — первые несколько утверждений/заголовков.
@@ -29,16 +32,35 @@ public class TaskPreviewBuilder {
         this.objectMapper = objectMapper;
     }
 
-    public String build(List<TaskItem> items) {
+    public String build(List<TaskItem> items, String contextJson) {
+        // Утверждения аудирования (context.statements) — в том же формате «1. …», что и пункты.
+        List<String> statements = parseStatements(contextJson);
+        if (!statements.isEmpty()) {
+            List<String> lines = new ArrayList<>();
+            for (String statement : statements) {
+                lines.add(truncate(statement));
+            }
+            return numberedPreview(lines);
+        }
         if (items == null || items.isEmpty()) {
             return null;
         }
-        // Нумерованный список: строки вида "1. ...", "2. ..." — нумерация по позиции пункта в задании
-        // (между строками могут быть пропущены пустые пункты, поэтому счётчик отдельный от индекса).
+        List<String> lines = new ArrayList<>();
+        for (TaskItem item : items) {
+            lines.add(lineFor(item));
+        }
+        return numberedPreview(lines);
+    }
+
+    /**
+     * Нумерованный список: строки вида "1. ...", "2. ..." — нумерация по позиции строки в задании
+     * (пустые строки пропускаются, поэтому счётчик отдельный от индекса).
+     */
+    private String numberedPreview(List<String> lines) {
         StringBuilder sb = new StringBuilder();
         int shown = 0;
-        for (int i = 0; i < items.size() && shown < MAX_LINES; i++) {
-            String line = lineFor(items.get(i));
+        for (int i = 0; i < lines.size() && shown < MAX_LINES; i++) {
+            String line = lines.get(i);
             if (line == null || line.isBlank()) {
                 continue;
             }
@@ -49,6 +71,28 @@ public class TaskPreviewBuilder {
             shown++;
         }
         return sb.isEmpty() ? null : sb.toString();
+    }
+
+    /** Утверждения аудирования из tasks.context (statements); нет записей/битый JSON -> пустой список. */
+    private List<String> parseStatements(String contextJson) {
+        if (contextJson == null || contextJson.isBlank()) {
+            return List.of();
+        }
+        try {
+            JsonNode statements = objectMapper.readTree(contextJson).path("statements");
+            if (!statements.isArray()) {
+                return List.of();
+            }
+            List<String> result = new ArrayList<>();
+            statements.forEach(s -> {
+                if (s.isTextual()) {
+                    result.add(s.asText());
+                }
+            });
+            return result;
+        } catch (Exception e) {
+            return List.of();
+        }
     }
 
     private String lineFor(TaskItem item) {

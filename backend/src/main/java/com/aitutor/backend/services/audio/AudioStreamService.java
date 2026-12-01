@@ -9,11 +9,13 @@ import org.springframework.http.HttpRange;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.time.Duration;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -38,7 +40,15 @@ public class AudioStreamService {
     private static final int MAX_CACHE_ENTRIES = 32;
     private static final long MAX_CACHE_BYTES = 256L * 1024 * 1024;
 
-    private final RestClient restClient = RestClient.create();
+    // Таймауты обязательны: без них зависший запрос к Google навечно заблокирует /audio/stream.
+    private final RestClient restClient = createRestClient();
+
+    private static RestClient createRestClient() {
+        SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
+        factory.setConnectTimeout(Duration.ofSeconds(5));
+        factory.setReadTimeout(Duration.ofSeconds(30));
+        return RestClient.builder().requestFactory(factory).build();
+    }
 
     /** Закэшированный файл: байты + MIME, определённый по magic bytes. */
     private record CachedAudio(byte[] bytes, String mimeType) {
