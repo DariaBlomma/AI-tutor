@@ -1,5 +1,6 @@
 import type { ExamFormatLayout, ExamFormatRules, ExamMechanicDropdownItem, ExamType, ItemType } from '@/task/types';
 import { EXAM_INSTRUCTIONS } from '@/task/data';
+import { normalizeAudioUrl } from '@/shared/utils';
 
 // Чистые функции экзамен-форматов: разбор format_rules, подсказки, валидация ответа,
 // сборка AUDIO-контекста. Зеркалят правила бэка (PairsInput/SequenceInput/PerItem validators),
@@ -126,9 +127,9 @@ export function validateSequenceAnswer(answer: string, rules: ExamFormatRules | 
     return null;
 }
 
-/** Сборка tasks.context для аудирования: { type:"AUDIO", url, statements? }. */
+/** Сборка tasks.context для аудирования: { type:"AUDIO", url, statements? }. URL нормализуется в прямой стрим. */
 export function buildAudioContext(url: string, statements?: string[]): string {
-    const dto: { type: 'AUDIO'; url: string; statements?: string[] } = { type: 'AUDIO', url: url.trim() };
+    const dto: { type: 'AUDIO'; url: string; statements?: string[] } = { type: 'AUDIO', url: normalizeAudioUrl(url.trim()) };
     const filled = (statements ?? []).map((s) => s.trim()).filter((s) => s.length > 0);
     if (filled.length) dto.statements = filled;
     return JSON.stringify(dto);

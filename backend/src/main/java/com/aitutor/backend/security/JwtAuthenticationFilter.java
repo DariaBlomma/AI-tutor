@@ -31,6 +31,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         String jwtToken = JwtHelper.extractTokenFromHeader(request);
 
+        // Медиа-запросы <audio> не умеют слать Authorization: для /api/audio/** токен
+        // принимается query-параметром ?token= — эндпоинт остаётся закрытым аутентификацией.
+        if (jwtToken == null && request.getRequestURI().startsWith("/api/audio/")) {
+            jwtToken = request.getParameter("token");
+        }
+
         if (jwtToken == null) {
             filterChain.doFilter(request, response);
             return;

@@ -1,16 +1,13 @@
 import axios from 'axios';
 import type { AxiosError, AxiosRequestConfig, InternalAxiosRequestConfig } from 'axios';
-
-// Бэкенд: server.port 8080, context-path /api (см. application.yaml).
-// Прокси не используем — baseURL берём из окружения.
-const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8080/api';
+import { API_BASE_URL } from '@/shared/types';
 
 const ACCESS_KEY = 'token:access';
 const REFRESH_KEY = 'token:refresh';
 const EXPIRES_KEY = 'token:expires';
 
 export const api = axios.create({
-    baseURL: BASE_URL,
+    baseURL: API_BASE_URL,
     headers: {
         'Content-Type': 'application/json',
     },
@@ -27,7 +24,7 @@ api.interceptors.request.use((config) => {
 // Отдельный клиент для /auth/refresh: без интерцепторов, чтобы 401 на refresh
 // не запускал повторную попытку обновления (риск бесконечного цикла).
 const authApi = axios.create({
-    baseURL: BASE_URL,
+    baseURL: API_BASE_URL,
     headers: {
         'Content-Type': 'application/json',
     },

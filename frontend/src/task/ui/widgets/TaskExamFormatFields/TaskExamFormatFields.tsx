@@ -17,6 +17,7 @@ export function TaskExamFormatFields({
     onPairsAnswerChange,
     onSequenceAnswerChange,
     audioError,
+    audioCheckStatus,
     statementsError,
     answerError,
     disabled = false,
@@ -44,6 +45,8 @@ export function TaskExamFormatFields({
                     readOnly={disabled}
                     onChange={(e) => onAudioUrlChange(e.target.value)}
                 />
+                {audioUrl.trim() && audioCheckStatus === 'checking' && <div className={styles.fieldHint}>Проверяем ссылку…</div>}
+                {audioUrl.trim() && audioCheckStatus === 'ok' && <div className={`${styles.fieldHint} ${styles.fieldHintOk}`}>✓ Ссылка работает</div>}
             </div>
 
             {/* Утверждения 1–N (только pairs_input): варианты, с которыми сопоставляют говорящих A–F. */}

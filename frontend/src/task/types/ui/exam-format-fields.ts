@@ -1,4 +1,5 @@
 import type { ExamFormatRules, ExamMechanicDropdownItem } from '@/task/types';
+import type { AudioUrlCheckStatus } from '@/shared/types';
 
 /**
  * Пропсы виджета полей экзамен-формата (pairs_input / sequence_input).
@@ -23,6 +24,8 @@ export interface TaskExamFormatFieldsProps {
     onSequenceAnswerChange: (value: string) => void;
     /** Ошибки полей (показываются после попытки отправки). */
     audioError?: string;
+    /** Статус проверки доступности аудио по URL (хинты под полем). */
+    audioCheckStatus?: AudioUrlCheckStatus;
     statementsError?: string;
     answerError?: string;
     /** Блокировка правки (задание назначено/решено). */

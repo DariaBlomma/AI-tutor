@@ -11,6 +11,7 @@ import { TaskItemCard } from '@/task/ui/widgets/TaskItemCard/TaskItemCard';
 import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
 import { useTaskRefs } from '@/task/hooks/useTaskRefs';
 import { useExamMechanics } from '@/task/hooks/useExamMechanics';
+import { useAudioUrlCheck } from '@/shared/hooks';
 import { useTeacherCourses } from '@/teacher/hooks/useTeacherCourses';
 import { needsText, validateTaskForm } from '@/task/utils/validateTaskForm';
 import { createEmptyItem, createEmptyItems } from '@/task/utils/taskItem';
@@ -108,6 +109,11 @@ export function TaskForm({
     const layout = rules?.layout ?? null;
     const isSingleAnswerFormat = layout === 'pairs_input' || layout === 'sequence_input';
     const isPerItemExam = isExam && layout === 'per_item';
+
+    // Проба аудио-URL (только для аудирования): битая ссылка видна сразу и блокирует сохранение.
+    const audioCheckStatus = useAudioUrlCheck(isExam && isSingleAnswerFormat ? audioUrl : '');
+    const audioCheckError =
+        audioCheckStatus === 'error' ? 'Ссылка не валидна: аудио не загружается. Проверьте, что файл доступен всем, у кого есть ссылка.' : undefined;
     // Механика пункта: для экзамена — base_item_type выбранной механики.
     const effectiveItemType = selectedMechanic?.baseItemType ?? itemType;
 
@@ -221,6 +227,8 @@ export function TaskForm({
 
     const handleSubmit = () => {
         setShowErrors(true);
+        // Битая или ещё не проверенная ссылка не сохраняется: причина видна под полем URL аудио.
+        if (audioCheckStatus === 'checking' || audioCheckStatus === 'error') return;
         onSubmit(form, examContext);
     };
 
@@ -395,7 +403,8 @@ export function TaskForm({
                     onStatementChange={handleStatementChange}
                     onPairsAnswerChange={setPairsAnswer}
                     onSequenceAnswerChange={setSequenceAnswer}
-                    audioError={showErrors ? errors.audio : undefined}
+                    audioError={audioCheckError ?? (showErrors ? errors.audio : undefined)}
+                    audioCheckStatus={audioCheckStatus}
                     statementsError={showErrors ? errors.statements : undefined}
                     answerError={showErrors ? errors.answer : undefined}
                     disabled={itemsLocked}
