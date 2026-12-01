@@ -57,7 +57,7 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
     if (isLoading) {
         return (
             <div className={styles.page}>
-                <BackLink to="/tasks" label="К заданиям" />
+                <BackLink to="/tasks-bank" label="К заданиям" />
                 <Loader />
             </div>
         );
@@ -68,7 +68,7 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
     if (isError || !task) {
         return (
             <div className={styles.page}>
-                <BackLink to="/tasks" label="К заданиям" />
+                <BackLink to="/tasks-bank" label="К заданиям" />
                 <div className={isError ? styles.error : styles.notice}>{error ?? 'Задание не найдено.'}</div>
             </div>
         );
@@ -80,7 +80,7 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
 
     return (
         <div className={styles.page}>
-            <BackLink to="/tasks" label="К заданиям" />
+            <BackLink to="/tasks-bank" label="К заданиям" />
 
             <div className={styles.header}>
                 <h1>{task.name?.trim() || 'Без названия'}</h1>
