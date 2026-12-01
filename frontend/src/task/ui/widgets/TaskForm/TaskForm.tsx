@@ -75,6 +75,8 @@ export function TaskForm({
     const [sequenceAnswer, setSequenceAnswer] = useState(initial.sequenceAnswer);
     const [items, setItems] = useState<TaskItemDraft[]>(initial.items);
     const [showErrors, setShowErrors] = useState(false);
+    // Пользователь нажал «Сохранить» при заблокированной проверке ссылки — показываем причину рядом с кнопками.
+    const [submitBlocked, setSubmitBlocked] = useState(false);
 
     // Курсы: мультиселект всех курсов учителя с предвыбранными из initial.courseIds.
     const [selectedCourseIds, setSelectedCourseIds] = useState<string[]>(initial.courseIds.map(String));
@@ -228,7 +230,11 @@ export function TaskForm({
     const handleSubmit = () => {
         setShowErrors(true);
         // Битая или ещё не проверенная ссылка не сохраняется: причина видна под полем URL аудио.
-        if (audioCheckStatus === 'checking' || audioCheckStatus === 'error') return;
+        if (audioCheckStatus === 'checking' || audioCheckStatus === 'error') {
+            setSubmitBlocked(true);
+            return;
+        }
+        setSubmitBlocked(false);
         onSubmit(form, examContext);
     };
 
@@ -446,6 +452,12 @@ export function TaskForm({
             )}
 
             {serverError && <div className={styles.serverError}>{serverError}</div>}
+            {submitBlocked && audioCheckStatus === 'checking' && (
+                <div className={styles.warning}>Сохранение недоступно: дождитесь завершения проверки ссылки.</div>
+            )}
+            {submitBlocked && audioCheckStatus === 'error' && (
+                <div className={styles.serverError}>Сохранение недоступно: исправьте URL аудио — ссылка не работает.</div>
+            )}
 
             {/* ДЕЙСТВИЯ */}
             <div className={styles.actions}>
