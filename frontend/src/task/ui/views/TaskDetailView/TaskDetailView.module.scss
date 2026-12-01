@@ -1,3 +1,5 @@
+@use '@/shared/styles/variables' as *;
+
 .page {
   padding-bottom: 100px; // безопасная зона под фиксированным нижним меню
   min-height: 100vh;
@@ -22,23 +24,41 @@
   font-family: monospace;
 }
 
+.chips {
+  margin-top: 10px;
+}
+
+// Быстрые действия учителя — одна группа; ниже 1024px кнопки переносятся,
+// мультиселект курсов занимает свою строку, на десктопе всё в одну строку.
 .actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 10px;
   margin-bottom: 16px;
+  padding-bottom: 16px;
+  // Разделитель между действиями и контентом задания (описание/материал/пункты).
+  border-bottom: 1px solid rgba(157, 124, 242, 0.2);
 }
 
 .assignRow {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
 
+// Мультиселект курсов: ниже 1024px — на всю ширину своей строки,
+// на десктопе — тянется на оставшуюся ширину рядом с кнопками.
 .courseSelect {
-  grid-column: span 2;
-  width: 100%;
+  flex: 1 1 100%;
+  min-width: 0; // чтобы react-select не расширял строку
+}
+
+@media (min-width: $breakpoint-desktop) {
+  .courseSelect {
+    flex: 1 1 auto;
+  }
 }
 
 
@@ -50,6 +70,14 @@
   padding: 8px 12px;
   font-size: 13px;
   cursor: pointer;
+  // Фикс-ширина: кнопки не растягиваются на ширину строки, только переносятся.
+  width: 200px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
   // Стиль применяется и к кнопкам, и к ссылке «Редактировать» (Link) — сбрасываем подчёркивание.
   text-decoration: none;
 

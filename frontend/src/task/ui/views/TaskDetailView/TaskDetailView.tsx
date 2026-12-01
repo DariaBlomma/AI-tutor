@@ -21,9 +21,9 @@ interface TaskDetailViewProps {
 
 // Экран «Просмотр задания»: максимум подробностей — название, описание (инструкция),
 // материал, все пункты; правильный ответ — под каждым пунктом (только учителю).
-// Чипы (типы/темы/механики/Mixed) показываются один раз вверху — переиспользуется
-// компонент TaskPreviewChips со списком банка; механику в каждом пункте не дублируем.
-// Быстрые действия учителя: inline-мультиселект курсов и назначение ученику.
+// Чипы (типы/темы/механики/Mixed) показываются один раз в шапке, под publicId —
+// переиспользуется компонент TaskPreviewChips со списком банка; механику в каждом пункте не дублируем.
+// Быстрые действия учителя: назначение ученику, редактирование и inline-мультиселект курсов.
 export function TaskDetailView({ publicId }: TaskDetailViewProps) {
     const isTeacher = useIsTeacher();
     const { task, isLoading, isError, error, reload } = useTaskDetail(publicId);
@@ -85,9 +85,12 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
             <div className={styles.header}>
                 <h1>{task.name?.trim() || 'Без названия'}</h1>
                 <p className={styles.publicIdText}>{task.publicId}</p>
+                <div className={styles.chips}>
+                    <TaskPreviewChips levels={task.levels} examType={task.examType} grammarTypes={task.taskTypes} topics={task.topics} itemTypes={itemTypes} isMixed={task.isMixed} courseNames={courseNames} />
+                </div>
             </div>
 
-            {/* Быстрые действия учителя (назначение/редактирование). */}
+            {/* Быстрые действия учителя: назначение, редактирование, курсы. */}
             {isTeacher && (
                 <div className={styles.actions}>
                     <div className={styles.assignRow}>
@@ -100,8 +103,7 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                     <Link to="/tasks-bank/edit/$publicId" params={{ publicId: task.publicId }} className={styles.actionBtn}>
                         Редактировать
                     </Link>
-                    <section className={styles.courseSelect}>
-                        <h2 className={styles.sectionTitle}>Курсы</h2>
+                    <div className={styles.courseSelect}>
                         {actionError && <div className={styles.error}>{actionError}</div>}
                         <TaskCourseSelectMulti
                             options={courseOptions}
@@ -112,11 +114,9 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                             ariaLabel="Курсы для задания"
                             onCreateCourse={createCourse}
                         />
-                    </section>
+                    </div>
                 </div>
             )}
-
-            <TaskPreviewChips levels={task.levels} examType={task.examType} grammarTypes={task.taskTypes} topics={task.topics} itemTypes={itemTypes} isMixed={task.isMixed} courseNames={courseNames} />
 
             {task.instruction && (
                 <section className={styles.section}>
