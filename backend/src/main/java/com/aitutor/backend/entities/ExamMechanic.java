@@ -15,6 +15,22 @@ import java.time.Instant;
  * Описывает формат задания конкретного экзамена/года: номер задания, базовый формат пункта,
  * параметры формата (format_rules) и модель баллов (scoring) в виде JSON.
  * Версии одной механики связываются mechanic_key; архив — status + soft-delete.
+ *
+ * <pre>
+ * ПРАВИЛА ИМЕНОВАНИЯ mechanic_key:
+ * Базовый формат: {EXAM}_{SECTION}[_{FORMAT}]
+ *
+ * 1. {EXAM}: EGE или OGE.
+ * 2. {SECTION}: LISTENING, READING, GRAMMAR, WORD_FORMATION, VOCABULARY, WRITING, SPEAKING.
+ * 3. {FORMAT}: MATCHING, TFNS, MCQ, GAP_FILL и т.д.
+ *
+ * ВАЖНО:
+ * - {FORMAT} добавляется ТОЛЬКО если в секции существует несколько разных форматов заданий
+ *   (например, в LISTENING есть MATCHING, TFNS и MCQ).
+ * - Если формат в секции один и он очевиден (например, GRAMMAR), суффикс формата не нужен.
+ * - НИКОГДА не используйте номер задания (1, 2, 19-24) в ключе. ФИПИ меняет нумерацию,
+ *   а ключ должен оставаться стабильным идентификатором между годами.
+ * </pre>
  */
 @Getter
 @Setter
@@ -31,7 +47,7 @@ public class ExamMechanic {
     @EqualsAndHashCode.Include
     private Long id;
 
-    /** Стабильная идентичность механики между версиями (например, EGE_LISTENING_1). */
+    /** Стабильная идентичность механики между версиями (например, EGE_LISTENING_MATCHING). */
     @Column(name = "mechanic_key", nullable = false, length = 64)
     private String mechanicKey;
 

@@ -19,7 +19,7 @@ import tools.jackson.databind.JsonNode;
 @AllArgsConstructor
 public class ExamMechanicRequest {
 
-    /** Стабильная идентичность механики между версиями (например, EGE_LISTENING_1). */
+    /** Стабильная идентичность механики между версиями (например, EGE_LISTENING_MATCHING). */
     @NotBlank(message = "mechanicKey обязателен")
     @Size(max = 64, message = "mechanicKey не длиннее 64 символов")
     private String mechanicKey;

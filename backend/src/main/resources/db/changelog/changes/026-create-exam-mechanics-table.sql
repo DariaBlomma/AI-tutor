@@ -8,7 +8,7 @@
 -- означает «действует по настоящее время».
 CREATE TABLE exam_mechanics (
                                 id BIGSERIAL PRIMARY KEY,
-                                mechanic_key VARCHAR(64) NOT NULL,            -- стабильная идентичность механики между версиями (напр. EGE_LISTENING_1)
+                                mechanic_key VARCHAR(64) NOT NULL,            -- стабильная идентичность механики между версиями (напр. EGE_LISTENING_MATCHING)
                                 exam_type VARCHAR(30) NOT NULL,               -- NONE / EGE / OGE (совпадает с enum ExamType)
                                 exam_year INTEGER NOT NULL,                   -- год экзамена, к которому относится версия (напр. 2027)
                                 exam_task_number VARCHAR(16) NOT NULL,        -- номер задания: "1" или диапазон "19-24"

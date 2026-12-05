@@ -6,6 +6,8 @@ spring:
     properties:
       hibernate:
         format_sql: true
+    #  liquibase:
+    #  clear-checksums: true
 jwt:
   secret: ${JWT_SECRET:ipWZ09+ueVq9sN5DXICY33Z9s8wYB2qtfmdA9uP6BsfRmJEWzD3iljR1UHQsFN3ic3UxvTjCCa/kmcp5aG9Rfg==}
   token:
