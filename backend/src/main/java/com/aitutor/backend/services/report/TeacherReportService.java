@@ -17,6 +17,7 @@ import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.services.student.StudentWorkService;
+import com.aitutor.backend.services.task.TaskItemAnswers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.security.access.AccessDeniedException;
@@ -44,6 +45,7 @@ public class TeacherReportService {
     private final StudentWorkItemProgressRepository progressRepository;
     private final StudentProfileRepository studentProfileRepository;
     private final StudentWorkService studentWorkService;
+    private final TaskItemAnswers taskItemAnswers;
 
     /**
      * Пагинированный список назначений ученика (вкладка «Отчёты»).
@@ -117,7 +119,7 @@ public class TeacherReportService {
     // ---------- helpers ----------
 
     private WorkItemAnswerDto toItemAnswer(StudentWorkItemProgress progress, TaskItem item) {
-        String correct = item.getCorrectAnswer();
+        String correct = taskItemAnswers.expectedAnswer(item);
         String answer = progress.getStudentAnswer();
         boolean isCorrect = correct != null && answer != null
                 && correct.trim().equalsIgnoreCase(answer.trim());
@@ -126,7 +128,7 @@ public class TeacherReportService {
                 .position(item.getPosition())
                 .itemType(item.getItemType().name())
                 .prompt(item.getPrompt())
-                .content(item.getContent())
+                .data(item.getData())
                 .correctAnswer(correct)
                 .studentAnswer(answer)
                 .correct(isCorrect)
@@ -139,7 +141,7 @@ public class TeacherReportService {
     private int countFinalErrors(List<StudentWorkItemProgress> progresses) {
         return (int) progresses.stream()
                 .filter(p -> {
-                    String correct = p.getTaskItem().getCorrectAnswer();
+                    String correct = taskItemAnswers.expectedAnswer(p.getTaskItem());
                     String answer = p.getStudentAnswer();
                     return correct != null && (answer == null
                             || !correct.trim().equalsIgnoreCase(answer.trim()));

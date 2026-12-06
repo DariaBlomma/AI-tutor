@@ -24,8 +24,8 @@ public class WorkItemAnswerDto {
 
     private String prompt;
 
-    /** Дополнительный JSONB-контент пункта (варианты, подсказки) — как в банке заданий. */
-    private String content;
+    /** Дополнительная JSONB-специфика пункта (data: варианты, подсказки) — как в банке заданий. */
+    private String data;
 
     /** Эталон (может быть null для free-form форматов). */
     private String correctAnswer;

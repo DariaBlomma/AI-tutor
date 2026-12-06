@@ -27,6 +27,7 @@ import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.services.student.checking.AnswerChecker;
 import com.aitutor.backend.services.student.checking.CheckResult;
+import com.aitutor.backend.services.task.TaskItemAnswers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
@@ -61,6 +62,7 @@ public class StudentExecutionService {
     private final StudentWorkRepository studentWorkRepository;
     private final StudentWorkItemProgressRepository progressRepository;
     private final List<AnswerChecker> checkers;
+    private final TaskItemAnswers taskItemAnswers;
 
     /**
      * Старт выполнения: ASSIGNED → IN_PROGRESS, startedAt фиксируется один раз.
@@ -448,7 +450,7 @@ public class StudentExecutionService {
                 .id(item.getId())
                 .itemType(item.getItemType())
                 .prompt(item.getPrompt())
-                .content(item.getContent())
+                .data(item.getData())
                 .position(item.getPosition())
                 .build();
     }
@@ -458,7 +460,7 @@ public class StudentExecutionService {
     private int countFinalErrors(List<StudentWorkItemProgress> progresses) {
         return (int) progresses.stream()
                 .filter(p -> {
-                    String correct = p.getTaskItem().getCorrectAnswer();
+                    String correct = taskItemAnswers.expectedAnswer(p.getTaskItem());
                     String answer = p.getStudentAnswer();
                     return correct != null && (answer == null
                             || !correct.trim().equalsIgnoreCase(answer.trim()));
@@ -467,7 +469,7 @@ public class StudentExecutionService {
     }
 
     private WorkItemAnswerDto toItemAnswer(StudentWorkItemProgress progress, TaskItem item) {
-        String correct = item.getCorrectAnswer();
+        String correct = taskItemAnswers.expectedAnswer(item);
         String answer = progress.getStudentAnswer();
         boolean isCorrect = correct != null && answer != null
                 && correct.trim().equalsIgnoreCase(answer.trim());
@@ -476,7 +478,7 @@ public class StudentExecutionService {
                 .position(item.getPosition())
                 .itemType(item.getItemType().name())
                 .prompt(item.getPrompt())
-                .content(item.getContent())
+                .data(item.getData())
                 .correctAnswer(correct)
                 .studentAnswer(answer)
                 .correct(isCorrect)

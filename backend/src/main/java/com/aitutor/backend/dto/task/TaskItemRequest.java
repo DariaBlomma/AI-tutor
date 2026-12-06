@@ -22,5 +22,5 @@ public class TaskItemRequest {
 
     private String correctAnswer;   // NULL для free-form/ИИ-проверки
 
-    private String content;         // JSON-строка со спецификой формата (см. README: «Формат контента заданий»)
+    private String data;            // JSON-строка со спецификой формата (см. README: «Формат контента заданий»)
 }

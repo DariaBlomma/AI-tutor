@@ -1,0 +1,41 @@
+package com.aitutor.backend.services.task;
+
+import com.aitutor.backend.entities.TaskItem;
+import com.aitutor.backend.enums.ItemType;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+/**
+ * Эталон ответа по пункту задания: для MATCHING — data.correctAnswer
+ * (колонка correct_answer для MATCHING = NULL), для остальных форматов — correct_answer.
+ * Единая точка правды для проверки (ExactMatchChecker) и отчётов
+ * (StudentExecutionService/TeacherReportService), чтобы вердикты не расходились.
+ */
+@Component
+@RequiredArgsConstructor
+public class TaskItemAnswers {
+
+    private final ObjectMapper objectMapper;
+
+    public String expectedAnswer(TaskItem item) {
+        if (item.getItemType() == ItemType.MATCHING) {
+            return matchingAnswer(item);
+        }
+        return item.getCorrectAnswer();
+    }
+
+    private String matchingAnswer(TaskItem item) {
+        if (item.getData() == null || item.getData().isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode data = objectMapper.readTree(item.getData());
+            String answer = data.path("correctAnswer").asText(null);
+            return (answer == null || answer.isBlank()) ? null : answer;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+}

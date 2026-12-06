@@ -12,6 +12,6 @@ public class TaskItemResponse {
     private ItemType itemType;
     private String prompt;
     private String correctAnswer;
-    private String content;
+    private String data;
     private Integer position;
 }

@@ -20,7 +20,7 @@ public class StudentTaskItemDto {
     private Long id;
     private ItemType itemType;
     private String prompt;
-    /** JSONB-контент пункта (например, предложение с пропусками для Word Formation). */
-    private String content;
+    /** JSONB-специфика пункта (data; например, предложение с пропусками для Word Formation). */
+    private String data;
     private Integer position;
 }

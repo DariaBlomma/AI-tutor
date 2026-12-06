@@ -1,6 +1,8 @@
 package com.aitutor.backend.services.student.checking;
 
 import com.aitutor.backend.entities.TaskItem;
+import com.aitutor.backend.services.task.TaskItemAnswers;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 /**
@@ -9,10 +11,13 @@ import org.springframework.stereotype.Component;
  * поэтому вердикт здесь и ошибки в отчёте гарантированно одинаковые.
  * Варианты ответа через дефис («A-B») хранятся в correct_answer единой строкой и
  * засчитываются как есть — один item = один ответ = одна пара.
- * Примечание: MATCHING пока сравнивает строку целиком; канонизация порядка пар — известный долг.
+ * Эталон берётся через TaskItemAnswers: для MATCHING — data.correctAnswer, иначе — correct_answer.
  */
 @Component
+@RequiredArgsConstructor
 public class ExactMatchChecker implements AnswerChecker {
+
+    private final TaskItemAnswers taskItemAnswers;
 
     @Override
     public boolean supports(TaskItem item) {
@@ -22,7 +27,7 @@ public class ExactMatchChecker implements AnswerChecker {
 
     @Override
     public CheckResult check(TaskItem item, String studentAnswer) {
-        String correct = item.getCorrectAnswer();
+        String correct = taskItemAnswers.expectedAnswer(item);
         String answer = studentAnswer == null ? "" : studentAnswer.trim();
         boolean isCorrect = correct != null && !correct.isBlank()
                 && correct.trim().equalsIgnoreCase(answer);

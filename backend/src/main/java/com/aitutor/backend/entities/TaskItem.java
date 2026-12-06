@@ -1,4 +1,3 @@
-// Сущность элемента задания (task_items). Контент хранится в JSONB-колонке content.
 package com.aitutor.backend.entities;
 
 import com.aitutor.backend.enums.ItemType;
@@ -30,15 +29,23 @@ public class TaskItem {
     @Column(name = "item_type", nullable = false, length = 30)
     private ItemType itemType;
 
-    @Column(nullable = false)
+    /**
+     * Текст пункта. Используется для WORD_FORMATION/GAP_FILL/TFNS.
+     * Для MATCHING = NULL (текст пункта хранится в data).
+     */
     private String prompt;
 
+    /**
+     * Текстовый эталон ответа. Используется для WORD_FORMATION/GAP_FILL/TFNS.
+     * Для MATCHING = NULL (эталон хранится в data.correctAnswer).
+     */
     @Column(name = "correct_answer", length = 200)
     private String correctAnswer;
 
+    /** Специфика пункта (JSONB): для MATCHING — data {text, correctAnswer, explanation?}. */
     @JdbcTypeCode(SqlTypes.JSON)
-    @Column(columnDefinition = "jsonb")
-    private String content;
+    @Column(name = "data", columnDefinition = "jsonb")
+    private String data;
 
     @Column(nullable = false)
     @Builder.Default

@@ -11,11 +11,9 @@ import java.util.List;
 /**
  * Строит превью задания для отображения в общем списке банка заданий.
  * Зависит от содержимого:
- * - утверждения аудирования (tasks.context.statements) — первые несколько утверждений
- *   (в приоритете над пунктами — у аудирования пунктов нет);
  * - пропуски (WORD_FORMATION, GAP_FILL) — первые несколько prompt'ов с "___";
- *   если в content есть options (список-подсказка), они дописываются через " / " после prompt;
- * - форматы с материалом/вариантами (TFNS, MATCHING) — первые несколько утверждений/заголовков.
+ *   если в data есть options (список-подсказка), они дописываются через " / " после prompt;
+ * - форматы с материалом/вариантами (TFNS, MATCHING) — первые несколько утверждений/текстов пунктов.
  */
 @Component
 public class TaskPreviewBuilder {
@@ -33,15 +31,6 @@ public class TaskPreviewBuilder {
     }
 
     public String build(List<TaskItem> items, String contextJson) {
-        // Утверждения аудирования (context.statements) — в том же формате «1. …», что и пункты.
-        List<String> statements = parseStatements(contextJson);
-        if (!statements.isEmpty()) {
-            List<String> lines = new ArrayList<>();
-            for (String statement : statements) {
-                lines.add(truncate(statement));
-            }
-            return numberedPreview(lines);
-        }
         if (items == null || items.isEmpty()) {
             return null;
         }
@@ -73,53 +62,29 @@ public class TaskPreviewBuilder {
         return sb.isEmpty() ? null : sb.toString();
     }
 
-    /** Утверждения аудирования из tasks.context (statements); нет записей/битый JSON -> пустой список. */
-    private List<String> parseStatements(String contextJson) {
-        if (contextJson == null || contextJson.isBlank()) {
-            return List.of();
-        }
-        try {
-            JsonNode statements = objectMapper.readTree(contextJson).path("statements");
-            if (!statements.isArray()) {
-                return List.of();
-            }
-            List<String> result = new ArrayList<>();
-            statements.forEach(s -> {
-                if (s.isTextual()) {
-                    result.add(s.asText());
-                }
-            });
-            return result;
-        } catch (Exception e) {
-            return List.of();
-        }
-    }
-
     private String lineFor(TaskItem item) {
         if (item.getItemType() == null) {
             return truncate(item.getPrompt());
         }
         return switch (item.getItemType()) {
             // GAP_FILL: к prompt дописываем необязательные подсказки-опции через слэш.
-            case GAP_FILL -> truncate(withOptions(item.getPrompt(), item.getContent()));
+            case GAP_FILL -> truncate(withOptions(item.getPrompt(), item.getData()));
             case WORD_FORMATION -> truncate(item.getPrompt());
             // TFNS: показываем утверждение из prompt.
             case TFNS -> truncate(item.getPrompt());
-            // MATCHING: промпта может не быть — показываем левую часть пары из content.
+            // MATCHING: prompt = NULL — показываем текст пункта из data.text.
             case MATCHING -> matchingLine(item);
-            // CHOICE_SEQUENCE: показываем текст вопроса из prompt.
-            case CHOICE_SEQUENCE -> truncate(item.getPrompt());
         };
     }
 
-    // "prompt (opt1 / opt2)" — options берутся из content JSONB; если их нет/парс упал — только prompt.
-    private String withOptions(String prompt, String contentJson) {
+    // "prompt (opt1 / opt2)" — options берутся из data JSONB; если их нет/парс упал — только prompt.
+    private String withOptions(String prompt, String dataJson) {
         String base = prompt == null ? "" : prompt.strip();
-        if (contentJson == null || contentJson.isBlank()) {
+        if (dataJson == null || dataJson.isBlank()) {
             return base;
         }
         try {
-            JsonNode options = objectMapper.readTree(contentJson).path("options");
+            JsonNode options = objectMapper.readTree(dataJson).path("options");
             if (!options.isArray() || options.isEmpty()) {
                 return base;
             }
@@ -143,9 +108,9 @@ public class TaskPreviewBuilder {
             return truncate(item.getPrompt());
         }
         try {
-            JsonNode content = objectMapper.readTree(item.getContent());
-            String left = content.path("left_label").asText(null);
-            return left != null ? truncate(left) : null;
+            JsonNode data = objectMapper.readTree(item.getData());
+            String text = data.path("text").asText(null);
+            return text != null ? truncate(text) : null;
         } catch (Exception e) {
             return null;
         }

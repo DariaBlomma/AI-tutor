@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * Валидатор формата экзамен-задания по mechanics.format_rules.
- * Реализации выбираются по значению "layout" из format_rules (pairs_input / sequence_input / per_item).
+ * Реализации выбираются по значению "layout" из format_rules (matching / per_item).
  */
 public interface ExamFormatValidator {
 

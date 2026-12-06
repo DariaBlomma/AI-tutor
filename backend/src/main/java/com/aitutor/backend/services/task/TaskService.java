@@ -483,7 +483,7 @@ public class TaskService {
             if (current.getItemType() != next.getItemType()
                     || !sameText(current.getPrompt(), next.getPrompt())
                     || !sameText(current.getCorrectAnswer(), next.getCorrectAnswer())
-                    || !sameJson(current.getContent(), next.getContent())) {
+                    || !sameJson(current.getData(), next.getData())) {
                 return false;
             }
         }

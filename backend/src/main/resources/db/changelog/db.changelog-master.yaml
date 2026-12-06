@@ -57,3 +57,5 @@ databaseChangeLog:
       file: db/changelog/changes/029-seed-exam-mechanics-2027.sql
   - include:
       file: db/changelog/changes/030-users-role-check.sql
+  - include:
+      file: db/changelog/changes/031-matching-items-data.sql

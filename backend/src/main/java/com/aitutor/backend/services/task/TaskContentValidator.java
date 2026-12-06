@@ -7,7 +7,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Валидирует JSONB-контент (task_items.content и tasks.context) по типу пункта задания.
+ * Валидирует JSONB-контент (task_items.data и tasks.context) по типу пункта задания.
  * Форматы: WORD_FORMATION, GAP_FILL, TFNS, MATCHING.
  * Полное описание формата — в README (backend/README.md, раздел «Формат контента заданий»).
  */
@@ -22,9 +22,10 @@ public class TaskContentValidator {
 
     /** Проверяет tasks.context (общий материал задания) с учётом типов пунктов. */
     public void validateContext(String contextJson, java.util.List<com.aitutor.backend.dto.task.TaskItemRequest> items) {
-        boolean needsMaterial = items != null && items.stream()
-                .anyMatch(i -> i.getItemType() == com.aitutor.backend.enums.ItemType.TFNS
-                        || i.getItemType() == com.aitutor.backend.enums.ItemType.MATCHING);
+        boolean hasMatching = items != null && items.stream()
+                .anyMatch(i -> i.getItemType() == com.aitutor.backend.enums.ItemType.MATCHING);
+        boolean needsMaterial = hasMatching || (items != null && items.stream()
+                .anyMatch(i -> i.getItemType() == com.aitutor.backend.enums.ItemType.TFNS));
         if (!needsMaterial) {
             return; // контекст нужен только для форматов с материалом
         }
@@ -39,24 +40,40 @@ public class TaskContentValidator {
             throw new InvalidRequestException("tasks.context.type обязателен: \"TEXT\" или \"AUDIO\"");
         }
         switch (type) {
-            case "TEXT" -> requireNonEmptyString(ctx, "text", "tasks.context.text (для type=TEXT)");
-            case "AUDIO" -> requireNonEmptyString(ctx, "url", "tasks.context.url (для type=AUDIO)");
+            case "TEXT" -> {
+                if (hasMatching) {
+                    // MATCHING с материалом чтения: варианты сопоставления — заголовки.
+                    JsonNode headings = ctx.get("headings");
+                    if (headings == null || !headings.isArray() || headings.isEmpty()) {
+                        throw new InvalidRequestException("tasks.context.headings — непустой массив заголовков (для MATCHING с материалом чтения)");
+                    }
+                    headings.forEach(h -> requireTextNode(h, "элемент tasks.context.headings"));
+                    optionalNonEmptyString(ctx, "text", "tasks.context.text");
+                } else {
+                    requireNonEmptyString(ctx, "text", "tasks.context.text (для type=TEXT)");
+                }
+            }
+            case "AUDIO" -> {
+                if (textOrNull(ctx, "url") == null && textOrNull(ctx, "audioUrl") == null) {
+                    throw new InvalidRequestException("tasks.context.url или tasks.context.audioUrl (для type=AUDIO)");
+                }
+                optionalNonEmptyString(ctx, "url", "tasks.context.url");
+                optionalNonEmptyString(ctx, "audioUrl", "tasks.context.audioUrl");
+                optionalNonEmptyString(ctx, "transcript", "tasks.context.transcript");
+            }
             default -> throw new InvalidRequestException("tasks.context.type должен быть TEXT или AUDIO, получено: " + type);
         }
         // title — необязательная подпись материала
         optionalNonEmptyString(ctx, "title", "tasks.context.title");
     }
 
-    /** Проверяет task_items.content и корректность prompt/correctAnswer под формат пункта. */
+    /** Проверяет task_items.data и корректность prompt/correctAnswer под формат пункта. */
     public void validateItem(com.aitutor.backend.dto.task.TaskItemRequest item) {
         switch (item.getItemType()) {
             case WORD_FORMATION -> validateWordFormation(item);
             case GAP_FILL -> validateGapFill(item);
             case TFNS -> validateTfns(item);
             case MATCHING -> validateMatching(item);
-            // Формат выбирает один вариант на каждый вопрос; строгая валидация — в следующей итерации.
-            case CHOICE_SEQUENCE -> throw new InvalidRequestException(
-                    "CHOICE_SEQUENCE: создание заданий этого формата ещё не поддерживается");
         }
     }
 
@@ -65,11 +82,11 @@ public class TaskContentValidator {
     private void validateWordFormation(com.aitutor.backend.dto.task.TaskItemRequest item) {
         requireGapInPrompt(item);
         requireCorrectAnswer(item);
-        JsonNode content = optionalObject(item.getContent(), "content");
-        if (content != null) {
-            checkKnownFields(content, "WORD_FORMATION", "base", "explanation");
-            requireNonEmptyString(content, "base", "content.base (слово в скобках)");
-            optionalNonEmptyString(content, "explanation", "content.explanation");
+        JsonNode data = optionalObject(item.getData(), "data");
+        if (data != null) {
+            checkKnownFields(data, "WORD_FORMATION", "base", "explanation");
+            requireNonEmptyString(data, "base", "data.base (слово в скобках)");
+            optionalNonEmptyString(data, "explanation", "data.explanation");
         }
     }
 
@@ -78,17 +95,17 @@ public class TaskContentValidator {
     private void validateGapFill(com.aitutor.backend.dto.task.TaskItemRequest item) {
         requireGapInPrompt(item);
         requireCorrectAnswer(item);
-        JsonNode content = optionalObject(item.getContent(), "content");
-        if (content != null) {
-            checkKnownFields(content, "GAP_FILL", "options", "explanation");
-            if (content.has("options")) {
-                JsonNode options = content.get("options");
+        JsonNode data = optionalObject(item.getData(), "data");
+        if (data != null) {
+            checkKnownFields(data, "GAP_FILL", "options", "explanation");
+            if (data.has("options")) {
+                JsonNode options = data.get("options");
                 if (!options.isArray() || options.isEmpty()) {
-                    throw new InvalidRequestException("content.options должен быть непустым массивом строк");
+                    throw new InvalidRequestException("data.options должен быть непустым массивом строк");
                 }
-                options.forEach(o -> requireTextNode(o, "элемент content.options"));
+                options.forEach(o -> requireTextNode(o, "элемент data.options"));
             }
-            optionalNonEmptyString(content, "explanation", "content.explanation");
+            optionalNonEmptyString(data, "explanation", "data.explanation");
         }
     }
 
@@ -102,28 +119,27 @@ public class TaskContentValidator {
             throw new InvalidRequestException(
                     "TFNS: correctAnswer должен быть TRUE / FALSE / NOT STATED, получено: \"" + item.getCorrectAnswer() + "\"");
         }
-        JsonNode content = optionalObject(item.getContent(), "content");
-        if (content != null) {
-            checkKnownFields(content, "TFNS", "explanation");
-            optionalNonEmptyString(content, "explanation", "content.explanation");
+        JsonNode data = optionalObject(item.getData(), "data");
+        if (data != null) {
+            checkKnownFields(data, "TFNS", "explanation");
+            optionalNonEmptyString(data, "explanation", "data.explanation");
         }
     }
 
-    // ---- MATCHING (вариант А: одна пара = один пункт) -------------------
+    // ---- MATCHING (data {text, correctAnswer, explanation?}) ------------
 
     private void validateMatching(com.aitutor.backend.dto.task.TaskItemRequest item) {
-        JsonNode content = requireObjectContent(item.getContent(), "MATCHING");
-        checkKnownFields(content, "MATCHING", "left_label", "right_label", "explanation");
-        requireNonEmptyString(content, "left_label", "content.left_label (заголовок/фрагмент слева)");
-        requireNonEmptyString(content, "right_label", "content.right_label (правильная часть справа)");
-        optionalNonEmptyString(content, "explanation", "content.explanation");
-        // correctAnswer для matching не используется (эталон — сама пара left/right).
-        if (item.getCorrectAnswer() != null && !item.getCorrectAnswer().isBlank()) {
-            throw new InvalidRequestException("MATCHING: correctAnswer не используется, эталон — пара в content");
+        JsonNode data = requireObjectData(item.getData(), "MATCHING");
+        checkKnownFields(data, "MATCHING", "text", "correctAnswer", "explanation");
+        requireNonEmptyString(data, "text", "data.text (текст пункта)");
+        requireNonEmptyString(data, "correctAnswer", "data.correctAnswer (эталон — вариант из answer.values)");
+        optionalNonEmptyString(data, "explanation", "data.explanation");
+        // Эталон хранится только в data.correctAnswer: prompt и correctAnswer должны быть NULL.
+        if (item.getPrompt() != null) {
+            throw new InvalidRequestException("MATCHING: prompt не используется и должен быть NULL, текст пункта — data.text");
         }
-        // prompt — необязательная подсказка; если задан, должен быть непустой строкой
-        if (item.getPrompt() != null && item.getPrompt().isBlank()) {
-            throw new InvalidRequestException("MATCHING: prompt либо не задан, либо непустая строка");
+        if (item.getCorrectAnswer() != null) {
+            throw new InvalidRequestException("MATCHING: correctAnswer не используется и должен быть NULL, эталон — data.correctAnswer");
         }
     }
 
@@ -148,11 +164,11 @@ public class TaskContentValidator {
         return node;
     }
 
-    private JsonNode requireObjectContent(String json, String format) {
+    private JsonNode requireObjectData(String json, String format) {
         if (json == null || json.isBlank()) {
-            throw new InvalidRequestException(format + ": content обязателен");
+            throw new InvalidRequestException(format + ": data обязателен");
         }
-        return optionalObject(json, "content");
+        return optionalObject(json, "data");
     }
 
     private void requireObject(JsonNode node, String field) {
@@ -187,7 +203,7 @@ public class TaskContentValidator {
             String name = entry.getKey();
             if (!allowedSet.contains(name)) {
                 throw new InvalidRequestException(
-                        format + ": неизвестное поле content \"" + name + "\". Допустимо: " + String.join(", ", allowed));
+                        format + ": неизвестное поле data \"" + name + "\". Допустимо: " + String.join(", ", allowed));
             }
         });
     }
