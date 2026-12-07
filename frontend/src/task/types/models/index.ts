@@ -96,13 +96,18 @@ export type ExamFormatLayout = 'matching' | 'per_item';
 
 /**
  * Правила ответа экзамен-формата (format_rules.answer). Параметры — по layout:
- * matching -> { type:'enum', range:[начало, конец], example } — метки вариантов (буквы A–F);
+ * matching -> { type:'enum', range:[начало, конец], pairs, letterOnce, example } —
+ * метки говорящих (A–F), число пар ключа и уникальность букв (специфика EGE);
  * per_item -> { type:'text' } или { type:'enum', values }.
  */
 export interface ExamFormatAnswerRules {
     type?: 'text' | 'enum';
     /** Диапазон меток вариантов [начало, конец] (например ["A","F"]). */
     range?: [string, string];
+    /** Сколько пар в ключе ответа (например 6 при 7 утверждениях — одно лишнее). */
+    pairs?: number;
+    /** Буквы вариантов без повторов (специфика EGE — каждый говорящий ровно один раз). */
+    letterOnce?: boolean;
     values?: Array<number | string>;
     example?: string;
 }

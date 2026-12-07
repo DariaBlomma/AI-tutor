@@ -121,8 +121,10 @@ public class TeacherReportService {
     private WorkItemAnswerDto toItemAnswer(StudentWorkItemProgress progress, TaskItem item) {
         String correct = taskItemAnswers.expectedAnswer(item);
         String answer = progress.getStudentAnswer();
-        boolean isCorrect = correct != null && answer != null
-                && correct.trim().equalsIgnoreCase(answer.trim());
+        boolean isCorrect = (correct == null || correct.isBlank())
+                // Пустой эталон («лишнее» утверждение matching): верно только отсутствие ответа.
+                ? (answer == null || answer.isBlank())
+                : answer != null && correct.trim().equalsIgnoreCase(answer.trim());
         return WorkItemAnswerDto.builder()
                 .taskItemId(item.getId())
                 .position(item.getPosition())
@@ -143,8 +145,11 @@ public class TeacherReportService {
                 .filter(p -> {
                     String correct = taskItemAnswers.expectedAnswer(p.getTaskItem());
                     String answer = p.getStudentAnswer();
-                    return correct != null && (answer == null
-                            || !correct.trim().equalsIgnoreCase(answer.trim()));
+                    // Пустой эталон («лишнее» утверждение matching): верно только отсутствие ответа.
+                    if (correct == null || correct.isBlank()) {
+                        return answer != null && !answer.isBlank();
+                    }
+                    return answer == null || !correct.trim().equalsIgnoreCase(answer.trim());
                 })
                 .count();
     }

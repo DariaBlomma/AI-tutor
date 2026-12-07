@@ -126,13 +126,14 @@ public class TaskContentValidator {
         }
     }
 
-    // ---- MATCHING (data {text, correctAnswer, explanation?}) ------------
+    // ---- MATCHING (data {text, correctAnswer?, explanation?}) -----------
 
     private void validateMatching(com.aitutor.backend.dto.task.TaskItemRequest item) {
         JsonNode data = requireObjectData(item.getData(), "MATCHING");
         checkKnownFields(data, "MATCHING", "text", "correctAnswer", "explanation");
-        requireNonEmptyString(data, "text", "data.text (текст пункта)");
-        requireNonEmptyString(data, "correctAnswer", "data.correctAnswer (эталон — вариант из answer.values)");
+        requireNonEmptyString(data, "text", "data.text (текст утверждения)");
+        // correctAnswer — буква говорящего; NULL у «лишнего» утверждения (без пары в ключе ответа).
+        optionalNonEmptyString(data, "correctAnswer", "data.correctAnswer");
         optionalNonEmptyString(data, "explanation", "data.explanation");
         // Эталон хранится только в data.correctAnswer: prompt и correctAnswer должны быть NULL.
         if (item.getPrompt() != null) {

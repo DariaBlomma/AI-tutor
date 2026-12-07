@@ -1,6 +1,6 @@
 import type { ItemType, TaskItemDraft } from '@/task/types';
 import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS, isTextRequiredItem } from '@/task/data';
-import { parseMatchingStatements, validateMatchingAnswer } from './examFormat';
+import { parseMatchingStatements, validateMatchingAnswersKey } from './examFormat';
 import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
 
 export interface TaskFormErrors {
@@ -101,7 +101,8 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
                 if (expected != null && statements.length !== expected) {
                     errors.statements = `Ожидается ${expected} утверждений, сейчас ${statements.length}`;
                 }
-                const answerError = validateMatchingAnswer(form.matchingAnswers, statements.length);
+                // Ключ ответа: пар ровно rules.answer.pairs (утверждений больше — лишние без пары).
+                const answerError = validateMatchingAnswersKey(form.matchingAnswers, rules);
                 if (answerError) errors.answers = answerError;
             }
             return errors;

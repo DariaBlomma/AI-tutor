@@ -56,9 +56,9 @@ export function tfnsChipOptions(rules: ExamFormatRules | null): Array<{ value: s
 }
 
 /**
- * Валидация ответа matching одной строкой пар «цифра+буква» (например 1A 2B 3C):
- * ровно `itemCount` пар, номера пунктов 1..N без повторов. Зеркалит парсер бэка
- * (StudentExecutionService.parseMatchingPairs) — формат ответа един для учителя и ученика.
+ * Валидация ответа matching одной строкой пар «цифра+буква» (например 1A 2B 3C) на экране
+ * ученика: формат пар, номера утверждений без повторов в 1..itemCount. Число пар и буквы
+ * строго сверяет бэкенд по ключу задания — здесь только формат, как договорились.
  */
 export function validateMatchingAnswer(answer: string, itemCount: number): string | null {
     const trimmed = answer.trim();
@@ -71,14 +71,53 @@ export function validateMatchingAnswer(answer: string, itemCount: number): strin
             return `Пара «${token}» должна быть из номера и буквы (например 1A)`;
         }
         const position = Number(token.slice(0, -1));
-        if (position < 1 || position > itemCount) {
+        if (itemCount > 0 && (position < 1 || position > itemCount)) {
             return `Номер ${position} вне диапазона 1–${itemCount}`;
         }
         if (seen.has(position)) return `Номер ${position} повторяется`;
         seen.add(position);
     }
-    if (tokens.length !== itemCount) {
-        return `Ответ должен содержать ровно ${itemCount} пар, сейчас ${tokens.length}`;
+    return null;
+}
+
+/**
+ * Строгая валидация ключа ответа matching в форме учителя (зеркалит MatchingFormatValidator):
+ * пар ровно rules.answer.pairs (у ОГЭ правило пока мягкое — по паре на утверждение),
+ * буквы из answer.range, без повторов при letterOnce; номера — без повторов в 1..items.count.
+ */
+export function validateMatchingAnswersKey(answer: string, rules: ExamFormatRules | null): string | null {
+    const statementsCount = rules?.items?.count ?? 0;
+    const pairsExpected = rules?.answer?.pairs ?? statementsCount;
+    const range = rules?.answer?.range;
+    const letterOnce = rules?.answer?.letterOnce ?? false;
+
+    const trimmed = answer.trim();
+    if (!trimmed) return 'Укажите ответ: пары «цифра + буква» через пробел (например 1A 2B 3C)';
+
+    const tokens = trimmed.split(/\s+/);
+    const seenPositions = new Set<number>();
+    const seenLetters = new Set<string>();
+    for (const token of tokens) {
+        if (!/^\d+[A-Za-z]$/.test(token)) {
+            return `Пара «${token}» должна быть из номера и буквы (например 1A)`;
+        }
+        const position = Number(token.slice(0, -1));
+        const letter = token.slice(-1).toUpperCase();
+        if (statementsCount > 0 && (position < 1 || position > statementsCount)) {
+            return `Номер ${position} вне диапазона 1–${statementsCount}`;
+        }
+        if (seenPositions.has(position)) return `Номер ${position} повторяется`;
+        seenPositions.add(position);
+        if (range && (letter < range[0].toUpperCase() || letter > range[1].toUpperCase())) {
+            return `Буква «${letter}» вне диапазона ${range[0]}–${range[1]}`;
+        }
+        if (letterOnce) {
+            if (seenLetters.has(letter)) return `Буква «${letter}» повторяется`;
+            seenLetters.add(letter);
+        }
+    }
+    if (pairsExpected > 0 && tokens.length !== pairsExpected) {
+        return `Ответ должен содержать ровно ${pairsExpected} пар, сейчас ${tokens.length}`;
     }
     return null;
 }
@@ -96,10 +135,12 @@ export function buildMatchingStatements(statements: string[]): string {
     return statements.map((statement, index) => `${index + 1}. ${statement}`).join('\n');
 }
 
-/** Ответы-пары одной строкой («1A 2B 3C») из эталонов пунктов (data.correctAnswer). */
-export function buildMatchingAnswers(answers: string[]): string {
+/** Ключ ответа одной строкой («1A 2B 3C») из эталонов пунктов; «лишние» утверждения (без эталона) пропускаются. */
+export function buildMatchingAnswers(answers: Array<string | null | undefined>): string {
     return answers
-        .map((answer, index) => `${index + 1}${answer.trim().toUpperCase()}`)
+        .map((answer, index) => ({ letter: (answer ?? '').trim().toUpperCase(), position: index + 1 }))
+        .filter((entry) => entry.letter.length > 0)
+        .map((entry) => `${entry.position}${entry.letter}`)
         .join(' ');
 }
 

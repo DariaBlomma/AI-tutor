@@ -64,8 +64,9 @@ function buildItemRequest(item: TaskItemDraft): TaskItemRequestDto {
 
 /**
  * Сборка matching-пунктов из полей формы: утверждения (textarea, по одному на строку)
- * + ответы одной строкой пар «цифра+буква» (например 1A 2B 3C) — пара iX даёт пункту i
- * эталон 'X' (data {text, correctAnswer}). Эталон в prompt/correctAnswer не дублируется (NULL).
+ * + ключ ответа одной строкой пар «цифра+буква» (например 1A 2B 3C) — пара iX даёт
+ * утверждению i эталон 'X' (data {text, correctAnswer}). «Лишние» утверждения (без пары)
+ * хранятся без эталона (correctAnswer = null). Эталон в prompt/correctAnswer не дублируется (NULL).
  */
 function buildMatchingItems(statementsText: string, answersText: string): TaskItemRequestDto[] {
     const statements = parseMatchingStatements(statementsText);
@@ -77,7 +78,7 @@ function buildMatchingItems(statementsText: string, answersText: string): TaskIt
         itemType: 'MATCHING' as const,
         prompt: null,
         correctAnswer: null,
-        data: JSON.stringify({ text, correctAnswer: byPosition.get(index + 1) ?? '' }),
+        data: JSON.stringify({ text, correctAnswer: byPosition.get(index + 1) ?? null }),
     }));
 }
 

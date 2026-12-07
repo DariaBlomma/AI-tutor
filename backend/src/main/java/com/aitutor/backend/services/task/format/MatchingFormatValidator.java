@@ -12,10 +12,13 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Matching (layout=matching). Пункты — утверждения/абзацы (data.text),
- * ответ на каждый пункт — вариант из диапазона format_rules.answer.range (data.correctAnswer);
- * ответ ученика — единая строка пар «цифра+буква» (1A 2B …), где цифра — позиция пункта.
- * Материал: аудио (url/audioUrl + обязательный transcript) или чтение (headings) в tasks.context.
+ * Matching (layout=matching). Пункты — утверждения (data.text); ключ ответа — пары
+ * «цифра+буква»: цифра — номер утверждения (1..items.count), буква — говорящий из
+ * диапазона answer.range. Пар ровно answer.pairs; «лишние» утверждения (без пары)
+ * хранятся без эталона (data.correctAnswer = NULL).
+ * Специфика EGE зашита в format_rules (items.count/answer.pairs/letterOnce) и только
+ * проверяется валидатором. Материал: аудио (url/audioUrl + обязательный transcript)
+ * или чтение (headings) в tasks.context.
  */
 @Component
 public class MatchingFormatValidator extends AbstractExamFormatValidator {
@@ -34,26 +37,48 @@ public class MatchingFormatValidator extends AbstractExamFormatValidator {
         requireMatchingContext(contextJson);
 
         JsonNode rules = parse(mechanic.getFormatRules(), "format_rules");
+        JsonNode answerRules = rules.path("answer");
         int expected = rules.path("items").path("count").asInt(-1);
         int actual = items == null ? 0 : items.size();
         if (expected > 0 && actual != expected) {
-            throw new InvalidRequestException("matching: ожидается " + expected + " пунктов, получено " + actual);
+            throw new InvalidRequestException("matching: ожидается " + expected + " утверждений, получено " + actual);
+        }
+        if (items == null) {
+            return;
         }
 
-        Set<String> allowed = rangeLabels(rules.path("answer").path("range"));
+        Set<String> allowed = rangeLabels(answerRules.path("range"));
+        int pairs = answerRules.path("pairs").asInt(-1);
+        boolean letterOnce = answerRules.path("letterOnce").asBoolean(false);
 
-        if (items != null) {
-            for (TaskItemRequest item : items) {
-                JsonNode data = parse(item.getData(), "matching: data");
-                String answer = data.path("correctAnswer").asText(null);
-                if (answer == null || answer.isBlank()) {
-                    throw new InvalidRequestException("matching: data.correctAnswer обязателен у каждого пункта");
-                }
-                if (!allowed.isEmpty() && !allowed.contains(answer.trim())) {
-                    throw new InvalidRequestException(
-                            "matching: ответ '" + answer.trim() + "' вне диапазона " + allowed);
-                }
+        Set<String> used = new HashSet<>();
+        int answered = 0;
+        for (TaskItemRequest item : items) {
+            JsonNode data = parse(item.getData(), "matching: data");
+            String answer = data.path("correctAnswer").asText(null);
+            if (answer == null || answer.isBlank()) {
+                continue; // «лишнее» утверждение — без пары в ключе ответа (эталона нет)
             }
+            answered++;
+            String label = answer.trim();
+            if (!allowed.isEmpty() && !allowed.contains(label)) {
+                throw new InvalidRequestException(
+                        "matching: эталон '" + label + "' вне диапазона " + allowed);
+            }
+            if (letterOnce && !used.add(label)) {
+                throw new InvalidRequestException("matching: эталон '" + label + "' повторяется (letterOnce)");
+            }
+        }
+
+        if (pairs > 0) {
+            // Специфика формата зашита в схему (например EGE: 7 утверждений, 6 пар) — только проверяем.
+            if (answered != pairs) {
+                throw new InvalidRequestException(
+                        "matching: ключ ответа должен содержать ровно " + pairs + " пар, заполнено эталонов: " + answered);
+            }
+        } else if (answered != actual) {
+            // ОГЭ Listening — правила ответа/пар сделаем позже: пока эталон обязателен у каждого пункта.
+            throw new InvalidRequestException("matching: эталон (data.correctAnswer) обязателен у каждого пункта");
         }
     }
 

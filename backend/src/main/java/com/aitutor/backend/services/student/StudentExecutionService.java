@@ -173,6 +173,18 @@ public class StudentExecutionService {
         }
         Map<Integer, String> answers = parseMatchingPairs(request.getAnswer(), items.size());
 
+        // Пар ровно столько, сколько утверждений с эталоном («лишние» — без пары).
+        int expectedPairs = 0;
+        for (TaskItem item : items) {
+            if (taskItemAnswers.expectedAnswer(item) != null) {
+                expectedPairs++;
+            }
+        }
+        if (answers.size() != expectedPairs) {
+            throw new InvalidRequestException(
+                    "matching: ответ должен содержать ровно " + expectedPairs + " пар, получено " + answers.size());
+        }
+
         boolean allCorrect = true;
         boolean anyOpen = false;
         int attemptsCount = 0;
@@ -217,8 +229,9 @@ public class StudentExecutionService {
     }
 
     /**
-     * «1A 2B …» -> {позиция пункта: буква}. Пара — цифра (позиция 1..N) + буква,
-     * разделитель — пробел; номера не повторяются и покрывают все пункты.
+     * «1A 2B …» -> {номер утверждения: буква говорящего}. Пара — цифра (номер утверждения
+     * 1..N) + буква, разделитель — пробел; номера не повторяются и указывают на существующие
+     * утверждения. Количество пар и уникальность букв — сверяются по эталонам/схеме формата.
      */
     private Map<Integer, String> parseMatchingPairs(String answer, int itemCount) {
         if (answer == null || answer.isBlank()) {
@@ -240,10 +253,6 @@ public class StudentExecutionService {
             if (byPosition.put(position, letter) != null) {
                 throw new InvalidRequestException("matching: номер " + position + " повторяется");
             }
-        }
-        if (byPosition.size() != itemCount) {
-            throw new InvalidRequestException(
-                    "matching: ответ должен содержать ровно " + itemCount + " пар, получено " + byPosition.size());
         }
         return byPosition;
     }
@@ -579,8 +588,11 @@ public class StudentExecutionService {
                 .filter(p -> {
                     String correct = taskItemAnswers.expectedAnswer(p.getTaskItem());
                     String answer = p.getStudentAnswer();
-                    return correct != null && (answer == null
-                            || !correct.trim().equalsIgnoreCase(answer.trim()));
+                    // Пустой эталон («лишнее» утверждение matching): верно только отсутствие ответа.
+                    if (correct == null || correct.isBlank()) {
+                        return answer != null && !answer.isBlank();
+                    }
+                    return answer == null || !correct.trim().equalsIgnoreCase(answer.trim());
                 })
                 .count();
     }
@@ -588,8 +600,10 @@ public class StudentExecutionService {
     private WorkItemAnswerDto toItemAnswer(StudentWorkItemProgress progress, TaskItem item) {
         String correct = taskItemAnswers.expectedAnswer(item);
         String answer = progress.getStudentAnswer();
-        boolean isCorrect = correct != null && answer != null
-                && correct.trim().equalsIgnoreCase(answer.trim());
+        boolean isCorrect = (correct == null || correct.isBlank())
+                // Пустой эталон («лишнее» утверждение matching): верно только отсутствие ответа.
+                ? (answer == null || answer.isBlank())
+                : answer != null && correct.trim().equalsIgnoreCase(answer.trim());
         return WorkItemAnswerDto.builder()
                 .taskItemId(item.getId())
                 .position(item.getPosition())
