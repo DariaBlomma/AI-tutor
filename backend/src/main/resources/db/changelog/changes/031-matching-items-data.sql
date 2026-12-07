@@ -69,16 +69,17 @@ ALTER TABLE exam_mechanics ADD CONSTRAINT chk_em_base_item_type CHECK (base_item
     OR base_item_type IN ('WORD_FORMATION', 'GAP_FILL', 'TFNS', 'MATCHING'));
 
 -- Новая схема format_rules (layout "matching"):
---   {"layout":"matching","items":{"count":N},"answer":{"type":"enum","values":[...],"example":"..."}}
--- пункты — утверждения/вопросы (data.text), ответ — вариант из answer.values (data.correctAnswer).
+--   {"layout":"matching","items":{"count":N},"answer":{"type":"enum","range":["A","F"],"example":"1A 2B …"}}
+-- пункты — утверждения (data.text), ответ — вариант из диапазона answer.range (data.correctAnswer);
+-- ответ ученика/учителя — единая строка пар «цифра+буква» (1A 2B 3C …), цифра — позиция пункта.
 -- EGE Listening Matching: 6 утверждений, ответ — буква говорящего (A–F).
 UPDATE exam_mechanics
-SET format_rules = '{"layout":"matching","items":{"count":6},"speakers":["A","B","C","D","E","F"],"answer":{"type":"enum","values":["A","B","C","D","E","F"],"example":"каждому утверждению (1–6) — буква говорящего (A–F)"}}'::jsonb
+SET format_rules = '{"layout":"matching","items":{"count":6},"answer":{"type":"enum","range":["A","F"],"example":"1A 2B 3C 4D 5E 6F"}}'::jsonb
 WHERE mechanic_key = 'EGE_LISTENING_MATCHING';
 
--- OGE Listening Matching (бывший CHOICE_SEQUENCE): 4 вопроса, ответ — номер выбранного варианта (1–3).
+-- OGE Listening Matching (бывший CHOICE_SEQUENCE): 4 вопроса, ответ — буква выбранного варианта (A–C).
 UPDATE exam_mechanics
-SET format_rules = '{"layout":"matching","items":{"count":4},"answer":{"type":"enum","values":["1","2","3"],"example":"каждому вопросу (1–4) — номер выбранного варианта (1–3)"}}'::jsonb
+SET format_rules = '{"layout":"matching","items":{"count":4},"answer":{"type":"enum","range":["A","C"],"example":"1A 2B 3C 4D"}}'::jsonb
 WHERE mechanic_key = 'OGE_LISTENING_MATCHING';
 
 -- Перенос data для MATCHING необратим (старые left_label/right_label уничтожаются).

@@ -15,8 +15,8 @@ export type TaskAssignmentStatus =
     | 'NEEDS_REVISION'; // Требует доработки (возвращено ученику)
 
 /** com.aitutor.backend.enums.ItemType — механика пункта задания.
- * CHOICE_SEQUENCE — выбор одного из N вариантов (аудирование ОГЭ №1), используется только экзамен-механиками. */
-export type ItemType = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING' | 'CHOICE_SEQUENCE';
+ * Обычный MATCHING временно не реализован в конструкторе (только экзамен-механики). */
+export type ItemType = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
 
 /**
  * Формат материала задания (tasks.context.type).
@@ -92,33 +92,24 @@ export const EXAM_TYPE_OPTIONS: Array<{ value: ExamType; label: string }> = [
 ];
 
 /** Layout экзамен-формата (exam_mechanics.format_rules.layout). */
-export type ExamFormatLayout = 'pairs_input' | 'sequence_input' | 'per_item';
+export type ExamFormatLayout = 'matching' | 'per_item';
 
 /**
  * Правила ответа экзамен-формата (format_rules.answer). Параметры — по layout:
- * pairs_input -> { type:'pairs', pairs, letterOnce, digitRange, digitUnique, separator, example };
- * sequence_input -> { type:'choice_sequence', length, values, example };
+ * matching -> { type:'enum', range:[начало, конец], example } — метки вариантов (буквы A–F);
  * per_item -> { type:'text' } или { type:'enum', values }.
  */
 export interface ExamFormatAnswerRules {
-    type?: 'pairs' | 'choice_sequence' | 'text' | 'enum';
-    pairs?: number;
-    length?: number;
+    type?: 'text' | 'enum';
+    /** Диапазон меток вариантов [начало, конец] (например ["A","F"]). */
+    range?: [string, string];
     values?: Array<number | string>;
-    letterOnce?: string;
-    digitRange?: [number, number];
-    digitUnique?: boolean;
-    separator?: string;
     example?: string;
 }
 
 /** Параметры экзамен-формата (exam_mechanics.format_rules, JSON). */
 export interface ExamFormatRules {
     layout: ExamFormatLayout;
-    statements?: number;
-    speakers?: string[];
-    questions?: number;
-    optionsPerQuestion?: number;
     items?: { count?: number };
     answer?: ExamFormatAnswerRules;
 }
@@ -130,6 +121,8 @@ export interface ExamFormatRules {
  */
 export interface ExamMechanicDropdownItem {
     id: number;
+    /** Стабильный ключ механики (LISTENING/READING в имени — секция формата). */
+    mechanicKey: string;
     name: string;
     examTaskNumber: string;
     formatVersion: number;
@@ -173,47 +166,53 @@ export interface TaskSummary {
 
 /**
  * tasks.context — JSON-материал задания (см. backend README «Формат контента заданий»):
- * TEXT требует text, AUDIO требует url, title — необязательная подпись.
+ * TEXT — text (чтение/грамматика) или headings (заголовки для matching-чтения);
+ * AUDIO — audioUrl (или url у старых данных) + transcript (расшифровка записи).
  */
 export interface TaskContextDto {
     type: MaterialFormat;
     title?: string;
     text?: string;
+    /** Аудио у старых данных; для новых — audioUrl. */
     url?: string;
-    /** Для аудирования EGE Listening #1 — список утверждений 1–N, с которыми сопоставляют говорящих. */
-    statements?: string[];
+    /** URL аудио (tasks.context.audioUrl) — аудирование (matching). */
+    audioUrl?: string;
+    /** Расшифровка записи (tasks.context.transcript) — хранится для дочерних заданий рефлексии. */
+    transcript?: string;
+    /** Заголовки (tasks.context.headings) — материал matching-чтения (варианты сопоставления 1–N). */
+    headings?: string[];
 }
 
-/** task_items.content для WORD_FORMATION: base + explanation. */
+/** task_items.data для WORD_FORMATION: base + explanation. */
 export interface WordFormationContentDto {
     base?: string;
     explanation?: string;
 }
 
-/** task_items.content для GAP_FILL: options + explanation. */
+/** task_items.data для GAP_FILL: options + explanation. */
 export interface GapFillContentDto {
     options?: string[];
     explanation?: string;
 }
 
-/** task_items.content для TFNS: только explanation. */
+/** task_items.data для TFNS: только explanation. */
 export interface TfnsContentDto {
     explanation?: string;
 }
 
-/** task_items.content для MATCHING (одна пара = один пункт). */
-export interface MatchingContentDto {
-    left_label?: string;
-    right_label?: string;
+/** task_items.data для MATCHING: текст утверждения + эталон (буква варианта) + пояснение. */
+export interface MatchingDataDto {
+    text: string;
+    correctAnswer: string;
     explanation?: string;
 }
 
-/** POST /api/tasks -> TaskItemRequest. content — JSON-строка по схеме ItemType. */
+/** POST /api/tasks -> TaskItemRequest. data — JSON-строка по схеме ItemType. */
 export interface TaskItemRequestDto {
     itemType: ItemType;
     prompt?: string | null;
     correctAnswer?: string | null;
-    content?: string | null;
+    data?: string | null;
 }
 
 /** POST /api/tasks -> TaskCreateRequest. */
@@ -320,7 +319,8 @@ export interface TaskItemResponseDto {
     itemType: ItemType;
     prompt: string | null;
     correctAnswer: string | null;
-    content: string | null;
+    /** JSON-специфика пункта (task_items.data). */
+    data: string | null;
     position: number;
 }
 

@@ -5,6 +5,8 @@ import com.aitutor.backend.dto.report.WorkReportDetailDto;
 import com.aitutor.backend.dto.student.StudentItemProgressDto;
 import com.aitutor.backend.dto.student.StudentSubmitAnswerRequest;
 import com.aitutor.backend.dto.student.StudentSubmitAnswerResponse;
+import com.aitutor.backend.dto.student.StudentSubmitMatchingRequest;
+import com.aitutor.backend.dto.student.StudentSubmitMatchingResponse;
 import com.aitutor.backend.dto.student.StudentTaskItemDto;
 import com.aitutor.backend.dto.student.StudentWorkCompleteResponse;
 import com.aitutor.backend.dto.student.StudentWorkDetailResponse;
@@ -18,6 +20,7 @@ import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.enums.ItemProgressStatus;
+import com.aitutor.backend.enums.ItemType;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.ConflictException;
@@ -33,6 +36,9 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.time.Instant;
 import java.util.Comparator;
@@ -63,6 +69,7 @@ public class StudentExecutionService {
     private final StudentWorkItemProgressRepository progressRepository;
     private final List<AnswerChecker> checkers;
     private final TaskItemAnswers taskItemAnswers;
+    private final ObjectMapper objectMapper;
 
     /**
      * Старт выполнения: ASSIGNED → IN_PROGRESS, startedAt фиксируется один раз.
@@ -146,6 +153,116 @@ public class StudentExecutionService {
                 .hintsRemaining(Math.max(0, MAX_HINTS - progress.getHintsGiven()))
                 .allItemsSolved(isAllSolved(work))
                 .build();
+    }
+
+    /**
+     * Сдача ответа по всему matching-заданию одной строкой пар «1A 2B …» (один шаг на всё задание):
+     * цифра — позиция пункта (1..N), буква — выбранный вариант. Бэкенд сверяет каждый ответ
+     * с эталоном пункта (data.correctAnswer через TaskItemAnswers) и пишет прогресс
+     * по всем открытым пунктам сразу. Уже закрытые пункты не мутируются;
+     * повторная сдача возможна, пока открыт хотя бы один пункт.
+     */
+    @Transactional
+    public StudentSubmitMatchingResponse submitMatching(Long studentId, Long workId,
+                                                        StudentSubmitMatchingRequest request) {
+        StudentWork work = loadOwnedWork(studentId, workId);
+        assertNotTerminal(work);
+        List<TaskItem> items = sortedItems(work);
+        if (items.isEmpty() || items.stream().anyMatch(i -> i.getItemType() != ItemType.MATCHING)) {
+            throw new InvalidRequestException("Сдача одной строкой доступна только для заданий Matching");
+        }
+        Map<Integer, String> answers = parseMatchingPairs(request.getAnswer(), items.size());
+
+        boolean allCorrect = true;
+        boolean anyOpen = false;
+        int attemptsCount = 0;
+        for (int i = 0; i < items.size(); i++) {
+            TaskItem item = items.get(i);
+            StudentWorkItemProgress progress = findOrCreateProgress(work, item);
+            if (progress.getStatus() == ItemProgressStatus.SOLVED
+                    || progress.getStatus() == ItemProgressStatus.FAILED) {
+                continue; // закрытые пункты не перепроверяем и не мутируем
+            }
+            anyOpen = true;
+            CheckResult result = pickChecker(item).check(item, answers.get(i + 1));
+
+            int attempts = progress.getAnswerAttempts() + 1;
+            progress.setAnswerAttempts(attempts);
+            // ВАЖНО: пишем ответ ученика, никогда не эталон — иначе countFinalErrors в отчётах
+            // перестанет видеть ошибки.
+            progress.setStudentAnswer(result.normalizedStudentAnswer());
+            if (result.correct()) {
+                progress.setStatus(ItemProgressStatus.SOLVED);
+                progress.setFirstTryCorrect(attempts == 1);
+                progress.setSolvedAt(Instant.now());
+            } else if (attempts >= MAX_ATTEMPTS) {
+                progress.setStatus(ItemProgressStatus.FAILED);
+                progress.setSolvedAt(Instant.now());
+            } else {
+                progress.setStatus(ItemProgressStatus.IN_PROGRESS);
+            }
+            saveProgress(progress);
+            attemptsCount = Math.max(attemptsCount, attempts);
+            allCorrect = allCorrect && result.correct();
+        }
+        if (!anyOpen) {
+            throw new ConflictException("Все пункты уже закрыты, повторная сдача невозможна");
+        }
+
+        return StudentSubmitMatchingResponse.builder()
+                .correct(allCorrect)
+                .attemptsCount(attemptsCount)
+                .allItemsSolved(isAllSolved(work))
+                .build();
+    }
+
+    /**
+     * «1A 2B …» -> {позиция пункта: буква}. Пара — цифра (позиция 1..N) + буква,
+     * разделитель — пробел; номера не повторяются и покрывают все пункты.
+     */
+    private Map<Integer, String> parseMatchingPairs(String answer, int itemCount) {
+        if (answer == null || answer.isBlank()) {
+            throw new InvalidRequestException(
+                    "matching: ответ обязателен — пары «цифра+буква» через пробел (например 1A 2B 3C)");
+        }
+        Map<Integer, String> byPosition = new java.util.HashMap<>();
+        for (String token : answer.trim().split("\\s+")) {
+            if (!token.matches("\\d+[A-Za-z]")) {
+                throw new InvalidRequestException(
+                        "matching: пара «" + token + "» должна быть «цифра+буква» (например 1A)");
+            }
+            int position = Integer.parseInt(token.substring(0, token.length() - 1));
+            String letter = token.substring(token.length() - 1).toUpperCase();
+            if (position < 1 || position > itemCount) {
+                throw new InvalidRequestException(
+                        "matching: номер " + position + " вне диапазона 1–" + itemCount);
+            }
+            if (byPosition.put(position, letter) != null) {
+                throw new InvalidRequestException("matching: номер " + position + " повторяется");
+            }
+        }
+        if (byPosition.size() != itemCount) {
+            throw new InvalidRequestException(
+                    "matching: ответ должен содержать ровно " + itemCount + " пар, получено " + byPosition.size());
+        }
+        return byPosition;
+    }
+
+    /** Эталон (data.correctAnswer) студенту не отдаётся — вырезаем из JSON-спецификации пункта. */
+    private String stripCorrectAnswer(String dataJson) {
+        if (dataJson == null || dataJson.isBlank()) {
+            return dataJson;
+        }
+        try {
+            JsonNode node = objectMapper.readTree(dataJson);
+            if (!node.isObject()) {
+                return null;
+            }
+            ((ObjectNode) node).remove("correctAnswer");
+            return objectMapper.writeValueAsString(node);
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     /**
@@ -450,7 +567,7 @@ public class StudentExecutionService {
                 .id(item.getId())
                 .itemType(item.getItemType())
                 .prompt(item.getPrompt())
-                .data(item.getData())
+                .data(stripCorrectAnswer(item.getData()))
                 .position(item.getPosition())
                 .build();
     }

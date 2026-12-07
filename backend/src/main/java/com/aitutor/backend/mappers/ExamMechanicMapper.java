@@ -53,6 +53,7 @@ public class ExamMechanicMapper {
     public ExamMechanicDropdownItem toDropdownItem(ExamMechanic m) {
         return ExamMechanicDropdownItem.builder()
                 .id(m.getId())
+                .mechanicKey(m.getMechanicKey())
                 .name(m.getName())
                 .examTaskNumber(m.getExamTaskNumber())
                 .formatVersion(m.getFormatVersion())

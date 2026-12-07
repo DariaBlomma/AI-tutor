@@ -6,6 +6,8 @@ import com.aitutor.backend.dto.student.AssignmentResultResponse;
 import com.aitutor.backend.dto.student.StudentProgressOverviewResponse;
 import com.aitutor.backend.dto.student.StudentSubmitAnswerRequest;
 import com.aitutor.backend.dto.student.StudentSubmitAnswerResponse;
+import com.aitutor.backend.dto.student.StudentSubmitMatchingRequest;
+import com.aitutor.backend.dto.student.StudentSubmitMatchingResponse;
 import com.aitutor.backend.dto.student.StudentWorkCompleteResponse;
 import com.aitutor.backend.dto.student.StudentWorkDetailResponse;
 import com.aitutor.backend.dto.student.StudentWorkResponse;
@@ -113,6 +115,18 @@ public class StudentWorkController {
                                                   @Valid @RequestBody StudentSubmitAnswerRequest request,
                                                   @AuthenticationPrincipal CustomUserDetails userDetails) {
         return studentExecutionService.submit(userDetails.getId(), workId, itemId, request);
+    }
+
+    /**
+     * Сдача ответа по всему matching-заданию одной строкой пар «1A 2B …» (один шаг на всё задание):
+     * фронт присылает только ответ ученика, вердикт по каждому пункту выносит бэкенд
+     * (эталон — data.correctAnswer), прогресс пишется по всем открытым пунктам сразу.
+     */
+    @PostMapping("/student/work/{workId}/matching/submit")
+    public StudentSubmitMatchingResponse submitMatching(@PathVariable Long workId,
+                                                        @Valid @RequestBody StudentSubmitMatchingRequest request,
+                                                        @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return studentExecutionService.submitMatching(userDetails.getId(), workId, request);
     }
 
     /** Завершение работы: COMPLETED + итоговая статистика. Только когда все пункты SOLVED (force нет). */

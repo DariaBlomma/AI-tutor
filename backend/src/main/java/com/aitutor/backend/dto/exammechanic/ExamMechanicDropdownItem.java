@@ -16,6 +16,8 @@ import lombok.*;
 public class ExamMechanicDropdownItem {
 
     private Long id;
+    /** Стабильный ключ механики (LISTENING/READING в имени — секция формата). */
+    private String mechanicKey;
     /** Отображаемое название (с номером задания). */
     private String name;
     private String examTaskNumber;

@@ -12,9 +12,10 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Matching (layout=matching). Пункты — утверждения/вопросы (data.text),
- * ответ на каждый пункт — вариант из format_rules.answer.values (data.correctAnswer).
- * Материал: аудио (url/audioUrl + transcript?) или чтение (headings) в tasks.context.
+ * Matching (layout=matching). Пункты — утверждения/абзацы (data.text),
+ * ответ на каждый пункт — вариант из диапазона format_rules.answer.range (data.correctAnswer);
+ * ответ ученика — единая строка пар «цифра+буква» (1A 2B …), где цифра — позиция пункта.
+ * Материал: аудио (url/audioUrl + обязательный transcript) или чтение (headings) в tasks.context.
  */
 @Component
 public class MatchingFormatValidator extends AbstractExamFormatValidator {
@@ -39,8 +40,7 @@ public class MatchingFormatValidator extends AbstractExamFormatValidator {
             throw new InvalidRequestException("matching: ожидается " + expected + " пунктов, получено " + actual);
         }
 
-        Set<String> allowed = new HashSet<>();
-        rules.path("answer").path("values").forEach(node -> allowed.add(node.asText()));
+        Set<String> allowed = rangeLabels(rules.path("answer").path("range"));
 
         if (items != null) {
             for (TaskItemRequest item : items) {
@@ -51,10 +51,27 @@ public class MatchingFormatValidator extends AbstractExamFormatValidator {
                 }
                 if (!allowed.isEmpty() && !allowed.contains(answer.trim())) {
                     throw new InvalidRequestException(
-                            "matching: ответ '" + answer.trim() + "' вне допустимых значений " + allowed);
+                            "matching: ответ '" + answer.trim() + "' вне диапазона " + allowed);
                 }
             }
         }
+    }
+
+    /** Метки вариантов из answer.range [начало, конец] (буквы A–F или цифры 1–8); пустой range -> без проверки. */
+    private Set<String> rangeLabels(JsonNode range) {
+        Set<String> labels = new HashSet<>();
+        if (!range.isArray() || range.size() != 2) {
+            return labels;
+        }
+        String start = range.get(0).asText();
+        String end = range.get(1).asText();
+        if (start.length() != 1 || end.length() != 1 || start.charAt(0) > end.charAt(0)) {
+            throw new InvalidRequestException("matching: answer.range — диапазон из двух одиночных меток, например [\"A\",\"F\"]");
+        }
+        for (char c = start.charAt(0); c <= end.charAt(0); c++) {
+            labels.add(String.valueOf(c));
+        }
+        return labels;
     }
 
     /** Материал matching: аудио (url/audioUrl + transcript?) или чтение (headings). */
@@ -76,8 +93,8 @@ public class MatchingFormatValidator extends AbstractExamFormatValidator {
                             "matching: tasks.context.url или tasks.context.audioUrl обязателен для type=AUDIO");
                 }
                 JsonNode transcript = ctx.get("transcript");
-                if (transcript != null && (!transcript.isTextual() || transcript.asText().isBlank())) {
-                    throw new InvalidRequestException("matching: tasks.context.transcript — непустая строка");
+                if (transcript == null || !transcript.isTextual() || transcript.asText().isBlank()) {
+                    throw new InvalidRequestException("matching: tasks.context.transcript обязателен для type=AUDIO");
                 }
             }
             case "TEXT" -> {
