@@ -13,6 +13,7 @@ export function ReportsTasksList({
     totalPages,
     totalElements,
     onPageChange,
+    studentId = null,
 }: ReportsTasksListProps) {
     if (isLoading) {
         return (
@@ -33,6 +34,7 @@ export function ReportsTasksList({
                     <ReportsAssignmentItem
                         key={card.id}
                         card={card}
+                        studentId={studentId}
                         showProgress={
                             card.totalItems > 0 ? (
                                 <ReportsProgressBar

@@ -30,6 +30,8 @@ export interface ReportsTasksListProps {
     totalPages: number;
     totalElements: number;
     onPageChange: (page: number) => void;
+    /** Контекст учителя: id выбранного ученика (клик ведёт в учительский отчёт); null — студентский флоу. */
+    studentId?: number | null;
 }
 
 /** Props селекта выбора ученика (только для учителя). */
@@ -45,6 +47,8 @@ export interface ReportsAssignmentItemProps {
     card: StudentWorkCard;
     /** Если задан — рендерит прогресс-бар под мета-информацией. */
     showProgress?: ReactNode;
+    /** Контекст учителя: id выбранного ученика (клик ведёт в учительский отчёт); null — студентский флоу. */
+    studentId?: number | null;
 }
 
 /** Props бейджа статуса назначения. */

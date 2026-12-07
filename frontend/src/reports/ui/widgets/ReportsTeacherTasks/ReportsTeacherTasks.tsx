@@ -83,6 +83,7 @@ export function ReportsTeacherTasks() {
                             totalPages={totalPages}
                             totalElements={totalElements}
                             onPageChange={handlePageChange}
+                            studentId={selectedStudentId}
                         />
                     )}
                 </>

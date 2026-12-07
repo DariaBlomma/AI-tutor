@@ -6,14 +6,27 @@ import { getReportsAssignmentBadgeType } from '@/reports/utils';
 import { formatDeadline, formatCompletedAt, formatAssignedAt } from '@/reports/utils';
 import styles from './ReportsAssignmentItem.module.scss';
 
-export function ReportsAssignmentItem({ card, showProgress }: ReportsAssignmentItemProps) {
+export function ReportsAssignmentItem({ card, showProgress, studentId = null }: ReportsAssignmentItemProps) {
     const navigate = useNavigate();
     const statusType = getReportsAssignmentBadgeType(card);
     const deadlineFormatted = formatDeadline(card.deadline);
     const completedAtFormatted = formatCompletedAt(card.completedAt ?? undefined);
     const assignedAtFormatted = formatAssignedAt(card.createdAt);
 
+    // Учительский контекст: отчёт доступен только для завершённых работ (иначе бэк отдаёт 409),
+    // поэтому незавершённые карточки не кликабельны.
+    const isTeacherContext = studentId !== null;
+
     const handleClick = () => {
+        if (isTeacherContext) {
+            if (card.status === 'COMPLETED') {
+                navigate({
+                    to: '/teacher/students/$studentId/work/$workId/report',
+                    params: { studentId: String(studentId), workId: String(card.id) },
+                });
+            }
+            return;
+        }
         if (card.status === 'ASSIGNED' || card.status === 'IN_PROGRESS') {
             navigate({ to: '/student/work/$workId/execution', params: { workId: String(card.id) } });
         } else if (card.status === 'COMPLETED') {
@@ -21,7 +34,9 @@ export function ReportsAssignmentItem({ card, showProgress }: ReportsAssignmentI
         }
     };
 
-    const interactive = card.status === 'ASSIGNED' || card.status === 'IN_PROGRESS' || card.status === 'COMPLETED';
+    const interactive = isTeacherContext
+        ? card.status === 'COMPLETED'
+        : card.status === 'ASSIGNED' || card.status === 'IN_PROGRESS' || card.status === 'COMPLETED';
 
     return (
         <div
