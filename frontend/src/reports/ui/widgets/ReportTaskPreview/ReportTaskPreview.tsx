@@ -9,10 +9,9 @@ interface ReportTaskPreviewProps {
 export function ReportTaskPreview({ report }: ReportTaskPreviewProps) {
     const context = parseTaskContext(report.context);
 
-    // Проверяем, есть ли что показывать
-    const hasContent = context != null;
-
-    if (!hasContent) {
+    // Пустую секцию (например, у matching-аудирования нет title/text) не рендерим вовсе,
+    // а не прячем только контент внутри.
+    if (!context || !(context.title || context.text)) {
         return null;
     }
 

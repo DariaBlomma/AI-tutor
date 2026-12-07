@@ -22,6 +22,7 @@ export const Route = createFileRoute('/student/work/$workId/report')({
                 workId={workId}
                 fetcher={() => ReportsStudentService.getWorkReportDetail(workId)}
                 backLinkProps={{ to: '/reports', label: 'К домашним заданиям' }}
+                showStudentName={false}
             />
         );
     },
