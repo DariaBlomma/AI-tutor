@@ -94,3 +94,14 @@ WHERE mechanic_key = 'OGE_LISTENING_MATCHING';
 
 -- rollback UPDATE exam_mechanics SET format_rules = '{"layout":"sequence_input","questions":4,"optionsPerQuestion":3,"answer":{"type":"choice_sequence","length":4,"values":[1,2,3],"example":"2314"}}'::jsonb WHERE mechanic_key = 'OGE_LISTENING_MATCHING';
 -- rollback UPDATE exam_mechanics SET format_rules = '{"layout":"pairs_input","statements":7,"speakers":["A","B","C","D","E","F"],"answer":{"type":"pairs","pairs":6,"letterOnce":"A-F","digitRange":[1,7],"digitUnique":true,"separator":"single_space","example":"A3 B1 C5 D7 E2 F4"}}'::jsonb WHERE mechanic_key = 'EGE_LISTENING_MATCHING';
+
+-- changeset aitutor:031-matching-format-rules-v2
+-- Comment(s): Актуальная схема format_rules для EGE Listening Matching (7 утверждений, 6 пар,
+-- letterOnce). Отдельный changeset потому, что clearChecksums не перезапускает уже применённые
+-- записи: на БД, где 031-matching-format-rules применён со старой схемой (count:6),
+-- этот UPDATE зафиксирует текущие правила. Идемпотентно для свежих БД.
+UPDATE exam_mechanics
+SET format_rules = '{"layout":"matching","items":{"count":7},"answer":{"type":"enum","range":["A","F"],"pairs":6,"letterOnce":true,"example":"1A 2B 3C 4D 5E 6F"}}'::jsonb
+WHERE mechanic_key = 'EGE_LISTENING_MATCHING';
+
+-- rollback UPDATE exam_mechanics SET format_rules = '{"layout":"matching","items":{"count":7},"answer":{"type":"enum","range":["A","F"],"pairs":6,"letterOnce":true,"example":"1A 2B 3C 4D 5E 6F"}}'::jsonb WHERE mechanic_key = 'EGE_LISTENING_MATCHING';
