@@ -29,7 +29,8 @@ export interface WorkItemAnswerDto {
     position: number;
     itemType: string;
     prompt: string | null;
-    content: string | null;
+    /** JSON-специфика пункта (task_items.data). */
+    data: string | null;
     correctAnswer: string | null;
     studentAnswer: string | null;
     correct: boolean;

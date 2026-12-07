@@ -129,7 +129,7 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                 <section className={styles.section}>
                     <h2 className={styles.sectionTitle}>Материал</h2>
                     {context.type === 'AUDIO' && context.url ? (
-                        <TaskListeningMaterial audioUrl={context.url} title={context.title} statements={context.statements} />
+                        <TaskListeningMaterial audioUrl={context.url} title={context.title} />
                     ) : (
                         <>
                             {context.title && <p className={styles.materialTitle}>{context.title}</p>}

@@ -70,9 +70,9 @@ export function TaskForm({
     const [materialTitle, setMaterialTitle] = useState(initial.materialTitle);
     const [materialText, setMaterialText] = useState(initial.materialText);
     const [audioUrl, setAudioUrl] = useState(initial.audioUrl);
-    const [examStatements, setExamStatements] = useState<string[]>(initial.examStatements);
-    const [pairsAnswer, setPairsAnswer] = useState(initial.pairsAnswer);
-    const [sequenceAnswer, setSequenceAnswer] = useState(initial.sequenceAnswer);
+    const [transcript, setTranscript] = useState(initial.transcript);
+    const [matchingStatements, setMatchingStatements] = useState(initial.matchingStatements);
+    const [matchingAnswers, setMatchingAnswers] = useState(initial.matchingAnswers);
     const [items, setItems] = useState<TaskItemDraft[]>(initial.items);
     const [showErrors, setShowErrors] = useState(false);
     // Пользователь нажал «Сохранить» при заблокированной проверке ссылки — показываем причину рядом с кнопками.
@@ -109,11 +109,11 @@ export function TaskForm({
 
     const isExam = examType !== 'NONE';
     const layout = rules?.layout ?? null;
-    const isSingleAnswerFormat = layout === 'pairs_input' || layout === 'sequence_input';
+    const isMatchingExam = isExam && layout === 'matching';
     const isPerItemExam = isExam && layout === 'per_item';
 
     // Проба аудио-URL (только для аудирования): битая ссылка видна сразу и блокирует сохранение.
-    const audioCheckStatus = useAudioUrlCheck(isExam && isSingleAnswerFormat ? audioUrl : '');
+    const audioCheckStatus = useAudioUrlCheck(isMatchingExam ? audioUrl : '');
     const audioCheckError =
         audioCheckStatus === 'error' ? 'Ссылка не валидна: аудио не загружается. Проверьте, что файл доступен всем, у кого есть ссылка.' : undefined;
     // Механика пункта: для экзамена — base_item_type выбранной механики.
@@ -134,13 +134,13 @@ export function TaskForm({
             materialTitle,
             materialText,
             audioUrl,
-            examStatements,
-            pairsAnswer,
-            sequenceAnswer,
+            transcript,
+            matchingStatements,
+            matchingAnswers,
             items,
             courseIds: selectedCourseIds.map(Number),
         }),
-        [name, instruction, topicIds, grammarTypeIds, effectiveItemType, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, examStatements, pairsAnswer, sequenceAnswer, items, selectedCourseIds],
+        [name, instruction, topicIds, grammarTypeIds, effectiveItemType, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, items, selectedCourseIds],
     );
 
     const examContext = useMemo<TaskExamContext>(() => ({ mechanic: selectedMechanic, rules }), [selectedMechanic, rules]);
@@ -152,9 +152,9 @@ export function TaskForm({
 
     const resetExamFields = () => {
         setAudioUrl('');
-        setExamStatements([]);
-        setPairsAnswer('');
-        setSequenceAnswer('');
+        setTranscript('');
+        setMatchingStatements('');
+        setMatchingAnswers('');
     };
 
     // Смена механики пункта (обычное задание) пересобирает пункты под новый тип.
@@ -192,11 +192,9 @@ export function TaskForm({
         const mechRules = parseExamFormatRules(mechanic.formatRules);
         if (mechRules?.layout === 'per_item') {
             setItems(createEmptyItems(base, mechRules.items?.count ?? 1));
-            setExamStatements([]);
         } else {
+            // matching: пункты собираются из утверждений/ответов при отправке, карточек нет.
             setItems([]);
-            // pairs_input (EGE Listening #1): ровно N утверждений из format_rules.statements.
-            setExamStatements(mechRules?.layout === 'pairs_input' ? Array(mechRules.statements ?? 7).fill('') : []);
         }
         // Авто-подстановка инструкции под выбранный экзамен-формат (перезаписываем поле; нет текста — очищаем).
         setInstruction(examInstructionFor(examType, mechanic.examTaskNumber) ?? '');
@@ -204,14 +202,6 @@ export function TaskForm({
 
     const handleItemChange = (id: number, patch: Partial<TaskItemDraft>) => {
         setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
-    };
-
-    const handleStatementChange = (index: number, value: string) => {
-        setExamStatements((prev) => {
-            const next = [...prev];
-            next[index] = value;
-            return next;
-        });
     };
 
     const handleCourseChange = useCallback((values: string[]) => {
@@ -396,28 +386,29 @@ export function TaskForm({
                 />
             )}
 
-            {/* АУДИО + ОТВЕТ — для пар/последовательности (pairs_input / sequence_input) */}
-            {isExam && isSingleAnswerFormat && selectedMechanic && rules && (
+            {/* АУДИО + РАСШИФРОВКА + УТВЕРЖДЕНИЯ + ОТВЕТЫ — для matching-аудирования */}
+            {isMatchingExam && selectedMechanic && rules && (
                 <TaskExamFormatFields
                     mechanic={selectedMechanic}
                     rules={rules}
                     audioUrl={audioUrl}
-                    statements={examStatements}
-                    pairsAnswer={pairsAnswer}
-                    sequenceAnswer={sequenceAnswer}
+                    transcript={transcript}
+                    statementsText={matchingStatements}
+                    answersText={matchingAnswers}
                     onAudioUrlChange={setAudioUrl}
-                    onStatementChange={handleStatementChange}
-                    onPairsAnswerChange={setPairsAnswer}
-                    onSequenceAnswerChange={setSequenceAnswer}
+                    onTranscriptChange={setTranscript}
+                    onStatementsTextChange={setMatchingStatements}
+                    onAnswersTextChange={setMatchingAnswers}
                     audioError={audioCheckError ?? (showErrors ? errors.audio : undefined)}
                     audioCheckStatus={audioCheckStatus}
+                    transcriptError={showErrors ? errors.transcript : undefined}
                     statementsError={showErrors ? errors.statements : undefined}
-                    answerError={showErrors ? errors.answer : undefined}
+                    answersError={showErrors ? errors.answers : undefined}
                     disabled={itemsLocked}
                 />
             )}
 
-            {/* ПУНКТЫ ЗАДАНИЯ — обычные задания и экзамен per_item (пары/цифры рендерятся выше) */}
+            {/* ПУНКТЫ ЗАДАНИЯ — обычные задания и экзамен per_item (matching собирается строками выше) */}
             {(!isExam || isPerItemExam) && (
                 <div className={styles.section}>
                     <div className={styles.sectionTitle}>Пункты задания</div>

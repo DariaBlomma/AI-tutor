@@ -53,7 +53,7 @@ public class ExamMechanicRequest {
     @Size(max = 40, message = "scoringModel не длиннее 40 символов")
     private String scoringModel;
 
-    /** Параметры формата (JSON-объект): layout, statements, answer и т.п. */
+    /** Параметры формата (JSON-объект): layout, items, answer и т.п. */
     @NotNull(message = "formatRules обязателен")
     private JsonNode formatRules;
 

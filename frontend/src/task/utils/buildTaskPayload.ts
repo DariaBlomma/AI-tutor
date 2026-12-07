@@ -1,6 +1,5 @@
 import type {
     GapFillContentDto,
-    MatchingContentDto,
     TaskContextDto,
     TaskCreateRequestDto,
     TaskItemDraft,
@@ -9,23 +8,23 @@ import type {
     WordFormationContentDto,
 } from '@/task/types';
 import { needsText } from './validateTaskForm';
-import { buildAudioContext } from './examFormat';
+import { buildAudioContext, parseMatchingStatements } from './examFormat';
 import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
 
 const blank = (value: string): boolean => value.trim().length === 0;
 const orNull = (value: string): string | null => (blank(value) ? null : value.trim());
 
-// content отправляется только если хотя бы одно поле заполнено —
+// data отправляется только если хотя бы одно поле заполнено —
 // пустой объект бэк отвергает (неизвестных полей нет, но base обязателен).
-function buildItemContent(item: TaskItemDraft): string | null {
-    let content: Record<string, unknown> | WordFormationContentDto | GapFillContentDto | TfnsContentDto | MatchingContentDto | null = null;
+function buildItemData(item: TaskItemDraft): string | null {
+    let data: Record<string, unknown> | WordFormationContentDto | GapFillContentDto | TfnsContentDto | null = null;
 
     switch (item.itemType) {
         case 'WORD_FORMATION': {
             const dto: WordFormationContentDto = {};
             if (!blank(item.base)) dto.base = item.base.trim();
             if (!blank(item.explanation)) dto.explanation = item.explanation.trim();
-            content = dto;
+            data = dto;
             break;
         }
         case 'GAP_FILL': {
@@ -36,54 +35,56 @@ function buildItemContent(item: TaskItemDraft): string | null {
                 .filter(Boolean);
             if (options.length) dto.options = options;
             if (!blank(item.explanation)) dto.explanation = item.explanation.trim();
-            content = dto;
+            data = dto;
             break;
         }
         case 'TFNS': {
             const dto: TfnsContentDto = {};
             if (!blank(item.explanation)) dto.explanation = item.explanation.trim();
-            content = dto;
-            break;
-        }
-        case 'MATCHING': {
-            const dto: MatchingContentDto = {};
-            if (!blank(item.leftLabel)) dto.left_label = item.leftLabel.trim();
-            if (!blank(item.rightLabel)) dto.right_label = item.rightLabel.trim();
-            if (!blank(item.explanation)) dto.explanation = item.explanation.trim();
-            content = dto;
+            data = dto;
             break;
         }
         default:
             break;
     }
 
-    const hasValue = content !== null && Object.values(content as Record<string, unknown>).some((v) => v !== undefined);
-    return hasValue ? JSON.stringify(content) : null;
+    const hasValue = data !== null && Object.values(data as Record<string, unknown>).some((v) => v !== undefined);
+    return hasValue ? JSON.stringify(data) : null;
 }
 
 function buildItemRequest(item: TaskItemDraft): TaskItemRequestDto {
-    // MATCHING: prompt не используется в UI (пары в content), но колонка prompt NOT NULL — шлём ''.
-    if (item.itemType === 'MATCHING') {
-        return {
-            itemType: item.itemType,
-            prompt: '',
-            correctAnswer: null,
-            content: buildItemContent(item),
-        };
-    }
     return {
         itemType: item.itemType,
         prompt: orNull(item.prompt),
         // TFNS: канонический вид TRUE / FALSE / NOT STATED (валидатор бэка приводит к upper).
         correctAnswer: item.itemType === 'TFNS' ? (item.answer.toUpperCase() || null) : orNull(item.answer),
-        content: buildItemContent(item),
+        data: buildItemData(item),
     };
+}
+
+/**
+ * Сборка matching-пунктов из полей формы: утверждения (textarea, по одному на строку)
+ * + ответы одной строкой пар «цифра+буква» (например 1A 2B 3C) — пара iX даёт пункту i
+ * эталон 'X' (data {text, correctAnswer}). Эталон в prompt/correctAnswer не дублируется (NULL).
+ */
+function buildMatchingItems(statementsText: string, answersText: string): TaskItemRequestDto[] {
+    const statements = parseMatchingStatements(statementsText);
+    const byPosition = new Map<number, string>();
+    for (const token of answersText.trim().split(/\s+/).filter(Boolean)) {
+        byPosition.set(Number(token.slice(0, -1)), token.slice(-1).toUpperCase());
+    }
+    return statements.map((text, index) => ({
+        itemType: 'MATCHING' as const,
+        prompt: null,
+        correctAnswer: null,
+        data: JSON.stringify({ text, correctAnswer: byPosition.get(index + 1) ?? '' }),
+    }));
 }
 
 /**
  * Сборка TaskCreateRequest из состояния конструктора.
  * Текст-материал (context) сериализуется по механике:
- * - аудирование (pairs_input/sequence_input) — context { type:AUDIO, url };
+ * - аудирование (matching) — context { type:AUDIO, audioUrl, transcript } + пункты-утверждения;
  * - чтение (per_item TFNS) — context { type:TEXT, text };
  * - грамматика/словообразование — без материала.
  * Для экзамен-заданий ответы пакуются в items по правилам формата.
@@ -94,28 +95,9 @@ export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContex
     let context: string | null = null;
     let items: TaskItemRequestDto[];
 
-    if (mechanic && rules && rules.layout === 'pairs_input') {
-        context = buildAudioContext(form.audioUrl, form.examStatements);
-        items = [
-            {
-                itemType: mechanic.baseItemType ?? 'MATCHING',
-                // prompt NOT NULL в БД; для pairs не используется — шлём ''.
-                prompt: '',
-                correctAnswer: orNull(form.pairsAnswer),
-                content: null,
-            },
-        ];
-    } else if (mechanic && rules && rules.layout === 'sequence_input') {
-        context = buildAudioContext(form.audioUrl);
-        items = [
-            {
-                itemType: mechanic.baseItemType ?? 'CHOICE_SEQUENCE',
-                // prompt NOT NULL в БД; для sequence не используется — шлём ''.
-                prompt: '',
-                correctAnswer: orNull(form.sequenceAnswer),
-                content: null,
-            },
-        ];
+    if (mechanic && rules && rules.layout === 'matching') {
+        context = buildAudioContext(form.audioUrl, form.transcript);
+        items = buildMatchingItems(form.matchingStatements, form.matchingAnswers);
     } else {
         // per_item (экзамен) или обычное задание — по механике пункта.
         if (needsText(form.itemType)) {

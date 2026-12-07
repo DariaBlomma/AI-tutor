@@ -1,6 +1,6 @@
 import type { ItemType, TaskItemDraft } from '@/task/types';
 import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS, isTextRequiredItem } from '@/task/data';
-import { validatePairsAnswer, validateSequenceAnswer } from './examFormat';
+import { parseMatchingStatements, validateMatchingAnswer } from './examFormat';
 import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
 
 export interface TaskFormErrors {
@@ -15,10 +15,12 @@ export interface TaskFormErrors {
     examMechanic?: string;
     /** Ошибка URL аудио (аудирование). */
     audio?: string;
-    /** Ошибка списка утверждений (аудирование: ровно N утверждений). */
+    /** Ошибка расшифровки записи (аудирование matching, обязательна). */
+    transcript?: string;
+    /** Ошибка списка утверждений (matching: по одному утверждению на строку). */
     statements?: string;
-    /** Ошибка ответа-последовательности (pairs_input/sequence_input). */
-    answer?: string;
+    /** Ошибка ответа одной строкой пар «1A 2B …» (matching). */
+    answers?: string;
     /** id пункта -> текст ошибки (подсветка карточки). */
     items: Record<number, string>;
 }
@@ -48,12 +50,7 @@ function validateItem(item: TaskItemDraft): string | null {
                 return 'Выберите правильный ответ: TRUE, FALSE или NOT STATED';
             }
             return null;
-        case 'MATCHING':
-            if (blank(item.leftLabel)) return 'Заполните левую часть пары';
-            if (blank(item.rightLabel)) return 'Заполните правую часть пары';
-            return null;
         default:
-            // CHOICE_SEQUENCE валидируется на уровне формата (sequence_input), не по пункту.
             return null;
     }
 }
@@ -61,7 +58,7 @@ function validateItem(item: TaskItemDraft): string | null {
 /**
  * Локальная валидация перед POST/PUT /api/tasks (зеркалит правила бэка).
  * Для экзамен-заданий проверка формата идёт по format_rules выбранной механики
- * (пары / последовательность цифр / пункты), для обычных — прежние правила TaskContentValidator.
+ * (matching / пункты), для обычных — прежние правила TaskContentValidator.
  */
 export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContext): TaskFormErrors {
     const errors: TaskFormErrors = { items: {} };
@@ -92,23 +89,21 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
             return errors;
         }
 
-        if (rules.layout === 'pairs_input') {
+        if (rules.layout === 'matching') {
+            // Аудирование matching: аудио + расшифровка + утверждения (построчно) + ответы «1A 2B …».
             if (blank(form.audioUrl)) errors.audio = 'Укажите URL аудио';
-            // Ровно N утверждений (format_rules.statements), каждое непустое.
-            const statementsCount = typeof rules.statements === 'number' ? rules.statements : 7;
-            const filledStatements = form.examStatements.filter((s) => !blank(s)).length;
-            if (form.examStatements.length !== statementsCount || filledStatements !== statementsCount) {
-                errors.statements = `Заполните все ${statementsCount} утверждений`;
+            if (blank(form.transcript)) errors.transcript = 'Укажите расшифровку записи';
+            const statements = parseMatchingStatements(form.matchingStatements);
+            if (!statements.length) {
+                errors.statements = 'Введите утверждения — по одному на строку';
+            } else {
+                const expected = typeof rules.items?.count === 'number' ? rules.items.count : null;
+                if (expected != null && statements.length !== expected) {
+                    errors.statements = `Ожидается ${expected} утверждений, сейчас ${statements.length}`;
+                }
+                const answerError = validateMatchingAnswer(form.matchingAnswers, statements.length);
+                if (answerError) errors.answers = answerError;
             }
-            const answerError = validatePairsAnswer(form.pairsAnswer, rules);
-            if (answerError) errors.answer = answerError;
-            return errors;
-        }
-
-        if (rules.layout === 'sequence_input') {
-            if (blank(form.audioUrl)) errors.audio = 'Укажите URL аудио';
-            const answerError = validateSequenceAnswer(form.sequenceAnswer, rules);
-            if (answerError) errors.answer = answerError;
             return errors;
         }
 
@@ -163,8 +158,9 @@ export function isFormValid(errors: TaskFormErrors, grammarTypesSelected: boolea
         !errors.itemsCount &&
         !errors.examMechanic &&
         !errors.audio &&
+        !errors.transcript &&
         !errors.statements &&
-        !errors.answer &&
+        !errors.answers &&
         Object.keys(errors.items).length === 0 &&
         grammarTypesSelected
     );

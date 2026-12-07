@@ -3,6 +3,8 @@ import type {
     StudentWorkDetailResponse,
     StudentSubmitAnswerRequest,
     StudentSubmitAnswerResponse,
+    StudentSubmitMatchingRequest,
+    StudentSubmitMatchingResponse,
     StudentWorkSummaryResponse,
 } from '@/student/types/work';
 
@@ -38,6 +40,18 @@ export class StudentWorkService {
     ): Promise<StudentSubmitAnswerResponse> {
         const response = await api.post<StudentSubmitAnswerResponse>(
             `${STUDENT_PATH}/work/${workId}/items/${itemId}/submit`,
+            data,
+        );
+        return response.data;
+    }
+
+    /** POST /api/student/work/{workId}/matching/submit — проверка ответа по всему matching-заданию одной строкой. */
+    static async submitMatching(
+        workId: number,
+        data: StudentSubmitMatchingRequest,
+    ): Promise<StudentSubmitMatchingResponse> {
+        const response = await api.post<StudentSubmitMatchingResponse>(
+            `${STUDENT_PATH}/work/${workId}/matching/submit`,
             data,
         );
         return response.data;

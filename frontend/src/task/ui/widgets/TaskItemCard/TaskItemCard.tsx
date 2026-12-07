@@ -119,23 +119,6 @@ export function TaskItemCard({ item, index, isFirst, isLast, error, onChange, on
                     </>
                 )}
 
-                {item.itemType === 'MATCHING' && (
-                    <>
-                        <BaseInputText
-                            label="Левая часть пары"
-                            isRequired
-                            value={item.leftLabel}
-                            onChange={(e) => patch({ leftLabel: e.target.value })}
-                        />
-                        <BaseInputText
-                            label="Правая часть пары"
-                            isRequired
-                            value={item.rightLabel}
-                            onChange={(e) => patch({ rightLabel: e.target.value })}
-                        />
-                    </>
-                )}
-
                 <BaseInputText
                     label="Пояснение"
                     value={item.explanation}

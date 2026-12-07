@@ -3,7 +3,7 @@ import { EXAM_INSTRUCTIONS } from '@/task/data';
 import { normalizeAudioUrl } from '@/shared/utils';
 
 // Чистые функции экзамен-форматов: разбор format_rules, подсказки, валидация ответа,
-// сборка AUDIO-контекста. Зеркалят правила бэка (PairsInput/SequenceInput/PerItem validators),
+// сборка AUDIO-контекста. Зеркалят правила бэка (Matching/PerItem validators),
 // чтобы форма ловила ошибки до отправки.
 
 /** Разбор JSON-строки format_rules механики (битый JSON/не-объект -> null). */
@@ -29,25 +29,13 @@ export function examInstructionFor(examType: ExamType, examTaskNumber: string): 
 
 /** Layout по механике пункта (для fallback, когда правила недоступны). */
 export function inferLayoutFromItemType(itemType: ItemType): ExamFormatLayout {
-    if (itemType === 'CHOICE_SEQUENCE') return 'sequence_input';
-    if (itemType === 'MATCHING') return 'pairs_input';
-    return 'per_item';
+    return itemType === 'MATCHING' ? 'matching' : 'per_item';
 }
 
-/** Сколько пунктов ожидает per_item-формат (null — если не задано). */
+/** Сколько пунктов ожидает формат (null — если не задано). */
 export function perItemCount(rules: ExamFormatRules | null): number | null {
     const count = rules?.items?.count;
     return typeof count === 'number' ? count : null;
-}
-
-/** Подсказка-пример ответа для pairs_input. */
-export function pairsAnswerExample(rules: ExamFormatRules | null): string {
-    return rules?.answer?.example ?? 'A3 B1 C5 D7 E2 F4';
-}
-
-/** Подсказка-пример ответа для sequence_input. */
-export function sequenceAnswerExample(rules: ExamFormatRules | null): string {
-    return rules?.answer?.example ?? '2314';
 }
 
 /**
@@ -68,70 +56,64 @@ export function tfnsChipOptions(rules: ExamFormatRules | null): Array<{ value: s
 }
 
 /**
- * Валидация ответа-последовательности пар (pairs_input). Зеркалит PairsInputFormatValidator:
- * ровно `pairs` токенов «буква+цифра», буквы A..(A+pairs-1) уникальны, цифры 1..statements уникальны.
+ * Валидация ответа matching одной строкой пар «цифра+буква» (например 1A 2B 3C):
+ * ровно `itemCount` пар, номера пунктов 1..N без повторов. Зеркалит парсер бэка
+ * (StudentExecutionService.parseMatchingPairs) — формат ответа един для учителя и ученика.
  */
-export function validatePairsAnswer(answer: string, rules: ExamFormatRules | null): string | null {
-    const pairs = rules?.answer?.pairs ?? 6;
-    const statements = rules?.statements ?? 7;
+export function validateMatchingAnswer(answer: string, itemCount: number): string | null {
     const trimmed = answer.trim();
-    if (!trimmed) return 'Укажите ответ: пары «буква + номер» через пробел';
+    if (!trimmed) return 'Укажите ответ: пары «цифра + буква» через пробел (например 1A 2B 3C)';
 
     const tokens = trimmed.split(/\s+/);
-    if (tokens.length !== pairs) {
-        return `Ответ должен содержать ровно ${pairs} пар, сейчас ${tokens.length}`;
-    }
-    const maxLetter = String.fromCharCode('A'.charCodeAt(0) + pairs - 1);
-    const letters = new Set<string>();
-    const digits = new Set<number>();
+    const seen = new Set<number>();
     for (const token of tokens) {
-        if (!/^[A-Z][0-9]$/.test(token)) {
-            return `Пара «${token}» должна быть из заглавной буквы и одной цифры (например A3)`;
+        if (!/^\d+[A-Za-z]$/.test(token)) {
+            return `Пара «${token}» должна быть из номера и буквы (например 1A)`;
         }
-        const letter = token[0];
-        const digit = Number(token[1]);
-        if (letter < 'A' || letter > maxLetter) {
-            return `Буква «${letter}» вне диапазона A–${maxLetter}`;
+        const position = Number(token.slice(0, -1));
+        if (position < 1 || position > itemCount) {
+            return `Номер ${position} вне диапазона 1–${itemCount}`;
         }
-        if (digit < 1 || digit > statements) {
-            return `Цифра ${digit} вне диапазона 1–${statements}`;
-        }
-        if (letters.has(letter)) return `Буква «${letter}» повторяется`;
-        if (digits.has(digit)) return `Цифра ${digit} повторяется`;
-        letters.add(letter);
-        digits.add(digit);
+        if (seen.has(position)) return `Номер ${position} повторяется`;
+        seen.add(position);
+    }
+    if (tokens.length !== itemCount) {
+        return `Ответ должен содержать ровно ${itemCount} пар, сейчас ${tokens.length}`;
     }
     return null;
+}
+
+/** Утверждения из textarea (по одному на строку); необязательный префикс «N. » отбрасывается. */
+export function parseMatchingStatements(text: string): string[] {
+    return text
+        .split('\n')
+        .map((line) => line.replace(/^\s*\d+\s*[.)]\s*/, '').trim())
+        .filter((line) => line.length > 0);
+}
+
+/** Нумерованный список утверждений для textarea («1. …\n2. …») — обратно к parseMatchingStatements. */
+export function buildMatchingStatements(statements: string[]): string {
+    return statements.map((statement, index) => `${index + 1}. ${statement}`).join('\n');
+}
+
+/** Ответы-пары одной строкой («1A 2B 3C») из эталонов пунктов (data.correctAnswer). */
+export function buildMatchingAnswers(answers: string[]): string {
+    return answers
+        .map((answer, index) => `${index + 1}${answer.trim().toUpperCase()}`)
+        .join(' ');
 }
 
 /**
- * Валидация ответа-последовательности цифр (sequence_input). Зеркалит SequenceInputFormatValidator:
- * ровно `length` цифр, каждая — из допустимых значений (по умолчанию 1,2,3).
+ * Сборка tasks.context для аудирования: { type:"AUDIO", audioUrl, transcript? }.
+ * URL нормализуется в прямой стрим.
  */
-export function validateSequenceAnswer(answer: string, rules: ExamFormatRules | null): string | null {
-    const length = rules?.answer?.length ?? 4;
-    const rawValues = rules?.answer?.values?.length ? rules.answer.values : [1, 2, 3];
-    const allowed = new Set(rawValues.map((v) => String(v)));
-    const trimmed = answer.trim();
-    if (!trimmed) return `Укажите ответ: ${length} цифры`;
-
-    if (!/^[0-9]+$/.test(trimmed)) return 'Ответ должен содержать только цифры';
-    if (trimmed.length !== length) {
-        return `Ответ должен содержать ровно ${length} цифр, сейчас ${trimmed.length}`;
-    }
-    for (const ch of trimmed) {
-        if (!allowed.has(ch)) {
-            return `Цифра ${ch} вне допустимых значений: ${[...allowed].join(', ')}`;
-        }
-    }
-    return null;
-}
-
-/** Сборка tasks.context для аудирования: { type:"AUDIO", url, statements? }. URL нормализуется в прямой стрим. */
-export function buildAudioContext(url: string, statements?: string[]): string {
-    const dto: { type: 'AUDIO'; url: string; statements?: string[] } = { type: 'AUDIO', url: normalizeAudioUrl(url.trim()) };
-    const filled = (statements ?? []).map((s) => s.trim()).filter((s) => s.length > 0);
-    if (filled.length) dto.statements = filled;
+export function buildAudioContext(url: string, transcript?: string): string {
+    const dto: { type: 'AUDIO'; audioUrl: string; transcript?: string } = {
+        type: 'AUDIO',
+        audioUrl: normalizeAudioUrl(url.trim()),
+    };
+    const trimmedTranscript = transcript?.trim();
+    if (trimmedTranscript) dto.transcript = trimmedTranscript;
     return JSON.stringify(dto);
 }
 
@@ -143,10 +125,12 @@ export function buildAudioContext(url: string, statements?: string[]): string {
 export function inferMechanicFallback(id: number, baseItemType: ItemType, itemCount: number): ExamMechanicDropdownItem {
     const layout = inferLayoutFromItemType(baseItemType);
     let formatRules: ExamFormatRules;
-    if (layout === 'pairs_input') {
-        formatRules = { layout, statements: 7, answer: { type: 'pairs', pairs: 6, example: 'A3 B1 C5 D7 E2 F4' } };
-    } else if (layout === 'sequence_input') {
-        formatRules = { layout, answer: { type: 'choice_sequence', length: 4, values: [1, 2, 3], example: '2314' } };
+    if (layout === 'matching') {
+        formatRules = {
+            layout,
+            items: { count: Math.max(1, itemCount) },
+            answer: { type: 'enum', range: ['A', 'F'], example: '1A 2B 3C' },
+        };
     } else {
         formatRules = {
             layout,
@@ -156,6 +140,7 @@ export function inferMechanicFallback(id: number, baseItemType: ItemType, itemCo
     }
     return {
         id,
+        mechanicKey: '',
         name: '',
         examTaskNumber: '',
         formatVersion: 1,

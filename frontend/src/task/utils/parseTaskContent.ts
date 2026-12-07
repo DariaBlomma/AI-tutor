@@ -1,7 +1,7 @@
-import type { GapFillContentDto, MatchingContentDto, TaskContextDto, WordFormationContentDto } from '@/task/types';
+import type { GapFillContentDto, MatchingDataDto, TaskContextDto, WordFormationContentDto } from '@/task/types';
 
-// Разбор JSON-полей детальной карточки задания (TaskResponse.context / TaskItemResponse.content).
-// Бэк хранит их как TEXT с JSON — на фронте приводим к типизированным DTO; битый JSON
+// Разбор JSON-полей детальной карточки задания (TaskResponse.context / TaskItemResponse.data).
+// Бэк хранит их как JSONB — на фронте приводим к типизированным DTO; битый JSON
 // (или не-объект) молча превращаем в null, чтобы просмотр задания не падал из-за данных.
 
 /** tasks.context -> TaskContextDto | null (пусто/битый JSON -> null). Поддерживает TEXT и AUDIO. */
@@ -9,42 +9,46 @@ export function parseTaskContext(json: string | null): TaskContextDto | null {
     const parsed = parseJsonObject(json);
     if (!parsed) return null;
 
-    // Аудирование: { type:"AUDIO", url, title?, statements? }.
-    if (parsed.type === 'AUDIO' && typeof parsed.url === 'string' && parsed.url.trim()) {
-        const audio: TaskContextDto = { type: 'AUDIO', url: parsed.url };
+    // Аудирование: { type:"AUDIO", audioUrl (или url у старых данных), transcript?, title? }.
+    const audioUrl = typeof parsed.audioUrl === 'string' && parsed.audioUrl.trim()
+        ? parsed.audioUrl
+        : typeof parsed.url === 'string' && parsed.url.trim() ? parsed.url : null;
+    if (parsed.type === 'AUDIO' && audioUrl) {
+        const audio: TaskContextDto = { type: 'AUDIO', url: audioUrl, audioUrl };
         if (typeof parsed.title === 'string' && parsed.title.trim()) audio.title = parsed.title;
-        if (Array.isArray(parsed.statements)) {
-            audio.statements = parsed.statements.filter((s): s is string => typeof s === 'string');
-        }
+        if (typeof parsed.transcript === 'string' && parsed.transcript.trim()) audio.transcript = parsed.transcript;
         return audio;
     }
 
-    // Текст: { type:"TEXT", text, title? }.
-    if (typeof parsed.text !== 'string') return null;
-    const context: TaskContextDto = { type: 'TEXT', text: parsed.text };
+    // Текст: { type:"TEXT", text?, headings?, title? }.
+    const context: TaskContextDto = { type: 'TEXT' };
+    if (typeof parsed.text === 'string') context.text = parsed.text;
+    if (Array.isArray(parsed.headings)) {
+        context.headings = parsed.headings.filter((h): h is string => typeof h === 'string');
+    }
     if (typeof parsed.title === 'string' && parsed.title.trim()) context.title = parsed.title;
-    return context;
+    return context.text != null || context.headings ? context : null;
 }
 
-/** task_items.content для WORD_FORMATION: слово-база + пояснение. */
+/** task_items.data для WORD_FORMATION: слово-база + пояснение. */
 export function parseWordFormationContent(json: string | null): WordFormationContentDto | null {
     return parseJsonObject(json) as WordFormationContentDto | null;
 }
 
-/** task_items.content для GAP_FILL: подсказка-опции + пояснение. */
+/** task_items.data для GAP_FILL: подсказка-опции + пояснение. */
 export function parseGapFillContent(json: string | null): GapFillContentDto | null {
     return parseJsonObject(json) as GapFillContentDto | null;
 }
 
-/** task_items.content для MATCHING: левая/правая части пары + пояснение. */
-export function parseMatchingContent(json: string | null): MatchingContentDto | null {
-    return parseJsonObject(json) as MatchingContentDto | null;
+/** task_items.data для MATCHING: текст утверждения + эталон (буква варианта) + пояснение. */
+export function parseMatchingData(json: string | null): MatchingDataDto | null {
+    return parseJsonObject(json) as MatchingDataDto | null;
 }
 
-/** Пояснение к пункту (content.explanation) — есть у всех механик, необязательное. */
+/** Пояснение к пункту (data.explanation) — есть у всех механик, необязательное. */
 export function parseExplanation(json: string | null): string | null {
-    const content = parseJsonObject(json);
-    return typeof content?.explanation === 'string' && content.explanation.trim() ? content.explanation : null;
+    const data = parseJsonObject(json);
+    return typeof data?.explanation === 'string' && data.explanation.trim() ? data.explanation : null;
 }
 
 function parseJsonObject(json: string | null): Record<string, unknown> | null {

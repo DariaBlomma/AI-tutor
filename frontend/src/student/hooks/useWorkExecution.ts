@@ -37,6 +37,8 @@ export interface UseWorkExecutionResult {
     feedback: FeedbackState | null;
     startWork: () => Promise<void>;
     submitAnswer: () => Promise<void>;
+    /** Сдача ответа по всему matching-заданию одной строкой пар «1A 2B …» (один шаг). */
+    submitMatchingAnswer: () => Promise<void>;
     nextItem: () => void;
     completeWork: () => Promise<void>;
     isSubmitting: boolean;
@@ -183,6 +185,40 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
         await submitMutation.mutateAsync({ itemId: currentItem.id, answerText: answer.trim() });
     }, [answer, currentItem, submitMutation]);
 
+    // Matching: всё задание сдаётся одной строкой пар «1A 2B …» — один submit на все пункты.
+    const submitMatchingMutation = useMutation({
+        mutationFn: (answerText: string) => StudentWorkService.submitMatching(workId, { answer: answerText }),
+        onSuccess: (response, answerText) => {
+            setLastFeedback({
+                correct: response.correct,
+                attemptsCount: response.attemptsCount,
+                hint: null,
+                allItemsSolved: response.allItemsSolved,
+            });
+
+            setSessionAttempts((prev) => [
+                ...prev,
+                {
+                    attempt: response.attemptsCount,
+                    value: answerText,
+                    correct: response.correct,
+                },
+            ]);
+
+            queryClient.invalidateQueries({ queryKey });
+        },
+        onError: (err) => {
+            if (isExpiredError(err)) {
+                setIsExpired(true);
+            }
+        },
+    });
+
+    const submitMatchingAnswer = useCallback(async () => {
+        if (!answer.trim()) return;
+        await submitMatchingMutation.mutateAsync(answer.trim());
+    }, [answer, submitMatchingMutation]);
+
     const nextItem = useCallback(() => {
         queryClient.invalidateQueries({ queryKey });
     }, [queryClient, queryKey]);
@@ -248,9 +284,10 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
         feedback: lastFeedback,
         startWork,
         submitAnswer,
+        submitMatchingAnswer,
         nextItem,
         completeWork,
-        isSubmitting: submitMutation.isPending,
+        isSubmitting: submitMutation.isPending || submitMatchingMutation.isPending,
         isCompleting,
         isExpired,
         retryComplete,

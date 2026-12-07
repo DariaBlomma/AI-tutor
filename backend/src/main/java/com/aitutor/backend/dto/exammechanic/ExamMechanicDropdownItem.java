@@ -24,7 +24,7 @@ public class ExamMechanicDropdownItem {
     private Integer formatVersion;
     /** Базовая механика пункта (ItemType бэка); null для новых форматов. */
     private ItemType baseItemType;
-    /** JSON-правила формата (layout/statements/answer/...). */
+    /** JSON-правила формата (layout/items/answer/...). */
     private String formatRules;
     /** JSON-модель скоринга (per_correct/deduction). */
     private String scoring;

@@ -28,17 +28,13 @@ export interface TaskItemDraft {
     itemType: ItemType;
     /** Предложение с пропуском ___ (WORD_FORMATION/GAP_FILL) или утверждение (TFNS). */
     prompt: string;
-    /** Ответ/эталон (WORD_FORMATION/GAP_FILL — вписываемое слово; TFNS — TRUE/FALSE/NOT STATED);
-     *  не используется для MATCHING. */
+    /** Ответ/эталон (WORD_FORMATION/GAP_FILL — вписываемое слово; TFNS — TRUE/FALSE/NOT STATED). */
     answer: string;
-    /** WORD_FORMATION: слово-база (content.base). В prompt не дублируется — раннер сам
+    /** WORD_FORMATION: слово-база (data.base). В prompt не дублируется — раннер сам
      *  отобразит его в скобках после пропуска. */
     base: string;
-    /** GAP_FILL: необязательные опции-подсказки через запятую (content.options). */
+    /** GAP_FILL: необязательные опции-подсказки через запятую (data.options). */
     options: string;
-    /** MATCHING: левая и правая части пары. */
-    leftLabel: string;
-    rightLabel: string;
     /** Пояснение ко всем типам. */
     explanation: string;
 }

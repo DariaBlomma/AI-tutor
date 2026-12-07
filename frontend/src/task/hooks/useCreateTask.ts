@@ -25,14 +25,14 @@ export interface CreateTaskFormState {
     parentTaskId: number | null;
     materialTitle: string;
     materialText: string;
-    /** URL аудио (tasks.context.url) — для аудирования (pairs_input/sequence_input). */
+    /** URL аудио (tasks.context.audioUrl) — для аудирования (matching). */
     audioUrl: string;
-    /** Утверждения 1–N (аудирование EGE #1): список, с которым сопоставляют говорящих. */
-    examStatements: string[];
-    /** Ответ-последовательность пар «A3 B1 …» для pairs_input. */
-    pairsAnswer: string;
-    /** Ответ-последовательность цифр «2314» для sequence_input. */
-    sequenceAnswer: string;
+    /** Расшифровка записи (tasks.context.transcript) — обязательна для аудирования. */
+    transcript: string;
+    /** Утверждения matching-аудирования — по одному на строку (становятся пунктами data.text). */
+    matchingStatements: string;
+    /** Ответы matching-аудирования одной строкой пар «цифра+буква» (например 1A 2B 3C). */
+    matchingAnswers: string;
     items: TaskItemDraft[];
     /** Курсы, в которые добавляется задание. */
     courseIds: number[];

@@ -1,36 +1,28 @@
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
-import { pairsAnswerExample, sequenceAnswerExample } from '@/task/utils/examFormat';
+import { BaseInputTextarea } from '@/shared/ui-kit/BaseInputTextarea/BaseInputTextarea';
 import type { TaskExamFormatFieldsProps } from '@/task/types';
 import styles from './TaskExamFormatFields.module.scss';
 
-// Поля экзамен-формата для аудирования (pairs_input / sequence_input): URL аудио,
-// список утверждений (для pairs) и ответ-последовательность.
+// Поля экзамен-формата matching (аудирование): URL аудио + расшифровка записи,
+// утверждения (по одному на строку — становятся пунктами data.text) и ответы
+// одной строкой пар «цифра+буква» (1A 2B 3C).
 // per_item сюда не попадает — его пункты рендерятся карточками в TaskForm.
 export function TaskExamFormatFields({
-    rules,
     audioUrl,
-    statements,
-    pairsAnswer,
-    sequenceAnswer,
+    transcript,
+    statementsText,
+    answersText,
     onAudioUrlChange,
-    onStatementChange,
-    onPairsAnswerChange,
-    onSequenceAnswerChange,
+    onTranscriptChange,
+    onStatementsTextChange,
+    onAnswersTextChange,
     audioError,
     audioCheckStatus,
+    transcriptError,
     statementsError,
-    answerError,
+    answersError,
     disabled = false,
 }: TaskExamFormatFieldsProps) {
-    const isPairs = rules.layout === 'pairs_input';
-    const example = isPairs ? pairsAnswerExample(rules) : sequenceAnswerExample(rules);
-    const pairsCount = rules.answer?.pairs ?? 6;
-    const length = rules.answer?.length ?? 4;
-    const statementsCount = typeof rules.statements === 'number' ? rules.statements : 7;
-
-    const answerValue = isPairs ? pairsAnswer : sequenceAnswer;
-    const onAnswerChange = isPairs ? onPairsAnswerChange : onSequenceAnswerChange;
-
     return (
         <div className={styles.section}>
             <div className={styles.sectionTitle}>Аудио</div>
@@ -49,37 +41,42 @@ export function TaskExamFormatFields({
                 {audioUrl.trim() && audioCheckStatus === 'ok' && <div className={`${styles.fieldHint} ${styles.fieldHintOk}`}>✓ Ссылка работает</div>}
             </div>
 
-            {/* Утверждения 1–N (только pairs_input): варианты, с которыми сопоставляют говорящих A–F. */}
-            {isPairs && statementsCount > 0 && (
-                <>
-                    <div className={styles.sectionTitle}>Утверждения (1–{statementsCount})</div>
-                    {Array.from({ length: statementsCount }, (_, index) => (
-                        <div className={styles.field} key={index}>
-                            <BaseInputText
-                                label={`Утверждение ${index + 1}`}
-                                isRequired
-                                value={statements[index] ?? ''}
-                                disabled={disabled}
-                                readOnly={disabled}
-                                onChange={(e) => onStatementChange(index, e.target.value)}
-                            />
-                        </div>
-                    ))}
-                    {statementsError && <div className={styles.fieldError}>{statementsError}</div>}
-                </>
-            )}
-
-            <div className={styles.sectionTitle}>Ответ</div>
             <div className={styles.field}>
-                <BaseInputText
-                    label={isPairs ? `Ответ (${pairsCount} пар)` : `Ответ (${length} цифры)`}
+                <BaseInputTextarea
+                    label="Расшифровка записи"
                     isRequired
-                    value={answerValue}
-                    error={answerError}
-                    placeholder={example}
+                    value={transcript}
+                    error={transcriptError}
+                    placeholder="Текст записи целиком"
                     disabled={disabled}
                     readOnly={disabled}
-                    onChange={(e) => onAnswerChange(e.target.value)}
+                    onChange={(e) => onTranscriptChange(e.target.value)}
+                />
+            </div>
+
+            <div className={styles.field}>
+                <BaseInputTextarea
+                    label="Утверждения (по одному на строку)"
+                    isRequired
+                    value={statementsText}
+                    error={statementsError}
+                    placeholder={'1. Первое утверждение\n2. Второе утверждение'}
+                    disabled={disabled}
+                    readOnly={disabled}
+                    onChange={(e) => onStatementsTextChange(e.target.value)}
+                />
+            </div>
+
+            <div className={styles.field}>
+                <BaseInputText
+                    label="Ответы (пары «номер + буква»)"
+                    isRequired
+                    value={answersText}
+                    error={answersError}
+                    placeholder="1A 2B 3C 4D 5E 6F"
+                    disabled={disabled}
+                    readOnly={disabled}
+                    onChange={(e) => onAnswersTextChange(e.target.value)}
                 />
             </div>
         </div>

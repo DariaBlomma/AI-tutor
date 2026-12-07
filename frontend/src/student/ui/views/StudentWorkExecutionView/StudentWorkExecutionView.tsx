@@ -1,11 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { useWorkExecution } from '@/student/hooks/useWorkExecution';
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
 import { Loader } from '@/shared/ui-kit/Loader/Loader';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
-import { parseWordFormationContent, parseGapFillContent, parseTaskContext } from '@/task/utils/parseTaskContent';
+import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils/parseTaskContent';
+import { validateMatchingAnswer } from '@/task/utils/examFormat';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
 import type { CefrLevel, ItemType } from '@/task/types';
 import type { WorkExecutionViewProps } from '@/student/types/ui';
@@ -39,6 +40,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
         feedback,
         startWork,
         submitAnswer,
+        submitMatchingAnswer,
         nextItem,
         completeWork,
         isSubmitting,
@@ -49,6 +51,10 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
 
     const isLastItem = currentItemIndex === totalItems - 1;
     const allItemsSolved = currentItemIndex === totalItems;
+
+    // Matching — всё задание одним шагом: утверждения + один инпут ответов «1A 2B …».
+    const isMatching = (workDetail?.items.length ?? 0) > 0 && workDetail?.items[0].itemType === 'MATCHING';
+    const [formatError, setFormatError] = useState<string | null>(null);
 
     // Автостарт при монтировании
     useEffect(() => {
@@ -152,11 +158,32 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
         return null;
     }
 
-    // Контекст задания: аудирование — плеер + утверждения (для экзамен-аудирования).
+    // Контекст задания: аудирование — плеер; утверждения (matching) — нумерованным списком из пунктов.
     const context = parseTaskContext(workDetail.context ?? null);
 
     const attemptsExhausted =
         feedback && !feedback.correct && feedback.attemptsCount >= MAX_ATTEMPTS;
+
+    const matchingStatementsText = isMatching
+        ? workDetail.items
+              .map((item, index) => `${index + 1}. ${parseMatchingData(item.data)?.text ?? ''}`)
+              .join('\n')
+        : '';
+
+    // Формат ответа проверяется на фронте до отправки («1A 2B …»: номер + буква через пробел).
+    const handleCheck = () => {
+        if (isMatching) {
+            const error = validateMatchingAnswer(answer, workDetail.items.length);
+            if (error) {
+                setFormatError(error);
+                return;
+            }
+            setFormatError(null);
+            void submitMatchingAnswer();
+            return;
+        }
+        void submitAnswer();
+    };
 
     return (
         <div className={styles.page}>
@@ -176,11 +203,12 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
 
             {context?.type === 'AUDIO' && context.url && (
                 <div className={styles.listening}>
-                    <TaskListeningMaterial audioUrl={context.url} title={context.title} statements={context.statements} />
+                    <TaskListeningMaterial audioUrl={context.url} title={context.title} />
                 </div>
             )}
 
-            {/* Progress */}
+            {/* Progress (для matching всё задание — один шаг, по-пунктной навигации нет) */}
+            {!isMatching && (
             <div className={styles.progress}>
                 <div className={styles.progressTop}>
                     <span className={styles.progressLabel}>
@@ -226,10 +254,11 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                     })}
                 </div>
             </div>
+            )}
 
             {/* Position Card */}
             <div className={styles.positionCard}>
-                {currentItem.prompt && (
+                {!isMatching && currentItem.prompt && (
                     <p className={styles.prompt}>
                         {currentItem.prompt}
                         {currentItem.itemType === 'WORD_FORMATION' && (
@@ -238,7 +267,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                                 <span className={styles.baseWord}>
                                     {(() => {
                                         const content = parseWordFormationContent(
-                                            currentItem.content,
+                                            currentItem.data,
                                         );
                                         return content?.base ? `(${content.base})` : '';
                                     })()}
@@ -250,7 +279,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                                 {' '}
                                 <span className={styles.baseWord}>
                                     {(() => {
-                                        const content = parseGapFillContent(currentItem.content);
+                                        const content = parseGapFillContent(currentItem.data);
                                         return content?.options?.length
                                             ? `(${content.options.join(', ')})`
                                             : '';
@@ -261,9 +290,15 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                     </p>
                 )}
 
+                {isMatching && (
+                    <p className={styles.prompt} style={{ whiteSpace: 'pre-line' }}>
+                        {matchingStatementsText}
+                    </p>
+                )}
+
                 <BaseInputText
                     id="answer-input"
-                    placeholder={currentItem.itemType === 'MATCHING' ? 'A3 B1 C5 D7 E2 F4' : 'Введите ответ'}
+                    placeholder={isMatching ? '1A 2B 3C 4D 5E 6F' : 'Введите ответ'}
                     value={answer}
                     onChange={(e) => setAnswer(e.target.value)}
                     disabled={
@@ -271,7 +306,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                         Boolean(feedback?.correct) ||
                         Boolean(attemptsExhausted)
                     }
-                    error={feedback && !feedback.correct ? 'Неверный ответ' : undefined}
+                    error={formatError ?? (feedback && !feedback.correct ? 'Неверный ответ' : undefined)}
                     variant="full"
                 />
             </div>
@@ -339,7 +374,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                         onClick={handleNext}
                         disabled={isCompleting}
                     >
-                        {isLastItem ? 'Завершить' : 'Далее'}
+                        {isMatching || isLastItem ? 'Завершить' : 'Далее'}
                     </button>
                 ) : attemptsExhausted ? (
                     <>
@@ -352,14 +387,14 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                             onClick={handleNext}
                             disabled={isCompleting}
                         >
-                            {isLastItem ? 'Завершить' : 'Далее'}
+                            {isMatching || isLastItem ? 'Завершить' : 'Далее'}
                         </button>
                     </>
                 ) : (
                     <button
                         type="button"
                         className={`${styles.btn} ${styles.btnPrimary}`}
-                        onClick={submitAnswer}
+                        onClick={handleCheck}
                         disabled={!answer.trim() || isSubmitting}
                     >
                         {isSubmitting ? 'Проверка...' : 'Проверить'}

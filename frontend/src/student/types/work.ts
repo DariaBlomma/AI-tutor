@@ -72,8 +72,25 @@ export interface StudentTaskItemDto {
     id: number;
     itemType: WorkItemType;
     prompt: string | null;
-    content: string | null;
+    /** JSON-специфика пункта (task_items.data) без эталона (correctAnswer вырезан на бэке). */
+    data: string | null;
     position: number;
+}
+
+/** POST /student/work/{workId}/matching/submit — тело запроса (один шаг на всё задание). */
+export interface StudentSubmitMatchingRequest {
+    /** Пары «цифра+буква» через пробел (например 1A 2B 3C): цифра — позиция пункта, буква — вариант. */
+    answer: string;
+}
+
+/** Ответ на проверку matching-ответа — POST /student/work/{workId}/matching/submit. */
+export interface StudentSubmitMatchingResponse {
+    /** Верны ли все пары ответа (вердикт бэкенда). */
+    correct: boolean;
+    /** Всего попыток (включая текущую). */
+    attemptsCount: number;
+    /** Закрыта ли работа целиком (все пункты SOLVED/FAILED) — сигнал показать «Завершить». */
+    allItemsSolved: boolean;
 }
 
 /** POST /student/work/{workId}/items/{itemId}/submit — тело запроса. */

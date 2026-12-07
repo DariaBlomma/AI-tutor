@@ -1,15 +1,15 @@
 import type { TaskItemResponseDto } from '@/task/types';
-import { parseMatchingContent } from './parseTaskContent';
+import { parseMatchingData } from './parseTaskContent';
 
 /**
  * Человекочитаемый правильный ответ пункта задания.
- * У MATCHING нет correctAnswer на бэке — собираем из content.
+ * У MATCHING эталон хранится в data.correctAnswer (колонка correctAnswer = NULL).
  */
 export function formatCorrectAnswer(item: TaskItemResponseDto): string {
     if (item.correctAnswer) return item.correctAnswer;
     if (item.itemType === 'MATCHING') {
-        const pair = parseMatchingContent(item.content);
-        if (pair?.left_label) return `${pair.left_label} → ${pair.right_label ?? ''}`;
+        const data = parseMatchingData(item.data);
+        if (data?.correctAnswer) return data.correctAnswer;
     }
     return '—';
 }

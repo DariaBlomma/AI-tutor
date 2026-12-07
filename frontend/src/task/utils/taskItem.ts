@@ -13,8 +13,6 @@ export function createEmptyItem(itemType: ItemType): TaskItemDraft {
         answer: '',
         base: '',
         options: '',
-        leftLabel: '',
-        rightLabel: '',
         explanation: '',
     };
 }

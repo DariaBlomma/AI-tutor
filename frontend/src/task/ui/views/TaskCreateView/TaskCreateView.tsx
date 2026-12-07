@@ -22,9 +22,9 @@ function emptyForm(): CreateTaskFormState {
         materialTitle: '',
         materialText: '',
         audioUrl: '',
-        examStatements: [],
-        pairsAnswer: '',
-        sequenceAnswer: '',
+        transcript: '',
+        matchingStatements: '',
+        matchingAnswers: '',
         items: [createEmptyItem('WORD_FORMATION')],
         courseIds: [],
     };

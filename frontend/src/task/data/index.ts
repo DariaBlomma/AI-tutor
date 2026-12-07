@@ -19,12 +19,10 @@ export const ITEM_TYPE_LABELS: Record<ItemType, string> = {
     GAP_FILL: 'Gap fill',
     TFNS: 'True / False / Not stated',
     MATCHING: 'Matching',
-    // CHOICE_SEQUENCE — механика аудирования ОГЭ (последовательность из цифр); не входит
-    // в обычный селект типа задания (ITEM_TYPE_ORDER), используется только экзамен-механиками.
-    CHOICE_SEQUENCE: 'Выбор из вариантов',
 };
 
-const ITEM_TYPE_ORDER: ItemType[] = ['WORD_FORMATION', 'GAP_FILL', 'TFNS', 'MATCHING'];
+// Обычный MATCHING временно не реализован — доступен только через экзамен-механики.
+const ITEM_TYPE_ORDER: ItemType[] = ['WORD_FORMATION', 'GAP_FILL', 'TFNS'];
 
 /** Опции селекта механики в конструкторе: «КЛЮЧ — подпись». */
 export const ITEM_TYPES: ItemTypeInfo[] = ITEM_TYPE_ORDER.map((value) => ({

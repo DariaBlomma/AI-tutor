@@ -2,7 +2,7 @@ import type { TaskItemResponseDto } from '@/task/types';
 import {
     parseWordFormationContent,
     parseGapFillContent,
-    parseMatchingContent,
+    parseMatchingData,
     parseExplanation,
 } from '@/task/utils/parseTaskContent';
 import { formatCorrectAnswer } from '@/task/utils/formatCorrectAnswer';
@@ -14,10 +14,10 @@ interface TaskDetailItemProps {
 }
 
 export function TaskDetailItem({ item, showAnswers }: TaskDetailItemProps) {
-    const word = parseWordFormationContent(item.content);
-    const gap = parseGapFillContent(item.content);
-    const pair = parseMatchingContent(item.content);
-    const explanation = parseExplanation(item.content);
+    const word = parseWordFormationContent(item.data);
+    const gap = parseGapFillContent(item.data);
+    const matching = parseMatchingData(item.data);
+    const explanation = parseExplanation(item.data);
 
     return (
         <li className={styles.item}>
@@ -33,10 +33,8 @@ export function TaskDetailItem({ item, showAnswers }: TaskDetailItemProps) {
             {item.itemType === 'GAP_FILL' && gap?.options?.length ? (
                 <p className={styles.itemMeta}>Опции: {gap.options.join(', ')}</p>
             ) : null}
-            {item.itemType === 'MATCHING' && pair?.left_label && (
-                <p className={styles.itemMeta}>
-                    {pair.left_label} → {pair.right_label ?? ''}
-                </p>
+            {item.itemType === 'MATCHING' && matching?.text && (
+                <p className={styles.itemMeta}>{matching.text}</p>
             )}
 
             {showAnswers && (

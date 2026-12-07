@@ -1,12 +1,13 @@
 import type { CreateTaskFormState } from '@/task/hooks/useCreateTask';
 import type { ExamType, TaskItemDraft, TaskResponseDto } from '@/task/types';
 import { TFNS_ANSWERS } from '@/task/data';
-import { parseGapFillContent, parseMatchingContent, parseTaskContext, parseWordFormationContent } from './parseTaskContent';
+import { buildMatchingAnswers, buildMatchingStatements } from './examFormat';
+import { parseGapFillContent, parseMatchingData, parseTaskContext, parseWordFormationContent } from './parseTaskContent';
 
 let hydratedItemId = -1; // отдельные id для предзаполненных пунктов (новые карточки используют nextItemId >= 1)
 
 // Пункт детальной карточки (TaskItemResponse) -> карточка конструктора (TaskItemDraft):
-// поля механики разбираются из content-JSON, остальное берётся из колонок пункта как есть.
+// поля механики разбираются из data-JSON, остальное берётся из колонок пункта как есть.
 function itemResponseToDraft(item: TaskResponseDto['items'][number]): TaskItemDraft {
     const draft: TaskItemDraft = {
         id: hydratedItemId--,
@@ -15,37 +16,28 @@ function itemResponseToDraft(item: TaskResponseDto['items'][number]): TaskItemDr
         answer: item.correctAnswer ?? '',
         base: '',
         options: '',
-        leftLabel: '',
-        rightLabel: '',
         explanation: '',
     };
 
     switch (item.itemType) {
         case 'WORD_FORMATION': {
-            const content = parseWordFormationContent(item.content);
-            draft.base = content?.base ?? '';
-            draft.explanation = content?.explanation ?? '';
+            const data = parseWordFormationContent(item.data);
+            draft.base = data?.base ?? '';
+            draft.explanation = data?.explanation ?? '';
             break;
         }
         case 'GAP_FILL': {
-            const content = parseGapFillContent(item.content);
-            draft.options = (content?.options ?? []).join(', ');
-            draft.explanation = content?.explanation ?? '';
+            const data = parseGapFillContent(item.data);
+            draft.options = (data?.options ?? []).join(', ');
+            draft.explanation = data?.explanation ?? '';
             break;
         }
         case 'TFNS': {
-            const content = parseWordFormationContent(item.content); // explanation — общее поле контента
-            draft.explanation = content?.explanation ?? '';
+            const data = parseWordFormationContent(item.data); // explanation — общее поле контента
+            draft.explanation = data?.explanation ?? '';
             // Чипы ответа сверяются с каноническими значениями enum (бэк хранит upper-case).
             const answer = (item.correctAnswer ?? '').toUpperCase();
             draft.answer = TFNS_ANSWERS.includes(answer as (typeof TFNS_ANSWERS)[number]) ? answer : '';
-            break;
-        }
-        case 'MATCHING': {
-            const content = parseMatchingContent(item.content);
-            draft.leftLabel = content?.left_label ?? '';
-            draft.rightLabel = content?.right_label ?? '';
-            draft.explanation = content?.explanation ?? '';
             break;
         }
     }
@@ -57,6 +49,8 @@ function itemResponseToDraft(item: TaskResponseDto['items'][number]): TaskItemDr
  * Детальная карточка задания -> состояние конструктора для режима редактирования.
  * Механика (itemType) берётся из первого пункта: смешанных по механике заданий бэк не создаёт
  * (на форме тип выбирается один раз до конструктора пунктов).
+ * Matching редактируется строками (утверждения + ответы «1A 2B …»), поэтому его пункты
+ * собираются из data в текстовые поля формы, а не в карточки.
  */
 export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
     const context = parseTaskContext(task.context);
@@ -64,7 +58,10 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
     const firstItem = sortedItems[0];
 
     const isAudio = context?.type === 'AUDIO';
+    const isMatching = firstItem?.itemType === 'MATCHING';
     const examType: ExamType = task.examType && task.examType !== 'NONE' ? task.examType : 'NONE';
+
+    const matchingData = isMatching ? sortedItems.map((item) => parseMatchingData(item.data)) : [];
 
     return {
         name: task.name ?? '',
@@ -79,14 +76,12 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         parentTaskId: task.parentTaskId ?? null,
         materialTitle: !isAudio ? (context?.title ?? '') : '',
         materialText: context?.type === 'TEXT' ? (context.text ?? '') : '',
+        // У старых данных аудио лежит в context.url, у новых — в context.audioUrl.
         audioUrl: isAudio ? (context?.url ?? '') : '',
-        // Утверждения аудирования (EGE #1) хранятся в context.statements.
-        examStatements: isAudio ? (context?.statements ?? []) : [],
-        // Ответ-последовательность хранится в correctAnswer единственного пункта
-        // для pairs (MATCHING) и sequence (CHOICE_SEQUENCE) форматов.
-        pairsAnswer: firstItem?.itemType === 'MATCHING' ? (firstItem.correctAnswer ?? '') : '',
-        sequenceAnswer: firstItem?.itemType === 'CHOICE_SEQUENCE' ? (firstItem.correctAnswer ?? '') : '',
-        items: sortedItems.map(itemResponseToDraft),
+        transcript: isAudio ? (context?.transcript ?? '') : '',
+        matchingStatements: isMatching ? buildMatchingStatements(matchingData.map((d) => d?.text ?? '')) : '',
+        matchingAnswers: isMatching ? buildMatchingAnswers(matchingData.map((d) => d?.correctAnswer ?? '')) : '',
+        items: isMatching ? [] : sortedItems.map(itemResponseToDraft),
         courseIds: task.courseIds ?? [],
     };
 }

@@ -80,7 +80,7 @@ public class ExamMechanic {
     @Column(name = "scoring_model", nullable = false, length = 40)
     private String scoringModel;
 
-    /** Параметры формата (JSONB): layout, statements, answer и т.п. */
+    /** Параметры формата (JSONB): layout, items, answer и т.п. */
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(name = "format_rules", nullable = false, columnDefinition = "jsonb")
     private String formatRules;
