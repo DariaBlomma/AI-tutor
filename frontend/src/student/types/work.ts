@@ -74,6 +74,8 @@ export interface StudentTaskItemDto {
     prompt: string | null;
     /** JSON-специфика пункта (task_items.data) без эталона (correctAnswer вырезан на бэке). */
     data: string | null;
+    /** Есть ключ ответа: для matching — пара; false у «лишнего» утверждения (не единица прогресса). */
+    hasAnswerKey: boolean;
     position: number;
 }
 

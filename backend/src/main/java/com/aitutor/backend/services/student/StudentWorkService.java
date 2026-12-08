@@ -9,6 +9,7 @@ import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.enums.ExamMechanicStatus;
+import com.aitutor.backend.enums.ItemProgressStatus;
 import com.aitutor.backend.enums.UserRole;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.InvalidRequestException;
@@ -18,6 +19,7 @@ import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
 import com.aitutor.backend.repositories.UserRepository;
+import com.aitutor.backend.services.task.TaskItemAnswers;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -57,6 +59,7 @@ public class StudentWorkService {
     private final StudentProfileRepository studentProfileRepository;
     private final UserRepository userRepository;
     private final TaskRepository taskRepository;
+    private final TaskItemAnswers taskItemAnswers;
 
     /**
      * Пакетное назначение: декартово произведение ученики × задания в одной транзакции.
@@ -229,8 +232,9 @@ public class StudentWorkService {
      * Краткий прогресс ученика («2 из 5») по АКТИВНЫМ назначениям: ASSIGNED / IN_PROGRESS.
      * COMPLETED / EXPIRED / CANCELLED не учитываются — только то, что актуально по времени
      * (просроченные работы фоновая задача заранее переводит в EXPIRED).
-     * totalItems — суммарное число пунктов во всех активных работах (считается по живому
-     * контенту заданий, т.к. строки прогресса создаются лениво); solvedItems — SOLVED-пункты.
+     * totalItems — суммарное число единиц прогресса во всех активных работах: для matching
+     * это пары (утверждения с эталоном, «лишние» не считаются), для остальных форматов — пункты;
+     * solvedItems — закрытые единицы (SOLVED + FAILED): «выполнено, пусть и с ошибками».
      */
     @Transactional(readOnly = true)
     public StudentProgressOverviewResponse getProgressOverview(Long studentId) {
@@ -254,14 +258,18 @@ public class StudentWorkService {
         int hintsUsed = 0;
         int worksFullySolved = 0;
         for (StudentWork work : activeWorks) {
-            int itemsInWork = work.getTask().getItems().size();
+            int itemsInWork = (int) work.getTask().getItems().stream()
+                    .filter(taskItemAnswers::countsTowardsProgress)
+                    .count();
             var agg = aggByWork.get(work.getId());
-            int solved = agg == null ? 0 : intOf(agg.getSolvedCount());
+            int closed = agg == null ? 0 : intOf(agg.getClosedCount());
+            // Старые данные могли содержать прогресс по «лишним» утверждениям — выше пар не считаем.
+            closed = Math.min(closed, itemsInWork);
             totalItems += itemsInWork;
-            solvedItems += solved;
+            solvedItems += closed;
             hintsUsed += agg == null ? 0 : intOf(agg.getHintsUsed());
-            // Работа «закрыта», когда все её пункты решены (complete ещё можно не нажимать).
-            if (itemsInWork > 0 && solved >= itemsInWork) {
+            // Работа «закрыта», когда все её единицы прогресса закрыты (complete ещё можно не нажимать).
+            if (itemsInWork > 0 && closed >= itemsInWork) {
                 worksFullySolved++;
             }
         }
@@ -309,17 +317,26 @@ public class StudentWorkService {
                         .filter(java.util.Objects::nonNull)
                         .toList();
         
-        // Считаем total items
-        int totalItems = items.size();
-        
-        // Считаем solved items из прогресса
+        // Единицы прогресса: для matching — пары (утверждения с эталоном), «лишние» не считаются;
+        // для остальных форматов — все пункты.
+        List<TaskItem> countedItems = items.stream()
+                .filter(taskItemAnswers::countsTowardsProgress)
+                .toList();
+        int totalItems = countedItems.size();
+
+        // «Выполнено» = закрытые единицы (SOLVED + FAILED): пусть и с ошибками, но сделано.
         int completedItems = 0;
         if (totalItems > 0) {
-            var agg = progressRepository.aggregateByWorkIds(List.of(work.getId())).stream()
-                    .filter(a -> a.getWorkId().equals(work.getId()))
-                    .findFirst()
-                    .orElse(null);
-            completedItems = agg == null ? 0 : intOf(agg.getSolvedCount());
+            Map<Long, ItemProgressStatus> statusByItemId = progressRepository.findByWorkIdWithItem(work.getId())
+                    .stream()
+                    .collect(Collectors.toMap(
+                            p -> p.getTaskItem().getId(),
+                            p -> p.getStatus(),
+                            (a, b) -> a));
+            completedItems = (int) countedItems.stream()
+                    .map(item -> statusByItemId.get(item.getId()))
+                    .filter(status -> status == ItemProgressStatus.SOLVED || status == ItemProgressStatus.FAILED)
+                    .count();
         }
         
         return StudentWorkResponse.builder()

@@ -22,5 +22,7 @@ public class StudentTaskItemDto {
     private String prompt;
     /** JSONB-специфика пункта (data; например, предложение с пропусками для Word Formation). */
     private String data;
+    /** Есть ключ ответа: для matching — пара; false у «лишнего» утверждения (не единица прогресса). */
+    private Boolean hasAnswerKey;
     private Integer position;
 }

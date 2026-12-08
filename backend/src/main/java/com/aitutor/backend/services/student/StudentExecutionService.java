@@ -190,6 +190,11 @@ public class StudentExecutionService {
         int attemptsCount = 0;
         for (int i = 0; i < items.size(); i++) {
             TaskItem item = items.get(i);
+            // «Лишнее» утверждение (без эталона) не участвует в прогрессе вообще:
+            // единица прогресса matching — пара (утверждение с эталоном), их в ключе answer.pairs.
+            if (taskItemAnswers.expectedAnswer(item) == null) {
+                continue;
+            }
             StudentWorkItemProgress progress = findOrCreateProgress(work, item);
             if (progress.getStatus() == ItemProgressStatus.SOLVED
                     || progress.getStatus() == ItemProgressStatus.FAILED) {
@@ -292,7 +297,11 @@ public class StudentExecutionService {
             throw new ConflictException("Нельзя завершить работу со статусом " + work.getStatus());
         }
 
-        List<TaskItem> items = sortedItems(work);
+        // Завершение проверяется по «единицам прогресса»: для matching — пары (утверждения
+        // с эталоном), «лишние» не участвуют; для остальных форматов — все пункты.
+        List<TaskItem> items = sortedItems(work).stream()
+                .filter(taskItemAnswers::countsTowardsProgress)
+                .toList();
         Map<Long, StudentWorkItemProgress> byItemId = progressByItem(work.getId());
         long completed = items.stream()
                 .map(i -> byItemId.get(i.getId()))
@@ -483,7 +492,10 @@ public class StudentExecutionService {
     }
 
     private boolean isAllSolved(StudentWork work) {
-        List<TaskItem> items = sortedItems(work);
+        // «Все закрыты» — по «единицам прогресса» (для matching — пары, «лишние» мимо).
+        List<TaskItem> items = sortedItems(work).stream()
+                .filter(taskItemAnswers::countsTowardsProgress)
+                .toList();
         Map<Long, StudentWorkItemProgress> byItemId = progressByItem(work.getId());
         return items.stream().allMatch(i -> {
             StudentWorkItemProgress p = byItemId.get(i.getId());
@@ -504,7 +516,9 @@ public class StudentExecutionService {
     }
 
     private StudentWorkCompleteResponse toCompleteResponse(StudentWork work) {
-        int total = work.getTask().getItems().size();
+        int total = (int) work.getTask().getItems().stream()
+                .filter(taskItemAnswers::countsTowardsProgress)
+                .count();
         return StudentWorkCompleteResponse.builder()
                 .workId(work.getId())
                 .completedAt(work.getCompletedAt())
@@ -577,6 +591,7 @@ public class StudentExecutionService {
                 .itemType(item.getItemType())
                 .prompt(item.getPrompt())
                 .data(stripCorrectAnswer(item.getData()))
+                .hasAnswerKey(taskItemAnswers.countsTowardsProgress(item))
                 .position(item.getPosition())
                 .build();
     }

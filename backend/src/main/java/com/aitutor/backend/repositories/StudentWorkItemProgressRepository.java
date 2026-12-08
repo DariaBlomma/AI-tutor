@@ -47,12 +47,16 @@ public interface StudentWorkItemProgressRepository extends JpaRepository<Student
      * totalItems считается по строкам прогресса: они создаются лениво при первом submit,
      * поэтому у ещё не начатой работы solved/attempted будут 0 (полный размер пунктов
      * работы добавляет сервис, см. StudentWorkService.getProgressOverview).
+     * closedCount — закрытые пункты (SOLVED + FAILED): «выполнено, пусть и с ошибками».
      */
     @Query("""
             SELECT p.studentWork.id AS workId,
                    COUNT(p)        AS progressRows,
                    SUM(CASE WHEN p.status = com.aitutor.backend.enums.ItemProgressStatus.SOLVED
                             THEN 1 ELSE 0 END) AS solvedCount,
+                   SUM(CASE WHEN p.status = com.aitutor.backend.enums.ItemProgressStatus.SOLVED
+                             OR p.status = com.aitutor.backend.enums.ItemProgressStatus.FAILED
+                            THEN 1 ELSE 0 END) AS closedCount,
                    SUM(CASE WHEN p.answerAttempts > 0 THEN 1 ELSE 0 END) AS attemptedCount,
                    COALESCE(SUM(p.hintsGiven), 0) AS hintsUsed
             FROM StudentWorkItemProgress p
@@ -66,6 +70,7 @@ public interface StudentWorkItemProgressRepository extends JpaRepository<Student
         Long getWorkId();
         Long getProgressRows();
         Long getSolvedCount();
+        Long getClosedCount();
         Long getAttemptedCount();
         Integer getHintsUsed();
     }

@@ -30,8 +30,13 @@ export function ReportSummary({ report, showStudentName = false }: ReportSummary
     const uniqueItemTypes = [...new Set(report.items.map((item) => item.itemType))].filter(
         (t): t is ItemType => ['WORD_FORMATION', 'GAP_FILL', 'TFNS', 'MATCHING'].includes(t),
     );
-    const totalItems = report.items.length;
-    const solvedItems = report.items.filter((item) => item.correct).length;
+    // «Позиций» — верные единицы из учитываемых: для matching это пары (утверждения
+    // с эталоном, «лишние» не считаются), для остальных форматов — все пункты.
+    const countedItems = report.items.filter(
+        (item) => item.itemType !== 'MATCHING' || Boolean(item.correctAnswer),
+    );
+    const totalItems = countedItems.length;
+    const solvedItems = countedItems.filter((item) => item.correct).length;
 
     return (
         <div className={styles.summary}>

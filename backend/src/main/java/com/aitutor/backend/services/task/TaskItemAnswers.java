@@ -26,6 +26,15 @@ public class TaskItemAnswers {
         return item.getCorrectAnswer();
     }
 
+    /**
+     * Единица прогресса: для matching — только утверждения с эталоном (пары);
+     * «лишние» утверждения (без пары в ключе ответа) не считаются нигде.
+     * Для остальных форматов единица — сам пункт.
+     */
+    public boolean countsTowardsProgress(TaskItem item) {
+        return item.getItemType() != ItemType.MATCHING || matchingAnswer(item) != null;
+    }
+
     private String matchingAnswer(TaskItem item) {
         if (item.getData() == null || item.getData().isBlank()) {
             return null;

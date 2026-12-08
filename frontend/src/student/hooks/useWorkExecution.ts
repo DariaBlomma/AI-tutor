@@ -68,6 +68,17 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
 
     const totalItems = workDetail?.items.length ?? 0;
 
+    // Matching — исключение: всё задание всегда один шаг (ученик вводит весь ответ одним
+    // вводом на одном экране). Единица его прогресса — пары ключа ответа (утверждения
+    // с эталоном); «лишние» утверждения (без пары) не участвуют вообще.
+    const isMatching = (workDetail?.items.length ?? 0) > 0 && workDetail?.items[0].itemType === 'MATCHING';
+    const progressUnits = useMemo(() => {
+        if (!workDetail) return [];
+        return workDetail.progress.filter((_, index) => workDetail.items[index]?.hasAnswerKey !== false);
+    }, [workDetail]);
+    // Для matching «Всего» — пары (один шаг закрывает их все); иначе — все пункты.
+    const progressTotal = isMatching ? progressUnits.length : totalItems;
+
     const currentItemIndex = useMemo(() => {
         if (!workDetail) return 0;
         const index = workDetail.progress.findIndex(
@@ -79,10 +90,10 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
     const currentItem = workDetail?.items[currentItemIndex] ?? null;
     const currentProgress = workDetail?.progress[currentItemIndex];
 
+    // «Выполнено» = закрытые единицы (SOLVED + FAILED): пусть и с ошибками, но сделано.
     const solvedItems = useMemo(() => {
-        if (!workDetail) return 0;
-        return workDetail.progress.filter((p) => p.status === 'SOLVED').length;
-    }, [workDetail]);
+        return progressUnits.filter((p) => p.status === 'SOLVED' || p.status === 'FAILED').length;
+    }, [progressUnits]);
 
     const [sessionAttempts, setSessionAttempts] = useState<PreviousAnswer[]>([]);
 
@@ -226,8 +237,10 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
     // Ref гарантирует однократный запуск завершения
     const completionStartedRef = useRef(false);
 
-    // Определяем ДО useEffect завершения
-    const allItemsSolved = currentItemIndex === totalItems;
+    // Определяем ДО useEffect завершения: matching — один шаг, завершаем по закрытию всех пар.
+    const allItemsSolved = isMatching
+        ? progressUnits.length > 0 && solvedItems >= progressUnits.length
+        : currentItemIndex === totalItems;
 
     const completeMutation = useMutation({
         mutationFn: () => StudentWorkService.completeWork(workId),
@@ -240,10 +253,8 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
             if (isExpiredError(err)) {
                 setIsExpired(true);
             }
-            // При сетевой ошибке сбрасываем ref, чтобы дать повторить
-            if (!isExpiredError(err)) {
-                completionStartedRef.current = false;
-            }
+            // Авто-повтор не запускаем: при ошибке (например 409) иначе получится бесконечный
+            // шквал запросов. Повтор — кнопкой «Попробовать снова» (retryComplete).
         },
     });
 
@@ -273,7 +284,7 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
         error: error ? extractErrorMessage(error) : null,
         currentItemIndex,
         currentItem,
-        totalItems,
+        totalItems: progressTotal,
         solvedItems,
         elapsedSeconds,
         previousAnswers,
