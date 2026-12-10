@@ -160,7 +160,30 @@ public class TeacherReportService {
     private WorkItemAnswerDto toItemAnswer(StudentWorkItemProgress progress, TaskItem item) {
         String correct = taskItemAnswers.expectedAnswer(item);
         String answer = progress.getStudentAnswer();
-        boolean isCorrect = (correct == null || correct.isBlank())
+        boolean isCorrect;
+
+        // Для MATCHING форматируем ответы как пары (1-A)
+        if (item.getItemType() == ItemType.MATCHING) {
+            String pairAnswer = formatMatchingPair(item.getPosition(), answer);
+            String pairCorrect = formatMatchingPair(item.getPosition(), correct);
+            isCorrect = (correct == null || correct.isBlank())
+                    ? (answer == null || answer.isBlank())
+                    : answer != null && correct.trim().equalsIgnoreCase(answer.trim());
+            return WorkItemAnswerDto.builder()
+                    .taskItemId(item.getId())
+                    .position(item.getPosition())
+                    .itemType(item.getItemType().name())
+                    .prompt(item.getPrompt())
+                    .data(item.getData())
+                    .correctAnswer(pairCorrect)
+                    .studentAnswer(pairAnswer)
+                    .correct(isCorrect)
+                    .attemptsCount(progress.getAnswerAttempts())
+                    .hintsGiven(progress.getHintsGiven())
+                    .build();
+        }
+
+        isCorrect = (correct == null || correct.isBlank())
                 // Пустой эталон («лишнее» утверждение matching): верно только отсутствие ответа.
                 ? (answer == null || answer.isBlank())
                 : answer != null && correct.trim().equalsIgnoreCase(answer.trim());
@@ -176,6 +199,14 @@ public class TeacherReportService {
                 .attemptsCount(progress.getAnswerAttempts())
                 .hintsGiven(progress.getHintsGiven())
                 .build();
+    }
+
+    /** Форматирование ответа в виде пары для MATCHING (например, "1-A"). */
+    private String formatMatchingPair(int position, String answer) {
+        if (answer == null || answer.isBlank()) {
+            return null;
+        }
+        return (position + 1) + answer.trim().toUpperCase();
     }
 
     /** Ошибки для превью: позиции, где ФИНАЛЬНЫЙ ответ ученика не совпал с эталоном. */
