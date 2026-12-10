@@ -1,14 +1,15 @@
 import { useNavigate } from '@tanstack/react-router';
 import { AuthService } from '@/auth/services/AuthService';
 import { Loader } from '@/shared/ui-kit/Loader/Loader';
-import { useCompletedReports } from '@/reports/hooks';
+import { useCompletedReports, useExamCompletedReports } from '@/reports/hooks';
 import { ReportsCompletedTable } from '@/reports/ui/base/ReportsCompletedTable/ReportsCompletedTable';
+import { ReportsExamTable } from '@/reports/ui/base/ReportsExamTable/ReportsExamTable';
 import type { ReportsCompletedTasksProps } from '@/reports/types/ui';
 import styles from './ReportsCompletedTasks.module.scss';
 
 /**
  * Секция вкладки «Завершено»: сводка по выполненным заданиям.
- * Обычные — таблица по месяцам с drill-down; Экзамен — заглушка «раздел в разработке».
+ * «Обычные» — таблица по месяцам с drill-down, «Экзамен» — таблица заданий ЕГЭ с баллами.
  */
 export function ReportsCompletedTasks({
     studentId = null,
@@ -18,11 +19,17 @@ export function ReportsCompletedTasks({
 }: ReportsCompletedTasksProps) {
     const navigate = useNavigate();
     const isTeacher = AuthService.hasTeacherAccess();
-    const { months, isLoading, isError, reload } = useCompletedReports({
+    const regular = useCompletedReports({
         studentId,
         completedAtFrom,
         completedAtTo,
-        exam,
+        enabled: !exam,
+    });
+    const examReport = useExamCompletedReports({
+        studentId,
+        completedAtFrom,
+        completedAtTo,
+        enabled: exam,
     });
 
     const handleDateClick = (workId: number) => {
@@ -39,13 +46,7 @@ export function ReportsCompletedTasks({
         }
     };
 
-    if (exam) {
-        return (
-            <div className={styles.placeholder}>
-                Раздел в разработке. Здесь будет отображаться прогресс по экзаменационным заданиям.
-            </div>
-        );
-    }
+    const { isLoading, isError, reload } = exam ? examReport : regular;
 
     if (isLoading) {
         return (
@@ -66,9 +67,22 @@ export function ReportsCompletedTasks({
         );
     }
 
-    if (months.length === 0) {
+    if (exam) {
+        if (examReport.months.length === 0) {
+            return (
+                <div className={styles.empty}>
+                    {examReport.anyCompletedExamWorks
+                        ? 'За этот период заданий не было'
+                        : 'Вы ещё не решали экзаменационные задания. Здесь будет отображаться ваш прогресс по заданиям формата ЕГЭ'}
+                </div>
+            );
+        }
+        return <ReportsExamTable months={examReport.months} onDateClick={handleDateClick} />;
+    }
+
+    if (regular.months.length === 0) {
         return <div className={styles.empty}>За этот период заданий не было</div>;
     }
 
-    return <ReportsCompletedTable months={months} onDateClick={handleDateClick} />;
+    return <ReportsCompletedTable months={regular.months} onDateClick={handleDateClick} />;
 }

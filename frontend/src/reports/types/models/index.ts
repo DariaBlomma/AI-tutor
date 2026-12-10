@@ -2,6 +2,7 @@
 
 export * from './reports-assignment';
 export * from './reports-completed';
+export * from './reports-exam';
 
 /** GET /teacher/students/{studentId}/work/{workId}/report */
 export interface WorkReportDetailDto {

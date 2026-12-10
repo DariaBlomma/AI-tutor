@@ -46,6 +46,4 @@ export interface TaskAttempt {
 export interface CompletedReportsQuery {
     completedAtFrom?: string | null;
     completedAtTo?: string | null;
-    /** true — экзаменационные задания (сейчас заглушка), false — обычные. */
-    exam: boolean;
 }

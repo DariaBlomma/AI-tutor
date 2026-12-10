@@ -1,5 +1,6 @@
 import { api } from '@/core/api/AxiosInstance';
 import type {
+    CompletedExamReportsResponse,
     CompletedReportsQuery,
     CompletedReportsResponse,
     ReportsAssignmentFilters,
@@ -35,13 +36,25 @@ export class ReportsTeacherService {
         return response.data;
     }
 
-    /** GET /api/teacher/reports/{studentId}/completed — сводка по выполненным заданиям ученика. */
+    /** GET /api/teacher/reports/{studentId}/completed — сводка по выполненным заданиям ученика (обычные задания). */
     static async getCompletedReports(
         studentId: number,
         query: CompletedReportsQuery,
     ): Promise<CompletedReportsResponse> {
         const response = await api.get<CompletedReportsResponse>(
             `${REPORTS_PATH}/reports/${studentId}/completed`,
+            { params: buildCompletedReportsQueryParams(query) },
+        );
+        return response.data;
+    }
+
+    /** GET /api/teacher/reports/{studentId}/completed/exam — сводка по экзаменационным заданиям ученика (вкладка «Экзамен»). */
+    static async getExamCompletedReports(
+        studentId: number,
+        query: CompletedReportsQuery,
+    ): Promise<CompletedExamReportsResponse> {
+        const response = await api.get<CompletedExamReportsResponse>(
+            `${REPORTS_PATH}/reports/${studentId}/completed/exam`,
             { params: buildCompletedReportsQueryParams(query) },
         );
         return response.data;

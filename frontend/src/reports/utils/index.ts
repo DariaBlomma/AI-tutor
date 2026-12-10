@@ -3,6 +3,8 @@ export * from './buildCompletedReportsQueryParams';
 export * from './formatMonthLabel';
 export * from './formatAttemptDate';
 export * from './formatMechanic';
+export * from './formatExamScore';
+export * from './formatExamTaskLabel';
 export * from './getResultTone';
 export * from './getReportsAssignmentBadgeType';
 export * from './formatAssignmentDates';

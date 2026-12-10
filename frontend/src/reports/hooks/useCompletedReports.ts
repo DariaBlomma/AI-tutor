@@ -1,15 +1,15 @@
 import { useQuery } from '@tanstack/react-query';
 import { AuthService } from '@/auth/services/AuthService';
 import { ReportsStudentService, ReportsTeacherService } from '@/reports/services';
-import type { MonthReport } from '@/reports/types';
+import type { CompletedReportsQuery, MonthReport } from '@/reports/types';
 
 export interface UseCompletedReportsParams {
     /** Для учителя — выбранный ученик. Ученику не нужен. */
     studentId?: number | null;
     completedAtFrom?: string | null;
     completedAtTo?: string | null;
-    /** true — экзаменационные задания (сейчас заглушка), false — обычные. */
-    exam?: boolean;
+    /** false — не запрашивать данные (активна другая вкладка). */
+    enabled?: boolean;
 }
 
 export interface UseCompletedReportsResult {
@@ -20,22 +20,24 @@ export interface UseCompletedReportsResult {
 }
 
 /**
- * Сводка по выполненным заданиям (вкладка «Завершено»).
+ * Сводка по выполненным обычным заданиям (вкладка «Завершено» → «Обычные задания»).
  * Роль определяет эндпоинт: учитель — по выбранному ученику, ученик — по себе.
  * Учителю запрос стартует только после выбора ученика.
  */
 export function useCompletedReports(params: UseCompletedReportsParams = {}): UseCompletedReportsResult {
     const role = AuthService.getUserRole();
     const isTeacher = AuthService.hasTeacherAccess();
-    const { studentId = null, completedAtFrom = null, completedAtTo = null, exam = false } = params;
+    const { studentId = null, completedAtFrom = null, completedAtTo = null, enabled = true } = params;
 
     const query = useQuery({
-        queryKey: ['completed-reports', role, studentId, exam, completedAtFrom, completedAtTo],
-        queryFn: () =>
-            isTeacher
-                ? ReportsTeacherService.getCompletedReports(studentId as number, { completedAtFrom, completedAtTo, exam })
-                : ReportsStudentService.getCompletedReports({ completedAtFrom, completedAtTo, exam }),
-        enabled: !isTeacher || studentId !== null,
+        queryKey: ['completed-reports', role, studentId, completedAtFrom, completedAtTo],
+        queryFn: () => {
+            const queryDto: CompletedReportsQuery = { completedAtFrom, completedAtTo };
+            return isTeacher
+                ? ReportsTeacherService.getCompletedReports(studentId as number, queryDto)
+                : ReportsStudentService.getCompletedReports(queryDto);
+        },
+        enabled: enabled && (!isTeacher || studentId !== null),
         staleTime: 0,
     });
 
