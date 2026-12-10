@@ -2,7 +2,7 @@ package com.aitutor.backend.dto.exammechanic;
 
 import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.ItemType;
+import com.aitutor.backend.enums.TaskMechanics;
 import lombok.*;
 
 import java.time.Instant;
@@ -23,7 +23,7 @@ public class ExamMechanicResponse {
     private Integer examYear;
     private String examTaskNumber;
     private String name;
-    private ItemType baseItemType;
+    private TaskMechanics baseItemType;
     private Integer formatVersion;
     private String scoringModel;
     private String formatRules;

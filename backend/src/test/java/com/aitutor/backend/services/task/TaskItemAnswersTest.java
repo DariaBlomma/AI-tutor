@@ -2,7 +2,7 @@ package com.aitutor.backend.services.task;
 
 import com.aitutor.backend.entities.StudentWorkItemProgress;
 import com.aitutor.backend.entities.TaskItem;
-import com.aitutor.backend.enums.ItemType;
+import com.aitutor.backend.enums.TaskMechanics;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -41,15 +41,15 @@ class TaskItemAnswersTest {
 
     @Test
     void gapFill_countsMatchingFinalAnswers() {
-        TaskItem correct = TaskItem.builder().itemType(ItemType.GAP_FILL).correctAnswer("went").build();
-        TaskItem wrong = TaskItem.builder().itemType(ItemType.GAP_FILL).correctAnswer("gone").build();
+        TaskItem correct = TaskItem.builder().correctAnswer("went").build();
+        TaskItem wrong = TaskItem.builder().correctAnswer("gone").build();
 
         assertThat(answers.countCorrectAnswers(List.of(progress(correct, "went"), progress(wrong, "go"))))
                 .isEqualTo(1);
     }
 
     private static TaskItem matchingItem(String data) {
-        return TaskItem.builder().itemType(ItemType.MATCHING).data(data).build();
+        return TaskItem.builder().data(data).build();
     }
 
     private static StudentWorkItemProgress progress(TaskItem item, String studentAnswer) {

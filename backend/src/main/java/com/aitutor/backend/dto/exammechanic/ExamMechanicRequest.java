@@ -2,7 +2,7 @@ package com.aitutor.backend.dto.exammechanic;
 
 import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.ItemType;
+import com.aitutor.backend.enums.TaskMechanics;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -41,8 +41,8 @@ public class ExamMechanicRequest {
     @Size(max = 200, message = "name не длиннее 200 символов")
     private String name;
 
-    /** Базовый формат пункта (enum ItemType); null — для новых форматов, которых ещё нет в enum. */
-    private ItemType baseItemType;
+    /** Базовый формат пункта (enum TaskMechanics); null — для новых форматов, которых ещё нет в enum. */
+    private TaskMechanics baseItemType;
 
     /** Ключ валидаторов формата в коде. */
     @NotNull(message = "formatVersion обязателен")

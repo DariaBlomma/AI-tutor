@@ -1,6 +1,6 @@
 package com.aitutor.backend.dto.exammechanic;
 
-import com.aitutor.backend.enums.ItemType;
+import com.aitutor.backend.enums.TaskMechanics;
 import lombok.*;
 
 /**
@@ -22,8 +22,8 @@ public class ExamMechanicDropdownItem {
     private String name;
     private String examTaskNumber;
     private Integer formatVersion;
-    /** Базовая механика пункта (ItemType бэка); null для новых форматов. */
-    private ItemType baseItemType;
+    /** Базовая механика пункта (TaskMechanics); null для новых форматов. */
+    private TaskMechanics baseItemType;
     /** JSON-правила формата (layout/items/answer/...). */
     private String formatRules;
     /** JSON-модель скоринга (per_correct/deduction). */

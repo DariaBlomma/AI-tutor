@@ -59,3 +59,5 @@ databaseChangeLog:
       file: db/changelog/changes/030-users-role-check.sql
   - include:
       file: db/changelog/changes/031-matching-items-data.sql
+  - include:
+      file: db/changelog/changes/032-add-mechanics-to-tasks.sql
