@@ -4,13 +4,18 @@ import styles from './ReportPositionItem.module.scss';
 
 interface ReportPositionItemProps {
     item: WorkItemAnswerDto;
+    /** Индекс элемента в массиве (0-based). */
+    index: number;
 }
 
-export function ReportPositionItem({ item }: ReportPositionItemProps) {
+export function ReportPositionItem({ item, index }: ReportPositionItemProps) {
+    const isMatching = item.itemType === 'MATCHING';
+    const positionLabel = isMatching ? `Пара ${index + 1}` : `Пункт ${item.position + 1}`;
+
     return (
         <div className={styles.positionItem}>
             <div className={styles.positionHeader}>
-                <span className={styles.positionNum}>Пункт {item.position + 1}</span>
+                <span className={styles.positionNum}>{positionLabel}</span>
                 <span className={`${styles.status} ${item.correct ? styles.correct : styles.wrong}`}>
                     {item.correct ? <IconCheck /> : <IconCross />}
                 </span>

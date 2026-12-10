@@ -55,8 +55,8 @@ export function ReportDetailView({
             <section className={styles.section}>
                 <h2 className={styles.sectionTitle}>Разбор по позициям</h2>
                 <div className={styles.positionsList}>
-                    {report.items.map((item) => (
-                        <ReportPositionItem key={item.taskItemId} item={item} />
+                    {report.items.map((item, index) => (
+                        <ReportPositionItem key={item.taskItemId} item={item} index={index} />
                     ))}
                 </div>
             </section>
