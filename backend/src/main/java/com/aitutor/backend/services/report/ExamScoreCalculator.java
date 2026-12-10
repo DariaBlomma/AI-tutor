@@ -9,12 +9,17 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Подсчёт первичного балла за попытку экзаменационного задания по модели scoring
- * из exam_mechanics (jsonb). Поддерживаемые модели:
- * - deduction: score = max(floor, maxScore - perError * errors), errors = totalItems - correctItems.
- *   Для «Аудирование 1» (maxScore=2, perError=1, floor=0) критерии: 2 — без ошибок,
- *   1 — одна ошибка, 0 — две и более ошибок.
- * - per_correct: score = pointsPerCorrect * correctItems, maxScore = pointsPerCorrect * totalItems.
- * Неизвестная или битая модель — с предупреждением в лог считаем по per_correct (1 балл за пункт).
+ * из exam_mechanics (jsonb). База сравнения — expectedAnswers (количество ожидаемых
+ * пар/ответов из модели, НЕ число пунктов: для matching это 6 пар, а не 7 утверждений —
+ * «лишнее» утверждение без эталона не считается). Поддерживаемые модели:
+ * - deduction: ошибки = expectedAnswers - correctAnswers,
+ *   score = max(floor, maxScore - perError * ошибки).
+ *   Для «Аудирование 1» (maxScore=2, perError=1, floor=0, expectedAnswers=6) критерии:
+ *   2 — все 6 пар верны, 1 — одна ошибка, 0 — две и более ошибок.
+ * - per_correct: score = pointsPerCorrect * correctAnswers,
+ *   maxScore = pointsPerCorrect * expectedAnswers.
+ * Неизвестная или битая модель — с предупреждением в лог считаем по per_correct
+ * (1 балл за верный ответ, база — itemsTotal).
  */
 @Slf4j
 @Component
@@ -30,36 +35,41 @@ public class ExamScoreCalculator {
     public record ExamScore(int score, int maxScore) {
     }
 
-    public ExamScore calculate(ExamMechanic mechanic, int correctItems, int totalItems) {
-        int safeTotal = Math.max(0, totalItems);
-        int safeCorrect = Math.max(0, Math.min(correctItems, safeTotal));
+    /**
+     * @param correctAnswers сколько пар/ответов совпало с эталоном (финальный ответ)
+     * @param itemsTotal     число пунктов задания — только запасная база сравнения,
+     *                       если в модели не зашит expectedAnswers
+     */
+    public ExamScore calculate(ExamMechanic mechanic, int correctAnswers, int itemsTotal) {
+        int safeCorrect = Math.max(0, correctAnswers);
         JsonNode scoring = parseScoring(mechanic);
         if (scoring == null) {
-            return perCorrect(safeCorrect, safeTotal, 1);
+            return perCorrect(safeCorrect, Math.max(0, itemsTotal), 1);
         }
 
+        int expected = scoring.path("expectedAnswers").asInt(Math.max(0, itemsTotal));
         String model = scoring.path("model").asText("");
         switch (model) {
             case MODEL_DEDUCTION -> {
                 int maxScore = scoring.path("maxScore").asInt(0);
                 int perError = scoring.path("perError").asInt(1);
                 int floor = scoring.path("floor").asInt(0);
-                int errors = safeTotal - safeCorrect;
+                int errors = Math.max(0, expected - safeCorrect);
                 return new ExamScore(Math.max(floor, maxScore - perError * errors), maxScore);
             }
             case MODEL_PER_CORRECT -> {
-                return perCorrect(safeCorrect, safeTotal, scoring.path("pointsPerCorrect").asInt(1));
+                return perCorrect(safeCorrect, expected, scoring.path("pointsPerCorrect").asInt(1));
             }
             default -> {
                 log.warn("Неизвестная модель scoring «{}» у механики {} — считаем по per_correct",
                         model, mechanic != null ? mechanic.getMechanicKey() : null);
-                return perCorrect(safeCorrect, safeTotal, 1);
+                return perCorrect(safeCorrect, expected, 1);
             }
         }
     }
 
-    private ExamScore perCorrect(int correctItems, int totalItems, int pointsPerCorrect) {
-        return new ExamScore(pointsPerCorrect * correctItems, pointsPerCorrect * totalItems);
+    private ExamScore perCorrect(int correctAnswers, int expectedAnswers, int pointsPerCorrect) {
+        return new ExamScore(pointsPerCorrect * correctAnswers, pointsPerCorrect * expectedAnswers);
     }
 
     private JsonNode parseScoring(ExamMechanic mechanic) {

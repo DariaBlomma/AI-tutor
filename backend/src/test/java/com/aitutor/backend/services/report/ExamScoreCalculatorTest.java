@@ -8,57 +8,67 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * Критерии первичного балла по модели scoring из exam_mechanics.
- * Для «Аудирование 1» (deduction: maxScore=2, perError=1, floor=0):
- * 2 — без ошибок, 1 — одна ошибка, 0 — две и более ошибок.
+ * База сравнения — expectedAnswers (пары/ответы), а не число пунктов.
+ * Для «Аудирование 1» (deduction: maxScore=2, perError=1, floor=0, expectedAnswers=6):
+ * 2 — все 6 пар верны, 1 — одна ошибка, 0 — две и более ошибок.
  */
 class ExamScoreCalculatorTest {
 
     private static final String DEDUCTION_SCORING =
-            "{\"model\":\"deduction\",\"maxScore\":2,\"perError\":1,\"floor\":0}";
+            "{\"model\":\"deduction\",\"maxScore\":2,\"perError\":1,\"floor\":0,\"expectedAnswers\":6}";
     private static final String PER_CORRECT_SCORING =
-            "{\"model\":\"per_correct\",\"pointsPerCorrect\":1}";
+            "{\"model\":\"per_correct\",\"pointsPerCorrect\":1,\"expectedAnswers\":5}";
 
     private final ExamScoreCalculator calculator =
             new ExamScoreCalculator(JsonMapper.builder().build());
 
     @Test
-    void deduction_noErrors_returnsMaxScore() {
-        ExamScoreCalculator.ExamScore score = calculator.calculate(mechanic(DEDUCTION_SCORING), 6, 6);
+    void deduction_allPairsCorrect_returnsMaxScore() {
+        ExamScoreCalculator.ExamScore score = calculator.calculate(mechanic(DEDUCTION_SCORING), 6, 7);
         assertThat(score.score()).isEqualTo(2);
         assertThat(score.maxScore()).isEqualTo(2);
     }
 
     @Test
     void deduction_oneError_returnsOnePoint() {
-        ExamScoreCalculator.ExamScore score = calculator.calculate(mechanic(DEDUCTION_SCORING), 5, 6);
+        ExamScoreCalculator.ExamScore score = calculator.calculate(mechanic(DEDUCTION_SCORING), 5, 7);
         assertThat(score.score()).isEqualTo(1);
         assertThat(score.maxScore()).isEqualTo(2);
     }
 
     @Test
     void deduction_twoErrors_returnsZero() {
-        ExamScoreCalculator.ExamScore score = calculator.calculate(mechanic(DEDUCTION_SCORING), 4, 6);
+        ExamScoreCalculator.ExamScore score = calculator.calculate(mechanic(DEDUCTION_SCORING), 4, 7);
         assertThat(score.score()).isEqualTo(0);
         assertThat(score.maxScore()).isEqualTo(2);
     }
 
     @Test
     void deduction_threeErrors_staysAtFloor() {
-        ExamScoreCalculator.ExamScore score = calculator.calculate(mechanic(DEDUCTION_SCORING), 3, 6);
+        ExamScoreCalculator.ExamScore score = calculator.calculate(mechanic(DEDUCTION_SCORING), 3, 7);
         assertThat(score.score()).isEqualTo(0);
         assertThat(score.maxScore()).isEqualTo(2);
     }
 
     @Test
-    void perCorrect_onePointPerItem() {
+    void perCorrect_onePointPerAnswer() {
         ExamScoreCalculator.ExamScore score = calculator.calculate(mechanic(PER_CORRECT_SCORING), 3, 5);
         assertThat(score.score()).isEqualTo(3);
         assertThat(score.maxScore()).isEqualTo(5);
     }
 
     @Test
+    void missingExpectedAnswers_fallsBackToItemsTotal() {
+        ExamScoreCalculator.ExamScore score = calculator.calculate(
+                mechanic("{\"model\":\"per_correct\",\"pointsPerCorrect\":1}"), 2, 4);
+        assertThat(score.score()).isEqualTo(2);
+        assertThat(score.maxScore()).isEqualTo(4);
+    }
+
+    @Test
     void unknownModel_fallsBackToPerCorrect() {
-        ExamScoreCalculator.ExamScore score = calculator.calculate(mechanic("{\"model\":\"future_model\"}"), 2, 4);
+        ExamScoreCalculator.ExamScore score = calculator.calculate(
+                mechanic("{\"model\":\"future_model\",\"expectedAnswers\":4}"), 2, 4);
         assertThat(score.score()).isEqualTo(2);
         assertThat(score.maxScore()).isEqualTo(4);
     }

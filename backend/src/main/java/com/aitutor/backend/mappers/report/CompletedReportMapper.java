@@ -6,9 +6,11 @@ import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
+import com.aitutor.backend.entities.StudentWorkItemProgress;
 import com.aitutor.backend.enums.ItemProgressStatus;
 import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.services.report.ExamScoreCalculator;
+import com.aitutor.backend.services.task.TaskItemAnswers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -27,6 +29,7 @@ public class CompletedReportMapper {
 
     private final StudentWorkItemProgressRepository progressRepository;
     private final ExamScoreCalculator scoreCalculator;
+    private final TaskItemAnswers taskItemAnswers;
 
     /**
      * Попытка выполнения одной работы. correctItems — только пункты в статусе SOLVED
@@ -46,14 +49,16 @@ public class CompletedReportMapper {
     }
 
     /**
-     * Попытка выполнения экзаменационной работы. Балл — по модели scoring механики
-     * (для «Аудирование 1»: 2 — без ошибок, 1 — одна ошибка, 0 — две и более).
+     * Попытка выполнения экзаменационной работы. Верные пары/ответы — по финальным
+     * ответам против эталонов (TaskItemAnswers), база сравнения — expectedAnswers из
+     * модели scoring (для «Аудирование 1» — 6 пар, а не 7 утверждений). Балл — по модели
+     * scoring механики: 2 — все пары верны, 1 — одна ошибка, 0 — две и более ошибок.
      */
     public ExamAttempt toExamAttempt(StudentWork work, ExamMechanic mechanic) {
-        int correctItems = (int) progressRepository
-                .countByStudentWorkIdAndStatus(work.getId(), ItemProgressStatus.SOLVED);
-        int totalItems = totalItems(work.getTask());
-        ExamScoreCalculator.ExamScore score = scoreCalculator.calculate(mechanic, correctItems, totalItems);
+        List<StudentWorkItemProgress> progresses = progressRepository.findByWorkIdWithItem(work.getId());
+        int correctAnswers = taskItemAnswers.countCorrectAnswers(progresses);
+        ExamScoreCalculator.ExamScore score = scoreCalculator.calculate(
+                mechanic, correctAnswers, totalItems(work.getTask()));
         return ExamAttempt.builder()
                 .workId(work.getId())
                 .completedAt(work.getCompletedAt())

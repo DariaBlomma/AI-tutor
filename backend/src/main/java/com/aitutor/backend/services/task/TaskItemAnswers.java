@@ -1,11 +1,14 @@
 package com.aitutor.backend.services.task;
 
+import com.aitutor.backend.entities.StudentWorkItemProgress;
 import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.enums.ItemType;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+
+import java.util.List;
 
 /**
  * Эталон ответа по пункту задания: для MATCHING — data.correctAnswer
@@ -24,6 +27,24 @@ public class TaskItemAnswers {
             return matchingAnswer(item);
         }
         return item.getCorrectAnswer();
+    }
+
+    /**
+     * Сколько финальных ответов совпало с эталоном. «Лишние» утверждения matching
+     * (без эталона) не считаются — единица сравнения для баллов экзамена это пары/ответы,
+     * а не число пунктов.
+     */
+    public int countCorrectAnswers(List<StudentWorkItemProgress> progresses) {
+        return (int) progresses.stream()
+                .filter(p -> {
+                    String correct = expectedAnswer(p.getTaskItem());
+                    if (correct == null || correct.isBlank()) {
+                        return false;
+                    }
+                    String answer = p.getStudentAnswer();
+                    return answer != null && correct.trim().equalsIgnoreCase(answer.trim());
+                })
+                .count();
     }
 
     /**
