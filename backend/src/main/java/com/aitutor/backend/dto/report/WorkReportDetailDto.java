@@ -42,6 +42,12 @@ public class WorkReportDetailDto {
     /** Количество ошибок по финальным ответам позиций. */
     private int errorsCount;
 
+    /** Набранные баллы за экзамен (nullable — только для экзаменов). */
+    private Integer score;
+
+    /** Максимальный балл за экзамен (nullable — только для экзаменов). */
+    private Integer maxScore;
+
     /** Позиции задания с ответами ученика и эталоном, по порядку position. */
     private List<WorkItemAnswerDto> items;
 

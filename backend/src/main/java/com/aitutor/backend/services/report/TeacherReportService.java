@@ -3,6 +3,7 @@ package com.aitutor.backend.services.report;
 import com.aitutor.backend.dto.report.WorkItemAnswerDto;
 import com.aitutor.backend.dto.report.WorkReportDetailDto;
 import com.aitutor.backend.dto.student.StudentWorkResponse;
+import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.StudentWorkItemProgress;
 import com.aitutor.backend.entities.Task;
@@ -10,6 +11,8 @@ import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.entities.User;
+import com.aitutor.backend.enums.ExamType;
+import com.aitutor.backend.enums.ItemType;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
@@ -46,6 +49,7 @@ public class TeacherReportService {
     private final StudentProfileRepository studentProfileRepository;
     private final StudentWorkService studentWorkService;
     private final TaskItemAnswers taskItemAnswers;
+    private final ExamScoreCalculator examScoreCalculator;
 
     /**
      * Пагинированный список назначений ученика (вкладка «Отчёты»).
@@ -88,12 +92,45 @@ public class TeacherReportService {
 
         Task task = work.getTask();
         List<StudentWorkItemProgress> progresses = progressRepository.findByWorkIdWithItem(workId);
-        int errors = countFinalErrors(progresses);
 
-        List<WorkItemAnswerDto> items = progresses.stream()
-                .sorted(Comparator.comparing(p -> p.getTaskItem().getPosition()))
-                .map(p -> toItemAnswer(p, p.getTaskItem()))
-                .toList();
+        // Определяем тип задания
+        boolean isMatching = isMatchingTask(progresses);
+
+        // Для matching - только пары (с эталоном), для остальных - все items
+        List<WorkItemAnswerDto> items;
+        int errors;
+
+        if (isMatching) {
+            // Для matching: только пары (утверждения с эталоном), без "лишних"
+            List<StudentWorkItemProgress> pairsProgresses = progresses.stream()
+                    .filter(p -> taskItemAnswers.countsTowardsProgress(p.getTaskItem()))
+                    .sorted(Comparator.comparing(p -> p.getTaskItem().getPosition()))
+                    .toList();
+            items = pairsProgresses.stream()
+                    .map(p -> toItemAnswer(p, p.getTaskItem()))
+                    .toList();
+            errors = (int) pairsProgresses.stream()
+                    .filter(p -> !isAnswerCorrect(p.getTaskItem(), p.getStudentAnswer()))
+                    .count();
+        } else {
+            items = progresses.stream()
+                    .sorted(Comparator.comparing(p -> p.getTaskItem().getPosition()))
+                    .map(p -> toItemAnswer(p, p.getTaskItem()))
+                    .toList();
+            errors = countFinalErrors(progresses);
+        }
+
+        // Подсчет баллов для экзаменов
+        Integer score = null;
+        Integer maxScore = null;
+        if (task.getExamType() != ExamType.NONE && task.getExamMechanic() != null) {
+            int correctAnswers = taskItemAnswers.countCorrectAnswers(progresses);
+            int itemsTotal = task.getItems().size();
+            ExamScoreCalculator.ExamScore examScore = examScoreCalculator.calculate(
+                    task.getExamMechanic(), correctAnswers, itemsTotal);
+            score = examScore.score();
+            maxScore = examScore.maxScore();
+        }
 
         return WorkReportDetailDto.builder()
                 .workId(work.getId())
@@ -110,6 +147,8 @@ public class TeacherReportService {
                 .completedAt(work.getCompletedAt())
                 .durationSeconds(durationSeconds(work))
                 .errorsCount(errors)
+                .score(score)
+                .maxScore(maxScore)
                 .items(items)
                 // Комментарий ИИ: поле в DTO есть, значение всегда null до подключения AI-сервиса.
                 .aiComment(null)
@@ -142,16 +181,24 @@ public class TeacherReportService {
     /** Ошибки для превью: позиции, где ФИНАЛЬНЫЙ ответ ученика не совпал с эталоном. */
     private int countFinalErrors(List<StudentWorkItemProgress> progresses) {
         return (int) progresses.stream()
-                .filter(p -> {
-                    String correct = taskItemAnswers.expectedAnswer(p.getTaskItem());
-                    String answer = p.getStudentAnswer();
-                    // Пустой эталон («лишнее» утверждение matching): верно только отсутствие ответа.
-                    if (correct == null || correct.isBlank()) {
-                        return answer != null && !answer.isBlank();
-                    }
-                    return answer == null || !correct.trim().equalsIgnoreCase(answer.trim());
-                })
+                .filter(p -> !isAnswerCorrect(p.getTaskItem(), p.getStudentAnswer()))
                 .count();
+    }
+
+    /** Проверка, является ли задание MATCHING. */
+    private boolean isMatchingTask(List<StudentWorkItemProgress> progresses) {
+        return progresses.stream()
+                .map(p -> p.getTaskItem().getItemType())
+                .anyMatch(itemType -> itemType == ItemType.MATCHING);
+    }
+
+    /** Проверка правильности ответа. */
+    private boolean isAnswerCorrect(TaskItem item, String answer) {
+        String correct = taskItemAnswers.expectedAnswer(item);
+        if (correct == null || correct.isBlank()) {
+            return answer == null || answer.isBlank();
+        }
+        return answer != null && correct.trim().equalsIgnoreCase(answer.trim());
     }
 
     /** Длительность сессии: нажал «Выполнять» (started_at) → «Завершить» (completed_at), секунды. */

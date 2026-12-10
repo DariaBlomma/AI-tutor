@@ -77,6 +77,14 @@ export function ReportSummary({ report, showStudentName = false }: ReportSummary
                         {solvedItems} / {totalItems}
                     </span>
                 </div>
+                {report.score != null && report.maxScore != null && (
+                    <div className={styles.metric}>
+                        <span className={styles.metricLabel}>Баллы</span>
+                        <span className={styles.metricValue}>
+                            {report.score} / {report.maxScore}
+                        </span>
+                    </div>
+                )}
             </div>
         </div>
     );

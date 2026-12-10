@@ -20,6 +20,10 @@ export interface WorkReportDetailDto {
     completedAt: string | null;
     durationSeconds: number | null;
     errorsCount: number;
+    /** Набранные баллы за экзамен (только для экзаменов). */
+    score: number | null;
+    /** Максимальный балл за экзамен (только для экзаменов). */
+    maxScore: number | null;
     items: WorkItemAnswerDto[];
     aiComment: string | null;
 }
