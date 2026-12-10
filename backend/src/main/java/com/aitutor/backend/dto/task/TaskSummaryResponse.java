@@ -4,11 +4,10 @@ import com.aitutor.backend.dto.topic.TopicResponse;
 import com.aitutor.backend.dto.tasktype.TaskTypeResponse;
 import com.aitutor.backend.enums.CefrLevel;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.ItemType;
+import com.aitutor.backend.enums.TaskMechanics;
 import lombok.*;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.Set;
 
 /**
@@ -29,12 +28,12 @@ public class TaskSummaryResponse {
     private Set<CefrLevel> levels;
     /** Тип экзамена: OGE / EGE (чипы/фильтр в банке). */
     private ExamType examType;
+    /** Механика задания (ранее — itemTypes на уровне TaskItem). */
+    private TaskMechanics mechanics;
     private Set<TopicResponse> topics;
     private Set<TaskTypeResponse> taskTypes;
     private Integer itemCount;
     private Instant createdAt;
-    /** Уникальные механики пунктов (для чипов в карточке банка заданий). */
-    private List<ItemType> itemTypes;
     /** Автор задания — фронт скрывает действия для чужих заданий. */
     private Long createdById;
     /** Курсы, в которые добавлено задание (чипы в карточке). */

@@ -1,6 +1,5 @@
 package com.aitutor.backend.dto.student;
 
-import com.aitutor.backend.enums.ItemType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,7 +17,6 @@ import lombok.NoArgsConstructor;
 public class StudentTaskItemDto {
 
     private Long id;
-    private ItemType itemType;
     private String prompt;
     /** JSONB-специфика пункта (data; например, предложение с пропусками для Word Formation). */
     private String data;

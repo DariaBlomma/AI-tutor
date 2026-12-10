@@ -35,8 +35,8 @@ public class TaskController {
             // Строгий поиск по умолчанию: смешанные задания не попадают в выдачу
             @RequestParam(defaultValue = "false") boolean includeMixed,
             @RequestParam(required = false) String search,
-            // Механика пунктов (WORD_FORMATION / GAP_FILL / TFNS / MATCHING) — nullable
-            @RequestParam(required = false) com.aitutor.backend.enums.ItemType itemType,
+            // Механика задания (WORD_FORMATION / GAP_FILL / TFNS / MATCHING) — nullable
+            @RequestParam(required = false) com.aitutor.backend.enums.TaskMechanics mechanics,
             // Уровни CEFR (A1..C1) — мультиселект, nullable, максимум 2
             @RequestParam(required = false) java.util.List<com.aitutor.backend.enums.CefrLevel> levels,
             // Тип экзамена (OGE / EGE) — nullable
@@ -49,7 +49,7 @@ public class TaskController {
         if (levels != null && levels.size() > 2) {
             throw new IllegalArgumentException("Максимум 2 уровня для фильтра");
         }
-        return taskService.getAllPaged(taskTypeId, includeMixed, search, itemType, levels, examType, courseIds, page, size, userDetails.getId());
+        return taskService.getAllPaged(taskTypeId, includeMixed, search, mechanics, levels, examType, courseIds, page, size, userDetails.getId());
     }
 
     /** Детальная карточка: полный контент (topics, taskTypes, items). */

@@ -20,8 +20,8 @@ import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.enums.ItemProgressStatus;
-import com.aitutor.backend.enums.ItemType;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
+import com.aitutor.backend.enums.TaskMechanics;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.InvalidRequestException;
@@ -168,7 +168,8 @@ public class StudentExecutionService {
         StudentWork work = loadOwnedWork(studentId, workId);
         assertNotTerminal(work);
         List<TaskItem> items = sortedItems(work);
-        if (items.isEmpty() || items.stream().anyMatch(i -> i.getItemType() != ItemType.MATCHING)) {
+        TaskMechanics mechanics = work.getTask().getMechanics();
+        if (items.isEmpty() || mechanics != TaskMechanics.MATCHING) {
             throw new InvalidRequestException("Сдача одной строкой доступна только для заданий Matching");
         }
         Map<Integer, String> answers = parseMatchingPairs(request.getAnswer(), items.size());
@@ -458,11 +459,12 @@ public class StudentExecutionService {
 
     /** Первая подходящая стратегия проверки (единственная реализация пока — ExactMatchChecker). */
     private AnswerChecker pickChecker(TaskItem item) {
+        TaskMechanics mechanics = item.getTask().getMechanics();
         return checkers.stream()
                 .filter(c -> c.supports(item))
                 .findFirst()
                 .orElseThrow(() -> new InvalidRequestException(
-                        "Нет стратегии проверки для формата " + item.getItemType()));
+                        "Нет стратегии проверки для формата " + mechanics));
     }
 
     /** Ленивое создание строки прогресса при первом submit; UNIQUE-конфликт гонки — перечитать. */
@@ -577,10 +579,7 @@ public class StudentExecutionService {
                                 .name(t.getName())
                                 .build())
                         .toList() : null)
-                .itemTypes(items.stream()
-                        .map(i -> i.getItemType().name())
-                        .distinct()
-                        .toList())
+                .itemTypes(task.getMechanics() != null ? java.util.List.of(task.getMechanics().name()) : java.util.List.of())
                 .isMixed(task.getIsMixed())
                 .build();
     }
@@ -588,7 +587,6 @@ public class StudentExecutionService {
     private StudentTaskItemDto toItemDto(TaskItem item) {
         return StudentTaskItemDto.builder()
                 .id(item.getId())
-                .itemType(item.getItemType())
                 .prompt(item.getPrompt())
                 .data(stripCorrectAnswer(item.getData()))
                 .hasAnswerKey(taskItemAnswers.countsTowardsProgress(item))
@@ -622,7 +620,6 @@ public class StudentExecutionService {
         return WorkItemAnswerDto.builder()
                 .taskItemId(item.getId())
                 .position(item.getPosition())
-                .itemType(item.getItemType().name())
                 .prompt(item.getPrompt())
                 .data(item.getData())
                 .correctAnswer(correct)

@@ -1,6 +1,8 @@
 package com.aitutor.backend.services.task;
 
+import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
+import com.aitutor.backend.enums.TaskMechanics;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
@@ -30,13 +32,14 @@ public class TaskPreviewBuilder {
         this.objectMapper = objectMapper;
     }
 
-    public String build(List<TaskItem> items, String contextJson) {
+    public String build(Task task, List<TaskItem> items, String contextJson) {
         if (items == null || items.isEmpty()) {
             return null;
         }
+        TaskMechanics mechanics = task.getMechanics();
         List<String> lines = new ArrayList<>();
         for (TaskItem item : items) {
-            lines.add(lineFor(item));
+            lines.add(lineFor(item, mechanics));
         }
         return numberedPreview(lines);
     }
@@ -62,11 +65,11 @@ public class TaskPreviewBuilder {
         return sb.isEmpty() ? null : sb.toString();
     }
 
-    private String lineFor(TaskItem item) {
-        if (item.getItemType() == null) {
+    private String lineFor(TaskItem item, TaskMechanics mechanics) {
+        if (mechanics == null) {
             return truncate(item.getPrompt());
         }
-        return switch (item.getItemType()) {
+        return switch (mechanics) {
             // GAP_FILL: к prompt дописываем необязательные подсказки-опции через слэш.
             case GAP_FILL -> truncate(withOptions(item.getPrompt(), item.getData()));
             case WORD_FORMATION -> truncate(item.getPrompt());

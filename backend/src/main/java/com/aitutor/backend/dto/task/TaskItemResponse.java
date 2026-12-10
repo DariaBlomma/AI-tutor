@@ -1,6 +1,5 @@
 package com.aitutor.backend.dto.task;
 
-import com.aitutor.backend.enums.ItemType;
 import lombok.*;
 
 @Data
@@ -9,7 +8,6 @@ import lombok.*;
 @AllArgsConstructor
 public class TaskItemResponse {
     private Long id;
-    private ItemType itemType;
     private String prompt;
     private String correctAnswer;
     private String data;

@@ -12,7 +12,7 @@ import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.ItemType;
+import com.aitutor.backend.enums.TaskMechanics;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
@@ -161,9 +161,10 @@ public class TeacherReportService {
         String correct = taskItemAnswers.expectedAnswer(item);
         String answer = progress.getStudentAnswer();
         boolean isCorrect;
+        TaskMechanics mechanics = item.getTask().getMechanics();
 
         // Для MATCHING форматируем ответы как пары (1-A)
-        if (item.getItemType() == ItemType.MATCHING) {
+        if (mechanics == TaskMechanics.MATCHING) {
             String pairAnswer = formatMatchingPair(item.getPosition(), answer);
             String pairCorrect = formatMatchingPair(item.getPosition(), correct);
             isCorrect = (correct == null || correct.isBlank())
@@ -172,7 +173,6 @@ public class TeacherReportService {
             return WorkItemAnswerDto.builder()
                     .taskItemId(item.getId())
                     .position(item.getPosition())
-                    .itemType(item.getItemType().name())
                     .prompt(item.getPrompt())
                     .data(item.getData())
                     .correctAnswer(pairCorrect)
@@ -190,7 +190,6 @@ public class TeacherReportService {
         return WorkItemAnswerDto.builder()
                 .taskItemId(item.getId())
                 .position(item.getPosition())
-                .itemType(item.getItemType().name())
                 .prompt(item.getPrompt())
                 .data(item.getData())
                 .correctAnswer(correct)
@@ -219,8 +218,8 @@ public class TeacherReportService {
     /** Проверка, является ли задание MATCHING. */
     private boolean isMatchingTask(List<StudentWorkItemProgress> progresses) {
         return progresses.stream()
-                .map(p -> p.getTaskItem().getItemType())
-                .anyMatch(itemType -> itemType == ItemType.MATCHING);
+                .map(p -> p.getTaskItem().getTask().getMechanics())
+                .anyMatch(m -> m == TaskMechanics.MATCHING);
     }
 
     /** Проверка правильности ответа. */

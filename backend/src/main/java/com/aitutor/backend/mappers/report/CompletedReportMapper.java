@@ -8,6 +8,7 @@ import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.StudentWorkItemProgress;
 import com.aitutor.backend.enums.ItemProgressStatus;
+import com.aitutor.backend.enums.TaskMechanics;
 import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.services.report.ExamScoreCalculator;
 import com.aitutor.backend.services.task.TaskItemAnswers;
@@ -69,15 +70,11 @@ public class CompletedReportMapper {
 
     /** Механика задания — первый тип пункта (itemType) по порядку position. */
     public String mechanic(Task task) {
-        if (task == null || task.getItems() == null) {
+        if (task == null) {
             return null;
         }
-        return task.getItems().stream()
-                .map(TaskItem::getItemType)
-                .filter(Objects::nonNull)
-                .map(Enum::name)
-                .findFirst()
-                .orElse(null);
+        TaskMechanics mechanics = task.getMechanics();
+        return mechanics != null ? mechanics.name() : null;
     }
 
     /** Типы заданий (grammar types) — только имена, отсортированы по алфавиту. */

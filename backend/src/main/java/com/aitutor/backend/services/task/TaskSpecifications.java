@@ -4,9 +4,8 @@ import com.aitutor.backend.entities.Course;
 import com.aitutor.backend.entities.CourseTask;
 import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.Task;
-import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.enums.ExamMechanicStatus;
-import com.aitutor.backend.enums.ItemType;
+import com.aitutor.backend.enums.TaskMechanics;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -55,23 +54,15 @@ public final class TaskSpecifications {
     }
 
     /**
-     * Фильтр по механике пунктов (enum ItemType: WORD_FORMATION / GAP_FILL / TFNS / MATCHING).
-     * Оставляем задания, у которых есть хотя бы один пункт выбранной механики.
-     * Подзапрос EXISTS вместо join — иначе дубли строк ломали бы count/пагинацию.
+     * Фильтр по механике задания (enum TaskMechanics: WORD_FORMATION / GAP_FILL / TFNS / MATCHING).
+     * Ранее фильтр был по ItemType на уровне TaskItem, теперь - на уровне Task.
      */
-    public static Specification<Task> byItemType(ItemType itemType) {
+    public static Specification<Task> byMechanics(TaskMechanics mechanics) {
         return (root, query, cb) -> {
-            if (itemType == null) {
+            if (mechanics == null) {
                 return cb.conjunction();
             }
-            Subquery<Long> sub = query.subquery(Long.class);
-            Root<TaskItem> item = sub.from(TaskItem.class);
-            sub.select(cb.literal(1L))
-                    .where(cb.and(
-                            cb.equal(item.get("task"), root),
-                            cb.equal(item.get("itemType"), itemType)
-                    ));
-            return cb.exists(sub);
+            return cb.equal(root.get("mechanics"), mechanics);
         };
     }
 

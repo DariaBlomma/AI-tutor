@@ -312,10 +312,7 @@ public class StudentWorkService {
         Task task = work.getTask();
         List<TaskItem> items = task.getItems() == null
                 ? List.of()
-                : task.getItems().stream()
-                        .map(item -> item.getItemType() != null ? item : null)
-                        .filter(java.util.Objects::nonNull)
-                        .toList();
+                : task.getItems();
         
         // Единицы прогресса: для matching — пары (утверждения с эталоном), «лишние» не считаются;
         // для остальных форматов — все пункты.
@@ -353,11 +350,9 @@ public class StudentWorkService {
                 .levels(task.getLevels() != null ? task.getLevels().stream().map(Enum::name).collect(Collectors.toSet()) : null)
                 .taskTypes(mapTaskTypes(task.getTaskTypes()))
                 .topics(mapTopics(task.getTopics()))
-                .itemTypes(items.stream()
-                        .map(item -> item.getItemType() != null ? item.getItemType().name() : null)
-                        .filter(java.util.Objects::nonNull)
-                        .distinct()
-                        .toList())
+                .itemTypes(task.getMechanics() != null
+                        ? List.of(task.getMechanics().name())
+                        : List.of())
                 .isMixed(task.getIsMixed())
                 .completedItems(completedItems)
                 .totalItems(totalItems)

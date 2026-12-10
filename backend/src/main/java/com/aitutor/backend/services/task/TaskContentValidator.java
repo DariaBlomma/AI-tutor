@@ -1,5 +1,7 @@
 package com.aitutor.backend.services.task;
 
+import com.aitutor.backend.dto.task.TaskItemRequest;
+import com.aitutor.backend.enums.TaskMechanics;
 import com.aitutor.backend.exceptions.InvalidRequestException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -7,7 +9,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * Валидирует JSONB-контент (task_items.data и tasks.context) по типу пункта задания.
+ * Валидирует JSONB-контент (task_items.data и tasks.context) по механике задания.
  * Форматы: WORD_FORMATION, GAP_FILL, TFNS, MATCHING.
  * Полное описание формата — в README (backend/README.md, раздел «Формат контента заданий»).
  */
@@ -20,12 +22,9 @@ public class TaskContentValidator {
 
     private final ObjectMapper objectMapper;
 
-    /** Проверяет tasks.context (общий материал задания) с учётом типов пунктов. */
-    public void validateContext(String contextJson, java.util.List<com.aitutor.backend.dto.task.TaskItemRequest> items) {
-        boolean hasMatching = items != null && items.stream()
-                .anyMatch(i -> i.getItemType() == com.aitutor.backend.enums.ItemType.MATCHING);
-        boolean needsMaterial = hasMatching || (items != null && items.stream()
-                .anyMatch(i -> i.getItemType() == com.aitutor.backend.enums.ItemType.TFNS));
+    /** Проверяет tasks.context (общий материал задания) с учётом механики задания. */
+    public void validateContext(String contextJson, TaskMechanics mechanics, java.util.List<TaskItemRequest> items) {
+        boolean needsMaterial = mechanics == TaskMechanics.MATCHING || mechanics == TaskMechanics.TFNS;
         if (!needsMaterial) {
             return; // контекст нужен только для форматов с материалом
         }
@@ -41,7 +40,7 @@ public class TaskContentValidator {
         }
         switch (type) {
             case "TEXT" -> {
-                if (hasMatching) {
+                if (mechanics == TaskMechanics.MATCHING) {
                     // MATCHING с материалом чтения: варианты сопоставления — заголовки.
                     JsonNode headings = ctx.get("headings");
                     if (headings == null || !headings.isArray() || headings.isEmpty()) {
@@ -68,20 +67,20 @@ public class TaskContentValidator {
     }
 
     /** Проверяет task_items.data и корректность prompt/correctAnswer под формат пункта. */
-    public void validateItem(com.aitutor.backend.dto.task.TaskItemRequest item) {
-        switch (item.getItemType()) {
-            case WORD_FORMATION -> validateWordFormation(item);
-            case GAP_FILL -> validateGapFill(item);
-            case TFNS -> validateTfns(item);
+    public void validateItem(TaskItemRequest item, TaskMechanics mechanics) {
+        switch (mechanics) {
+            case WORD_FORMATION -> validateWordFormation(item, mechanics);
+            case GAP_FILL -> validateGapFill(item, mechanics);
+            case TFNS -> validateTfns(item, mechanics);
             case MATCHING -> validateMatching(item);
         }
     }
 
     // ---- WORD_FORMATION -------------------------------------------------
 
-    private void validateWordFormation(com.aitutor.backend.dto.task.TaskItemRequest item) {
-        requireGapInPrompt(item);
-        requireCorrectAnswer(item);
+    private void validateWordFormation(com.aitutor.backend.dto.task.TaskItemRequest item, TaskMechanics mechanics) {
+        requireGapInPrompt(item, mechanics);
+        requireCorrectAnswer(item, mechanics);
         JsonNode data = optionalObject(item.getData(), "data");
         if (data != null) {
             checkKnownFields(data, "WORD_FORMATION", "base", "explanation");
@@ -92,9 +91,9 @@ public class TaskContentValidator {
 
     // ---- GAP_FILL -------------------------------------------------------
 
-    private void validateGapFill(com.aitutor.backend.dto.task.TaskItemRequest item) {
-        requireGapInPrompt(item);
-        requireCorrectAnswer(item);
+    private void validateGapFill(com.aitutor.backend.dto.task.TaskItemRequest item, TaskMechanics mechanics) {
+        requireGapInPrompt(item, mechanics);
+        requireCorrectAnswer(item, mechanics);
         JsonNode data = optionalObject(item.getData(), "data");
         if (data != null) {
             checkKnownFields(data, "GAP_FILL", "options", "explanation");
@@ -111,9 +110,9 @@ public class TaskContentValidator {
 
     // ---- TFNS -----------------------------------------------------------
 
-    private void validateTfns(com.aitutor.backend.dto.task.TaskItemRequest item) {
-        requireNonBlankPrompt(item);
-        requireCorrectAnswer(item);
+    private void validateTfns(com.aitutor.backend.dto.task.TaskItemRequest item, TaskMechanics mechanics) {
+        requireNonBlankPrompt(item, mechanics);
+        requireCorrectAnswer(item, mechanics);
         String answer = item.getCorrectAnswer().strip().toUpperCase();
         if (!answer.equals("TRUE") && !answer.equals("FALSE") && !answer.equals("NOT STATED")) {
             throw new InvalidRequestException(
@@ -209,22 +208,22 @@ public class TaskContentValidator {
         });
     }
 
-    private void requireGapInPrompt(com.aitutor.backend.dto.task.TaskItemRequest item) {
+    private void requireGapInPrompt(com.aitutor.backend.dto.task.TaskItemRequest item, TaskMechanics mechanics) {
         if (item.getPrompt() == null || !item.getPrompt().contains(GAP_MARK)) {
             throw new InvalidRequestException(
-                    item.getItemType() + ": в prompt должен быть пропуск \"___\"");
+                    mechanics + ": в prompt должен быть пропуск \"___\"");
         }
     }
 
-    private void requireNonBlankPrompt(com.aitutor.backend.dto.task.TaskItemRequest item) {
+    private void requireNonBlankPrompt(com.aitutor.backend.dto.task.TaskItemRequest item, TaskMechanics mechanics) {
         if (item.getPrompt() == null || item.getPrompt().isBlank()) {
-            throw new InvalidRequestException(item.getItemType() + ": prompt (текст утверждения) обязателен");
+            throw new InvalidRequestException(mechanics + ": prompt (текст утверждения) обязателен");
         }
     }
 
-    private void requireCorrectAnswer(com.aitutor.backend.dto.task.TaskItemRequest item) {
+    private void requireCorrectAnswer(com.aitutor.backend.dto.task.TaskItemRequest item, TaskMechanics mechanics) {
         if (item.getCorrectAnswer() == null || item.getCorrectAnswer().isBlank()) {
-            throw new InvalidRequestException(item.getItemType() + ": correctAnswer обязателен");
+            throw new InvalidRequestException(mechanics + ": correctAnswer обязателен");
         }
         if (item.getCorrectAnswer().length() > MAX_ANSWER_LENGTH) {
             throw new InvalidRequestException("correctAnswer длиннее " + MAX_ANSWER_LENGTH + " символов");

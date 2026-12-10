@@ -1,6 +1,5 @@
 package com.aitutor.backend.entities;
 
-import com.aitutor.backend.enums.ItemType;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -24,10 +23,6 @@ public class TaskItem {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "task_id", nullable = false)
     private Task task;
-
-    @Enumerated(EnumType.STRING)
-    @Column(name = "item_type", nullable = false, length = 30)
-    private ItemType itemType;
 
     /**
      * Текст пункта. Используется для WORD_FORMATION/GAP_FILL/TFNS.

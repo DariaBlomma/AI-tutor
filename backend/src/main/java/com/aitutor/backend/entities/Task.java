@@ -63,6 +63,14 @@ public class Task {
     private com.aitutor.backend.enums.ExamType examType = com.aitutor.backend.enums.ExamType.NONE;
 
     /**
+     * Механика задания (ранее — ItemType на уровне TaskItem).
+     * nullable для обратной совместимости со старыми данными.
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "mechanics", length = 30)
+    private com.aitutor.backend.enums.TaskMechanics mechanics;
+
+    /**
      * Первичность задания (миграция 027): true — обычное/родительское задание, false — потомок.
      */
     @Column(name = "is_primary", nullable = false)

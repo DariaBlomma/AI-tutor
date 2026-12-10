@@ -1,8 +1,6 @@
 package com.aitutor.backend.dto.task;
 
-import com.aitutor.backend.enums.ItemType;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Data
@@ -10,9 +8,6 @@ import lombok.*;
 @NoArgsConstructor
 @AllArgsConstructor
 public class TaskItemRequest {
-
-    @NotNull(message = "Тип пункта обязателен")
-    private ItemType itemType;
 
     /**
      * Основной текст вопроса. Для WORD_FORMATION/GAP_FILL содержит пропуск "___";
