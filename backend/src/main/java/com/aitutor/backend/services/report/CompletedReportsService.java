@@ -1,9 +1,14 @@
 package com.aitutor.backend.services.report;
 
+import com.aitutor.backend.dto.report.CompletedExamReportsResponse;
 import com.aitutor.backend.dto.report.CompletedReportsResponse;
+import com.aitutor.backend.dto.report.ExamAttempt;
+import com.aitutor.backend.dto.report.ExamMonthReport;
+import com.aitutor.backend.dto.report.ExamTaskReportRow;
 import com.aitutor.backend.dto.report.MonthReport;
 import com.aitutor.backend.dto.report.TaskAttempt;
 import com.aitutor.backend.dto.report.TaskReportRow;
+import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.enums.ExamType;
@@ -28,9 +33,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Сводка по ВЫПОЛНЕННЫМ заданиям (вкладка «Завершено» → «Обычные задания»).
+ * Сводка по ВЫПОЛНЕННЫМ заданиям (вкладка «Завершено»).
  * Отдаёт готовую древовидную структуру: месяцы (от новых к старым) → строки заданий
- * (сгруппированы по taskId) → попытки. Фильтрация — по статусу COMPLETED и
+ * → попытки. Два среза: обычные задания (examType = NONE) и экзаменационные (examType != NONE,
+ * группировка по механике ЕГЭ, баллы по модели scoring). Фильтрация — по статусу COMPLETED и
  * диапазону completedAt (параметры дат приходят с фронта из существующих чипов периода).
  * Логика общая для ученика и учителя; права учителя проверяются через привязку ученика.
  */
@@ -43,38 +49,34 @@ public class CompletedReportsService {
     private final StudentProfileRepository studentProfileRepository;
     private final CompletedReportMapper mapper;
 
-    /** Сводка по собственным выполненным работам ученика. exam=true — экзамен (заглушка). */
+    /** Сводка по собственным выполненным работам ученика (обычные задания). */
     @Transactional(readOnly = true)
     public CompletedReportsResponse getStudentCompleted(Long studentId,
-                                                        Instant completedAtFrom, Instant completedAtTo,
-                                                        boolean exam) {
-        if (exam) {
-            return emptyExamNotImplemented();
-        }
+                                                        Instant completedAtFrom, Instant completedAtTo) {
         return build(loadCompletedWorks(studentId, completedAtFrom, completedAtTo));
     }
 
     /** Сводка по выполненным работам выбранного ученика (с проверкой привязки к учителю). */
     @Transactional(readOnly = true)
     public CompletedReportsResponse getTeacherCompleted(Long teacherId, Long studentId,
-                                                        Instant completedAtFrom, Instant completedAtTo,
-                                                        boolean exam) {
+                                                        Instant completedAtFrom, Instant completedAtTo) {
         assertTeacherOwnsStudent(teacherId, studentId);
-        if (exam) {
-            return emptyExamNotImplemented();
-        }
         return build(loadCompletedWorks(studentId, completedAtFrom, completedAtTo));
     }
 
-    /**
-     * Отчёт по экзаменационным заданиям пока не реализован — всегда отдаём пустой список.
-     * TODO: реализовать агрегацию экзаменов (task.examType != null) в отдельной итерации.
-     */
-    private CompletedReportsResponse emptyExamNotImplemented() {
-        log.debug("Запрошен отчёт по экзаменационным заданиям — раздел в разработке, возвращаем пустой список");
-        return CompletedReportsResponse.builder()
-                .months(List.of())
-                .build();
+    /** Сводка по собственным экзаменационным работам ученика (вкладка «Экзамен»). */
+    @Transactional(readOnly = true)
+    public CompletedExamReportsResponse getStudentExamCompleted(Long studentId,
+                                                                Instant completedAtFrom, Instant completedAtTo) {
+        return buildExam(studentId, completedAtFrom, completedAtTo);
+    }
+
+    /** Сводка по экзаменационным работам выбранного ученика (с проверкой привязки к учителю). */
+    @Transactional(readOnly = true)
+    public CompletedExamReportsResponse getTeacherExamCompleted(Long teacherId, Long studentId,
+                                                                Instant completedAtFrom, Instant completedAtTo) {
+        assertTeacherOwnsStudent(teacherId, studentId);
+        return buildExam(studentId, completedAtFrom, completedAtTo);
     }
 
     // ---------- загрузка и агрегация ----------
@@ -168,5 +170,113 @@ public class CompletedReportsService {
         if (!owns) {
             throw new AccessDeniedException("Ученик не привязан к этому учителю: id=" + studentId);
         }
+    }
+
+    // ---------- экзаменационные задания ----------
+
+    private CompletedExamReportsResponse buildExam(Long studentId, Instant from, Instant to) {
+        ZoneId zone = ZoneId.systemDefault();
+
+        // Месяц -> (examMechanicId -> попытки одного задания в этом месяце).
+        Map<YearMonth, Map<Long, List<StudentWork>>> byMonth = new LinkedHashMap<>();
+        for (StudentWork work : loadCompletedExamWorks(studentId, from, to)) {
+            if (work.getCompletedAt() == null || work.getTask() == null
+                    || work.getTask().getExamMechanic() == null) {
+                continue;
+            }
+            YearMonth ym = YearMonth.from(work.getCompletedAt().atZone(zone));
+            byMonth.computeIfAbsent(ym, key -> new LinkedHashMap<>())
+                    .computeIfAbsent(work.getTask().getExamMechanic().getId(), key -> new ArrayList<>())
+                    .add(work);
+        }
+
+        List<ExamMonthReport> months = byMonth.entrySet().stream()
+                .sorted(Map.Entry.<YearMonth, Map<Long, List<StudentWork>>>comparingByKey(Comparator.reverseOrder()))
+                .map(entry -> toExamMonthReport(entry.getKey(), entry.getValue()))
+                .toList();
+
+        return CompletedExamReportsResponse.builder()
+                .months(months)
+                .anyCompletedExamWorks(hasCompletedExamWorks(studentId))
+                .build();
+    }
+
+    private ExamMonthReport toExamMonthReport(YearMonth ym, Map<Long, List<StudentWork>> worksByMechanic) {
+        List<ExamTaskReportRow> rows = worksByMechanic.values().stream()
+                .map(this::toExamRow)
+                .sorted(Comparator.comparing(ExamTaskReportRow::getExamTaskNumber,
+                        Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+
+        // Итого за месяц — сумма средних баллов по всем заданиям месяца.
+        double totalScore = round2(rows.stream()
+                .mapToDouble(ExamTaskReportRow::getAverageScore)
+                .sum());
+
+        return ExamMonthReport.builder()
+                .year(ym.getYear())
+                .month(ym.getMonthValue())
+                .totalScore(totalScore)
+                .rows(rows)
+                .build();
+    }
+
+    private ExamTaskReportRow toExamRow(List<StudentWork> worksForMechanic) {
+        ExamMechanic mechanic = worksForMechanic.get(0).getTask().getExamMechanic();
+        List<ExamAttempt> attempts = worksForMechanic.stream()
+                .map(work -> mapper.toExamAttempt(work, mechanic))
+                .sorted(Comparator.comparing(ExamAttempt::getCompletedAt,
+                        Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
+
+        // Средний балл — среднее арифметическое первичных баллов попыток задания за месяц.
+        double averageScore = round2(attempts.stream()
+                .mapToInt(ExamAttempt::getScore)
+                .average()
+                .orElse(0.0));
+
+        return ExamTaskReportRow.builder()
+                .examTaskNumber(mechanic.getExamTaskNumber())
+                .examTaskName(mechanic.getName())
+                .mechanic(mechanic.getBaseItemType() != null ? mechanic.getBaseItemType().name() : null)
+                .maxScore(attempts.isEmpty() ? 0 : attempts.get(0).getMaxScore())
+                .averageScore(averageScore)
+                .attempts(attempts)
+                .build();
+    }
+
+    private List<StudentWork> loadCompletedExamWorks(Long studentId, Instant from, Instant to) {
+        // Экзаменационные задания — работы с examType != NONE (EGE/OGE).
+        Specification<StudentWork> spec = completedExamSpec(studentId);
+        if (from != null) {
+            spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("completedAt"), from));
+        }
+        if (to != null) {
+            spec = spec.and((root, query, cb) -> cb.lessThanOrEqualTo(root.get("completedAt"), to));
+        }
+        return studentWorkRepository.findAll(spec);
+    }
+
+    /**
+     * Выполнял ли ученик экзаменационные задания вообще (без учёта периода) —
+     * для выбора пустого состояния вкладки «Экзамен» на фронте.
+     */
+    private boolean hasCompletedExamWorks(Long studentId) {
+        return studentWorkRepository.exists(completedExamSpec(studentId));
+    }
+
+    private Specification<StudentWork> completedExamSpec(Long studentId) {
+        return Specification.<StudentWork>where((root, query, cb) ->
+                cb.and(
+                        cb.equal(root.get("student").get("id"), studentId),
+                        cb.equal(root.get("status"), TaskAssignmentStatus.COMPLETED),
+                        cb.isNull(root.get("deletedAt")),
+                        cb.notEqual(root.get("task").get("examType"), ExamType.NONE)
+                )
+        );
+    }
+
+    private double round2(double value) {
+        return Math.round(value * 100.0) / 100.0;
     }
 }

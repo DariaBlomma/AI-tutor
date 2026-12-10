@@ -1,5 +1,6 @@
 package com.aitutor.backend.controllers;
 
+import com.aitutor.backend.dto.report.CompletedExamReportsResponse;
 import com.aitutor.backend.dto.report.CompletedReportsResponse;
 import com.aitutor.backend.dto.report.WorkReportDetailDto;
 import com.aitutor.backend.dto.student.StudentWorkResponse;
@@ -56,17 +57,30 @@ public class TeacherReportController {
     /**
      * Сводка по выполненным заданиям ученика (вкладка «Завершено» → «Обычные задания»).
      * Проверка привязки ученика к учителю — в сервисе. Фильтр по дате выполнения (completedAt).
-     * exam=true — экзаменационные задания (пока заглушка: пустой список).
      */
     @GetMapping("/reports/{studentId}/completed")
     public CompletedReportsResponse getCompletedReports(
             @PathVariable Long studentId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo,
-            @RequestParam(defaultValue = "false") boolean exam,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         return completedReportsService.getTeacherCompleted(userDetails.getId(), studentId,
-                completedAtFrom, completedAtTo, exam);
+                completedAtFrom, completedAtTo);
+    }
+
+    /**
+     * Сводка по экзаменационным заданиям ученика (вкладка «Экзамен»):
+     * месяцы → задания ЕГЭ (по механикам) → попытки с первичными баллами.
+     * Проверка привязки ученика к учителю — в сервисе.
+     */
+    @GetMapping("/reports/{studentId}/completed/exam")
+    public CompletedExamReportsResponse getExamCompletedReports(
+            @PathVariable Long studentId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return completedReportsService.getTeacherExamCompleted(userDetails.getId(), studentId,
+                completedAtFrom, completedAtTo);
     }
 
     /** Детали выполненной работы: текст задания с эталонами + ответы ученика; 409 на невыполненные. */

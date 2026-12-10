@@ -1,5 +1,6 @@
 package com.aitutor.backend.controllers;
 
+import com.aitutor.backend.dto.report.CompletedExamReportsResponse;
 import com.aitutor.backend.dto.report.CompletedReportsResponse;
 import com.aitutor.backend.security.CustomUserDetails;
 import com.aitutor.backend.services.report.CompletedReportsService;
@@ -27,14 +28,24 @@ public class StudentReportController {
     /**
      * Сводка по выполненным заданиям ученика для вкладки «Завершено» → «Обычные задания».
      * Фильтр по дате выполнения (completedAt) — из существующих чипов периода на фронте.
-     * exam=true — экзаменационные задания (пока заглушка: пустой список).
      */
     @GetMapping("/reports/completed")
     public CompletedReportsResponse getCompletedReports(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo,
-            @RequestParam(defaultValue = "false") boolean exam) {
-        return completedReportsService.getStudentCompleted(userDetails.getId(), completedAtFrom, completedAtTo, exam);
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo) {
+        return completedReportsService.getStudentCompleted(userDetails.getId(), completedAtFrom, completedAtTo);
+    }
+
+    /**
+     * Сводка по экзаменационным заданиям ученика для вкладки «Экзамен»:
+     * месяцы → задания ЕГЭ (по механикам) → попытки с первичными баллами.
+     */
+    @GetMapping("/reports/completed/exam")
+    public CompletedExamReportsResponse getExamCompletedReports(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo) {
+        return completedReportsService.getStudentExamCompleted(userDetails.getId(), completedAtFrom, completedAtTo);
     }
 }

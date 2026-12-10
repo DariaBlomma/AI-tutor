@@ -1,11 +1,14 @@
 package com.aitutor.backend.mappers.report;
 
+import com.aitutor.backend.dto.report.ExamAttempt;
 import com.aitutor.backend.dto.report.TaskAttempt;
+import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.enums.ItemProgressStatus;
 import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
+import com.aitutor.backend.services.report.ExamScoreCalculator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
@@ -14,15 +17,16 @@ import java.util.Objects;
 
 /**
  * Полевой маппинг ВЫПОЛНЕННЫХ работ в DTO отчёта (Шаг 1).
- * Здесь только преобразование одной работы в TaskAttempt и извлечение метаданных задания
- * (mechanic/grammarTypes/topics/levels). Группировка по месяцам и заданиям, сортировка
- * и расчёт среднего процента — на уровне сервиса (Шаг 2).
+ * Здесь только преобразование одной работы в TaskAttempt/ExamAttempt и извлечение метаданных
+ * задания (mechanic/grammarTypes/topics/levels). Группировка по месяцам и заданиям, сортировка
+ * и расчёт средних — на уровне сервиса (Шаг 2).
  */
 @Component
 @RequiredArgsConstructor
 public class CompletedReportMapper {
 
     private final StudentWorkItemProgressRepository progressRepository;
+    private final ExamScoreCalculator scoreCalculator;
 
     /**
      * Попытка выполнения одной работы. correctItems — только пункты в статусе SOLVED
@@ -38,6 +42,23 @@ public class CompletedReportMapper {
                 .correctItems(correctItems)
                 .totalItems(totalItems)
                 .percent(percent(correctItems, totalItems))
+                .build();
+    }
+
+    /**
+     * Попытка выполнения экзаменационной работы. Балл — по модели scoring механики
+     * (для «Аудирование 1»: 2 — без ошибок, 1 — одна ошибка, 0 — две и более).
+     */
+    public ExamAttempt toExamAttempt(StudentWork work, ExamMechanic mechanic) {
+        int correctItems = (int) progressRepository
+                .countByStudentWorkIdAndStatus(work.getId(), ItemProgressStatus.SOLVED);
+        int totalItems = totalItems(work.getTask());
+        ExamScoreCalculator.ExamScore score = scoreCalculator.calculate(mechanic, correctItems, totalItems);
+        return ExamAttempt.builder()
+                .workId(work.getId())
+                .completedAt(work.getCompletedAt())
+                .score(score.score())
+                .maxScore(score.maxScore())
                 .build();
     }
 
