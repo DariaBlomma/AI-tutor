@@ -8,7 +8,7 @@ import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
 import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils/parseTaskContent';
 import { validateMatchingAnswer } from '@/task/utils/examFormat';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
-import type { CefrLevel, ItemType } from '@/task/types';
+import type { CefrLevel, TaskMechanics } from '@/task/types';
 import type { WorkExecutionViewProps } from '@/student/types/ui';
 import styles from './StudentWorkExecutionView.module.scss';
 
@@ -53,7 +53,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
     const allItemsSolved = currentItemIndex === totalItems;
 
     // Matching — всё задание одним шагом: утверждения + один инпут ответов «1A 2B …».
-    const isMatching = (workDetail?.items.length ?? 0) > 0 && workDetail?.items[0].itemType === 'MATCHING';
+    const isMatching = workDetail?.mechanics === 'MATCHING';
     const [formatError, setFormatError] = useState<string | null>(null);
 
     // Автостарт при монтировании
@@ -196,7 +196,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
             <TaskPreviewChips
                 grammarTypes={workDetail.taskTypes ?? []}
                 topics={workDetail.topics ?? []}
-                itemTypes={(workDetail.itemTypes ?? []) as ItemType[]}
+                mechanics={workDetail.mechanics as TaskMechanics | null}
                 isMixed={workDetail.isMixed ?? false}
                 levels={(workDetail.levels ?? []) as CefrLevel[]}
             />
@@ -261,7 +261,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 {!isMatching && currentItem.prompt && (
                     <p className={styles.prompt}>
                         {currentItem.prompt}
-                        {currentItem.itemType === 'WORD_FORMATION' && (
+                        {workDetail.mechanics === 'WORD_FORMATION' && (
                             <>
                                 {' '}
                                 <span className={styles.baseWord}>
@@ -274,7 +274,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                                 </span>
                             </>
                         )}
-                        {currentItem.itemType === 'GAP_FILL' && (
+                        {workDetail.mechanics === 'GAP_FILL' && (
                             <>
                                 {' '}
                                 <span className={styles.baseWord}>

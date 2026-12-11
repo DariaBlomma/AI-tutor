@@ -1,5 +1,5 @@
-import type { ItemType, TaskItemDraft } from '@/task/types';
-import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS, isTextRequiredItem } from '@/task/data';
+import type { TaskMechanics, TaskItemDraft } from '@/task/types';
+import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS, isTextRequiredMechanic } from '@/task/data';
 import { parseMatchingStatements, validateMatchingAnswersKey } from './examFormat';
 import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
 
@@ -27,20 +27,20 @@ export interface TaskFormErrors {
 
 const blank = (value: string): boolean => value.trim().length === 0;
 
-/** Нужен ли заданию текст-материал (tasks.context type=TEXT) — по механике пункта. */
-export function needsText(itemType: ItemType): boolean {
-    return isTextRequiredItem(itemType);
+/** Нужен ли заданию текст-материал (tasks.context type=TEXT) — по механике задания. */
+export function needsText(mechanics: TaskMechanics): boolean {
+    return isTextRequiredMechanic(mechanics);
 }
 
-function validateItem(item: TaskItemDraft): string | null {
-    switch (item.itemType) {
+function validateItem(mechanics: TaskMechanics, item: TaskItemDraft): string | null {
+    switch (mechanics) {
         case 'WORD_FORMATION':
         case 'GAP_FILL':
             if (blank(item.prompt)) return 'Заполните предложение с пропуском';
             if (!item.prompt.includes(GAP_MARK)) return `В предложении отсутствует маркер пропуска «${GAP_MARK}»`;
             if (blank(item.answer)) return 'Укажите ответ';
             if (item.answer.trim().length > ANSWER_MAX_LENGTH) return `Ответ длиннее ${ANSWER_MAX_LENGTH} символов`;
-            if (item.itemType === 'WORD_FORMATION' && blank(item.base)) return 'Укажите слово-базу';
+            if (blank(item.base)) return 'Укажите слово-базу';
             return null;
         case 'TFNS':
             if (blank(item.prompt)) return 'Введите утверждение';
@@ -124,12 +124,12 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
                     errors.items[item.id] = `Ответ должен быть одним из: ${enumValues.join(', ')}`;
                 }
             } else {
-                const message = validateItem(item);
+                const message = validateItem(form.mechanics, item);
                 if (message) errors.items[item.id] = message;
             }
         });
         // Чтение (TFNS) — текст-материал обязателен.
-        if (form.itemType === 'TFNS' && blank(form.materialText)) {
+        if (form.mechanics === 'TFNS' && blank(form.materialText)) {
             errors.text = 'Текст обязателен для чтения (TFNS)';
         }
         return errors;
@@ -137,13 +137,13 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
 
     // Обычное задание (examType=NONE) — прежние правила по пунктам и тексту.
     form.items.forEach((item) => {
-        const message = validateItem(item);
+        const message = validateItem(form.mechanics, item);
         if (message) errors.items[item.id] = message;
     });
 
     if (!form.items.length) {
         errors.text = 'Добавьте хотя бы один пункт задания';
-    } else if (needsText(form.itemType) && blank(form.materialText)) {
+    } else if (needsText(form.mechanics) && blank(form.materialText)) {
         errors.text = 'Текст обязателен для TFNS / MATCHING';
     }
 

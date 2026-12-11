@@ -1,4 +1,4 @@
-import type { ItemTypeInfo, ItemType } from '@/task/types';
+import type { TaskMechanics } from '@/task/types';
 
 export * from './exam-instructions';
 
@@ -11,10 +11,10 @@ export const REF_NAME_MAX_LENGTH = 100; // topics/task-types name @Size(max=100)
 // Маркер пропуска в prompt для WORD_FORMATION/GAP_FILL.
 export const GAP_MARK = '___';
 
-// Механики пунктов — enum ItemType бэка (TaskContentValidator).
-// Единый источник человекочитаемых подписей — ITEM_TYPE_LABELS (конструктор, фильтры банка,
+// Механики заданий — enum TaskMechanics бэка (TaskContentValidator).
+// Единый источник человекочитаемых подписей — TASK_MECHANICS_LABELS (конструктор, фильтры банка,
 // чипы и отчёты). Gap fill / Matching — устоявшиеся термины, не переводим.
-export const ITEM_TYPE_LABELS: Record<ItemType, string> = {
+export const TASK_MECHANICS_LABELS: Record<TaskMechanics, string> = {
     WORD_FORMATION: 'Словообразование',
     GAP_FILL: 'Gap fill',
     TFNS: 'True / False / Not stated',
@@ -22,28 +22,28 @@ export const ITEM_TYPE_LABELS: Record<ItemType, string> = {
 };
 
 // Обычный MATCHING временно не реализован — доступен только через экзамен-механики.
-const ITEM_TYPE_ORDER: ItemType[] = ['WORD_FORMATION', 'GAP_FILL', 'TFNS'];
+const TASK_MECHANICS_ORDER: TaskMechanics[] = ['WORD_FORMATION', 'GAP_FILL', 'TFNS'];
 
 /** Опции селекта механики в конструкторе: «КЛЮЧ — подпись». */
-export const ITEM_TYPES: ItemTypeInfo[] = ITEM_TYPE_ORDER.map((value) => ({
+export const TASK_MECHANICS_OPTIONS: Array<{ value: TaskMechanics; label: string }> = TASK_MECHANICS_ORDER.map((value) => ({
     value,
-    label: `${value} — ${ITEM_TYPE_LABELS[value]}`,
+    label: `${value} — ${TASK_MECHANICS_LABELS[value]}`,
 }));
 
 /** Опции механики для фильтров банка (только человекочитаемая подпись). */
-export const ITEM_TYPE_OPTIONS: ItemTypeInfo[] = ITEM_TYPE_ORDER.map((value) => ({
+export const TASK_MECHANICS_FILTER_OPTIONS: Array<{ value: TaskMechanics; label: string }> = TASK_MECHANICS_ORDER.map((value) => ({
     value,
-    label: ITEM_TYPE_LABELS[value],
+    label: TASK_MECHANICS_LABELS[value],
 }));
 
 /** Подписи механик для чипов (единый человекочитаемый набор). */
-export const MECHANIC_CHIP_LABELS: Record<ItemType, string> = ITEM_TYPE_LABELS;
+export const TASK_MECHANICS_CHIP_LABELS: Record<TaskMechanics, string> = TASK_MECHANICS_LABELS;
 
-/** Типы, для которых бэк требует tasks.context с текстом (validateContext). */
-export const TEXT_REQUIRED_ITEM_TYPES: ItemType[] = ['TFNS', 'MATCHING'];
+/** Механики, для которых бэк требует tasks.context с текстом (validateContext). */
+export const TEXT_REQUIRED_MECHANICS: TaskMechanics[] = ['TFNS', 'MATCHING'];
 
-export function isTextRequiredItem(itemType: ItemType): boolean {
-    return TEXT_REQUIRED_ITEM_TYPES.includes(itemType);
+export function isTextRequiredMechanic(mechanics: TaskMechanics): boolean {
+    return TEXT_REQUIRED_MECHANICS.includes(mechanics);
 }
 
 // Варианты правильного ответа TFNS (бэк принимает только их в correctAnswer).

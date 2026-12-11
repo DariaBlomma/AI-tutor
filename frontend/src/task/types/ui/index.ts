@@ -3,29 +3,26 @@ import {DatePreset, DateRange, FilterChipType, TaskApiFilters} from "@/task/type
 export * from './task-status';
 export type { RSType, TaskCourseSelectMultiProps } from './task-course-select-multi';
 export type { TaskInstructionSectionProps } from './task-instruction-section';
-export type { TaskItemTypeSelectProps } from './task-item-type-select';
+export type { TaskMechanicSelectProps } from './task-mechanic-select';
 export type { TaskRefItem, TaskRefCrudPanelProps } from './task-ref-crud-panel';
 export type { TaskBulkActionsBarProps } from './task-bulk-actions-bar';
 export type { TaskExamFormatFieldsProps } from './exam-format-fields';
 export type { TaskListeningMaterialProps } from './task-listening-material';
 
-import type { ItemType } from '../models';
+import type { TaskMechanics } from '../models';
 
 /** Действие, открываемое кнопками bulk-панели банка заданий (TasksBulkActionsBar). */
 export type TasksBulkAction = 'to-course' | 'assign';
 
-/** Метаданные механики пункта для селекта типов. */
-export interface ItemTypeInfo {
-    value: ItemType;
+/** Метаданные механики задания для селекта. */
+export interface TaskMechanicInfo {
+    value: TaskMechanics;
     label: string;
 }
 
 /** Локальное состояние одного пункта в конструкторе (до сборки payload). */
 export interface TaskItemDraft {
     id: number;
-    /** Механика задаётся выбором типа на уровне задания (ItemTypeSelect), но хранится в пункте —
-     *  бэк принимает ItemType у каждого item (см. TaskItemRequest). */
-    itemType: ItemType;
     /** Предложение с пропуском ___ (WORD_FORMATION/GAP_FILL) или утверждение (TFNS). */
     prompt: string;
     /** Ответ/эталон (WORD_FORMATION/GAP_FILL — вписываемое слово; TFNS — TRUE/FALSE/NOT STATED). */

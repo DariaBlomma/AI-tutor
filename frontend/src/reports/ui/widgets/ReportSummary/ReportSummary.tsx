@@ -1,6 +1,6 @@
 import { getInitials } from '@/shared/utils/getInitials';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
-import type { ItemType } from '@/task/types';
+import type { TaskMechanics } from '@/task/types';
 import type { WorkReportDetailDto } from '@/reports/types';
 import styles from './ReportSummary.module.scss';
 
@@ -27,13 +27,12 @@ interface ReportSummaryProps {
 }
 
 export function ReportSummary({ report, showStudentName = false }: ReportSummaryProps) {
-    const uniqueItemTypes = [...new Set(report.items.map((item) => item.itemType))].filter(
-        (t): t is ItemType => ['WORD_FORMATION', 'GAP_FILL', 'TFNS', 'MATCHING'].includes(t),
-    );
+    // Механика задания — на уровне Task, не нужно извлекать из пунктов.
+    const mechanics: TaskMechanics | null = report.mechanics ?? null;
     // «Позиций» — верные единицы из учитываемых: для matching это пары (утверждения
     // с эталоном, «лишние» не считаются), для остальных форматов — все пункты.
     const countedItems = report.items.filter(
-        (item) => item.itemType !== 'MATCHING' || Boolean(item.correctAnswer),
+        (item) => mechanics !== 'MATCHING' || Boolean(item.correctAnswer),
     );
     const totalItems = countedItems.length;
     const solvedItems = countedItems.filter((item) => item.correct).length;
@@ -58,7 +57,7 @@ export function ReportSummary({ report, showStudentName = false }: ReportSummary
                 levels={[]}
                 grammarTypes={report.taskTypes.map((t) => ({ id: 0, name: t, description: null, isActive: true }))}
                 topics={report.topics.map((t) => ({ id: 0, name: t }))}
-                itemTypes={uniqueItemTypes}
+                mechanics={mechanics}
                 isMixed={report.isMixed ?? false}
             />
 

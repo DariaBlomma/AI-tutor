@@ -14,9 +14,9 @@ export type TaskAssignmentStatus =
     | 'PENDING_REVIEW' // Ожидает проверки учителем
     | 'NEEDS_REVISION'; // Требует доработки (возвращено ученику)
 
-/** com.aitutor.backend.enums.ItemType — механика пункта задания.
- * Обычный MATCHING временно не реализован в конструкторе (только экзамен-механики). */
-export type ItemType = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
+/** com.aitutor.backend.enums.TaskMechanics — механика задания (на уровне Task, а не TaskItem).
+ * Ранее — ItemType на уровне TaskItem. */
+export type TaskMechanics = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
 
 /**
  * Формат материала задания (tasks.context.type).
@@ -53,7 +53,8 @@ export interface TasksQueryParams {
     search?: string;
     /** Имя query-параметра бэкенда GET /api/tasks. */
     taskTypeId?: number;
-    itemType?: ItemType;
+    /** Фильтр по механике задания (tasks.mechanics). */
+    mechanics?: TaskMechanics;
     /** Уровни CEFR (enum CefrLevel) — серверный фильтр, мультиселект (строгое совпадение набора). */
     levels?: CefrLevel[];
     /** Тип экзамена (enum ExamType: OGE/EGE) — серверный фильтр. */
@@ -131,7 +132,7 @@ export interface ExamMechanicDropdownItem {
     name: string;
     examTaskNumber: string;
     formatVersion: number;
-    baseItemType: ItemType | null;
+    baseMechanics: TaskMechanics | null;
     formatRules: string;
     scoring: string;
 }
@@ -159,8 +160,8 @@ export interface TaskSummary {
     taskTypes: GrammarType[];
     itemCount: number;
     createdAt: string;
-    /** Уникальные механики пунктов задания (чипы в карточке). */
-    itemTypes?: ItemType[];
+    /** Механика задания (на уровне Task). */
+    mechanics?: TaskMechanics | null;
     /** Автор задания — действия (удаление) доступны только владельцу. */
     createdById?: number | null;
     /** Курсы, в которые добавлено задание (чипы в карточке). */
@@ -212,9 +213,8 @@ export interface MatchingDataDto {
     explanation?: string;
 }
 
-/** POST /api/tasks -> TaskItemRequest. data — JSON-строка по схеме ItemType. */
+/** POST /api/tasks -> TaskItemRequest. data — JSON-строка по схеме TaskMechanics. */
 export interface TaskItemRequestDto {
-    itemType: ItemType;
     prompt?: string | null;
     correctAnswer?: string | null;
     data?: string | null;
@@ -229,6 +229,8 @@ export interface TaskCreateRequestDto {
     context?: string | null;
     /** Уровни CEFR (enum CefrLevel): минимум один — как на бэке (@NotEmpty). */
     levels: CefrLevel[];
+    /** Механика задания (TaskMechanics). */
+    mechanics: TaskMechanics;
     /** Тип экзамена (enum ExamType: NONE/OGE/EGE); null = NONE. */
     examType?: ExamType | null;
     /** Экзамен-механика (ACTIVE, совпадает по examType); null = обычное задание. */
@@ -253,6 +255,8 @@ export interface TaskUpdateRequestDto {
     /** Полный список пунктов: отсутствующие в запросе удаляются на бэке (orphanRemoval). */
     items: TaskItemRequestDto[];
     levels: CefrLevel[];
+    /** Механика задания (TaskMechanics). */
+    mechanics: TaskMechanics;
     examType?: ExamType | null;
     examMechanicId?: number | null;
     isPrimary?: boolean | null;
@@ -313,6 +317,8 @@ export interface TaskResponseDto {
     /** JSON-поле бэкенда TaskResponse.taskTypes. */
     taskTypes: GrammarType[];
     items: TaskItemResponseDto[];
+    /** Механика задания (на уровне Task). */
+    mechanics?: TaskMechanics | null;
     createdAt: string;
     /** Курсы, в которые добавлено задание. */
     courseIds?: number[];
@@ -321,7 +327,6 @@ export interface TaskResponseDto {
 /** TaskItemResponse из состава TaskResponse. */
 export interface TaskItemResponseDto {
     id: number;
-    itemType: ItemType;
     prompt: string | null;
     correctAnswer: string | null;
     /** JSON-специфика пункта (task_items.data). */

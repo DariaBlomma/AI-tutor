@@ -4,8 +4,8 @@ import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSin
 import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti';
 import { TaskCourseSelectMulti } from '@/task/ui/widgets/TaskCourseSelectMulti/TaskCourseSelectMulti.tsx';
 import { CEFR_LEVEL_OPTIONS, EXAM_TYPE_OPTIONS } from '@/task/types';
-import { ITEM_TYPE_OPTIONS } from '@/task/data';
-import type { CefrLevel, ExamType, ItemType } from '@/task/types';
+import { TASK_MECHANICS_FILTER_OPTIONS } from '@/task/data';
+import type { CefrLevel, ExamType, TaskMechanics } from '@/task/types';
 // todo: refactor to use its own styles or a common layout
 import styles from './TasksBankFilters.module.scss';
 
@@ -15,7 +15,8 @@ export interface TasksBankFiltersProps {
     grammarTypes: { id: number; name: string }[];
     topicsForFilter: { id: number; name: string }[];
     grammarTypeId: number | null;
-    itemType: ItemType | null;
+    /** Механика задания (tasks.mechanics). */
+    mechanics: TaskMechanics | null;
     levels: CefrLevel[];
     examType: ExamType | null;
     topicId: number | null;
@@ -25,7 +26,7 @@ export interface TasksBankFiltersProps {
     teacherCoursesLoading: boolean;
     onCreateCourse: (name: string) => Promise<string | null>;
     onChangeGrammarType: (value: number | null) => void;
-    changeItemType: (value: ItemType | null) => void;
+    changeMechanics: (value: TaskMechanics | null) => void;
     changeLevels: (value: CefrLevel[]) => void;
     changeExamType: (value: ExamType | null) => void;
     changeTopic: (value: number | null) => void;
@@ -40,7 +41,7 @@ export function TasksBankFilters({
     grammarTypes,
     topicsForFilter,
     grammarTypeId,
-    itemType,
+    mechanics,
     levels,
     examType,
     topicId,
@@ -50,7 +51,7 @@ export function TasksBankFilters({
     teacherCoursesLoading,
     onCreateCourse,
     onChangeGrammarType,
-    changeItemType,
+    changeMechanics,
     changeLevels,
     changeExamType,
     changeTopic,
@@ -124,14 +125,14 @@ export function TasksBankFilters({
             </div>
 
             <div className={styles.filterBlock}>
-                <div className={styles.filterLabel}>Механика пунктов</div>
+                <div className={styles.filterLabel}>Механика задания</div>
                 <BaseSelectSingle
                     options={[
                         { value: '', label: 'Все' },
-                        ...ITEM_TYPE_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+                        ...TASK_MECHANICS_FILTER_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
                     ]}
-                    value={itemType ?? ''}
-                    onChange={(v) => changeItemType(v || null)}
+                    value={mechanics ?? ''}
+                    onChange={(v) => changeMechanics(v || null)}
                     placeholder="Все"
                     isClearable
                 />

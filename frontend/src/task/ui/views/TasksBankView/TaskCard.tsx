@@ -73,7 +73,7 @@ export function TaskCard({
                     examType={task.examType}
                     grammarTypes={task.taskTypes}
                     topics={task.topics}
-                    itemTypes={task.itemTypes ?? []}
+                    mechanics={task.mechanics ?? null}
                     isMixed={task.isMixed}
                     courseNames={(task.courseIds ?? [])
                         .slice(0, 3)

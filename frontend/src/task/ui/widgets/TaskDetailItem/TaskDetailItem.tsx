@@ -1,4 +1,4 @@
-import type { TaskItemResponseDto } from '@/task/types';
+import type { TaskItemResponseDto, TaskMechanics } from '@/task/types';
 import {
     parseWordFormationContent,
     parseGapFillContent,
@@ -10,10 +10,12 @@ import styles from './TaskDetailItem.module.scss';
 
 interface TaskDetailItemProps {
     item: TaskItemResponseDto;
+    /** Механика задания (на уровне Task) — определяет набор полей карточки. */
+    mechanics: TaskMechanics;
     showAnswers: boolean;
 }
 
-export function TaskDetailItem({ item, showAnswers }: TaskDetailItemProps) {
+export function TaskDetailItem({ item, mechanics, showAnswers }: TaskDetailItemProps) {
     const word = parseWordFormationContent(item.data);
     const gap = parseGapFillContent(item.data);
     const matching = parseMatchingData(item.data);
@@ -25,21 +27,21 @@ export function TaskDetailItem({ item, showAnswers }: TaskDetailItemProps) {
 
             {item.prompt && <p className={styles.itemPrompt}>{item.prompt}</p>}
 
-            {item.itemType === 'WORD_FORMATION' && word?.base && (
+            {mechanics === 'WORD_FORMATION' && word?.base && (
                 <p className={styles.itemMeta}>
                     База: <strong>{word.base}</strong>
                 </p>
             )}
-            {item.itemType === 'GAP_FILL' && gap?.options?.length ? (
+            {mechanics === 'GAP_FILL' && gap?.options?.length ? (
                 <p className={styles.itemMeta}>Опции: {gap.options.join(', ')}</p>
             ) : null}
-            {item.itemType === 'MATCHING' && matching?.text && (
+            {mechanics === 'MATCHING' && matching?.text && (
                 <p className={styles.itemMeta}>{matching.text}</p>
             )}
 
             {showAnswers && (
                 <p className={styles.itemAnswer}>
-                    Ответ: <strong>{formatCorrectAnswer(item)}</strong>
+                    Ответ: <strong>{formatCorrectAnswer(mechanics, item)}</strong>
                 </p>
             )}
             {explanation && <p className={styles.itemExplanation}>Пояснение: {explanation}</p>}

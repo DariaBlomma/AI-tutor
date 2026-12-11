@@ -3,7 +3,7 @@ import { extractErrorMessage } from '@/core/api/utils/errors';
 import { TasksBankService } from '@/task/services/TasksBankService';
 import { buildTaskPayload } from '@/task/utils/buildTaskPayload';
 import { isFormValid, validateTaskForm } from '@/task/utils/validateTaskForm';
-import type { CefrLevel, ExamFormatRules, ExamMechanicDropdownItem, ExamType, ItemType, TaskItemDraft } from '@/task/types';
+import type { CefrLevel, ExamFormatRules, ExamMechanicDropdownItem, ExamType, TaskMechanics, TaskItemDraft } from '@/task/types';
 
 export interface CreateTaskFormState {
     name: string;
@@ -11,8 +11,8 @@ export interface CreateTaskFormState {
     instruction: string;
     topicIds: number[];
     grammarTypeIds: number[];
-    /** Механика пункта задания. Для экзамена — base_item_type выбранной механики. */
-    itemType: ItemType;
+    /** Механика задания. Для экзамена — base_item_type выбранной механики. */
+    mechanics: TaskMechanics;
     /** Уровни CEFR (enum CefrLevel), минимум один — серверный фильтр банка заданий. */
     levels: CefrLevel[];
     /** Тип экзамена (enum ExamType: NONE/OGE/EGE). NONE — обычное задание. */

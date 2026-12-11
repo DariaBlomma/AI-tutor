@@ -1,4 +1,4 @@
-import type { TaskAssignmentStatus } from '@/task/types';
+import type { TaskAssignmentStatus, TaskMechanics } from '@/task/types';
 
 // Модель для отображения карточки работы студента в UI.
 // Преобразуется из StudentWorkResponse (сырой DTO с API).
@@ -16,7 +16,8 @@ export interface StudentWorkCard {
     levels?: string[] | null;
     taskTypes?: Array<{ id: number; name: string; description: string | null; isActive: boolean }> | null;
     topics?: Array<{ id: number; name: string }> | null;
-    itemTypes?: string[] | null;
+    /** Механика задания (tasks.mechanics). */
+    mechanics?: TaskMechanics | null;
     isMixed?: boolean | null;
     completedItems: number;
     totalItems: number;

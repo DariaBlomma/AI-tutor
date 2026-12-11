@@ -1,7 +1,7 @@
-import type { TaskAssignmentStatus } from '@/task/types';
+import type { TaskAssignmentStatus, TaskMechanics } from '@/task/types';
 
-// Зеркалит com.aitutor.backend.enums.ItemType.
-export type WorkItemType = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
+/** Зеркалит com.aitutor.backend.enums.TaskMechanics (на уровне Task). */
+export type WorkMechanics = TaskMechanics;
 
 /** Зеркалит com.aitutor.backend.enums.ItemProgressStatus. */
 export type ItemProgressStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'SOLVED' | 'FAILED';
@@ -21,7 +21,8 @@ export interface StudentWorkListItemResponse {
     levels?: string[] | null;
     taskTypes?: Array<{ id: number; name: string; description: string | null; isActive: boolean }> | null;
     topics?: Array<{ id: number; name: string }> | null;
-    itemTypes?: string[] | null;
+    /** Механика задания (tasks.mechanics). */
+    mechanics?: WorkMechanics | null;
     isMixed?: boolean | null;
     /** Количество решённых пунктов. */
     completedItems?: number | null;
@@ -51,8 +52,8 @@ export interface StudentWorkDetailResponse {
     taskTypes?: Array<{ id: number; name: string; description: string | null; isActive: boolean }> | null;
     /** Темы (чипы). */
     topics?: Array<{ id: number; name: string }> | null;
-    /** Уникальные механики пунктов (чипы). */
-    itemTypes?: string[] | null;
+    /** Механика задания (tasks.mechanics). */
+    mechanics?: WorkMechanics | null;
     /** Флаг смешанного задания. */
     isMixed?: boolean | null;
 }
@@ -70,7 +71,6 @@ export interface StudentItemProgressDto {
 /** Пункт задания для студента (без correctAnswer). */
 export interface StudentTaskItemDto {
     id: number;
-    itemType: WorkItemType;
     prompt: string | null;
     /** JSON-специфика пункта (task_items.data) без эталона (correctAnswer вырезан на бэке). */
     data: string | null;

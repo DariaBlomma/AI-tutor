@@ -4,6 +4,7 @@ import { ReportsStatusBadge } from '@/reports/ui/base/ReportsStatusBadge/Reports
 import { ReportsAssignmentDate } from '@/reports/ui/base/ReportsAssignmentDate/ReportsAssignmentDate';
 import { getReportsAssignmentBadgeType } from '@/reports/utils';
 import { formatDeadline, formatCompletedAt, formatAssignedAt } from '@/reports/utils';
+import { TASK_MECHANICS_CHIP_LABELS } from '@/task/data';
 import styles from './ReportsAssignmentItem.module.scss';
 
 export function ReportsAssignmentItem({ card, showProgress, studentId = null }: ReportsAssignmentItemProps) {
@@ -49,8 +50,8 @@ export function ReportsAssignmentItem({ card, showProgress, studentId = null }: 
             </div>
             <div className={styles.hwMeta}>
                 <div className={styles.chips}>
-                    {card.itemTypes && card.itemTypes.length > 0 && (
-                        <span className={styles.chip}>{card.itemTypes[0]}</span>
+                    {card.mechanics && (
+                        <span className={styles.chip}>{TASK_MECHANICS_CHIP_LABELS[card.mechanics]}</span>
                     )}
                     {card.isMixed && <span className={styles.chip}>Mixed</span>}
                     {card.levels && card.levels.length > 0 && (

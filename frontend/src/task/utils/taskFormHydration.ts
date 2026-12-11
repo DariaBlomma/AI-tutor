@@ -1,5 +1,5 @@
 import type { CreateTaskFormState } from '@/task/hooks/useCreateTask';
-import type { ExamType, TaskItemDraft, TaskResponseDto } from '@/task/types';
+import type { ExamType, TaskItemDraft, TaskMechanics, TaskResponseDto } from '@/task/types';
 import { TFNS_ANSWERS } from '@/task/data';
 import { buildMatchingAnswers, buildMatchingStatements } from './examFormat';
 import { parseGapFillContent, parseMatchingData, parseTaskContext, parseWordFormationContent } from './parseTaskContent';
@@ -8,10 +8,9 @@ let hydratedItemId = -1; // отдельные id для предзаполне�
 
 // Пункт детальной карточки (TaskItemResponse) -> карточка конструктора (TaskItemDraft):
 // поля механики разбираются из data-JSON, остальное берётся из колонок пункта как есть.
-function itemResponseToDraft(item: TaskResponseDto['items'][number]): TaskItemDraft {
+function itemResponseToDraft(mechanics: TaskMechanics, item: TaskResponseDto['items'][number]): TaskItemDraft {
     const draft: TaskItemDraft = {
         id: hydratedItemId--,
-        itemType: item.itemType,
         prompt: item.prompt ?? '',
         answer: item.correctAnswer ?? '',
         base: '',
@@ -19,7 +18,7 @@ function itemResponseToDraft(item: TaskResponseDto['items'][number]): TaskItemDr
         explanation: '',
     };
 
-    switch (item.itemType) {
+    switch (mechanics) {
         case 'WORD_FORMATION': {
             const data = parseWordFormationContent(item.data);
             draft.base = data?.base ?? '';
@@ -55,10 +54,10 @@ function itemResponseToDraft(item: TaskResponseDto['items'][number]): TaskItemDr
 export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
     const context = parseTaskContext(task.context);
     const sortedItems = [...task.items].sort((a, b) => a.position - b.position);
-    const firstItem = sortedItems[0];
 
+    const mechanics = task.mechanics ?? 'WORD_FORMATION';
     const isAudio = context?.type === 'AUDIO';
-    const isMatching = firstItem?.itemType === 'MATCHING';
+    const isMatching = mechanics === 'MATCHING';
     const examType: ExamType = task.examType && task.examType !== 'NONE' ? task.examType : 'NONE';
 
     const matchingData = isMatching ? sortedItems.map((item) => parseMatchingData(item.data)) : [];
@@ -68,7 +67,7 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         instruction: task.instruction ?? '',
         topicIds: task.topics.map((t) => t.id),
         grammarTypeIds: task.taskTypes.map((t) => t.id),
-        itemType: firstItem?.itemType ?? 'WORD_FORMATION',
+        mechanics,
         levels: task.levels ?? [],
         examType,
         examMechanicId: task.examMechanicId ?? null,
@@ -81,7 +80,7 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         transcript: isAudio ? (context?.transcript ?? '') : '',
         matchingStatements: isMatching ? buildMatchingStatements(matchingData.map((d) => d?.text ?? '')) : '',
         matchingAnswers: isMatching ? buildMatchingAnswers(matchingData.map((d) => d?.correctAnswer ?? '')) : '',
-        items: isMatching ? [] : sortedItems.map(itemResponseToDraft),
+        items: isMatching ? [] : sortedItems.map((item) => itemResponseToDraft(mechanics, item)),
         courseIds: task.courseIds ?? [],
     };
 }

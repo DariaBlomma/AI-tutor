@@ -1,4 +1,4 @@
-import type { ExamFormatLayout, ExamFormatRules, ExamMechanicDropdownItem, ExamType, ItemType } from '@/task/types';
+import type { ExamFormatLayout, ExamFormatRules, ExamMechanicDropdownItem, ExamType, TaskMechanics } from '@/task/types';
 import { EXAM_INSTRUCTIONS } from '@/task/data';
 import { normalizeAudioUrl } from '@/shared/utils';
 
@@ -27,9 +27,9 @@ export function examInstructionFor(examType: ExamType, examTaskNumber: string): 
     return entry ? entry.instruction : null;
 }
 
-/** Layout по механике пункта (для fallback, когда правила недоступны). */
-export function inferLayoutFromItemType(itemType: ItemType): ExamFormatLayout {
-    return itemType === 'MATCHING' ? 'matching' : 'per_item';
+/** Layout по механике задания (для fallback, когда правила недоступны). */
+export function inferLayoutFromMechanics(mechanics: TaskMechanics): ExamFormatLayout {
+    return mechanics === 'MATCHING' ? 'matching' : 'per_item';
 }
 
 /** Сколько пунктов ожидает формат (null — если не задано). */
@@ -163,8 +163,8 @@ export function buildAudioContext(url: string, transcript?: string): string {
  * (например, ARCHIVED): восстанавливаем минимальные правила по механике пункта и их количеству,
  * чтобы форма могла отрендерить поля без обращения к бэку.
  */
-export function inferMechanicFallback(id: number, baseItemType: ItemType, itemCount: number): ExamMechanicDropdownItem {
-    const layout = inferLayoutFromItemType(baseItemType);
+export function inferMechanicFallback(id: number, baseMechanics: TaskMechanics, itemCount: number): ExamMechanicDropdownItem {
+    const layout = inferLayoutFromMechanics(baseMechanics);
     let formatRules: ExamFormatRules;
     if (layout === 'matching') {
         formatRules = {
@@ -176,7 +176,7 @@ export function inferMechanicFallback(id: number, baseItemType: ItemType, itemCo
         formatRules = {
             layout,
             items: { count: Math.max(1, itemCount) },
-            answer: baseItemType === 'TFNS' ? { type: 'enum', values: ['1', '2', '3'] } : { type: 'text' },
+            answer: baseMechanics === 'TFNS' ? { type: 'enum', values: ['1', '2', '3'] } : { type: 'text' },
         };
     }
     return {
@@ -185,7 +185,7 @@ export function inferMechanicFallback(id: number, baseItemType: ItemType, itemCo
         name: '',
         examTaskNumber: '',
         formatVersion: 1,
-        baseItemType,
+        baseMechanics,
         formatRules: JSON.stringify(formatRules),
         scoring: '{}',
     };

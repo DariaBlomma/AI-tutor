@@ -6,9 +6,9 @@ import type { TaskItemCardProps } from './types';
 import styles from './TaskItemCard.module.scss';
 
 // Карточка одного пункта задания. Механика выбирается на уровне всего задания
-// (ItemTypeSelect в TaskCreateView), поэтому здесь только поля под неё —
+// (TaskMechanicSelect в TaskForm), поэтому здесь только поля под неё —
 // без лишних для типа полей (у WORD_FORMATION/GAP_FILL нет материала, у MATCHING нет ответа).
-export function TaskItemCard({ item, index, isFirst, isLast, error, onChange, onMoveUp, onMoveDown, onRemove, disabled = false, removable = true, reorderable = true, tfnsOptions }: TaskItemCardProps) {
+export function TaskItemCard({ item, index, isFirst, isLast, mechanics, error, onChange, onMoveUp, onMoveDown, onRemove, disabled = false, removable = true, reorderable = true, tfnsOptions }: TaskItemCardProps) {
     const patch = (changes: Partial<TaskItemDraft>) => onChange(item.id, changes);
     // Варианты чипов TFNS: по умолчанию TRUE/FALSE/NOT STATED; для экзамена — 1/2/3 (enum).
     const tfnsChips: ReadonlyArray<{ value: string; label: string }> = tfnsOptions ?? TFNS_ANSWERS.map((a) => ({ value: a, label: a }));
@@ -39,7 +39,7 @@ export function TaskItemCard({ item, index, isFirst, isLast, error, onChange, on
             </div>
 
             <div className={styles.body}>
-                {(item.itemType === 'WORD_FORMATION' || item.itemType === 'GAP_FILL') && (
+                {(mechanics === 'WORD_FORMATION' || mechanics === 'GAP_FILL') && (
                     <>
                         <BaseInputTextarea
                             label="Предложение с пропуском"
@@ -65,7 +65,7 @@ export function TaskItemCard({ item, index, isFirst, isLast, error, onChange, on
 
                 {/* WORD_FORMATION: prompt — только предложение с ___; слово-база вводится отдельно,
                     раннер сам отрендерит (BASE) после пропуска (см. backend README). */}
-                {item.itemType === 'WORD_FORMATION' && (
+                {mechanics === 'WORD_FORMATION' && (
                     <BaseInputText
                         label="Слово-база"
                         isRequired
@@ -79,7 +79,7 @@ export function TaskItemCard({ item, index, isFirst, isLast, error, onChange, on
 
                 {/* GAP_FILL по бэку — открытый пропуск: ученик сам вписывает ответ.
                     content.options — необязательный список-подсказка, не «выбор из вариантов». */}
-                {item.itemType === 'GAP_FILL' && (
+                {mechanics === 'GAP_FILL' && (
                     <BaseInputText
                         label="Подсказка-опции"
                         value={item.options}
@@ -90,7 +90,7 @@ export function TaskItemCard({ item, index, isFirst, isLast, error, onChange, on
                     />
                 )}
 
-                {item.itemType === 'TFNS' && (
+                {mechanics === 'TFNS' && (
                     <>
                         <BaseInputTextarea
                             label="Утверждение"
