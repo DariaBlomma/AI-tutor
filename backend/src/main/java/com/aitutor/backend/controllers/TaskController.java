@@ -7,6 +7,7 @@ import com.aitutor.backend.dto.task.TaskResponse;
 import com.aitutor.backend.dto.task.TaskSummaryResponse;
 import com.aitutor.backend.dto.task.TaskUpdateRequest;
 import com.aitutor.backend.dto.task.TaskUsageResponse;
+import com.aitutor.backend.enums.TaskMechanic;
 import com.aitutor.backend.security.CustomUserDetails;
 import com.aitutor.backend.services.task.TaskService;
 import jakarta.validation.Valid;
@@ -36,7 +37,7 @@ public class TaskController {
             @RequestParam(defaultValue = "false") boolean includeMixed,
             @RequestParam(required = false) String search,
             // Механика задания (WORD_FORMATION / GAP_FILL / TFNS / MATCHING) — nullable
-            @RequestParam(required = false) com.aitutor.backend.enums.TaskMechanics mechanics,
+            @RequestParam(required = false) TaskMechanic mechanics,
             // Уровни CEFR (A1..C1) — мультиселект, nullable, максимум 2
             @RequestParam(required = false) java.util.List<com.aitutor.backend.enums.CefrLevel> levels,
             // Тип экзамена (OGE / EGE) — nullable

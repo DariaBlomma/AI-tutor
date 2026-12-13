@@ -4,7 +4,7 @@ import com.aitutor.backend.dto.topic.TopicResponse;
 import com.aitutor.backend.dto.tasktype.TaskTypeResponse;
 import com.aitutor.backend.enums.CefrLevel;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import lombok.*;
 
 import java.time.Instant;
@@ -28,8 +28,7 @@ public class TaskSummaryResponse {
     private Set<CefrLevel> levels;
     /** Тип экзамена: OGE / EGE (чипы/фильтр в банке). */
     private ExamType examType;
-    /** Механика задания (ранее — itemTypes на уровне TaskItem). */
-    private TaskMechanics mechanics;
+    private TaskMechanic mechanic;
     private Set<TopicResponse> topics;
     private Set<TaskTypeResponse> taskTypes;
     private Integer itemCount;

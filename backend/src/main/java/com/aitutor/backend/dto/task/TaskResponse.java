@@ -3,7 +3,7 @@ package com.aitutor.backend.dto.task;
 import com.aitutor.backend.dto.topic.TopicResponse;
 import com.aitutor.backend.enums.CefrLevel;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import com.aitutor.backend.dto.tasktype.TaskTypeResponse;
 import lombok.*;
 import java.time.Instant;
@@ -27,7 +27,7 @@ public class TaskResponse {
     /** Тип экзамена: OGE / EGE (nullable = не указан). */
     private ExamType examType;
     /** Механика задания (ранее — ItemType на уровне TaskItem). */
-    private TaskMechanics mechanics;
+    private TaskMechanic mechanics;
     private Set<TopicResponse> topics;
     private Set<TaskTypeResponse> taskTypes;
     private List<TaskItemResponse> items;

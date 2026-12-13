@@ -2,7 +2,7 @@ package com.aitutor.backend.services.task;
 
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
@@ -36,7 +36,7 @@ public class TaskPreviewBuilder {
         if (items == null || items.isEmpty()) {
             return null;
         }
-        TaskMechanics mechanics = task.getMechanics();
+        TaskMechanic mechanics = task.getMechanics();
         List<String> lines = new ArrayList<>();
         for (TaskItem item : items) {
             lines.add(lineFor(item, mechanics));
@@ -65,7 +65,7 @@ public class TaskPreviewBuilder {
         return sb.isEmpty() ? null : sb.toString();
     }
 
-    private String lineFor(TaskItem item, TaskMechanics mechanics) {
+    private String lineFor(TaskItem item, TaskMechanic mechanics) {
         if (mechanics == null) {
             return truncate(item.getPrompt());
         }

@@ -3,7 +3,6 @@ package com.aitutor.backend.services.report;
 import com.aitutor.backend.dto.report.WorkItemAnswerDto;
 import com.aitutor.backend.dto.report.WorkReportDetailDto;
 import com.aitutor.backend.dto.student.StudentWorkResponse;
-import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.StudentWorkItemProgress;
 import com.aitutor.backend.entities.Task;
@@ -12,7 +11,7 @@ import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
@@ -161,10 +160,10 @@ public class TeacherReportService {
         String correct = taskItemAnswers.expectedAnswer(item);
         String answer = progress.getStudentAnswer();
         boolean isCorrect;
-        TaskMechanics mechanics = item.getTask().getMechanics();
+        TaskMechanic mechanics = item.getTask().getMechanics();
 
         // Для MATCHING форматируем ответы как пары (1-A)
-        if (mechanics == TaskMechanics.MATCHING) {
+        if (mechanics == TaskMechanic.MATCHING) {
             String pairAnswer = formatMatchingPair(item.getPosition(), answer);
             String pairCorrect = formatMatchingPair(item.getPosition(), correct);
             isCorrect = (correct == null || correct.isBlank())
@@ -219,7 +218,7 @@ public class TeacherReportService {
     private boolean isMatchingTask(List<StudentWorkItemProgress> progresses) {
         return progresses.stream()
                 .map(p -> p.getTaskItem().getTask().getMechanics())
-                .anyMatch(m -> m == TaskMechanics.MATCHING);
+                .anyMatch(m -> m == TaskMechanic.MATCHING);
     }
 
     /** Проверка правильности ответа. */

@@ -2,7 +2,7 @@ package com.aitutor.backend.dto.exammechanic;
 
 import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import lombok.*;
 
 /** Лёгкая карточка версии экзамен-механики для списка в каталоге (admin). */
@@ -18,7 +18,7 @@ public class ExamMechanicSummaryResponse {
     private Integer examYear;
     private String examTaskNumber;
     private String name;
-    private TaskMechanics baseItemType;
+    private TaskMechanic baseItemType;
     private Integer formatVersion;
     private String scoringModel;
     private ExamMechanicStatus status;

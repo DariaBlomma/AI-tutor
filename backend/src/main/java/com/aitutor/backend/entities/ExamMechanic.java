@@ -2,7 +2,7 @@ package com.aitutor.backend.entities;
 
 import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -67,10 +67,9 @@ public class ExamMechanic {
     @Column(nullable = false, length = 200)
     private String name;
 
-    /** Базовый формат пункта (enum TaskMechanics); NULL для новых форматов, которых ещё нет в enum. */
     @Enumerated(EnumType.STRING)
     @Column(name = "base_item_type", length = 30)
-    private TaskMechanics baseItemType;
+    private TaskMechanic taskMechanic;
 
     /** Ключ валидаторов формата в коде. */
     @Column(name = "format_version", nullable = false)

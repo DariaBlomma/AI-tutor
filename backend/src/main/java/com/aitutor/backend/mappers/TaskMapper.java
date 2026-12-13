@@ -36,7 +36,7 @@ public interface TaskMapper {
                 .isMixed(task.getIsMixed())
                 .levels(task.getLevels())
                 .examType(task.getExamType())
-                .mechanics(task.getMechanics())
+                .mechanic(task.getMechanic())
                 .topics(mapTopics(task.getTopics()))
                 .taskTypes(mapTaskTypes(task.getTaskTypes()))
                 .itemCount(task.getItems() == null ? 0 : task.getItems().size())

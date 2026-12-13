@@ -8,7 +8,7 @@ import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.mappers.report.CompletedReportMapper;
 import com.aitutor.backend.repositories.StudentProfileRepository;
@@ -145,7 +145,7 @@ class CompletedReportsServiceExamTest {
                 .mechanicKey("KEY_" + id)
                 .examTaskNumber(examTaskNumber)
                 .name(name)
-                .baseItemType(TaskMechanics.MATCHING)
+                .baseItemType(TaskMechanic.MATCHING)
                 .build();
     }
 

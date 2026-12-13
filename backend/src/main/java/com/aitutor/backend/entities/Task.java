@@ -1,5 +1,7 @@
 package com.aitutor.backend.entities;
 
+import com.aitutor.backend.enums.ExamType;
+import com.aitutor.backend.enums.TaskMechanic;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.JdbcTypeCode;
@@ -41,6 +43,7 @@ public class Task {
     private String instruction;
 
     @Column(nullable = false)
+    @Builder.Default
     private Boolean isMixed = false;
 
     /**
@@ -60,15 +63,14 @@ public class Task {
     @Enumerated(EnumType.STRING)
     @Column(name = "exam_type", nullable = false, length = 30)
     @Builder.Default
-    private com.aitutor.backend.enums.ExamType examType = com.aitutor.backend.enums.ExamType.NONE;
+    private ExamType examType = ExamType.NONE;
 
     /**
-     * Механика задания (ранее — ItemType на уровне TaskItem).
-     * nullable для обратной совместимости со старыми данными.
+     * Механика задания.
      */
     @Enumerated(EnumType.STRING)
-    @Column(name = "mechanics", length = 30)
-    private com.aitutor.backend.enums.TaskMechanics mechanics;
+    @Column(name = "mechanic", length = 30)
+    private TaskMechanic mechanic;
 
     /**
      * Первичность задания (миграция 027): true — обычное/родительское задание, false — потомок.

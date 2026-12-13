@@ -41,7 +41,7 @@ public class StudentWorkDetailResponse {
     /** Темы (чипы). */
     private List<TopicResponse> topics;
     /** Уникальные механики пунктов (чипы). */
-    private List<String> itemTypes;
+    private List<String> mechanics;
     /** Флаг смешанного задания. */
     private Boolean isMixed;
 }

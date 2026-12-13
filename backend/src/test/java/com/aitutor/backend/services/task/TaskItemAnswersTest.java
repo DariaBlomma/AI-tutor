@@ -2,7 +2,6 @@ package com.aitutor.backend.services.task;
 
 import com.aitutor.backend.entities.StudentWorkItemProgress;
 import com.aitutor.backend.entities.TaskItem;
-import com.aitutor.backend.enums.TaskMechanics;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 

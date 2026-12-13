@@ -15,7 +15,7 @@ import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.enums.CefrLevel;
 import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.entities.User;
@@ -101,7 +101,7 @@ public class TaskService {
      */
     @Transactional(readOnly = true)
     public Page<TaskSummaryResponse> getAllPaged(Long taskTypeId, boolean includeMixed, String search,
-                                                 TaskMechanics mechanics, java.util.List<CefrLevel> levels, ExamType examType,
+                                                 TaskMechanic mechanics, java.util.List<CefrLevel> levels, ExamType examType,
                                                  List<Long> courseIds,
                                                  int page, int size, Long teacherId) {
         Specification<Task> spec = buildSpec(taskTypeId, includeMixed, search)
@@ -228,7 +228,7 @@ public class TaskService {
                 .orElseThrow(() -> new ResourceNotFoundException("Учитель не найден: id=" + teacherId));
 
         ExamType examType = request.getExamType() == null ? ExamType.NONE : request.getExamType();
-        TaskMechanics mechanics = request.getMechanics();
+        TaskMechanic mechanics = request.getMechanics();
         ExamMechanic mechanic = resolveMechanic(request.getExamMechanicId(), examType, true, null);
         validateExamOrGeneric(mechanic, mechanics, request.getContext(), request.getItems());
 
@@ -288,7 +288,7 @@ public class TaskService {
             assertExamFieldsUnchanged(task, examType, request.getExamMechanicId());
         }
         ExamMechanic mechanic = resolveMechanic(request.getExamMechanicId(), examType, false, task);
-        TaskMechanics mechanics = request.getMechanics();
+        TaskMechanic mechanics = request.getMechanics();
         validateExamOrGeneric(mechanic, mechanics, request.getContext(), request.getItems());
 
         Set<Topic> topics = resolveTopics(request.getTopicIds());
@@ -374,7 +374,7 @@ public class TaskService {
     }
 
     /** Для экзамен-заданий структуру проверяет только ExamFormatValidator (не общий contentValidator). */
-    private void validateExamOrGeneric(ExamMechanic mechanic, TaskMechanics mechanics, String context, List<TaskItemRequest> items) {
+    private void validateExamOrGeneric(ExamMechanic mechanic, TaskMechanic mechanics, String context, List<TaskItemRequest> items) {
         if (mechanic != null) {
             formatValidatorRegistry.validate(mechanic, context, items);
         } else {
@@ -518,7 +518,7 @@ public class TaskService {
      * Валидация JSONB-контента до записи в БД (InvalidRequestException → 400 Bad Request).
      * Форматы описаны в README; без этой проверки битый JSON попадал бы в tasks.context / task_items.content.
      */
-    private void validateContent(TaskMechanics mechanics, String contextJson, List<TaskItemRequest> items) {
+    private void validateContent(TaskMechanic mechanics, String contextJson, List<TaskItemRequest> items) {
         contentValidator.validateContext(contextJson, mechanics, items);
         items.forEach(item -> contentValidator.validateItem(item, mechanics));
     }

@@ -5,7 +5,7 @@ import com.aitutor.backend.entities.CourseTask;
 import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.enums.ExamMechanicStatus;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -57,7 +57,7 @@ public final class TaskSpecifications {
      * Фильтр по механике задания (enum TaskMechanics: WORD_FORMATION / GAP_FILL / TFNS / MATCHING).
      * Ранее фильтр был по ItemType на уровне TaskItem, теперь - на уровне Task.
      */
-    public static Specification<Task> byMechanics(TaskMechanics mechanics) {
+    public static Specification<Task> byMechanics(TaskMechanic mechanics) {
         return (root, query, cb) -> {
             if (mechanics == null) {
                 return cb.conjunction();

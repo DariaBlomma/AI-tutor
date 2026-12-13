@@ -2,7 +2,7 @@ package com.aitutor.backend.services.task;
 
 import com.aitutor.backend.entities.StudentWorkItemProgress;
 import com.aitutor.backend.entities.TaskItem;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -23,8 +23,8 @@ public class TaskItemAnswers {
     private final ObjectMapper objectMapper;
 
     public String expectedAnswer(TaskItem item) {
-        TaskMechanics mechanics = item.getTask().getMechanics();
-        if (mechanics == TaskMechanics.MATCHING) {
+        TaskMechanic mechanics = item.getTask().getMechanics();
+        if (mechanics == TaskMechanic.MATCHING) {
             return matchingAnswer(item);
         }
         return item.getCorrectAnswer();
@@ -54,8 +54,8 @@ public class TaskItemAnswers {
      * Для остальных форматов единица — сам пункт.
      */
     public boolean countsTowardsProgress(TaskItem item) {
-        TaskMechanics mechanics = item.getTask().getMechanics();
-        return mechanics != TaskMechanics.MATCHING || matchingAnswer(item) != null;
+        TaskMechanic mechanics = item.getTask().getMechanics();
+        return mechanics != TaskMechanic.MATCHING || matchingAnswer(item) != null;
     }
 
     private String matchingAnswer(TaskItem item) {

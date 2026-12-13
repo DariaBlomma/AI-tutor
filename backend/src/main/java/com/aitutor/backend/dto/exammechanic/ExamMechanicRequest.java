@@ -2,7 +2,7 @@ package com.aitutor.backend.dto.exammechanic;
 
 import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -42,7 +42,7 @@ public class ExamMechanicRequest {
     private String name;
 
     /** Базовый формат пункта (enum TaskMechanics); null — для новых форматов, которых ещё нет в enum. */
-    private TaskMechanics baseItemType;
+    private TaskMechanic baseMechanics;
 
     /** Ключ валидаторов формата в коде. */
     @NotNull(message = "formatVersion обязателен")

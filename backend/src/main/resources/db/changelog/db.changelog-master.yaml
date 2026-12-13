@@ -61,3 +61,5 @@ databaseChangeLog:
       file: db/changelog/changes/031-matching-items-data.sql
   - include:
       file: db/changelog/changes/032-add-mechanics-to-tasks.sql
+  - include:
+      file: db/changelog/changes/033-drop-item-type-from-task-items.sql

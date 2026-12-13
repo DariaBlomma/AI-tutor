@@ -2,7 +2,7 @@ package com.aitutor.backend.dto.task;
 
 import com.aitutor.backend.enums.CefrLevel;
 import com.aitutor.backend.enums.ExamType;
-import com.aitutor.backend.enums.TaskMechanics;
+import com.aitutor.backend.enums.TaskMechanic;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.Size;
@@ -42,7 +42,7 @@ public class TaskCreateRequest {
      * Механика задания (ранее — ItemType на уровне TaskItem).
      * Nullable для обратной совместимости.
      */
-    private TaskMechanics mechanics;
+    private TaskMechanic mechanics;
 
     /** Экзамен-механика (конкретная версия); null — обычное задание (examType=NONE). */
     private Long examMechanicId;
