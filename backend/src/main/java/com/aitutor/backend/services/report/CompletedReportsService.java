@@ -156,7 +156,7 @@ public class CompletedReportsService {
                         Comparator.nullsLast(Comparator.naturalOrder())))
                 .toList();
         return TaskReportRow.builder()
-                .mechanic(mapper.mechanic(task))
+                .mechanic(task.getMechanic().name())
                 .grammarTypes(mapper.grammarTypes(task))
                 .topics(mapper.topics(task))
                 .levels(mapper.levels(task))
@@ -238,7 +238,7 @@ public class CompletedReportsService {
         return ExamTaskReportRow.builder()
                 .examTaskNumber(mechanic.getExamTaskNumber())
                 .examTaskName(mechanic.getName())
-                .mechanic(mechanic.getBaseItemType() != null ? mechanic.getBaseItemType().name() : null)
+                .mechanic(mechanic.getMechanic() != null ? mechanic.getMechanic().name() : null)
                 .maxScore(attempts.isEmpty() ? 0 : attempts.get(0).getMaxScore())
                 .averageScore(averageScore)
                 .attempts(attempts)

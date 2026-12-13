@@ -228,7 +228,7 @@ public class TaskService {
                 .orElseThrow(() -> new ResourceNotFoundException("Учитель не найден: id=" + teacherId));
 
         ExamType examType = request.getExamType() == null ? ExamType.NONE : request.getExamType();
-        TaskMechanic mechanics = request.getMechanics();
+        TaskMechanic mechanics = request.getMechanic();
         ExamMechanic mechanic = resolveMechanic(request.getExamMechanicId(), examType, true, null);
         validateExamOrGeneric(mechanic, mechanics, request.getContext(), request.getItems());
 
@@ -255,7 +255,7 @@ public class TaskService {
                 .isMixed(taskTypes.size() > 1)
                 .levels(request.getLevels() == null ? new HashSet<>() : new HashSet<>(request.getLevels()))
                 .examType(examType)
-                .mechanics(mechanics)
+                .mechanic(mechanics)
                 .examMechanic(mechanic)
                 .examTaskNumber(mechanic != null ? mechanic.getExamTaskNumber() : null)
                 .scoringModel(mechanic != null ? mechanic.getScoringModel() : null)
@@ -288,7 +288,7 @@ public class TaskService {
             assertExamFieldsUnchanged(task, examType, request.getExamMechanicId());
         }
         ExamMechanic mechanic = resolveMechanic(request.getExamMechanicId(), examType, false, task);
-        TaskMechanic mechanics = request.getMechanics();
+        TaskMechanic mechanics = request.getMechanic();
         validateExamOrGeneric(mechanic, mechanics, request.getContext(), request.getItems());
 
         Set<Topic> topics = resolveTopics(request.getTopicIds());
@@ -320,7 +320,7 @@ public class TaskService {
         // Уровни — обязательный набор тегов (whole-list сеттер, см. TaskEntityTest),
         // тип экзамена — необязательное поле: null в запросе = обычное задание (NONE).
         task.setLevels(request.getLevels() == null ? Set.of() : request.getLevels());
-        task.setMechanics(mechanics);
+        task.setMechanic(mechanics);
 
         // Экзамен-поля: снимок из механики (или очистка для обычного задания).
         task.setExamType(examType);

@@ -578,7 +578,7 @@ public class StudentExecutionService {
                                 .name(t.getName())
                                 .build())
                         .toList() : null)
-                .mechanics(task.getMechanic() != null ? java.util.List.of(task.getMechanic().name()) : java.util.List.of())
+                .mechanic(task.getMechanic() != null ? java.util.List.of(task.getMechanic().name()) : java.util.List.of())
                 .isMixed(task.getIsMixed())
                 .build();
     }
@@ -619,7 +619,7 @@ public class StudentExecutionService {
         return WorkItemAnswerDto.builder()
                 .taskItemId(item.getId())
                 .position(item.getPosition())
-                .mechanics(item.getTask().getMechanic() != null ? item.getTask().getMechanic().name() : null)
+                .mechanic(item.getTask().getMechanic() != null ? item.getTask().getMechanic().name() : null)
                 .prompt(item.getPrompt())
                 .data(item.getData())
                 .correctAnswer(correct)

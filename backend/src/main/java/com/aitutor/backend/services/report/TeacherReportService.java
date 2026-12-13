@@ -217,7 +217,7 @@ public class TeacherReportService {
     /** Проверка, является ли задание MATCHING. */
     private boolean isMatchingTask(List<StudentWorkItemProgress> progresses) {
         return progresses.stream()
-                .map(p -> p.getTaskItem().getTask().getMechanics())
+                .map(p -> p.getTaskItem().getTask().getMechanic())
                 .anyMatch(m -> m == TaskMechanic.MATCHING);
     }
 

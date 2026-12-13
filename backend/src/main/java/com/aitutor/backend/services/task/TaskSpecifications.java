@@ -62,7 +62,7 @@ public final class TaskSpecifications {
             if (mechanics == null) {
                 return cb.conjunction();
             }
-            return cb.equal(root.get("mechanics"), mechanics);
+            return cb.equal(root.get("mechanic"), mechanics);
         };
     }
 
