@@ -160,7 +160,7 @@ public class TeacherReportService {
         String correct = taskItemAnswers.expectedAnswer(item);
         String answer = progress.getStudentAnswer();
         boolean isCorrect;
-        TaskMechanic mechanics = item.getTask().getMechanics();
+        TaskMechanic mechanics = item.getTask().getMechanic();
 
         // Для MATCHING форматируем ответы как пары (1-A)
         if (mechanics == TaskMechanic.MATCHING) {

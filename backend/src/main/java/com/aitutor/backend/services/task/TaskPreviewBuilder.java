@@ -36,7 +36,7 @@ public class TaskPreviewBuilder {
         if (items == null || items.isEmpty()) {
             return null;
         }
-        TaskMechanic mechanics = task.getMechanics();
+        TaskMechanic mechanics = task.getMechanic();
         List<String> lines = new ArrayList<>();
         for (TaskItem item : items) {
             lines.add(lineFor(item, mechanics));

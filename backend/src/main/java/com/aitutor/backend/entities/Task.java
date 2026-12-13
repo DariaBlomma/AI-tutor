@@ -68,8 +68,9 @@ public class Task {
     /**
      * Механика задания.
      */
+    @NonNull
     @Enumerated(EnumType.STRING)
-    @Column(name = "mechanic", length = 30)
+    @Column(name = "mechanic", length = 30, nullable = false)
     private TaskMechanic mechanic;
 
     /**

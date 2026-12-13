@@ -167,7 +167,7 @@ public class StudentExecutionService {
         StudentWork work = loadOwnedWork(studentId, workId);
         assertNotTerminal(work);
         List<TaskItem> items = sortedItems(work);
-        TaskMechanic mechanics = work.getTask().getMechanics();
+        TaskMechanic mechanics = work.getTask().getMechanic();
         if (items.isEmpty() || mechanics != TaskMechanic.MATCHING) {
             throw new InvalidRequestException("Сдача одной строкой доступна только для заданий Matching");
         }
@@ -458,7 +458,7 @@ public class StudentExecutionService {
 
     /** Первая подходящая стратегия проверки (единственная реализация пока — ExactMatchChecker). */
     private AnswerChecker pickChecker(TaskItem item) {
-        TaskMechanic mechanics = item.getTask().getMechanics();
+        TaskMechanic mechanics = item.getTask().getMechanic();
         return checkers.stream()
                 .filter(c -> c.supports(item))
                 .findFirst()
@@ -578,7 +578,7 @@ public class StudentExecutionService {
                                 .name(t.getName())
                                 .build())
                         .toList() : null)
-                .mechanics(task.getMechanics() != null ? java.util.List.of(task.getMechanics().name()) : java.util.List.of())
+                .mechanics(task.getMechanic() != null ? java.util.List.of(task.getMechanic().name()) : java.util.List.of())
                 .isMixed(task.getIsMixed())
                 .build();
     }
@@ -619,7 +619,7 @@ public class StudentExecutionService {
         return WorkItemAnswerDto.builder()
                 .taskItemId(item.getId())
                 .position(item.getPosition())
-                .mechanics(item.getTask().getMechanics() != null ? item.getTask().getMechanics().name() : null)
+                .mechanics(item.getTask().getMechanic() != null ? item.getTask().getMechanic().name() : null)
                 .prompt(item.getPrompt())
                 .data(item.getData())
                 .correctAnswer(correct)
