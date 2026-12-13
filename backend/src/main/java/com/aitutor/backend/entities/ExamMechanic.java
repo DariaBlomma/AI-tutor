@@ -68,8 +68,8 @@ public class ExamMechanic {
     private String name;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "base_item_type", length = 30)
-    private TaskMechanic taskMechanic;
+    @Column(name = "mechanic", length = 30)
+    private TaskMechanic mechanic;
 
     /** Ключ валидаторов формата в коде. */
     @Column(name = "format_version", nullable = false)
