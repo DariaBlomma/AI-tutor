@@ -18,7 +18,7 @@ public class ExamMechanicSummaryResponse {
     private Integer examYear;
     private String examTaskNumber;
     private String name;
-    private TaskMechanic baseItemType;
+    private TaskMechanic mechanic;
     private Integer formatVersion;
     private String scoringModel;
     private ExamMechanicStatus status;

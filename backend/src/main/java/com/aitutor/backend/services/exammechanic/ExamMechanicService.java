@@ -48,7 +48,7 @@ public class ExamMechanicService {
                 .examYear(request.getExamYear())
                 .examTaskNumber(request.getExamTaskNumber().trim())
                 .name(request.getName().trim())
-                .baseItemType(request.getBaseItemType())
+                .mechanic(request.getMechanic())
                 .formatVersion(request.getFormatVersion())
                 .scoringModel(request.getScoringModel().trim())
                 .formatRules(writeJson(request.getFormatRules(), "formatRules"))

@@ -23,7 +23,7 @@ public class ExamMechanicDropdownItem {
     private String examTaskNumber;
     private Integer formatVersion;
     /** Базовая механика пункта (TaskMechanics); null для новых форматов. */
-    private TaskMechanic baseMechanics;
+    private TaskMechanic mechanic;
     /** JSON-правила формата (layout/items/answer/...). */
     private String formatRules;
     /** JSON-модель скоринга (per_correct/deduction). */

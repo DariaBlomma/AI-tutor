@@ -20,7 +20,7 @@ public class WorkItemAnswerDto {
     private Integer position;
 
     /** Формат пункта (WORD_FORMATION и т.п.) — определяет, что лежит в content. */
-    private String mechanics;
+    private String mechanic;
 
     private String prompt;
 

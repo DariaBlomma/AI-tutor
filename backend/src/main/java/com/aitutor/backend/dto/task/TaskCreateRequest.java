@@ -42,7 +42,7 @@ public class TaskCreateRequest {
      * Механика задания (ранее — ItemType на уровне TaskItem).
      * Nullable для обратной совместимости.
      */
-    private TaskMechanic mechanics;
+    private TaskMechanic mechanic;
 
     /** Экзамен-механика (конкретная версия); null — обычное задание (examType=NONE). */
     private Long examMechanicId;

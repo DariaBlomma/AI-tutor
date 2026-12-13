@@ -42,7 +42,7 @@ public class ExamMechanicRequest {
     private String name;
 
     /** Базовый формат пункта (enum TaskMechanics); null — для новых форматов, которых ещё нет в enum. */
-    private TaskMechanic baseMechanics;
+    private TaskMechanic mechanic;
 
     /** Ключ валидаторов формата в коде. */
     @NotNull(message = "formatVersion обязателен")

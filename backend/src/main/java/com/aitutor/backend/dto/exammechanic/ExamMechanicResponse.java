@@ -23,7 +23,7 @@ public class ExamMechanicResponse {
     private Integer examYear;
     private String examTaskNumber;
     private String name;
-    private TaskMechanic baseMechanics;
+    private TaskMechanic mechanic;
     private Integer formatVersion;
     private String scoringModel;
     private String formatRules;

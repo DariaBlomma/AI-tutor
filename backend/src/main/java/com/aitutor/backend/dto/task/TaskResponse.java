@@ -27,7 +27,7 @@ public class TaskResponse {
     /** Тип экзамена: OGE / EGE (nullable = не указан). */
     private ExamType examType;
     /** Механика задания (ранее — ItemType на уровне TaskItem). */
-    private TaskMechanic mechanics;
+    private TaskMechanic mechanic;
     private Set<TopicResponse> topics;
     private Set<TaskTypeResponse> taskTypes;
     private List<TaskItemResponse> items;
