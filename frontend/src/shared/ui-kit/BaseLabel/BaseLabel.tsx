@@ -7,6 +7,10 @@ interface BaseLabelProps {
     className?: string;
 }
 
-export function BaseLabel({ label, className }: BaseLabelProps) {
-    return <label className={`${styles.label} ${className || ''}`}>{label}</label>;
+export function BaseLabel(
+    { label, className }
+    : BaseLabelProps) {
+    return <label className={`${styles.label} ${className || ''}`}>
+        {label}
+    </label>;
 }
