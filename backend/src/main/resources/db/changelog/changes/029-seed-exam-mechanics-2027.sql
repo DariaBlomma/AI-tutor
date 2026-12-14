@@ -8,7 +8,7 @@ INSERT INTO exam_mechanics
 VALUES
     ('EGE_LISTENING_MATCHING', 'EGE', 2027, '1', '1. Аудирование', 'MATCHING',
      1, 'deduction',
-     '{"layout":"pairs_input","statements":7,"speakers":["A","B","C","D","E","F"],"answer":{"type":"pairs","pairs":6,"letterOnce":"A-F","digitRange":[1,7],"digitUnique":true,"separator":"single_space","example":"A3 B1 C5 D7 E2 F4"}}'::jsonb,
+     '{"layout":"matching","items":{"count":7},"answer":{"type":"enum","range":["A","F"],"pairs":6,"letterOnce":true,"example":"1A 2B 3C 4D 5E 6F"}}'::jsonb,
      '{"model":"deduction","maxScore":2,"perError":1,"floor":0,"expectedAnswers":6}'::jsonb,
      2027, NULL, 'ACTIVE'),
 
@@ -26,7 +26,7 @@ VALUES
 
     ('OGE_LISTENING_MATCHING', 'OGE', 2027, '1-4', '1-4. Аудирование', 'MATCHING',
      1, 'per_correct',
-     '{"layout":"sequence_input","questions":4,"optionsPerQuestion":3,"answer":{"type":"choice_sequence","length":4,"values":[1,2,3],"example":"2314"}}'::jsonb,
+     '{"layout":"matching","items":{"count":4},"answer":{"type":"enum","range":["A","C"],"example":"1A 2B 3C 4D"}}'::jsonb,
      '{"model":"per_correct","pointsPerCorrect":1,"expectedAnswers":4}'::jsonb,
      2027, NULL, 'ACTIVE'),
 
