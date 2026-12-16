@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
---changeset aitutot:013-create-task-topics-link-table
+--changeset aitutor:014-create-task-topics-link-table
 --comment: Связка заданий и тем (многие ко многим)
 CREATE TABLE task_topics (
                              task_id BIGINT NOT NULL,

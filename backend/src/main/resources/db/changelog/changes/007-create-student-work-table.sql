@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
---changeset aitutor:006-create-student-work-table
+--changeset aitutor:007-create-student-work-table
 --comment: Факт назначения задания ученику (статус, дедлайн, общая статистика)
 CREATE TABLE student_work (
     id                      BIGSERIAL PRIMARY KEY,

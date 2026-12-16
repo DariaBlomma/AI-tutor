@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
---changeset aitutor:005-create-task-items-table
+--changeset aitutor:006-create-task-items-table
 --comment: Пункты задания. Единая таблица на все форматы (кроме устной/письменной частей).
 -- СОГЛАШЕНИЕ ОБ ИСПОЛЬЗОВАНИИ ПОЛЕЙ:
 --   prompt         - основной текст вопроса/предложения. Для пропусков "___" отмечает место ответа.

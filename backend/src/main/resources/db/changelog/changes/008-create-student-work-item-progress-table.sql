@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
---changeset aitutor:007-create-student-work-item-progress-table
+--changeset aitutor:008-create-student-work-item-progress-table
 --comment: Детальный прогресс ученика по каждому пункту задания
 CREATE TABLE student_work_item_progress (
     id                  BIGSERIAL PRIMARY KEY,
