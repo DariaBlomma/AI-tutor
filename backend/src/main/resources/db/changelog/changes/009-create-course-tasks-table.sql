@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
---changeset daria:010-create-course-tasks-table
+--changeset aitutor:010-create-course-tasks-table
 --comment: Связующая таблица для связи курсов и заданий (Many-to-Many), position — порядок задания в курсе
 CREATE TABLE course_tasks (
                               id BIGSERIAL PRIMARY KEY,

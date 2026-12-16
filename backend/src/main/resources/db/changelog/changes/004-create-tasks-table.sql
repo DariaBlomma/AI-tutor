@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
---changeset aitutor:005-create-tasks-table
+--changeset aitutor:004-create-tasks-table
 --comment: Контейнер задания (то, что назначается ученику) + экзаменационная модель.
 -- context - общий контекст задания (JSON строго фиксирован, см. README «Формат контента заданий»):
 --   {"type": "TEXT",  "title": "...", "text": "..."}  — текст для чтения (TFNS/MATCHING)

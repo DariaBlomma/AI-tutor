@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
---changeset aitutor:021-task-levels-many
+--changeset aitutor:015-task-levels-many
 --comment: Уровень CEFR — множественный (связующая таблица, аналог task_topics).
 -- Значения совпадают с enum CefrLevel на бэкенде.
 CREATE TABLE task_levels (

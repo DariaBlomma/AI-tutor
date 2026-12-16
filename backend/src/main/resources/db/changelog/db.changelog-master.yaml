@@ -6,30 +6,30 @@ databaseChangeLog:
   - include:
       file: db/changelog/changes/003-create-topics-table.sql
   - include:
-      file: db/changelog/changes/005-create-tasks-table.sql
+      file: db/changelog/changes/004-create-tasks-table.sql
   - include:
-      file: db/changelog/changes/006-create-task-items-table.sql
+      file: db/changelog/changes/005-create-task-items-table.sql
   - include:
-      file: db/changelog/changes/007-create-student-work-table.sql
+      file: db/changelog/changes/006-create-student-work-table.sql
   - include:
-      file: db/changelog/changes/008-create-student-work-item-progress-table.sql
+      file: db/changelog/changes/007-create-student-work-item-progress-table.sql
   - include:
-      file: db/changelog/changes/009-create-courses-table.sql
+      file: db/changelog/changes/008-create-courses-table.sql
   - include:
-      file: db/changelog/changes/010-create-course-tasks-table.sql
+      file: db/changelog/changes/009-create-course-tasks-table.sql
   - include:
-     file: db/changelog/changes/011-create-refresh-tokens-table.sql
+      file: db/changelog/changes/010-create-refresh-tokens-table.sql
   - include:
-     file: db/changelog/changes/012-create-password-reset-tokens-table.sql
+      file: db/changelog/changes/011-create-password-reset-tokens-table.sql
   - include:
-     file: db/changelog/changes/013-create-task-types-table.sql
+      file: db/changelog/changes/012-create-task-types-table.sql
   - include:
-     file: db/changelog/changes/014-create-task-topics-link-table.sql
+      file: db/changelog/changes/013-create-task-topics-link-table.sql
   - include:
-      file: db/changelog/changes/015-create-task-task-types-link-table.sql
+      file: db/changelog/changes/014-create-task-task-types-link-table.sql
   - include:
-      file: db/changelog/changes/021-task-levels-many.sql
+      file: db/changelog/changes/015-task-levels-many.sql
   - include:
-      file: db/changelog/changes/026-create-exam-mechanics-table.sql
+      file: db/changelog/changes/016-create-exam-mechanics-table.sql
   - include:
-      file: db/changelog/changes/029-seed-exam-mechanics-2027.sql
+      file: db/changelog/changes/017-seed-exam-mechanics-2027.sql

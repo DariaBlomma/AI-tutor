@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
---changeset daria:002-create-student-profiles-table
+--changeset aitutor:002-create-student-profiles-table
 --comment: Профили учеников (привязка к учителю, класс)
 CREATE TABLE student_profiles (
                                   id BIGSERIAL PRIMARY KEY,

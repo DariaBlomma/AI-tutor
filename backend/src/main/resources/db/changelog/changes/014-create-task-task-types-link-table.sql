@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
---changeset daria:015-create-task-task-types-link-table
+--changeset aitutor:014-create-task-task-types-link-table
 --comment: Связка заданий и типов заданий (многие ко многим)
 CREATE TABLE task_task_types (
                                  task_id BIGINT NOT NULL,

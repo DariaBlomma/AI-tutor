@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
--- changeset daria:012-create-password-reset-tokens-table
+-- changeset aitutor:011-create-password-reset-tokens-table
 CREATE TABLE password_reset_tokens (
                                        id BIGSERIAL PRIMARY KEY,
                                        token VARCHAR(255) NOT NULL UNIQUE,
@@ -11,7 +11,7 @@ CREATE TABLE password_reset_tokens (
 );
 -- rollback DROP TABLE password_reset_tokens;
 
--- changeset daria:012-create-password-reset-tokens-table-add-indexes
+-- changeset aitutor:011-create-password-reset-tokens-table-add-indexes
 CREATE INDEX idx_password_reset_tokens_token ON password_reset_tokens(token);
 CREATE INDEX idx_password_reset_tokens_user_id ON password_reset_tokens(user_id);
 

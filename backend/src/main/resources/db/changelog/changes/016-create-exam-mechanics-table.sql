@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
--- changeset aitutor:026-create-exam-mechanics-table
+-- changeset aitutor:016-create-exam-mechanics-table
 -- Comment(s): Каталог экзамен-механик.
 CREATE TABLE exam_mechanics (
     id BIGSERIAL PRIMARY KEY,

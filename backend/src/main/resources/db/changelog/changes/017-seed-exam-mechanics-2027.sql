@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
--- changeset aitutor:029-seed-exam-mechanics-2027
+-- changeset aitutor:017-seed-exam-mechanics-2027
 -- Comment(s): Сиды каталога экзамен-механик на 2027.
 INSERT INTO exam_mechanics
     (mechanic_key, exam_type, exam_year, exam_task_number, name, mechanic,

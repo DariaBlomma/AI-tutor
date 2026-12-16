@@ -1,6 +1,6 @@
 -- liquibase formatted sql
 
---changeset daria:009-create-courses-table
+--changeset aitutor:008-create-courses-table
 --comment: Таблица курсов учителя (Spotlight 6, ЕГЭ 2026 и т.д.)
 CREATE TABLE courses (
                          id BIGSERIAL PRIMARY KEY,
