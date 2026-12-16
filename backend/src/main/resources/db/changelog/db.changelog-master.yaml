@@ -24,32 +24,12 @@ databaseChangeLog:
   - include:
      file: db/changelog/changes/013-create-task-types-table.sql
   - include:
-     file: db/changelog/changes/014-create-task-topics.sql
+     file: db/changelog/changes/014-create-task-topics-link-table.sql
   - include:
-      file: db/changelog/changes/015-create-task-types-table.sql
-  - include:
-      file: db/changelog/changes/016-users-partial-unique-indexes.sql
-  - include:
-      file: db/changelog/changes/019-task-types-instruction.sql
+      file: db/changelog/changes/015-create-task-task-types-link-table.sql
   - include:
       file: db/changelog/changes/021-task-levels-many.sql
   - include:
-      file: db/changelog/changes/023-fix-student-work-active-unique-index.sql
-  - include:
-      file: db/changelog/changes/024-add-failed-status-to-progress-check.sql
-  - include:
-      file: db/changelog/changes/025-add-teacher-review-statuses-to-student-work.sql
-  - include:
       file: db/changelog/changes/026-create-exam-mechanics-table.sql
   - include:
-      file: db/changelog/changes/027-tasks-exam-model.sql
-  - include:
       file: db/changelog/changes/029-seed-exam-mechanics-2027.sql
-  - include:
-      file: db/changelog/changes/030-users-role-check.sql
-  - include:
-      file: db/changelog/changes/031-matching-items-data.sql
-  - include:
-      file: db/changelog/changes/032-add-mechanics-to-tasks.sql
-  - include:
-      file: db/changelog/changes/033-drop-item-type-from-task-items.sql
