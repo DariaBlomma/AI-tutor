@@ -53,8 +53,3 @@ VALUES
 ON CONFLICT (mechanic_key, exam_year) DO NOTHING;
 
 -- rollback DELETE FROM exam_mechanics WHERE exam_year = 2027;
-
--- Уникальный индекс для идемпотентности сидов (ON CONFLICT DO NOTHING)
-CREATE UNIQUE INDEX uq_exam_mechanics_key_year ON exam_mechanics (mechanic_key, exam_year);
-
---rollback DROP INDEX IF EXISTS uq_exam_mechanics_key_year;

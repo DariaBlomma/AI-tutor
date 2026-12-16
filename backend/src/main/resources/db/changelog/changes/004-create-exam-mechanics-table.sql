@@ -29,4 +29,10 @@ CREATE TABLE exam_mechanics (
 CREATE INDEX idx_exam_mechanics_type_year_status ON exam_mechanics (exam_type, exam_year, status);
 CREATE INDEX idx_exam_mechanics_key_from_year ON exam_mechanics (mechanic_key, valid_from_year);
 
+-- Уникальный индекс для идемпотентности сидов (ON CONFLICT DO NOTHING)
+CREATE UNIQUE INDEX uq_exam_mechanics_key_year ON exam_mechanics (mechanic_key, exam_year);
+
+-- rollback DROP INDEX IF EXISTS uq_exam_mechanics_key_year;
+-- rollback DROP INDEX IF EXISTS idx_exam_mechanics_key_from_year;
+-- rollback DROP INDEX IF EXISTS idx_exam_mechanics_type_year_status;
 -- rollback DROP TABLE IF EXISTS exam_mechanics;
