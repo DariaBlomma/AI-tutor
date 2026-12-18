@@ -18,7 +18,7 @@ export interface WorkReportDetailDto {
     taskTypes: string[];
     isMixed: boolean | null;
     /** Механика задания (tasks.mechanics). */
-    mechanics?: TaskMechanic | null;
+    mechanic: TaskMechanic;
     context: string | null;
     startedAt: string | null;
     completedAt: string | null;

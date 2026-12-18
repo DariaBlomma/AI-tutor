@@ -1,6 +1,8 @@
 // DTO сводного отчёта по ЭКЗАМЕНАЦИОННЫМ заданиям — зеркалит
 // com.aitutor.backend.dto.report.{CompletedExamReportsResponse, ExamMonthReport, ExamTaskReportRow, ExamAttempt}.
 
+import {TaskMechanic} from "@/task/types";
+
 export interface CompletedExamReportsResponse {
     /** Месяцы с данными, от новых к старым. */
     months: ExamMonthReport[];
@@ -23,8 +25,8 @@ export interface ExamTaskReportRow {
     examTaskNumber: string;
     /** Название задания (exam_mechanics.name), например «1. Аудирование». */
     examTaskName: string;
-    /** Механика задания (exam_mechanics.base_item_type), например «MATCHING». */
-    mechanic: string | null;
+    /** Механика задания например «MATCHING». */
+    mechanic: TaskMechanic;
     /** Максимальный балл за задание (по модели scoring). */
     maxScore: number;
     /** Средний балл за месяц по этому заданию. */

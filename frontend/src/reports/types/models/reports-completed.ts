@@ -1,6 +1,8 @@
 // DTO сводного отчёта по ВЫПОЛНЕННЫМ заданиям — зеркалит
 // com.aitutor.backend.dto.report.{CompletedReportsResponse, MonthReport, TaskReportRow, TaskAttempt}.
 
+import {TaskMechanic} from "@/task/types";
+
 export interface CompletedReportsResponse {
     /** Месяцы с данными, от новых к старым. */
     months: MonthReport[];
@@ -17,8 +19,8 @@ export interface MonthReport {
 }
 
 export interface TaskReportRow {
-    /** Механика задания (первый itemType пункта). */
-    mechanic: string | null;
+    /** Механика задания */
+    mechanic: TaskMechanic;
     /** Типы заданий (grammar types). */
     grammarTypes: string[];
     /** Темы; может быть пустым. */

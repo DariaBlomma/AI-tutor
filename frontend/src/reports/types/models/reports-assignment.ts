@@ -19,7 +19,7 @@ export interface ReportsAssignmentResponse {
     /** Темы (чипы). */
     topics?: Array<{ id: number; name: string }> | null;
     /** Механика задания (tasks.mechanics). */
-    mechanics?: TaskMechanic | null;
+    mechanic: TaskMechanic;
     /** Флаг смешанного задания. */
     isMixed?: boolean | null;
     /** Количество решённых пунктов. */
