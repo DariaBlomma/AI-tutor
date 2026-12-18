@@ -10,27 +10,20 @@ import styles from './AuthForgotPassword.module.scss';
 export function AuthForgotPasswordView() {
     const { forgotPassword, isPending, serverError, isSent } = useAuthForgotPassword();
 
+    const notice = isSent
+        ? 'Если пользователь с таким email существует,<br />инструкция отправлена на почту'
+        : null;
+
     return (
         <AuthLayout
             title="Восстановление пароля"
-            notice={
-                <>
-                    {/* Сообщение об успехе: существование аккаунта не раскрываем */}
-                    {isSent && (
-                        <p className={layoutStyles.notice}>
-                            Если пользователь с таким email существует,<br />инструкция отправлена на почту
-                        </p>
-                    )}
-                    {serverError && (
-                        <p className={`${layoutStyles.notice} ${layoutStyles.noticeError}`}>{serverError}</p>
-                    )}
-                </>
-            }
             footer={
                 <Link to="/auth/login" className={`${layoutStyles.navLink} ${styles.loginBtn}`}>
                     Вернуться ко входу
                 </Link>
             }
+            notice={notice}
+            error={serverError}
         >
             <AuthForgotPasswordForm
                 isPending={isPending}

@@ -51,13 +51,15 @@
   }
 }
 
-.notice {
+.infoText {
   font-size: 14px;
   line-height: 20px;
   text-align: center;
   color: $pl;
 }
 
-.noticeError {
+.error {
+  margin-top: 10px;
+  font-size: 14px;
   color: $err;
 }

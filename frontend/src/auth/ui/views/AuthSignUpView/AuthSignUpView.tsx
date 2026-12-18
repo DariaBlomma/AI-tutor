@@ -9,28 +9,19 @@ import layoutStyles from '../../layouts/AuthLayout/AuthLayout.module.scss';
 import styles from "./AuthSignUp.module.scss"
 
 export function AuthSignUpView() {
-    const { register, isPending, serverError, isSuccess } = useAuthRegister();
+    const { register, isPending, serverError } = useAuthRegister();
 
     const handleSubmit = (payload: SignUpModel) => register(payload);
 
     return (
         <AuthLayout
             title="TutorAI"
-            notice={
-                <>
-                    {isSuccess && (
-                        <p className={layoutStyles.notice}>Регистрация завершена. Перенаправление…</p>
-                    )}
-                    {serverError && (
-                        <p className={`${layoutStyles.notice} ${layoutStyles.noticeError}`}>{serverError}</p>
-                    )}
-                </>
-            }
             footer={
                 <Link to="/auth/login" className={`${layoutStyles.navLink} ${styles.loginBtn}`}>
                     Войти
                 </Link>
             }
+            error={serverError}
         >
             <AuthSignUpForm
                 isPending={isPending}

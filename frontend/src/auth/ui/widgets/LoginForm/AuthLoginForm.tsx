@@ -11,12 +11,11 @@ import type { LoginFormData } from '@/auth/types/ui';
 import styles from './AuthLoginForm.module.scss';
 
 interface AuthLoginFormProps {
-    serverError: string | null;
     isPending: boolean;
     onSubmit: (data: LoginFormData) => void;
 }
 
-export function AuthLoginForm({ serverError, isPending, onSubmit }: AuthLoginFormProps) {
+export function AuthLoginForm({ isPending, onSubmit }: AuthLoginFormProps) {
     const { fields, handleSubmit } = useAuthLoginFormValidation();
 
     const onFormSubmit = handleSubmit((data) => onSubmit(data));
@@ -48,13 +47,6 @@ export function AuthLoginForm({ serverError, isPending, onSubmit }: AuthLoginFor
                 autoComplete="current-password"
                 {...fields.password.props}
             />
-
-            {/* Глобальная ошибка сервера */}
-            {serverError && (
-                <div className={styles.errors}>
-                    <p className={styles.serverError}>{serverError}</p>
-                </div>
-            )}
         </AuthTriangleFormLayout>
     );
 }

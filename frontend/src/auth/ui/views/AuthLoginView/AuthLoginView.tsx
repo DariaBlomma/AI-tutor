@@ -23,9 +23,9 @@ export function AuthLoginView() {
                     </Link>
                 </>
             }
+            error={serverError}
         >
             <AuthLoginForm
-                serverError={serverError}
                 isPending={isPending}
                 onSubmit={(data) => login(data)}
             />

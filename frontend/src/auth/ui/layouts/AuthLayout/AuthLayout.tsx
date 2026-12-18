@@ -9,21 +9,23 @@ interface AuthLayoutProps {
     footer?: ReactNode;
     // Дополнительный контент между формой и футером (например, текст успеха)
     notice?: ReactNode;
+    error?: string | null;
 }
 
 // Единый лэйаут всех страниц авторизации:
 // белый заголовок сверху, каркас формы по центру, ссылки внизу.
-export function AuthLayout({ title, children, footer, notice }: AuthLayoutProps) {
+export function AuthLayout({ title, children, footer, notice, error }: AuthLayoutProps) {
     return (
         <div className={styles.page}>
             <h1 className={styles.title}>{title}</h1>
 
             <div className={styles.content}>
                 {children}
-                {notice}
             </div>
 
             {footer && <div className={styles.footerLinks}>{footer}</div>}
+            {notice && <div className={styles.notice}>{notice}</div>}
+            {error && <div className={styles.error}>{error}</div>}
         </div>
     );
 }

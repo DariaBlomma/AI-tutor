@@ -36,11 +36,6 @@ export function AuthResetPasswordView() {
     return (
         <AuthLayout
             title="Сброс пароля"
-            notice={
-                serverError ? (
-                    <p className={`${layoutStyles.notice} ${layoutStyles.noticeError}`}>{serverError}</p>
-                ) : undefined
-            }
             footer={
                 <Link to="/auth/login" className={layoutStyles.navLink}>
                     Вернуться ко входу
@@ -48,7 +43,9 @@ export function AuthResetPasswordView() {
             }
         >
             <AuthResetPasswordForm
+                serverError={serverError}
                 isPending={isPending}
+                notice={null}
                 onSubmit={(data) => resetPassword(data)}
             />
         </AuthLayout>
