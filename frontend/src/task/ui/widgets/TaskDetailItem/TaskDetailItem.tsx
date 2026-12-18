@@ -1,4 +1,4 @@
-import type { TaskItemResponseDto, TaskMechanics } from '@/task/types';
+import type { TaskItemResponseDto, TaskMechanic } from '@/task/types';
 import {
     parseWordFormationContent,
     parseGapFillContent,
@@ -11,7 +11,7 @@ import styles from './TaskDetailItem.module.scss';
 interface TaskDetailItemProps {
     item: TaskItemResponseDto;
     /** Механика задания (на уровне Task) — определяет набор полей карточки. */
-    mechanics: TaskMechanics;
+    mechanics: TaskMechanic;
     showAnswers: boolean;
 }
 

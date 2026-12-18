@@ -14,7 +14,7 @@ import { TaskCoursePopup } from '@/task/ui/widgets/TaskCoursePopup/TaskCoursePop
 import { TaskCard } from './TaskCard';
 import { FilterIcon } from './FilterIcon';
 import type { TasksBulkAction } from '@/task/types';
-import type { CefrLevel, ExamType, TaskMechanics, TaskSummary } from '@/task/types';
+import type { CefrLevel, ExamType, TaskMechanic, TaskSummary } from '@/task/types';
 import { TasksBankFilters } from '../../widgets/TasksBankFilters';
 import styles from './TasksBankView.module.scss';
 
@@ -92,7 +92,7 @@ export function TasksBankView() {
     const [searchInput, setSearchInput] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
     const [grammarTypeId, setGrammarTypeId] = useState<number | null>(null);
-    const [mechanics, setMechanics] = useState<TaskMechanics | null>(null);
+    const [mechanics, setMechanics] = useState<TaskMechanic | null>(null);
     const [levels, setLevels] = useState<CefrLevel[]>([]);
     const [examType, setExamType] = useState<ExamType | null>(null);
     const [topicId, setTopicId] = useState<number | null>(null);
@@ -149,7 +149,7 @@ export function TasksBankView() {
             TasksBankService.getTasks({
                 search: debouncedSearch.trim() || undefined,
                 taskTypeId: grammarTypeId ?? undefined,
-                mechanics: mechanics ?? undefined,
+                mechanic: mechanics ?? undefined,
                 levels: levels.length ? levels : undefined,
                 examType: examType ?? undefined,
                 // Фильтр по курсам: пустой мультиселект = не применять (undefined), иначе number[].

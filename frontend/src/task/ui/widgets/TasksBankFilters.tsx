@@ -5,7 +5,7 @@ import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti
 import { TaskCourseSelectMulti } from '@/task/ui/widgets/TaskCourseSelectMulti/TaskCourseSelectMulti.tsx';
 import { CEFR_LEVEL_OPTIONS, EXAM_TYPE_OPTIONS } from '@/task/types';
 import { TASK_MECHANICS_FILTER_OPTIONS } from '@/task/data';
-import type { CefrLevel, ExamType, TaskMechanics } from '@/task/types';
+import type { CefrLevel, ExamType, TaskMechanic } from '@/task/types';
 // todo: refactor to use its own styles or a common layout
 import styles from './TasksBankFilters.module.scss';
 
@@ -16,7 +16,7 @@ export interface TasksBankFiltersProps {
     topicsForFilter: { id: number; name: string }[];
     grammarTypeId: number | null;
     /** Механика задания (tasks.mechanics). */
-    mechanics: TaskMechanics | null;
+    mechanics: TaskMechanic | null;
     levels: CefrLevel[];
     examType: ExamType | null;
     topicId: number | null;
@@ -26,7 +26,7 @@ export interface TasksBankFiltersProps {
     teacherCoursesLoading: boolean;
     onCreateCourse: (name: string) => Promise<string | null>;
     onChangeGrammarType: (value: number | null) => void;
-    changeMechanics: (value: TaskMechanics | null) => void;
+    changeMechanics: (value: TaskMechanic | null) => void;
     changeLevels: (value: CefrLevel[]) => void;
     changeExamType: (value: ExamType | null) => void;
     changeTopic: (value: number | null) => void;

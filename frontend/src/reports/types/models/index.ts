@@ -1,6 +1,6 @@
 // Зеркалит DTO бэкенда из пакета com.aitutor.backend.dto.report.
 
-import type { TaskMechanics } from '@/task/types';
+import type { TaskMechanic } from '@/task/types';
 
 export * from './reports-assignment';
 export * from './reports-completed';
@@ -18,7 +18,7 @@ export interface WorkReportDetailDto {
     taskTypes: string[];
     isMixed: boolean | null;
     /** Механика задания (tasks.mechanics). */
-    mechanics?: TaskMechanics | null;
+    mechanics?: TaskMechanic | null;
     context: string | null;
     startedAt: string | null;
     completedAt: string | null;

@@ -8,7 +8,7 @@ import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
 import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils/parseTaskContent';
 import { validateMatchingAnswer } from '@/task/utils/examFormat';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
-import type { CefrLevel, TaskMechanics } from '@/task/types';
+import type { CefrLevel, TaskMechanic } from '@/task/types';
 import type { WorkExecutionViewProps } from '@/student/types/ui';
 import styles from './StudentWorkExecutionView.module.scss';
 
@@ -196,7 +196,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
             <TaskPreviewChips
                 grammarTypes={workDetail.taskTypes ?? []}
                 topics={workDetail.topics ?? []}
-                mechanics={workDetail.mechanics as TaskMechanics | null}
+                mechanics={workDetail.mechanics as TaskMechanic | null}
                 isMixed={workDetail.isMixed ?? false}
                 levels={(workDetail.levels ?? []) as CefrLevel[]}
             />

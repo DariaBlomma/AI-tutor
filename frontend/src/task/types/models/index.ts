@@ -16,7 +16,7 @@ export type TaskAssignmentStatus =
 
 /** com.aitutor.backend.enums.TaskMechanics — механика задания (на уровне Task, а не TaskItem).
  * Ранее — ItemType на уровне TaskItem. */
-export type TaskMechanics = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
+export type TaskMechanic = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
 
 /**
  * Формат материала задания (tasks.context.type).
@@ -53,8 +53,8 @@ export interface TasksQueryParams {
     search?: string;
     /** Имя query-параметра бэкенда GET /api/tasks. */
     taskTypeId?: number;
-    /** Фильтр по механике задания (tasks.mechanics). */
-    mechanics?: TaskMechanics;
+    /** Фильтр по механике задания (tasks.mechanic). */
+    mechanic?: TaskMechanic;
     /** Уровни CEFR (enum CefrLevel) — серверный фильтр, мультиселект (строгое совпадение набора). */
     levels?: CefrLevel[];
     /** Тип экзамена (enum ExamType: OGE/EGE) — серверный фильтр. */
@@ -132,7 +132,7 @@ export interface ExamMechanicDropdownItem {
     name: string;
     examTaskNumber: string;
     formatVersion: number;
-    baseMechanics: TaskMechanics | null;
+    mechanic: TaskMechanic;
     formatRules: string;
     scoring: string;
 }
@@ -161,7 +161,7 @@ export interface TaskSummary {
     itemCount: number;
     createdAt: string;
     /** Механика задания (на уровне Task). */
-    mechanics?: TaskMechanics | null;
+    mechanic: TaskMechanic;
     /** Автор задания — действия (удаление) доступны только владельцу. */
     createdById?: number | null;
     /** Курсы, в которые добавлено задание (чипы в карточке). */
@@ -230,7 +230,7 @@ export interface TaskCreateRequestDto {
     /** Уровни CEFR (enum CefrLevel): минимум один — как на бэке (@NotEmpty). */
     levels: CefrLevel[];
     /** Механика задания (TaskMechanics). */
-    mechanics: TaskMechanics;
+    mechanic: TaskMechanic;
     /** Тип экзамена (enum ExamType: NONE/OGE/EGE); null = NONE. */
     examType?: ExamType | null;
     /** Экзамен-механика (ACTIVE, совпадает по examType); null = обычное задание. */
@@ -256,7 +256,7 @@ export interface TaskUpdateRequestDto {
     items: TaskItemRequestDto[];
     levels: CefrLevel[];
     /** Механика задания (TaskMechanics). */
-    mechanics: TaskMechanics;
+    mechanic: TaskMechanic;
     examType?: ExamType | null;
     examMechanicId?: number | null;
     isPrimary?: boolean | null;
@@ -318,7 +318,7 @@ export interface TaskResponseDto {
     taskTypes: GrammarType[];
     items: TaskItemResponseDto[];
     /** Механика задания (на уровне Task). */
-    mechanics?: TaskMechanics | null;
+    mechanic: TaskMechanic;
     createdAt: string;
     /** Курсы, в которые добавлено задание. */
     courseIds?: number[];

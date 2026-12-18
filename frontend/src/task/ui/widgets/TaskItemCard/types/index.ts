@@ -1,4 +1,4 @@
-import type { TaskItemDraft, TaskMechanics } from '@/task/types';
+import type { TaskItemDraft, TaskMechanic } from '@/task/types';
 
 export interface TaskItemCardProps {
     item: TaskItemDraft;
@@ -6,7 +6,7 @@ export interface TaskItemCardProps {
     isFirst: boolean;
     isLast: boolean;
     /** Механика задания (на уровне Task) — определяет набор полей карточки. */
-    mechanics: TaskMechanics;
+    mechanics: TaskMechanic;
     /** Текст ошибки валидации пункта (подсветка карточки), если есть. */
     error?: string;
     onChange: (id: number, patch: Partial<TaskItemDraft>) => void;

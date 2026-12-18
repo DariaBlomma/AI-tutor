@@ -9,14 +9,14 @@ export type { TaskBulkActionsBarProps } from './task-bulk-actions-bar';
 export type { TaskExamFormatFieldsProps } from './exam-format-fields';
 export type { TaskListeningMaterialProps } from './task-listening-material';
 
-import type { TaskMechanics } from '../models';
+import type { TaskMechanic } from '../models';
 
 /** Действие, открываемое кнопками bulk-панели банка заданий (TasksBulkActionsBar). */
 export type TasksBulkAction = 'to-course' | 'assign';
 
 /** Метаданные механики задания для селекта. */
 export interface TaskMechanicInfo {
-    value: TaskMechanics;
+    value: TaskMechanic;
     label: string;
 }
 

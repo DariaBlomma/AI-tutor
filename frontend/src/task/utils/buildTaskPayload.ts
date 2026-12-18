@@ -4,7 +4,7 @@ import type {
     TaskCreateRequestDto,
     TaskItemDraft,
     TaskItemRequestDto,
-    TaskMechanics,
+    TaskMechanic,
     TfnsContentDto,
     WordFormationContentDto,
 } from '@/task/types';
@@ -17,7 +17,7 @@ const orNull = (value: string): string | null => (blank(value) ? null : value.tr
 
 // data отправляется только если хотя бы одно поле заполнено —
 // пустой объект бэк отвергает (неизвестных полей нет, но base обязателен).
-function buildItemData(mechanics: TaskMechanics, item: TaskItemDraft): string | null {
+function buildItemData(mechanics: TaskMechanic, item: TaskItemDraft): string | null {
     let data: Record<string, unknown> | WordFormationContentDto | GapFillContentDto | TfnsContentDto | null = null;
 
     switch (mechanics) {
@@ -53,7 +53,7 @@ function buildItemData(mechanics: TaskMechanics, item: TaskItemDraft): string | 
     return hasValue ? JSON.stringify(data) : null;
 }
 
-function buildItemRequest(mechanics: TaskMechanics, item: TaskItemDraft): TaskItemRequestDto {
+function buildItemRequest(mechanics: TaskMechanic, item: TaskItemDraft): TaskItemRequestDto {
     return {
         prompt: orNull(item.prompt),
         // TFNS: канонический вид TRUE / FALSE / NOT STATED (валидатор бэка приводит к upper).
@@ -117,7 +117,7 @@ export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContex
         context,
         levels: form.levels,
         // Обычное задание отправляем как null (бэк трактует null как NONE).
-        mechanics: form.mechanics,
+        mechanic: form.mechanics,
         examType: form.examType === 'NONE' ? null : form.examType,
         examMechanicId: mechanic ? mechanic.id : null,
         isPrimary: form.isPrimary,

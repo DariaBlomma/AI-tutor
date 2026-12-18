@@ -1,4 +1,4 @@
-import type { TaskAssignmentStatus, TaskMechanics } from '@/task/types';
+import type { TaskAssignmentStatus, TaskMechanic } from '@/task/types';
 
 // Карточка назначения задания ученику для страницы отчётов.
 // Зеркалит com.aitutor.backend.dto.student.StudentWorkResponse.
@@ -19,7 +19,7 @@ export interface ReportsAssignmentResponse {
     /** Темы (чипы). */
     topics?: Array<{ id: number; name: string }> | null;
     /** Механика задания (tasks.mechanics). */
-    mechanics?: TaskMechanics | null;
+    mechanics?: TaskMechanic | null;
     /** Флаг смешанного задания. */
     isMixed?: boolean | null;
     /** Количество решённых пунктов. */

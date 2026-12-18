@@ -1,4 +1,4 @@
-import type { TaskMechanics } from '@/task/types';
+import type { TaskMechanic } from '@/task/types';
 
 export * from './exam-instructions';
 
@@ -14,7 +14,7 @@ export const GAP_MARK = '___';
 // Механики заданий — enum TaskMechanics бэка (TaskContentValidator).
 // Единый источник человекочитаемых подписей — TASK_MECHANICS_LABELS (конструктор, фильтры банка,
 // чипы и отчёты). Gap fill / Matching — устоявшиеся термины, не переводим.
-export const TASK_MECHANICS_LABELS: Record<TaskMechanics, string> = {
+export const TASK_MECHANICS_LABELS: Record<TaskMechanic, string> = {
     WORD_FORMATION: 'Словообразование',
     GAP_FILL: 'Gap fill',
     TFNS: 'True / False / Not stated',
@@ -22,27 +22,27 @@ export const TASK_MECHANICS_LABELS: Record<TaskMechanics, string> = {
 };
 
 // Обычный MATCHING временно не реализован — доступен только через экзамен-механики.
-const TASK_MECHANICS_ORDER: TaskMechanics[] = ['WORD_FORMATION', 'GAP_FILL', 'TFNS'];
+const TASK_MECHANICS_ORDER: TaskMechanic[] = ['WORD_FORMATION', 'GAP_FILL', 'TFNS'];
 
 /** Опции селекта механики в конструкторе: «КЛЮЧ — подпись». */
-export const TASK_MECHANICS_OPTIONS: Array<{ value: TaskMechanics; label: string }> = TASK_MECHANICS_ORDER.map((value) => ({
+export const TASK_MECHANICS_OPTIONS: Array<{ value: TaskMechanic; label: string }> = TASK_MECHANICS_ORDER.map((value) => ({
     value,
     label: `${value} — ${TASK_MECHANICS_LABELS[value]}`,
 }));
 
 /** Опции механики для фильтров банка (только человекочитаемая подпись). */
-export const TASK_MECHANICS_FILTER_OPTIONS: Array<{ value: TaskMechanics; label: string }> = TASK_MECHANICS_ORDER.map((value) => ({
+export const TASK_MECHANICS_FILTER_OPTIONS: Array<{ value: TaskMechanic; label: string }> = TASK_MECHANICS_ORDER.map((value) => ({
     value,
     label: TASK_MECHANICS_LABELS[value],
 }));
 
 /** Подписи механик для чипов (единый человекочитаемый набор). */
-export const TASK_MECHANICS_CHIP_LABELS: Record<TaskMechanics, string> = TASK_MECHANICS_LABELS;
+export const TASK_MECHANICS_CHIP_LABELS: Record<TaskMechanic, string> = TASK_MECHANICS_LABELS;
 
 /** Механики, для которых бэк требует tasks.context с текстом (validateContext). */
-export const TEXT_REQUIRED_MECHANICS: TaskMechanics[] = ['TFNS', 'MATCHING'];
+export const TEXT_REQUIRED_MECHANICS: TaskMechanic[] = ['TFNS', 'MATCHING'];
 
-export function isTextRequiredMechanic(mechanics: TaskMechanics): boolean {
+export function isTextRequiredMechanic(mechanics: TaskMechanic): boolean {
     return TEXT_REQUIRED_MECHANICS.includes(mechanics);
 }
 

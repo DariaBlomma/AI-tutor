@@ -1,6 +1,6 @@
 import { getInitials } from '@/shared/utils/getInitials';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
-import type { TaskMechanics } from '@/task/types';
+import type { TaskMechanic } from '@/task/types';
 import type { WorkReportDetailDto } from '@/reports/types';
 import styles from './ReportSummary.module.scss';
 
@@ -28,7 +28,7 @@ interface ReportSummaryProps {
 
 export function ReportSummary({ report, showStudentName = false }: ReportSummaryProps) {
     // Механика задания — на уровне Task, не нужно извлекать из пунктов.
-    const mechanics: TaskMechanics | null = report.mechanics ?? null;
+    const mechanics: TaskMechanic | null = report.mechanics ?? null;
     // «Позиций» — верные единицы из учитываемых: для matching это пары (утверждения
     // с эталоном, «лишние» не считаются), для остальных форматов — все пункты.
     const countedItems = report.items.filter(

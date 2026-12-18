@@ -1,7 +1,7 @@
-import type { TaskAssignmentStatus, TaskMechanics } from '@/task/types';
+import type { TaskAssignmentStatus, TaskMechanic } from '@/task/types';
 
 /** Зеркалит com.aitutor.backend.enums.TaskMechanics (на уровне Task). */
-export type WorkMechanics = TaskMechanics;
+export type WorkMechanics = TaskMechanic;
 
 /** Зеркалит com.aitutor.backend.enums.ItemProgressStatus. */
 export type ItemProgressStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'SOLVED' | 'FAILED';

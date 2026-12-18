@@ -1,4 +1,4 @@
-import type { TaskMechanics, TaskItemDraft } from '@/task/types';
+import type { TaskMechanic, TaskItemDraft } from '@/task/types';
 import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS, isTextRequiredMechanic } from '@/task/data';
 import { parseMatchingStatements, validateMatchingAnswersKey } from './examFormat';
 import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
@@ -28,11 +28,11 @@ export interface TaskFormErrors {
 const blank = (value: string): boolean => value.trim().length === 0;
 
 /** Нужен ли заданию текст-материал (tasks.context type=TEXT) — по механике задания. */
-export function needsText(mechanics: TaskMechanics): boolean {
+export function needsText(mechanics: TaskMechanic): boolean {
     return isTextRequiredMechanic(mechanics);
 }
 
-function validateItem(mechanics: TaskMechanics, item: TaskItemDraft): string | null {
+function validateItem(mechanics: TaskMechanic, item: TaskItemDraft): string | null {
     switch (mechanics) {
         case 'WORD_FORMATION':
         case 'GAP_FILL':

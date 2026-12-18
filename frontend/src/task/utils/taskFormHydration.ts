@@ -1,5 +1,5 @@
 import type { CreateTaskFormState } from '@/task/hooks/useCreateTask';
-import type { ExamType, TaskItemDraft, TaskMechanics, TaskResponseDto } from '@/task/types';
+import type { ExamType, TaskItemDraft, TaskMechanic, TaskResponseDto } from '@/task/types';
 import { TFNS_ANSWERS } from '@/task/data';
 import { buildMatchingAnswers, buildMatchingStatements } from './examFormat';
 import { parseGapFillContent, parseMatchingData, parseTaskContext, parseWordFormationContent } from './parseTaskContent';
@@ -8,7 +8,7 @@ let hydratedItemId = -1; // отдельные id для предзаполне�
 
 // Пункт детальной карточки (TaskItemResponse) -> карточка конструктора (TaskItemDraft):
 // поля механики разбираются из data-JSON, остальное берётся из колонок пункта как есть.
-function itemResponseToDraft(mechanics: TaskMechanics, item: TaskResponseDto['items'][number]): TaskItemDraft {
+function itemResponseToDraft(mechanics: TaskMechanic, item: TaskResponseDto['items'][number]): TaskItemDraft {
     const draft: TaskItemDraft = {
         id: hydratedItemId--,
         prompt: item.prompt ?? '',
@@ -55,7 +55,7 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
     const context = parseTaskContext(task.context);
     const sortedItems = [...task.items].sort((a, b) => a.position - b.position);
 
-    const mechanics = task.mechanics ?? 'WORD_FORMATION';
+    const mechanics = task.mechanic ?? 'WORD_FORMATION';
     const isAudio = context?.type === 'AUDIO';
     const isMatching = mechanics === 'MATCHING';
     const examType: ExamType = task.examType && task.examType !== 'NONE' ? task.examType : 'NONE';

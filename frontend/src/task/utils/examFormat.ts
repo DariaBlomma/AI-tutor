@@ -1,4 +1,4 @@
-import type { ExamFormatLayout, ExamFormatRules, ExamMechanicDropdownItem, ExamType, TaskMechanics } from '@/task/types';
+import type { ExamFormatLayout, ExamFormatRules, ExamMechanicDropdownItem, ExamType, TaskMechanic } from '@/task/types';
 import { EXAM_INSTRUCTIONS } from '@/task/data';
 import { normalizeAudioUrl } from '@/shared/utils';
 
@@ -28,7 +28,7 @@ export function examInstructionFor(examType: ExamType, examTaskNumber: string): 
 }
 
 /** Layout по механике задания (для fallback, когда правила недоступны). */
-export function inferLayoutFromMechanics(mechanics: TaskMechanics): ExamFormatLayout {
+export function inferLayoutFromMechanics(mechanics: TaskMechanic): ExamFormatLayout {
     return mechanics === 'MATCHING' ? 'matching' : 'per_item';
 }
 
@@ -163,7 +163,7 @@ export function buildAudioContext(url: string, transcript?: string): string {
  * (например, ARCHIVED): восстанавливаем минимальные правила по механике пункта и их количеству,
  * чтобы форма могла отрендерить поля без обращения к бэку.
  */
-export function inferMechanicFallback(id: number, baseMechanics: TaskMechanics, itemCount: number): ExamMechanicDropdownItem {
+export function inferMechanicFallback(id: number, baseMechanics: TaskMechanic, itemCount: number): ExamMechanicDropdownItem {
     const layout = inferLayoutFromMechanics(baseMechanics);
     let formatRules: ExamFormatRules;
     if (layout === 'matching') {
@@ -185,7 +185,7 @@ export function inferMechanicFallback(id: number, baseMechanics: TaskMechanics, 
         name: '',
         examTaskNumber: '',
         formatVersion: 1,
-        baseMechanics,
+        mechanic: baseMechanics,
         formatRules: JSON.stringify(formatRules),
         scoring: '{}',
     };

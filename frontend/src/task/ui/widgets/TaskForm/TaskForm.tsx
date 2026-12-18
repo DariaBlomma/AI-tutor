@@ -18,7 +18,7 @@ import { createEmptyItem, createEmptyItems } from '@/task/utils/taskItem';
 import { examInstructionFor, inferMechanicFallback, parseExamFormatRules, tfnsChipOptions } from '@/task/utils/examFormat';
 import { INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH } from '@/task/data';
 import { CEFR_LEVEL_OPTIONS, EXAM_TYPE_OPTIONS } from '@/task/types';
-import type { CefrLevel, ExamFormatRules, ExamMechanicDropdownItem, ExamType, TaskMechanics, TaskItemDraft } from '@/task/types';
+import type { CefrLevel, ExamFormatRules, ExamMechanicDropdownItem, ExamType, TaskMechanic, TaskItemDraft } from '@/task/types';
 import styles from './TaskForm.module.scss';
 
 export interface TaskFormProps {
@@ -63,7 +63,7 @@ export function TaskForm({
     const [instruction, setInstruction] = useState(initial.instruction);
     const [topicIds, setTopicIds] = useState<number[]>(initial.topicIds);
     const [grammarTypeIds, setGrammarTypeIds] = useState<number[]>(initial.grammarTypeIds);
-    const [mechanics, setMechanics] = useState<TaskMechanics>(initial.mechanics);
+    const [mechanics, setMechanics] = useState<TaskMechanic>(initial.mechanics);
     const [levels, setLevels] = useState<CefrLevel[]>(initial.levels);
     const [examType, setExamType] = useState<ExamType>(initial.examType);
     const [examMechanicId, setExamMechanicId] = useState<number | null>(initial.examMechanicId);
@@ -117,7 +117,7 @@ export function TaskForm({
     const audioCheckError =
         audioCheckStatus === 'error' ? 'Ссылка не валидна: аудио не загружается. Проверьте, что файл доступен всем, у кого есть ссылка.' : undefined;
     // Механика задания: для экзамена — base_item_type выбранной механики.
-    const effectiveMechanics = selectedMechanic?.baseMechanics ?? mechanics;
+    const effectiveMechanics = selectedMechanic?.mechanic ?? mechanics;
 
     const form = useMemo<CreateTaskFormState>(
         () => ({
@@ -158,7 +158,7 @@ export function TaskForm({
     };
 
     // Смена механики задания (обычное задание) пересобирает пункты под новый тип.
-    const handleMechanicsChange = (next: TaskMechanics) => {
+    const handleMechanicsChange = (next: TaskMechanic) => {
         setMechanics(next);
         setItems((prev) => (prev.length ? prev.map((item) => ({ ...createEmptyItem(next), id: item.id })) : prev));
     };
@@ -187,7 +187,7 @@ export function TaskForm({
             setItems([]);
             return;
         }
-        const base = mechanic.baseMechanics ?? 'WORD_FORMATION';
+        const base = mechanic.mechanic ?? 'WORD_FORMATION';
         setMechanics(base);
         const mechRules = parseExamFormatRules(mechanic.formatRules);
         if (mechRules?.layout === 'per_item') {
