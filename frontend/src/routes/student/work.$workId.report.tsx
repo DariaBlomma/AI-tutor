@@ -15,15 +15,17 @@ export const Route = createFileRoute('/student/work/$workId/report')({
         }
         return { workId };
     },
-    component: () => {
-        const { workId } = Route.useLoaderData();
-        return (
-            <ReportDetailView
-                workId={workId}
-                fetcher={() => ReportsStudentService.getWorkReportDetail(workId)}
-                backLinkProps={{ to: '/reports', label: 'К домашним заданиям' }}
-                showStudentName={false}
-            />
-        );
-    },
+    component: StudentWorkReportRoute,
 });
+
+function StudentWorkReportRoute() {
+    const { workId } = Route.useLoaderData();
+    return (
+        <ReportDetailView
+            workId={workId}
+            fetcher={() => ReportsStudentService.getWorkReportDetail(workId)}
+            backLinkProps={{ to: '/reports', label: 'К домашним заданиям' }}
+            showStudentName={false}
+        />
+    );
+}

@@ -58,6 +58,11 @@
   color: $pl;
 }
 
+// Red modifier of .infoText — for notices about an invalid link/token.
+.infoTextError {
+  color: $err;
+}
+
 .error {
   margin-top: 10px;
   font-size: 14px;

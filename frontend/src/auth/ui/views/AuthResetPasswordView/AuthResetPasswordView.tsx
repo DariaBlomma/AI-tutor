@@ -17,7 +17,7 @@ export function AuthResetPasswordView() {
             <AuthLayout
                 title="Сброс пароля"
                 notice={
-                    <p className={`${layoutStyles.notice} ${layoutStyles.noticeError}`}>
+                    <p className={`${layoutStyles.infoText} ${layoutStyles.infoTextError}`}>
                         Ссылка недействительна: отсутствует токен восстановления.<br />
                         Запросите восстановление пароля заново.
                     </p>
@@ -41,11 +41,10 @@ export function AuthResetPasswordView() {
                     Вернуться ко входу
                 </Link>
             }
+            error={serverError}
         >
             <AuthResetPasswordForm
-                serverError={serverError}
                 isPending={isPending}
-                notice={null}
                 onSubmit={(data) => resetPassword(data)}
             />
         </AuthLayout>

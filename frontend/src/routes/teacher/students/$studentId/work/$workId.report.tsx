@@ -15,12 +15,16 @@ export const Route = createFileRoute('/teacher/students/$studentId/work/$workId/
         }
         return { studentId, workId };
     },
-    component: () => {
-        const { studentId, workId } = Route.useLoaderData();
-        return <ReportDetailView
+    component: TeacherStudentWorkReportRoute,
+});
+
+function TeacherStudentWorkReportRoute() {
+    const { studentId, workId } = Route.useLoaderData();
+    return (
+        <ReportDetailView
             workId={workId}
             fetcher={() => ReportsTeacherService.getWorkReportDetail(studentId, workId)}
             showStudentName={false}
-        />;
-    },
-});
+        />
+    );
+}

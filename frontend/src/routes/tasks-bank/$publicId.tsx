@@ -15,5 +15,10 @@ export const Route = createFileRoute('/tasks-bank/$publicId')({
     },
     // Параметры роута передаются компоненту только через Route.useParams():
     // деструктуризация props ({ params }) даёт undefined и краш «reading 'publicId'».
-    component: () => <TaskDetailView publicId={Route.useParams().publicId} />,
+    component: TaskDetailRoute,
 });
+
+function TaskDetailRoute() {
+    const { publicId } = Route.useParams();
+    return <TaskDetailView publicId={publicId} />;
+}

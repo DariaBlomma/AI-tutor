@@ -11,7 +11,13 @@ export function AuthForgotPasswordView() {
     const { forgotPassword, isPending, serverError, isSent } = useAuthForgotPassword();
 
     const notice = isSent
-        ? 'Если пользователь с таким email существует,<br />инструкция отправлена на почту'
+        ? (
+            <>
+                Если пользователь с таким email существует,
+                <br />
+                инструкция отправлена на почту
+            </>
+        )
         : null;
 
     return (

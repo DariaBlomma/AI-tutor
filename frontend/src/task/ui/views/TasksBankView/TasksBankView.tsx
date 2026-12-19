@@ -123,18 +123,6 @@ export function TasksBankView() {
     // Мультиселект курсов: тот же сброс на первую страницу, что у остальных фильтров.
     const changeCourseIds = applyFilter(setCourseIdsFilter);
 
-    // Глобальный сброс всех фильтров.
-    const clearAllFilters = useCallback(() => {
-        setGrammarTypeId(null);
-        setMechanic(null);
-        setLevels([]);
-        setExamType(null);
-        setTopicId(null);
-        setCourseIdsFilter([]);
-        setIncludeMixed(false);
-        setPage(0);
-    }, []);
-
     const applySearch = (value: string) => {
         setSearchInput(value);
         setPage(0);
@@ -162,6 +150,19 @@ export function TasksBankView() {
     );
 
     const { pageItems, totalCount, totalPages, page, setPage, isLoading, isError, error, reload } = useTasksBank(fetcher);
+
+    // Глобальный сброс всех фильтров.
+    // Объявлен после useTasksBank: setPage читается в deps сразу при рендере.
+    const clearAllFilters = useCallback(() => {
+        setGrammarTypeId(null);
+        setMechanic(null);
+        setLevels([]);
+        setExamType(null);
+        setTopicId(null);
+        setCourseIdsFilter([]);
+        setIncludeMixed(false);
+        setPage(0);
+    }, [setPage]);
 
     // Карточки выбранных заданий (для bulk-модалок): selectedIds сохраняются между страницами
     // и фильтрами, но объекты берём из текущей страницы — вне её карточек у нас нет.

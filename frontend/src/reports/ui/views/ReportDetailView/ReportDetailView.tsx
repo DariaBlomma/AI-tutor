@@ -5,11 +5,12 @@ import { ReportSummary } from '@/reports/ui/widgets/ReportSummary/ReportSummary'
 import { ReportTaskPreview } from '@/reports/ui/widgets/ReportTaskPreview/ReportTaskPreview';
 import { ReportPositionItem } from '@/reports/ui/widgets/ReportPositionItem/ReportPositionItem';
 import { ReportAiComment } from '@/reports/ui/widgets/ReportAiComment/ReportAiComment';
+import type { WorkReportDetailDto } from '@/reports/types';
 import styles from './ReportDetailView.module.scss';
 
 interface ReportDetailViewProps {
     workId: number;
-    fetcher: () => Promise<any>;
+    fetcher: () => Promise<WorkReportDetailDto>;
     backLinkProps?: { to: string; label: string };
     showStudentName?: boolean;
 }
@@ -37,7 +38,7 @@ export function ReportDetailView({
             <div style={{ padding: '20px', color: 'red' }}>
                 {backLinkProps && <BackLink {...backLinkProps} />}
                 <h3>Не удалось загрузить отчет</h3>
-                <p>Ошибка: {(error as any)?.message || 'Неизвестная ошибка'}</p>
+                <p>Ошибка: {error?.message || 'Неизвестная ошибка'}</p>
             </div>
         );
     }

@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode } from 'react';
+import { type FormEvent } from 'react';
 
 import { BaseButtonTrapezoid } from '@/shared/ui-kit/BaseButtonTrapezoid/BaseButtonTrapezoid.tsx';
 import { BaseInputPassword } from '@/shared/ui-kit/BaseInputPassword/BaseInputPassword.tsx';
@@ -10,16 +10,14 @@ import type { ResetPasswordFormData } from '@/auth/types/ui';
 import styles from './AuthResetPasswordForm.module.scss';
 
 interface AuthResetPasswordFormProps {
-    serverError: string | null;
     isPending: boolean;
-    notice: ReactNode;
     onSubmit: (data: ResetPasswordFormData) => void;
 }
 
 // Форма сброса пароля в едином треугольном каркасе (как на странице входа):
 // новый пароль — в верхнем треугольнике, подтверждение — в нижнем.
 // Ошибки полей показываются самими инпутами ui-kit, серверная ошибка — на уровне лэйаута.
-export function AuthResetPasswordForm({ serverError, isPending, notice, onSubmit }: AuthResetPasswordFormProps) {
+export function AuthResetPasswordForm({ isPending, onSubmit }: AuthResetPasswordFormProps) {
     const { fields, handleSubmit } = useAuthResetPasswordFormValidation();
 
     const onFormSubmit = handleSubmit((data) => onSubmit(data));
@@ -35,8 +33,6 @@ export function AuthResetPasswordForm({ serverError, isPending, notice, onSubmit
                     type="submit"
                 />
             }
-            serverError={serverError}
-            notice={notice}
         >
             <BaseInputPassword
                 className={`${layoutFieldClass} ${styles.inputPass}`}

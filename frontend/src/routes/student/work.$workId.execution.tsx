@@ -14,5 +14,10 @@ export const Route = createFileRoute('/student/work/$workId/execution')({
         }
         return { workId };
     },
-    component: () => <StudentWorkExecutionView workId={Route.useParams().workId} />,
+    component: StudentWorkExecutionRoute,
 });
+
+function StudentWorkExecutionRoute() {
+    const { workId } = Route.useParams();
+    return <StudentWorkExecutionView workId={workId} />;
+}

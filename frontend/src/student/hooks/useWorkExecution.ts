@@ -57,7 +57,7 @@ function isExpiredError(error: unknown): boolean {
 
 export function useWorkExecution(workId: number): UseWorkExecutionResult {
     const queryClient = useQueryClient();
-    const queryKey = ['student', 'work', workId];
+    const queryKey = useMemo(() => ['student', 'work', workId], [workId]);
 
     const { data: workDetail, isLoading, isError, error } = useQuery({
         queryKey,

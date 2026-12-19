@@ -19,5 +19,10 @@ export const Route = createFileRoute('/tasks-bank/edit/$publicId')({
             throw redirect({ to: '/' });
         }
     },
-    component: () => <TaskEditView publicId={Route.useParams().publicId} />,
+    component: TaskEditRoute,
 });
+
+function TaskEditRoute() {
+    const { publicId } = Route.useParams();
+    return <TaskEditView publicId={publicId} />;
+}

@@ -24,7 +24,7 @@ export function AuthLayout({ title, children, footer, notice, error }: AuthLayou
             </div>
 
             {footer && <div className={styles.footerLinks}>{footer}</div>}
-            {notice && <div className={styles.notice}>{notice}</div>}
+            {notice && <div className={styles.infoText}>{notice}</div>}
             {error && <div className={styles.error}>{error}</div>}
         </div>
     );
