@@ -45,7 +45,7 @@ export interface TaskFormProps {
 
 /**
  * Форма конструктора задания — одно и то же тело для экранов создания и редактирования.
- * Обычное задание (examType=NONE): селект механики задания (TaskMechanics) + карточки пунктов.
+ * Обычное задание (examType=NONE): селект механики задания (TaskMechanic) + карточки пунктов.
  * Экзамен (ОГЭ/ЕГЭ): селект экзамен-механики, поля формата (пары / цифры / пункты) по format_rules.
  */
 export function TaskForm({
@@ -63,7 +63,7 @@ export function TaskForm({
     const [instruction, setInstruction] = useState(initial.instruction);
     const [topicIds, setTopicIds] = useState<number[]>(initial.topicIds);
     const [grammarTypeIds, setGrammarTypeIds] = useState<number[]>(initial.grammarTypeIds);
-    const [mechanics, setMechanics] = useState<TaskMechanic>(initial.mechanics);
+    const [mechanic, setMechanic] = useState<TaskMechanic>(initial.mechanic);
     const [levels, setLevels] = useState<CefrLevel[]>(initial.levels);
     const [examType, setExamType] = useState<ExamType>(initial.examType);
     const [examMechanicId, setExamMechanicId] = useState<number | null>(initial.examMechanicId);
@@ -99,8 +99,8 @@ export function TaskForm({
         if (found) return found;
         // Fallback для режима редактирования: механика недоступна в дропдауне (например, ARCHIVED)
         // или ещё не загрузилась — восстанавливаем минимальные правила по механике задания.
-        return inferMechanicFallback(examMechanicId, mechanics, items.length);
-    }, [examType, examMechanicId, examMechanics, mechanics, items.length]);
+        return inferMechanicFallback(examMechanicId, mechanic, items.length);
+    }, [examType, examMechanicId, examMechanics, mechanic, items.length]);
 
     const rules = useMemo<ExamFormatRules | null>(
         () => (selectedMechanic ? parseExamFormatRules(selectedMechanic.formatRules) : null),
@@ -116,8 +116,8 @@ export function TaskForm({
     const audioCheckStatus = useAudioUrlCheck(isMatchingExam ? audioUrl : '');
     const audioCheckError =
         audioCheckStatus === 'error' ? 'Ссылка не валидна: аудио не загружается. Проверьте, что файл доступен всем, у кого есть ссылка.' : undefined;
-    // Механика задания: для экзамена — base_item_type выбранной механики.
-    const effectiveMechanics = selectedMechanic?.mechanic ?? mechanics;
+    // Механика задания: для экзамена — mechanic выбранной экзамен-механики.
+    const effectiveMechanic = selectedMechanic?.mechanic ?? mechanic;
 
     const form = useMemo<CreateTaskFormState>(
         () => ({
@@ -125,7 +125,7 @@ export function TaskForm({
             instruction,
             topicIds,
             grammarTypeIds,
-            mechanics: effectiveMechanics,
+            mechanic: effectiveMechanic,
             levels,
             examType,
             examMechanicId,
@@ -140,14 +140,14 @@ export function TaskForm({
             items,
             courseIds: selectedCourseIds.map(Number),
         }),
-        [name, instruction, topicIds, grammarTypeIds, effectiveMechanics, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, items, selectedCourseIds],
+        [name, instruction, topicIds, grammarTypeIds, effectiveMechanic, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, items, selectedCourseIds],
     );
 
     const examContext = useMemo<TaskExamContext>(() => ({ mechanic: selectedMechanic, rules }), [selectedMechanic, rules]);
 
     const errors = validateTaskForm(form, examContext);
     // Текст нужен: обычным TFNS/MATCHING и экзамен-чтение (per_item TFNS). Аудирование — вместо текста.
-    const textRequired = isExam ? isPerItemExam && needsText(effectiveMechanics) : needsText(mechanics);
+    const textRequired = isExam ? isPerItemExam && needsText(effectiveMechanic) : needsText(mechanic);
     const selectedTypesCount = grammarTypeIds.length;
 
     const resetExamFields = () => {
@@ -158,8 +158,8 @@ export function TaskForm({
     };
 
     // Смена механики задания (обычное задание) пересобирает пункты под новый тип.
-    const handleMechanicsChange = (next: TaskMechanic) => {
-        setMechanics(next);
+    const handleTaskMechanicChange = (next: TaskMechanic) => {
+        setMechanic(next);
         setItems((prev) => (prev.length ? prev.map((item) => ({ ...createEmptyItem(next), id: item.id })) : prev));
     };
 
@@ -170,26 +170,26 @@ export function TaskForm({
         resetExamFields();
         setInstruction('');
         if (next === 'NONE') {
-            setMechanics('WORD_FORMATION');
+            setMechanic('WORD_FORMATION');
             setItems([createEmptyItem('WORD_FORMATION')]);
         } else {
             setItems([]);
         }
     };
 
-    // Выбор экзамен-механики: механика задания = base_item_type; per_item — фиксированное число пунктов.
+    // Выбор экзамен-механики: механика задания = mechanic выбранной экзамен-механики; per_item — фиксированное число пунктов.
     const handleMechanicChange = (value: string) => {
         const id = value ? Number(value) : null;
         setExamMechanicId(id);
         resetExamFields();
-        const mechanic = examMechanics.find((m) => m.id === id) ?? null;
-        if (!mechanic) {
+        const examMechanic = examMechanics.find((m) => m.id === id) ?? null;
+        if (!examMechanic) {
             setItems([]);
             return;
         }
-        const base = mechanic.mechanic ?? 'WORD_FORMATION';
-        setMechanics(base);
-        const mechRules = parseExamFormatRules(mechanic.formatRules);
+        const base = examMechanic.mechanic ?? 'WORD_FORMATION';
+        setMechanic(base);
+        const mechRules = parseExamFormatRules(examMechanic.formatRules);
         if (mechRules?.layout === 'per_item') {
             setItems(createEmptyItems(base, mechRules.items?.count ?? 1));
         } else {
@@ -197,7 +197,7 @@ export function TaskForm({
             setItems([]);
         }
         // Авто-подстановка инструкции под выбранный экзамен-формат (перезаписываем поле; нет текста — очищаем).
-        setInstruction(examInstructionFor(examType, mechanic.examTaskNumber) ?? '');
+        setInstruction(examInstructionFor(examType, examMechanic.examTaskNumber) ?? '');
     };
 
     const handleItemChange = (id: number, patch: Partial<TaskItemDraft>) => {
@@ -229,7 +229,7 @@ export function TaskForm({
     };
 
     const examMechanicOptions = examMechanics.map((m) => ({ value: String(m.id), label: m.name }));
-    const tfnsChips = isPerItemExam && effectiveMechanics === 'TFNS' ? tfnsChipOptions(rules) : undefined;
+    const tfnsChips = isPerItemExam && effectiveMechanic === 'TFNS' ? tfnsChipOptions(rules) : undefined;
 
     return (
         <>
@@ -289,11 +289,11 @@ export function TaskForm({
                 )}
             </div>
 
-            {/* ТИП ЗАДАНИЯ — только для обычных заданий (экзамен задаёт механику через base_item_type) */}
+            {/* ТИП ЗАДАНИЯ — только для обычных заданий (экзамен задаёт механику через выбранную экзамен-механику) */}
             {!isExam && (
                 <div className={styles.section}>
                     <div className={styles.sectionTitle}>Тип задания</div>
-                    <TaskMechanicSelect value={mechanics} onChange={handleMechanicsChange} disabled={editMode} label="Тип задания" isRequired />
+                        <TaskMechanicSelect value={mechanic} onChange={handleTaskMechanicChange} disabled={editMode} label="Тип задания" isRequired />
                     {editMode && (
                         <div className={styles.warning}>Механику задания нельзя изменить после создания — она задаёт набор полей пунктов.</div>
                     )}
@@ -420,7 +420,7 @@ export function TaskForm({
                             index={index}
                             isFirst={index === 0}
                             isLast={index === items.length - 1}
-                            mechanics={effectiveMechanics}
+                            mechanic={effectiveMechanic}
                             error={showErrors ? errors.items[item.id] : undefined}
                             onChange={handleItemChange}
                             onMoveUp={(i) => moveItem(i, i - 1)}
@@ -436,7 +436,7 @@ export function TaskForm({
                     {showErrors && !isExam && !items.length && <div className={styles.fieldError}>Добавьте хотя бы один пункт задания</div>}
 
                     {!isExam && (
-                        <button type="button" className={styles.addBtn} disabled={itemsLocked} onClick={() => setItems((prev) => [...prev, createEmptyItem(mechanics)])}>
+                        <button type="button" className={styles.addBtn} disabled={itemsLocked} onClick={() => setItems((prev) => [...prev, createEmptyItem(mechanic)])}>
                             + Добавить пункт
                         </button>
                     )}

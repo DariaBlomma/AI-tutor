@@ -11,7 +11,7 @@ export const REF_NAME_MAX_LENGTH = 100; // topics/task-types name @Size(max=100)
 // Маркер пропуска в prompt для WORD_FORMATION/GAP_FILL.
 export const GAP_MARK = '___';
 
-// Механики заданий — enum TaskMechanics бэка (TaskContentValidator).
+// Механики заданий — enum TaskMechanic бэка (TaskContentValidator).
 // Единый источник человекочитаемых подписей — TASK_MECHANICS_LABELS (конструктор, фильтры банка,
 // чипы и отчёты). Gap fill / Matching — устоявшиеся термины, не переводим.
 export const TASK_MECHANICS_LABELS: Record<TaskMechanic, string> = {
@@ -42,8 +42,8 @@ export const TASK_MECHANICS_CHIP_LABELS: Record<TaskMechanic, string> = TASK_MEC
 /** Механики, для которых бэк требует tasks.context с текстом (validateContext). */
 export const TEXT_REQUIRED_MECHANICS: TaskMechanic[] = ['TFNS', 'MATCHING'];
 
-export function isTextRequiredMechanic(mechanics: TaskMechanic): boolean {
-    return TEXT_REQUIRED_MECHANICS.includes(mechanics);
+export function isTextRequiredMechanic(mechanic: TaskMechanic): boolean {
+    return TEXT_REQUIRED_MECHANICS.includes(mechanic);
 }
 
 // Варианты правильного ответа TFNS (бэк принимает только их в correctAnswer).

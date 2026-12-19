@@ -15,7 +15,7 @@ export function mapToStudentWorkCard(work: ReportsAssignmentResponse): StudentWo
         levels: work.levels ?? null,
         taskTypes: work.taskTypes ?? null,
         topics: work.topics ?? null,
-        mechanics: work.mechanics ?? null,
+        mechanic: work.mechanic ?? null,
         isMixed: work.isMixed ?? null,
         completedItems: work.completedItems ?? 0,
         totalItems: work.totalItems ?? 0,

@@ -11,8 +11,8 @@ export interface CreateTaskFormState {
     instruction: string;
     topicIds: number[];
     grammarTypeIds: number[];
-    /** Механика задания. Для экзамена — base_item_type выбранной механики. */
-    mechanics: TaskMechanic;
+    /** Механика задания. Для экзамена — mechanic выбранной экзамен-механики. */
+    mechanic: TaskMechanic;
     /** Уровни CEFR (enum CefrLevel), минимум один — серверный фильтр банка заданий. */
     levels: CefrLevel[];
     /** Тип экзамена (enum ExamType: NONE/OGE/EGE). NONE — обычное задание. */

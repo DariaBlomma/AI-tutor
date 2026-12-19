@@ -23,8 +23,8 @@ public class TaskItemAnswers {
     private final ObjectMapper objectMapper;
 
     public String expectedAnswer(TaskItem item) {
-        TaskMechanic mechanics = item.getTask().getMechanic();
-        if (mechanics == TaskMechanic.MATCHING) {
+        TaskMechanic mechanic = item.getTask().getMechanic();
+        if (mechanic == TaskMechanic.MATCHING) {
             return matchingAnswer(item);
         }
         return item.getCorrectAnswer();
@@ -54,8 +54,8 @@ public class TaskItemAnswers {
      * Для остальных форматов единица — сам пункт.
      */
     public boolean countsTowardsProgress(TaskItem item) {
-        TaskMechanic mechanics = item.getTask().getMechanic();
-        return mechanics != TaskMechanic.MATCHING || matchingAnswer(item) != null;
+        TaskMechanic mechanic = item.getTask().getMechanic();
+        return mechanic != TaskMechanic.MATCHING || matchingAnswer(item) != null;
     }
 
     private String matchingAnswer(TaskItem item) {

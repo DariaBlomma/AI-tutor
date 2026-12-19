@@ -15,8 +15,8 @@ export interface TasksBankFiltersProps {
     grammarTypes: { id: number; name: string }[];
     topicsForFilter: { id: number; name: string }[];
     grammarTypeId: number | null;
-    /** Механика задания (tasks.mechanics). */
-    mechanics: TaskMechanic | null;
+    /** Механика задания (tasks.mechanic). */
+    mechanic: TaskMechanic | null;
     levels: CefrLevel[];
     examType: ExamType | null;
     topicId: number | null;
@@ -26,7 +26,7 @@ export interface TasksBankFiltersProps {
     teacherCoursesLoading: boolean;
     onCreateCourse: (name: string) => Promise<string | null>;
     onChangeGrammarType: (value: number | null) => void;
-    changeMechanics: (value: TaskMechanic | null) => void;
+    changeMechanic: (value: TaskMechanic | null) => void;
     changeLevels: (value: CefrLevel[]) => void;
     changeExamType: (value: ExamType | null) => void;
     changeTopic: (value: number | null) => void;
@@ -41,7 +41,7 @@ export function TasksBankFilters({
     grammarTypes,
     topicsForFilter,
     grammarTypeId,
-    mechanics,
+    mechanic,
     levels,
     examType,
     topicId,
@@ -51,7 +51,7 @@ export function TasksBankFilters({
     teacherCoursesLoading,
     onCreateCourse,
     onChangeGrammarType,
-    changeMechanics,
+    changeMechanic,
     changeLevels,
     changeExamType,
     changeTopic,
@@ -131,8 +131,8 @@ export function TasksBankFilters({
                         { value: '', label: 'Все' },
                         ...TASK_MECHANICS_FILTER_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
                     ]}
-                    value={mechanics ?? ''}
-                    onChange={(v) => changeMechanics(v || null)}
+                    value={mechanic ?? ''}
+                    onChange={(v) => changeMechanic(v || null)}
                     placeholder="Все"
                     isClearable
                 />

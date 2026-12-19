@@ -71,7 +71,7 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
     // Matching — исключение: всё задание всегда один шаг (ученик вводит весь ответ одним
     // вводом на одном экране). Единица его прогресса — пары ключа ответа (утверждения
     // с эталоном); «лишние» утверждения (без пары) не участвуют вообще.
-    const isMatching = workDetail?.mechanics === 'MATCHING';
+    const isMatching = workDetail?.mechanic === 'MATCHING';
     const progressUnits = useMemo(() => {
         if (!workDetail) return [];
         return workDetail.progress.filter((_, index) => workDetail.items[index]?.hasAnswerKey !== false);

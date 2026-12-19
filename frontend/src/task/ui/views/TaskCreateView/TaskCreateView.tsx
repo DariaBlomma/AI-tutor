@@ -13,7 +13,7 @@ function emptyForm(): CreateTaskFormState {
         instruction: '',
         topicIds: [],
         grammarTypeIds: [],
-        mechanics: 'WORD_FORMATION',
+        mechanic: 'WORD_FORMATION',
         levels: [],
         examType: 'NONE',
         examMechanicId: null,

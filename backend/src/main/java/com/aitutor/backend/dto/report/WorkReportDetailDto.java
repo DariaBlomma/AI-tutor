@@ -1,5 +1,6 @@
 package com.aitutor.backend.dto.report;
 
+import com.aitutor.backend.enums.TaskMechanic;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -29,6 +30,9 @@ public class WorkReportDetailDto {
     private List<String> topics;
     private List<String> taskTypes;
     private Boolean isMixed;
+
+    /** Механика задания (tasks.mechanic, на уровне Task). */
+    private TaskMechanic mechanic;
 
     /** Контекст задания (материал для монологa/TFNS и т.п.) из банка заданий. */
     private String context;

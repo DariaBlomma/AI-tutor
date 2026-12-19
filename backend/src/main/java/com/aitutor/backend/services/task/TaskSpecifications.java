@@ -54,15 +54,15 @@ public final class TaskSpecifications {
     }
 
     /**
-     * Фильтр по механике задания (enum TaskMechanics: WORD_FORMATION / GAP_FILL / TFNS / MATCHING).
+     * Фильтр по механике задания (enum TaskMechanic: WORD_FORMATION / GAP_FILL / TFNS / MATCHING).
      * Ранее фильтр был по ItemType на уровне TaskItem, теперь - на уровне Task.
      */
-    public static Specification<Task> byMechanics(TaskMechanic mechanics) {
+    public static Specification<Task> byMechanic(TaskMechanic mechanic) {
         return (root, query, cb) -> {
-            if (mechanics == null) {
+            if (mechanic == null) {
                 return cb.conjunction();
             }
-            return cb.equal(root.get("mechanic"), mechanics);
+            return cb.equal(root.get("mechanic"), mechanic);
         };
     }
 

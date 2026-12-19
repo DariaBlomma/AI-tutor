@@ -15,7 +15,6 @@ export interface StudentStats {
 
 // Реэкспорт типов для выполнения работ.
 export type {
-    WorkMechanics,
     ItemProgressStatus,
     StudentWorkDetailResponse,
     StudentItemProgressDto,

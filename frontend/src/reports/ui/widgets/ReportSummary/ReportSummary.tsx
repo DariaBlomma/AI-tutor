@@ -28,11 +28,11 @@ interface ReportSummaryProps {
 
 export function ReportSummary({ report, showStudentName = false }: ReportSummaryProps) {
     // Механика задания — на уровне Task, не нужно извлекать из пунктов.
-    const mechanics: TaskMechanic | null = report.mechanics ?? null;
+    const mechanic: TaskMechanic | null = report.mechanic ?? null;
     // «Позиций» — верные единицы из учитываемых: для matching это пары (утверждения
     // с эталоном, «лишние» не считаются), для остальных форматов — все пункты.
     const countedItems = report.items.filter(
-        (item) => mechanics !== 'MATCHING' || Boolean(item.correctAnswer),
+        (item) => mechanic !== 'MATCHING' || Boolean(item.correctAnswer),
     );
     const totalItems = countedItems.length;
     const solvedItems = countedItems.filter((item) => item.correct).length;
@@ -57,7 +57,7 @@ export function ReportSummary({ report, showStudentName = false }: ReportSummary
                 levels={[]}
                 grammarTypes={report.taskTypes.map((t) => ({ id: 0, name: t, description: null, isActive: true }))}
                 topics={report.topics.map((t) => ({ id: 0, name: t }))}
-                mechanics={mechanics}
+                mechanic={mechanic}
                 isMixed={report.isMixed ?? false}
             />
 

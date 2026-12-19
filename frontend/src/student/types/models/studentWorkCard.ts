@@ -16,8 +16,8 @@ export interface StudentWorkCard {
     levels?: string[] | null;
     taskTypes?: Array<{ id: number; name: string; description: string | null; isActive: boolean }> | null;
     topics?: Array<{ id: number; name: string }> | null;
-    /** Механика задания (tasks.mechanics). */
-    mechanics?: TaskMechanic | null;
+    /** Механика задания (tasks.mechanic, на уровне Task). */
+    mechanic?: TaskMechanic | null;
     isMixed?: boolean | null;
     completedItems: number;
     totalItems: number;

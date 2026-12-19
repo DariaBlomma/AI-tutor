@@ -2,7 +2,7 @@ import type { TaskMechanic } from '@/task/types';
 
 export interface TaskMechanicSelectProps {
     value: TaskMechanic;
-    onChange: (mechanics: TaskMechanic) => void;
+    onChange: (mechanic: TaskMechanic) => void;
     /** Режим редактирования: механика задания фиксируется (задаётся при создании). */
     disabled?: boolean;
     /** Видимый лейбл над полем. */

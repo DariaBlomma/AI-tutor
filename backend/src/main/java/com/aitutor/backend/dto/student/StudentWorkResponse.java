@@ -3,6 +3,7 @@ package com.aitutor.backend.dto.student;
 import com.aitutor.backend.dto.topic.TopicResponse;
 import com.aitutor.backend.dto.tasktype.TaskTypeResponse;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
+import com.aitutor.backend.enums.TaskMechanic;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -39,8 +40,8 @@ public class StudentWorkResponse {
     private List<TaskTypeResponse> taskTypes;
     /** Темы (чипы). */
     private List<TopicResponse> topics;
-    /** Уникальные механики пунктов (чипы). */
-    private List<String> mechanic;
+    /** Механика задания (tasks.mechanic, на уровне Task). */
+    private TaskMechanic mechanic;
     /** Флаг смешанного задания. */
     private Boolean isMixed;
     /** Количество решённых пунктов в работе. */

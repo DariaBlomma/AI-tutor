@@ -1,34 +1,7 @@
 import type { TaskAssignmentStatus, TaskMechanic } from '@/task/types';
 
-/** Зеркалит com.aitutor.backend.enums.TaskMechanics (на уровне Task). */
-export type WorkMechanics = TaskMechanic;
-
 /** Зеркалит com.aitutor.backend.enums.ItemProgressStatus. */
 export type ItemProgressStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'SOLVED' | 'FAILED';
-
-/** Ответ GET /student/work — карточка работы для списка.
- * Зеркалит com.aitutor.backend.dto.student.StudentWorkResponse. */
-export interface StudentWorkListItemResponse {
-    id: number;
-    taskId: number;
-    taskPublicId: string;
-    taskName: string;
-    status: TaskAssignmentStatus;
-    deadline: string | null;
-    createdAt: string;
-    startedAt: string | null;
-    completedAt: string | null;
-    levels?: string[] | null;
-    taskTypes?: Array<{ id: number; name: string; description: string | null; isActive: boolean }> | null;
-    topics?: Array<{ id: number; name: string }> | null;
-    /** Механика задания (tasks.mechanics). */
-    mechanics?: WorkMechanics | null;
-    isMixed?: boolean | null;
-    /** Количество решённых пунктов. */
-    completedItems?: number | null;
-    /** Общее количество пунктов. */
-    totalItems?: number | null;
-}
 
 /** Детальная информация о работе — ответ GET /student/work/{workId}.
  * Зеркалит com.aitutor.backend.dto.student.StudentWorkDetailResponse. */
@@ -52,8 +25,8 @@ export interface StudentWorkDetailResponse {
     taskTypes?: Array<{ id: number; name: string; description: string | null; isActive: boolean }> | null;
     /** Темы (чипы). */
     topics?: Array<{ id: number; name: string }> | null;
-    /** Механика задания (tasks.mechanics). */
-    mechanics?: WorkMechanics | null;
+    /** Механика задания (tasks.mechanic, на уровне Task). */
+    mechanic?: TaskMechanic | null;
     /** Флаг смешанного задания. */
     isMixed?: boolean | null;
 }

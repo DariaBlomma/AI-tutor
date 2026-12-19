@@ -8,7 +8,7 @@ let hydratedItemId = -1; // отдельные id для предзаполне�
 
 // Пункт детальной карточки (TaskItemResponse) -> карточка конструктора (TaskItemDraft):
 // поля механики разбираются из data-JSON, остальное берётся из колонок пункта как есть.
-function itemResponseToDraft(mechanics: TaskMechanic, item: TaskResponseDto['items'][number]): TaskItemDraft {
+function itemResponseToDraft(mechanic: TaskMechanic, item: TaskResponseDto['items'][number]): TaskItemDraft {
     const draft: TaskItemDraft = {
         id: hydratedItemId--,
         prompt: item.prompt ?? '',
@@ -18,7 +18,7 @@ function itemResponseToDraft(mechanics: TaskMechanic, item: TaskResponseDto['ite
         explanation: '',
     };
 
-    switch (mechanics) {
+    switch (mechanic) {
         case 'WORD_FORMATION': {
             const data = parseWordFormationContent(item.data);
             draft.base = data?.base ?? '';
@@ -46,7 +46,7 @@ function itemResponseToDraft(mechanics: TaskMechanic, item: TaskResponseDto['ite
 
 /**
  * Детальная карточка задания -> состояние конструктора для режима редактирования.
- * Механика (itemType) берётся из первого пункта: смешанных по механике заданий бэк не создаёт
+ * Механика задания берётся из task.mechanic: смешанных по механике заданий бэк не создаёт
  * (на форме тип выбирается один раз до конструктора пунктов).
  * Matching редактируется строками (утверждения + ответы «1A 2B …»), поэтому его пункты
  * собираются из data в текстовые поля формы, а не в карточки.
@@ -55,9 +55,9 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
     const context = parseTaskContext(task.context);
     const sortedItems = [...task.items].sort((a, b) => a.position - b.position);
 
-    const mechanics = task.mechanic ?? 'WORD_FORMATION';
+    const mechanic = task.mechanic ?? 'WORD_FORMATION';
     const isAudio = context?.type === 'AUDIO';
-    const isMatching = mechanics === 'MATCHING';
+    const isMatching = mechanic === 'MATCHING';
     const examType: ExamType = task.examType && task.examType !== 'NONE' ? task.examType : 'NONE';
 
     const matchingData = isMatching ? sortedItems.map((item) => parseMatchingData(item.data)) : [];
@@ -67,7 +67,7 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         instruction: task.instruction ?? '',
         topicIds: task.topics.map((t) => t.id),
         grammarTypeIds: task.taskTypes.map((t) => t.id),
-        mechanics,
+        mechanic,
         levels: task.levels ?? [],
         examType,
         examMechanicId: task.examMechanicId ?? null,
@@ -80,7 +80,7 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         transcript: isAudio ? (context?.transcript ?? '') : '',
         matchingStatements: isMatching ? buildMatchingStatements(matchingData.map((d) => d?.text ?? '')) : '',
         matchingAnswers: isMatching ? buildMatchingAnswers(matchingData.map((d) => d?.correctAnswer ?? '')) : '',
-        items: isMatching ? [] : sortedItems.map((item) => itemResponseToDraft(mechanics, item)),
+        items: isMatching ? [] : sortedItems.map((item) => itemResponseToDraft(mechanic, item)),
         courseIds: task.courseIds ?? [],
     };
 }

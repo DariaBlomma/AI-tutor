@@ -3,7 +3,7 @@ import { TASK_MECHANICS_OPTIONS } from '@/task/data';
 import type { TaskMechanic } from '@/task/types';
 import type { TaskMechanicSelectProps } from '@/task/types/ui';
 
-// Выбор механики задания (enum TaskMechanics бэка) до конструктора пунктов:
+// Выбор механики задания (enum TaskMechanic бэка) до конструктора пунктов:
 // механика определяет набор полей карточки пункта и необходимость текста-материала.
 export function TaskMechanicSelect({ value, onChange, disabled = false, label, isRequired }: TaskMechanicSelectProps) {
     return (

@@ -92,7 +92,7 @@ export function TasksBankView() {
     const [searchInput, setSearchInput] = useState('');
     const [debouncedSearch, setDebouncedSearch] = useState('');
     const [grammarTypeId, setGrammarTypeId] = useState<number | null>(null);
-    const [mechanics, setMechanics] = useState<TaskMechanic | null>(null);
+    const [mechanic, setMechanic] = useState<TaskMechanic | null>(null);
     const [levels, setLevels] = useState<CefrLevel[]>([]);
     const [examType, setExamType] = useState<ExamType | null>(null);
     const [topicId, setTopicId] = useState<number | null>(null);
@@ -115,7 +115,7 @@ export function TasksBankView() {
         setPage(0);
     };
     const changeGrammarType = applyFilter(setGrammarTypeId);
-    const changeMechanics = applyFilter(setMechanics);
+    const changeMechanic = applyFilter(setMechanic);
     const changeLevels = applyFilter(setLevels);
     const changeExamType = applyFilter(setExamType);
     const changeTopic = applyFilter(setTopicId);
@@ -126,7 +126,7 @@ export function TasksBankView() {
     // Глобальный сброс всех фильтров.
     const clearAllFilters = useCallback(() => {
         setGrammarTypeId(null);
-        setMechanics(null);
+        setMechanic(null);
         setLevels([]);
         setExamType(null);
         setTopicId(null);
@@ -149,7 +149,7 @@ export function TasksBankView() {
             TasksBankService.getTasks({
                 search: debouncedSearch.trim() || undefined,
                 taskTypeId: grammarTypeId ?? undefined,
-                mechanic: mechanics ?? undefined,
+                mechanic: mechanic ?? undefined,
                 levels: levels.length ? levels : undefined,
                 examType: examType ?? undefined,
                 // Фильтр по курсам: пустой мультиселект = не применять (undefined), иначе number[].
@@ -158,7 +158,7 @@ export function TasksBankView() {
                 page,
                 size,
             }),
-        [debouncedSearch, grammarTypeId, mechanics, levels, examType, courseIdsFilter, includeMixed],
+        [debouncedSearch, grammarTypeId, mechanic, levels, examType, courseIdsFilter, includeMixed],
     );
 
     const { pageItems, totalCount, totalPages, page, setPage, isLoading, isError, error, reload } = useTasksBank(fetcher);
@@ -316,9 +316,9 @@ export function TasksBankView() {
                     <TasksBankFilters
                     grammarTypes={refs.grammarTypes}
                     topicsForFilter={topicsForFilter}
-                    grammarTypeId={grammarTypeId}
-                    mechanics={mechanics}
-                    levels={levels}
+                        grammarTypeId={grammarTypeId}
+                        mechanic={mechanic}
+                        levels={levels}
                     examType={examType}
                     topicId={topicId}
                     courseIdsFilter={courseIdsFilter}
@@ -327,7 +327,7 @@ export function TasksBankView() {
                     teacherCoursesLoading={teacherCourses.isLoading}
                     onCreateCourse={createCourse}
                     onChangeGrammarType={changeGrammarType}
-                    changeMechanics={changeMechanics}
+                        changeMechanic={changeMechanic}
                     changeLevels={changeLevels}
                     changeExamType={changeExamType}
                     changeTopic={changeTopic}

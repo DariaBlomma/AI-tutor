@@ -167,8 +167,8 @@ public class StudentExecutionService {
         StudentWork work = loadOwnedWork(studentId, workId);
         assertNotTerminal(work);
         List<TaskItem> items = sortedItems(work);
-        TaskMechanic mechanics = work.getTask().getMechanic();
-        if (items.isEmpty() || mechanics != TaskMechanic.MATCHING) {
+        TaskMechanic mechanic = work.getTask().getMechanic();
+        if (items.isEmpty() || mechanic != TaskMechanic.MATCHING) {
             throw new InvalidRequestException("Сдача одной строкой доступна только для заданий Matching");
         }
         Map<Integer, String> answers = parseMatchingPairs(request.getAnswer(), items.size());
@@ -415,6 +415,7 @@ public class StudentExecutionService {
                 .topics(topicNames(task.getTopics()))
                 .taskTypes(taskTypeNames(task.getTaskTypes()))
                 .isMixed(task.getIsMixed())
+                .mechanic(task.getMechanic())
                 .context(task.getContext())
                 .startedAt(work.getStartedAt())
                 .completedAt(work.getCompletedAt())
@@ -458,12 +459,12 @@ public class StudentExecutionService {
 
     /** Первая подходящая стратегия проверки (единственная реализация пока — ExactMatchChecker). */
     private AnswerChecker pickChecker(TaskItem item) {
-        TaskMechanic mechanics = item.getTask().getMechanic();
+        TaskMechanic mechanic = item.getTask().getMechanic();
         return checkers.stream()
                 .filter(c -> c.supports(item))
                 .findFirst()
                 .orElseThrow(() -> new InvalidRequestException(
-                        "Нет стратегии проверки для формата " + mechanics));
+                        "Нет стратегии проверки для формата " + mechanic));
     }
 
     /** Ленивое создание строки прогресса при первом submit; UNIQUE-конфликт гонки — перечитать. */
@@ -578,7 +579,7 @@ public class StudentExecutionService {
                                 .name(t.getName())
                                 .build())
                         .toList() : null)
-                .mechanic(task.getMechanic() != null ? java.util.List.of(task.getMechanic().name()) : java.util.List.of())
+                .mechanic(task.getMechanic())
                 .isMixed(task.getIsMixed())
                 .build();
     }

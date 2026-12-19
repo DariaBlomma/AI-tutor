@@ -14,7 +14,7 @@ export type TaskAssignmentStatus =
     | 'PENDING_REVIEW' // Ожидает проверки учителем
     | 'NEEDS_REVISION'; // Требует доработки (возвращено ученику)
 
-/** com.aitutor.backend.enums.TaskMechanics — механика задания (на уровне Task, а не TaskItem).
+/** com.aitutor.backend.enums.TaskMechanic — механика задания (на уровне Task, а не TaskItem).
  * Ранее — ItemType на уровне TaskItem. */
 export type TaskMechanic = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
 
@@ -213,7 +213,7 @@ export interface MatchingDataDto {
     explanation?: string;
 }
 
-/** POST /api/tasks -> TaskItemRequest. data — JSON-строка по схеме TaskMechanics. */
+/** POST /api/tasks -> TaskItemRequest. data — JSON-строка по схеме TaskMechanic. */
 export interface TaskItemRequestDto {
     prompt?: string | null;
     correctAnswer?: string | null;
@@ -229,7 +229,7 @@ export interface TaskCreateRequestDto {
     context?: string | null;
     /** Уровни CEFR (enum CefrLevel): минимум один — как на бэке (@NotEmpty). */
     levels: CefrLevel[];
-    /** Механика задания (TaskMechanics). */
+    /** Механика задания (TaskMechanic). */
     mechanic: TaskMechanic;
     /** Тип экзамена (enum ExamType: NONE/OGE/EGE); null = NONE. */
     examType?: ExamType | null;
@@ -255,7 +255,7 @@ export interface TaskUpdateRequestDto {
     /** Полный список пунктов: отсутствующие в запросе удаляются на бэке (orphanRemoval). */
     items: TaskItemRequestDto[];
     levels: CefrLevel[];
-    /** Механика задания (TaskMechanics). */
+    /** Механика задания (TaskMechanic). */
     mechanic: TaskMechanic;
     examType?: ExamType | null;
     examMechanicId?: number | null;

@@ -101,11 +101,11 @@ public class TaskService {
      */
     @Transactional(readOnly = true)
     public Page<TaskSummaryResponse> getAllPaged(Long taskTypeId, boolean includeMixed, String search,
-                                                 TaskMechanic mechanics, java.util.List<CefrLevel> levels, ExamType examType,
+                                                 TaskMechanic mechanic, java.util.List<CefrLevel> levels, ExamType examType,
                                                  List<Long> courseIds,
                                                  int page, int size, Long teacherId) {
         Specification<Task> spec = buildSpec(taskTypeId, includeMixed, search)
-                .and(TaskSpecifications.byMechanics(mechanics))
+                .and(TaskSpecifications.byMechanic(mechanic))
                 .and(TaskSpecifications.byLevels(levels))
                 .and(TaskSpecifications.byExamType(examType))
                 .and(TaskSpecifications.byCourses(courseIds));
@@ -228,9 +228,9 @@ public class TaskService {
                 .orElseThrow(() -> new ResourceNotFoundException("Учитель не найден: id=" + teacherId));
 
         ExamType examType = request.getExamType() == null ? ExamType.NONE : request.getExamType();
-        TaskMechanic mechanics = request.getMechanic();
-        ExamMechanic mechanic = resolveMechanic(request.getExamMechanicId(), examType, true, null);
-        validateExamOrGeneric(mechanic, mechanics, request.getContext(), request.getItems());
+        TaskMechanic mechanic = request.getMechanic();
+        ExamMechanic examMechanic = resolveMechanic(request.getExamMechanicId(), examType, true, null);
+        validateExamOrGeneric(examMechanic, mechanic, request.getContext(), request.getItems());
 
         Boolean isPrimary = request.getIsPrimary() == null ? Boolean.TRUE : request.getIsPrimary();
         Task parentTask = resolveParentTask(isPrimary, request.getParentTaskId(), null);
@@ -255,11 +255,11 @@ public class TaskService {
                 .isMixed(taskTypes.size() > 1)
                 .levels(request.getLevels() == null ? new HashSet<>() : new HashSet<>(request.getLevels()))
                 .examType(examType)
-                .mechanic(mechanics)
-                .examMechanic(mechanic)
-                .examTaskNumber(mechanic != null ? mechanic.getExamTaskNumber() : null)
-                .scoringModel(mechanic != null ? mechanic.getScoringModel() : null)
-                .formatVersion(mechanic != null ? mechanic.getFormatVersion() : null)
+                .mechanic(mechanic)
+                .examMechanic(examMechanic)
+                .examTaskNumber(examMechanic != null ? examMechanic.getExamTaskNumber() : null)
+                .scoringModel(examMechanic != null ? examMechanic.getScoringModel() : null)
+                .formatVersion(examMechanic != null ? examMechanic.getFormatVersion() : null)
                 .isPrimary(isPrimary)
                 .parentTask(parentTask)
                 .items(items)
@@ -287,9 +287,9 @@ public class TaskService {
         if (itemsLocked) {
             assertExamFieldsUnchanged(task, examType, request.getExamMechanicId());
         }
-        ExamMechanic mechanic = resolveMechanic(request.getExamMechanicId(), examType, false, task);
-        TaskMechanic mechanics = request.getMechanic();
-        validateExamOrGeneric(mechanic, mechanics, request.getContext(), request.getItems());
+        ExamMechanic examMechanic = resolveMechanic(request.getExamMechanicId(), examType, false, task);
+        TaskMechanic mechanic = request.getMechanic();
+        validateExamOrGeneric(examMechanic, mechanic, request.getContext(), request.getItems());
 
         Set<Topic> topics = resolveTopics(request.getTopicIds());
         Set<TaskType> taskTypes = resolveTaskTypes(request.getTaskTypeIds());
@@ -320,14 +320,14 @@ public class TaskService {
         // Уровни — обязательный набор тегов (whole-list сеттер, см. TaskEntityTest),
         // тип экзамена — необязательное поле: null в запросе = обычное задание (NONE).
         task.setLevels(request.getLevels() == null ? Set.of() : request.getLevels());
-        task.setMechanic(mechanics);
+        task.setMechanic(mechanic);
 
         // Экзамен-поля: снимок из механики (или очистка для обычного задания).
         task.setExamType(examType);
-        task.setExamMechanic(mechanic);
-        task.setExamTaskNumber(mechanic != null ? mechanic.getExamTaskNumber() : null);
-        task.setScoringModel(mechanic != null ? mechanic.getScoringModel() : null);
-        task.setFormatVersion(mechanic != null ? mechanic.getFormatVersion() : null);
+        task.setExamMechanic(examMechanic);
+        task.setExamTaskNumber(examMechanic != null ? examMechanic.getExamTaskNumber() : null);
+        task.setScoringModel(examMechanic != null ? examMechanic.getScoringModel() : null);
+        task.setFormatVersion(examMechanic != null ? examMechanic.getFormatVersion() : null);
 
         // Родитель/потомок.
         Boolean isPrimary = request.getIsPrimary() == null ? Boolean.TRUE : request.getIsPrimary();
@@ -374,11 +374,11 @@ public class TaskService {
     }
 
     /** Для экзамен-заданий структуру проверяет только ExamFormatValidator (не общий contentValidator). */
-    private void validateExamOrGeneric(ExamMechanic mechanic, TaskMechanic mechanics, String context, List<TaskItemRequest> items) {
-        if (mechanic != null) {
-            formatValidatorRegistry.validate(mechanic, context, items);
+    private void validateExamOrGeneric(ExamMechanic examMechanic, TaskMechanic mechanic, String context, List<TaskItemRequest> items) {
+        if (examMechanic != null) {
+            formatValidatorRegistry.validate(examMechanic, context, items);
         } else {
-            validateContent(mechanics, context, items);
+            validateContent(mechanic, context, items);
         }
     }
 
@@ -518,9 +518,9 @@ public class TaskService {
      * Валидация JSONB-контента до записи в БД (InvalidRequestException → 400 Bad Request).
      * Форматы описаны в README; без этой проверки битый JSON попадал бы в tasks.context / task_items.content.
      */
-    private void validateContent(TaskMechanic mechanics, String contextJson, List<TaskItemRequest> items) {
-        contentValidator.validateContext(contextJson, mechanics, items);
-        items.forEach(item -> contentValidator.validateItem(item, mechanics));
+    private void validateContent(TaskMechanic mechanic, String contextJson, List<TaskItemRequest> items) {
+        contentValidator.validateContext(contextJson, mechanic, items);
+        items.forEach(item -> contentValidator.validateItem(item, mechanic));
     }
 
     private List<TaskItem> mapItems(List<TaskItemRequest> requests) {

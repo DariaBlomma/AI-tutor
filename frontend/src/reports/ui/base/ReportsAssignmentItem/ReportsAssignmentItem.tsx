@@ -50,8 +50,8 @@ export function ReportsAssignmentItem({ card, showProgress, studentId = null }: 
             </div>
             <div className={styles.hwMeta}>
                 <div className={styles.chips}>
-                    {card.mechanics && (
-                        <span className={styles.chip}>{TASK_MECHANICS_CHIP_LABELS[card.mechanics]}</span>
+                    {card.mechanic && (
+                        <span className={styles.chip}>{TASK_MECHANICS_CHIP_LABELS[card.mechanic]}</span>
                     )}
                     {card.isMixed && <span className={styles.chip}>Mixed</span>}
                     {card.levels && card.levels.length > 0 && (

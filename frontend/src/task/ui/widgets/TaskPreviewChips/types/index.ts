@@ -9,8 +9,8 @@ export interface TaskPreviewChipsProps {
     grammarTypes: GrammarType[];
     /** Темы задания. */
     topics: Topic[];
-    /** Механика задания (TaskMechanics) — чип вверху карточки. */
-    mechanics?: TaskMechanic | null;
+    /** Механика задания (TaskMechanic) — чип вверху карточки. */
+    mechanic?: TaskMechanic | null;
     /** Смешанное ли задание (несколько грамматических типов) — жёлтый чип «Mixed». */
     isMixed: boolean;
     /** Названия курсов (до 3 штук) для отображения чипами. */

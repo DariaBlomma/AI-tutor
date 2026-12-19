@@ -18,7 +18,7 @@ export interface ReportsAssignmentResponse {
     taskTypes?: Array<{ id: number; name: string; description: string | null; isActive: boolean }> | null;
     /** Темы (чипы). */
     topics?: Array<{ id: number; name: string }> | null;
-    /** Механика задания (tasks.mechanics). */
+    /** Механика задания (tasks.mechanic, на уровне Task). */
     mechanic: TaskMechanic;
     /** Флаг смешанного задания. */
     isMixed?: boolean | null;

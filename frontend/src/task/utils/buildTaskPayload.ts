@@ -17,10 +17,10 @@ const orNull = (value: string): string | null => (blank(value) ? null : value.tr
 
 // data отправляется только если хотя бы одно поле заполнено —
 // пустой объект бэк отвергает (неизвестных полей нет, но base обязателен).
-function buildItemData(mechanics: TaskMechanic, item: TaskItemDraft): string | null {
+function buildItemData(mechanic: TaskMechanic, item: TaskItemDraft): string | null {
     let data: Record<string, unknown> | WordFormationContentDto | GapFillContentDto | TfnsContentDto | null = null;
 
-    switch (mechanics) {
+    switch (mechanic) {
         case 'WORD_FORMATION': {
             const dto: WordFormationContentDto = {};
             if (!blank(item.base)) dto.base = item.base.trim();
@@ -53,12 +53,12 @@ function buildItemData(mechanics: TaskMechanic, item: TaskItemDraft): string | n
     return hasValue ? JSON.stringify(data) : null;
 }
 
-function buildItemRequest(mechanics: TaskMechanic, item: TaskItemDraft): TaskItemRequestDto {
+function buildItemRequest(mechanic: TaskMechanic, item: TaskItemDraft): TaskItemRequestDto {
     return {
         prompt: orNull(item.prompt),
         // TFNS: канонический вид TRUE / FALSE / NOT STATED (валидатор бэка приводит к upper).
-        correctAnswer: mechanics === 'TFNS' ? (item.answer.toUpperCase() || null) : orNull(item.answer),
-        data: buildItemData(mechanics, item),
+        correctAnswer: mechanic === 'TFNS' ? (item.answer.toUpperCase() || null) : orNull(item.answer),
+        data: buildItemData(mechanic, item),
     };
 }
 
@@ -75,7 +75,6 @@ function buildMatchingItems(statementsText: string, answersText: string): TaskIt
         byPosition.set(Number(token.slice(0, -1)), token.slice(-1).toUpperCase());
     }
     return statements.map((text, index) => ({
-        itemType: 'MATCHING' as const,
         prompt: null,
         correctAnswer: null,
         data: JSON.stringify({ text, correctAnswer: byPosition.get(index + 1) ?? null }),
@@ -101,12 +100,12 @@ export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContex
         items = buildMatchingItems(form.matchingStatements, form.matchingAnswers);
     } else {
         // per_item (экзамен) или обычное задание — по механике задания.
-        if (isTextRequiredMechanic(form.mechanics)) {
+        if (isTextRequiredMechanic(form.mechanic)) {
             const dto: TaskContextDto = { type: 'TEXT', text: form.materialText.trim() };
             if (!blank(form.materialTitle)) dto.title = form.materialTitle.trim();
             context = JSON.stringify(dto);
         }
-        items = form.items.map((item) => buildItemRequest(form.mechanics, item));
+        items = form.items.map((item) => buildItemRequest(form.mechanic, item));
     }
 
     return {
@@ -117,7 +116,7 @@ export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContex
         context,
         levels: form.levels,
         // Обычное задание отправляем как null (бэк трактует null как NONE).
-        mechanic: form.mechanics,
+        mechanic: form.mechanic,
         examType: form.examType === 'NONE' ? null : form.examType,
         examMechanicId: mechanic ? mechanic.id : null,
         isPrimary: form.isPrimary,

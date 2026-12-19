@@ -28,8 +28,8 @@ export function examInstructionFor(examType: ExamType, examTaskNumber: string): 
 }
 
 /** Layout по механике задания (для fallback, когда правила недоступны). */
-export function inferLayoutFromMechanics(mechanics: TaskMechanic): ExamFormatLayout {
-    return mechanics === 'MATCHING' ? 'matching' : 'per_item';
+export function inferLayoutFromMechanic(mechanic: TaskMechanic): ExamFormatLayout {
+    return mechanic === 'MATCHING' ? 'matching' : 'per_item';
 }
 
 /** Сколько пунктов ожидает формат (null — если не задано). */
@@ -160,11 +160,11 @@ export function buildAudioContext(url: string, transcript?: string): string {
 
 /**
  * Fallback-механика для режима редактирования, когда выбранная механика недоступна в дропдауне
- * (например, ARCHIVED): восстанавливаем минимальные правила по механике пункта и их количеству,
+ * (например, ARCHIVED): восстанавливаем минимальные правила по механике задания и их количеству,
  * чтобы форма могла отрендерить поля без обращения к бэку.
  */
-export function inferMechanicFallback(id: number, baseMechanics: TaskMechanic, itemCount: number): ExamMechanicDropdownItem {
-    const layout = inferLayoutFromMechanics(baseMechanics);
+export function inferMechanicFallback(id: number, baseMechanic: TaskMechanic, itemCount: number): ExamMechanicDropdownItem {
+    const layout = inferLayoutFromMechanic(baseMechanic);
     let formatRules: ExamFormatRules;
     if (layout === 'matching') {
         formatRules = {
@@ -176,7 +176,7 @@ export function inferMechanicFallback(id: number, baseMechanics: TaskMechanic, i
         formatRules = {
             layout,
             items: { count: Math.max(1, itemCount) },
-            answer: baseMechanics === 'TFNS' ? { type: 'enum', values: ['1', '2', '3'] } : { type: 'text' },
+            answer: baseMechanic === 'TFNS' ? { type: 'enum', values: ['1', '2', '3'] } : { type: 'text' },
         };
     }
     return {
@@ -185,7 +185,7 @@ export function inferMechanicFallback(id: number, baseMechanics: TaskMechanic, i
         name: '',
         examTaskNumber: '',
         formatVersion: 1,
-        mechanic: baseMechanics,
+        mechanic: baseMechanic,
         formatRules: JSON.stringify(formatRules),
         scoring: '{}',
     };

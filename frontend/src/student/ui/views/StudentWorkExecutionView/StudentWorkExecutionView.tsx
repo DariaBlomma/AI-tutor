@@ -53,7 +53,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
     const allItemsSolved = currentItemIndex === totalItems;
 
     // Matching — всё задание одним шагом: утверждения + один инпут ответов «1A 2B …».
-    const isMatching = workDetail?.mechanics === 'MATCHING';
+    const isMatching = workDetail?.mechanic === 'MATCHING';
     const [formatError, setFormatError] = useState<string | null>(null);
 
     // Автостарт при монтировании
@@ -196,7 +196,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
             <TaskPreviewChips
                 grammarTypes={workDetail.taskTypes ?? []}
                 topics={workDetail.topics ?? []}
-                mechanics={workDetail.mechanics as TaskMechanic | null}
+                mechanic={workDetail.mechanic as TaskMechanic | null}
                 isMixed={workDetail.isMixed ?? false}
                 levels={(workDetail.levels ?? []) as CefrLevel[]}
             />
@@ -261,7 +261,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 {!isMatching && currentItem.prompt && (
                     <p className={styles.prompt}>
                         {currentItem.prompt}
-                        {workDetail.mechanics === 'WORD_FORMATION' && (
+                        {workDetail.mechanic === 'WORD_FORMATION' && (
                             <>
                                 {' '}
                                 <span className={styles.baseWord}>
@@ -274,7 +274,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                                 </span>
                             </>
                         )}
-                        {workDetail.mechanics === 'GAP_FILL' && (
+                        {workDetail.mechanic === 'GAP_FILL' && (
                             <>
                                 {' '}
                                 <span className={styles.baseWord}>

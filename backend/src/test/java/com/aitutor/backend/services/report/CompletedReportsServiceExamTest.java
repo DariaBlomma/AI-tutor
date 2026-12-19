@@ -145,13 +145,14 @@ class CompletedReportsServiceExamTest {
                 .mechanicKey("KEY_" + id)
                 .examTaskNumber(examTaskNumber)
                 .name(name)
-                .baseItemType(TaskMechanic.MATCHING)
+                .mechanic(TaskMechanic.MATCHING)
                 .build();
     }
 
     private static StudentWork work(Long id, ExamMechanic mechanic, Instant completedAt) {
         Task task = Task.builder()
                 .examType(ExamType.EGE)
+                .mechanic(TaskMechanic.MATCHING)
                 .examMechanic(mechanic)
                 .build();
         return StudentWork.builder()

@@ -141,6 +141,7 @@ public class TeacherReportService {
                 .topics(topicNames(task.getTopics()))
                 .taskTypes(taskTypeNames(task.getTaskTypes()))
                 .isMixed(task.getIsMixed())
+                .mechanic(task.getMechanic())
                 .context(task.getContext())
                 .startedAt(work.getStartedAt())
                 .completedAt(work.getCompletedAt())
@@ -160,10 +161,10 @@ public class TeacherReportService {
         String correct = taskItemAnswers.expectedAnswer(item);
         String answer = progress.getStudentAnswer();
         boolean isCorrect;
-        TaskMechanic mechanics = item.getTask().getMechanic();
+        TaskMechanic mechanic = item.getTask().getMechanic();
 
         // Для MATCHING форматируем ответы как пары (1-A)
-        if (mechanics == TaskMechanic.MATCHING) {
+        if (mechanic == TaskMechanic.MATCHING) {
             String pairAnswer = formatMatchingPair(item.getPosition(), answer);
             String pairCorrect = formatMatchingPair(item.getPosition(), correct);
             isCorrect = (correct == null || correct.isBlank())
@@ -172,6 +173,7 @@ public class TeacherReportService {
             return WorkItemAnswerDto.builder()
                     .taskItemId(item.getId())
                     .position(item.getPosition())
+                    .mechanic(mechanic != null ? mechanic.name() : null)
                     .prompt(item.getPrompt())
                     .data(item.getData())
                     .correctAnswer(pairCorrect)
@@ -189,6 +191,7 @@ public class TeacherReportService {
         return WorkItemAnswerDto.builder()
                 .taskItemId(item.getId())
                 .position(item.getPosition())
+                .mechanic(mechanic != null ? mechanic.name() : null)
                 .prompt(item.getPrompt())
                 .data(item.getData())
                 .correctAnswer(correct)

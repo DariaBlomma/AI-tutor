@@ -1,7 +1,9 @@
 package com.aitutor.backend.services.task;
 
 import com.aitutor.backend.entities.StudentWorkItemProgress;
+import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
+import com.aitutor.backend.enums.TaskMechanic;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -40,15 +42,25 @@ class TaskItemAnswersTest {
 
     @Test
     void gapFill_countsMatchingFinalAnswers() {
-        TaskItem correct = TaskItem.builder().correctAnswer("went").build();
-        TaskItem wrong = TaskItem.builder().correctAnswer("gone").build();
+        TaskItem correct = gapFillItem("went");
+        TaskItem wrong = gapFillItem("gone");
 
         assertThat(answers.countCorrectAnswers(List.of(progress(correct, "went"), progress(wrong, "go"))))
                 .isEqualTo(1);
     }
 
     private static TaskItem matchingItem(String data) {
-        return TaskItem.builder().data(data).build();
+        return item(data, TaskMechanic.MATCHING, null);
+    }
+
+    private static TaskItem gapFillItem(String correctAnswer) {
+        return item(null, TaskMechanic.GAP_FILL, correctAnswer);
+    }
+
+    /** Пункт с обязательной связью task.mechanic: expectedAnswer/countsTowardsProgress читают её. */
+    private static TaskItem item(String data, TaskMechanic mechanic, String correctAnswer) {
+        Task task = Task.builder().mechanic(mechanic).build();
+        return TaskItem.builder().task(task).data(data).correctAnswer(correctAnswer).build();
     }
 
     private static StudentWorkItemProgress progress(TaskItem item, String studentAnswer) {

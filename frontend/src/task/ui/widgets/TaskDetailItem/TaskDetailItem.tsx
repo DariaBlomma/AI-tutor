@@ -11,11 +11,11 @@ import styles from './TaskDetailItem.module.scss';
 interface TaskDetailItemProps {
     item: TaskItemResponseDto;
     /** Механика задания (на уровне Task) — определяет набор полей карточки. */
-    mechanics: TaskMechanic;
+    mechanic: TaskMechanic;
     showAnswers: boolean;
 }
 
-export function TaskDetailItem({ item, mechanics, showAnswers }: TaskDetailItemProps) {
+export function TaskDetailItem({ item, mechanic, showAnswers }: TaskDetailItemProps) {
     const word = parseWordFormationContent(item.data);
     const gap = parseGapFillContent(item.data);
     const matching = parseMatchingData(item.data);
@@ -27,21 +27,21 @@ export function TaskDetailItem({ item, mechanics, showAnswers }: TaskDetailItemP
 
             {item.prompt && <p className={styles.itemPrompt}>{item.prompt}</p>}
 
-            {mechanics === 'WORD_FORMATION' && word?.base && (
+            {mechanic === 'WORD_FORMATION' && word?.base && (
                 <p className={styles.itemMeta}>
                     База: <strong>{word.base}</strong>
                 </p>
             )}
-            {mechanics === 'GAP_FILL' && gap?.options?.length ? (
+            {mechanic === 'GAP_FILL' && gap?.options?.length ? (
                 <p className={styles.itemMeta}>Опции: {gap.options.join(', ')}</p>
             ) : null}
-            {mechanics === 'MATCHING' && matching?.text && (
+            {mechanic === 'MATCHING' && matching?.text && (
                 <p className={styles.itemMeta}>{matching.text}</p>
             )}
 
             {showAnswers && (
                 <p className={styles.itemAnswer}>
-                    Ответ: <strong>{formatCorrectAnswer(mechanics, item)}</strong>
+                    Ответ: <strong>{formatCorrectAnswer(mechanic, item)}</strong>
                 </p>
             )}
             {explanation && <p className={styles.itemExplanation}>Пояснение: {explanation}</p>}

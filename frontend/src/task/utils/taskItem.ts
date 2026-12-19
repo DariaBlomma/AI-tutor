@@ -5,7 +5,7 @@ import type { TaskMechanic, TaskItemDraft } from '@/task/types';
 let nextItemId = 1;
 
 /** Пустой пункт под выбранную механику: поля чужих типов не заводим. */
-export function createEmptyItem(_mechanics: TaskMechanic): TaskItemDraft {
+export function createEmptyItem(_mechanic: TaskMechanic): TaskItemDraft {
     return {
         id: nextItemId++,
         prompt: '',
@@ -17,6 +17,6 @@ export function createEmptyItem(_mechanics: TaskMechanic): TaskItemDraft {
 }
 
 /** N пустых пунктов одной механики (экзамен per_item: фиксированный состав по format_rules.items.count). */
-export function createEmptyItems(_mechanics: TaskMechanic, count: number): TaskItemDraft[] {
-    return Array.from({ length: Math.max(0, count) }, () => createEmptyItem(_mechanics));
+export function createEmptyItems(_mechanic: TaskMechanic, count: number): TaskItemDraft[] {
+    return Array.from({ length: Math.max(0, count) }, () => createEmptyItem(_mechanic));
 }

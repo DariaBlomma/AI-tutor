@@ -2,7 +2,7 @@ import { TASK_MECHANICS_LABELS } from '@/task/data';
 import type { TaskMechanic } from '@/task/types';
 
 /**
- * Человекочитаемая подпись механики по ключу (enum TaskMechanics).
+ * Человекочитаемая подпись механики по ключу (enum TaskMechanic).
  * Для неизвестного ключа — сам ключ, для пустого — «—».
  */
 export function formatMechanic(mechanic: string | null): string {

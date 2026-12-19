@@ -84,7 +84,7 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                 <h1>{task.name?.trim() || 'Без названия'}</h1>
                 <p className={styles.publicIdText}>{task.publicId}</p>
                 <div className={styles.chips}>
-                    <TaskPreviewChips levels={task.levels} examType={task.examType} grammarTypes={task.taskTypes} topics={task.topics} mechanics={task.mechanic} isMixed={task.isMixed} courseNames={courseNames} />
+                    <TaskPreviewChips levels={task.levels} examType={task.examType} grammarTypes={task.taskTypes} topics={task.topics} mechanic={task.mechanic} isMixed={task.isMixed} courseNames={courseNames} />
                 </div>
             </div>
 
@@ -142,7 +142,7 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                 <h2 className={styles.sectionTitle}>Пункты ({task.items.length})</h2>
                 <ol className={styles.items}>
                     {task.items.map((item) => (
-                        <TaskDetailItem key={item.id} item={item} mechanics={task.mechanic ?? 'WORD_FORMATION'} showAnswers={isTeacher} />
+                        <TaskDetailItem key={item.id} item={item} mechanic={task.mechanic ?? 'WORD_FORMATION'} showAnswers={isTeacher} />
                     ))}
                 </ol>
             </section>

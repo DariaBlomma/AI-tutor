@@ -350,9 +350,7 @@ public class StudentWorkService {
                 .levels(task.getLevels() != null ? task.getLevels().stream().map(Enum::name).collect(Collectors.toSet()) : null)
                 .taskTypes(mapTaskTypes(task.getTaskTypes()))
                 .topics(mapTopics(task.getTopics()))
-                .mechanic(task.getMechanic() != null
-                        ? List.of(task.getMechanic().name())
-                        : List.of())
+                .mechanic(task.getMechanic())
                 .isMixed(task.getIsMixed())
                 .completedItems(completedItems)
                 .totalItems(totalItems)

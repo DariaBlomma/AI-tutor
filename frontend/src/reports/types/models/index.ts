@@ -17,7 +17,7 @@ export interface WorkReportDetailDto {
     topics: string[];
     taskTypes: string[];
     isMixed: boolean | null;
-    /** Механика задания (tasks.mechanics). */
+    /** Механика задания (tasks.mechanic, на уровне Task). */
     mechanic: TaskMechanic;
     context: string | null;
     startedAt: string | null;
@@ -36,7 +36,8 @@ export interface WorkReportDetailDto {
 export interface WorkItemAnswerDto {
     taskItemId: number;
     position: number;
-    itemType: string;
+    /** Механика задания (tasks.mechanic) — определяет, как показывать content. */
+    mechanic: TaskMechanic | null;
     prompt: string | null;
     /** JSON-специфика пункта (task_items.data). */
     data: string | null;

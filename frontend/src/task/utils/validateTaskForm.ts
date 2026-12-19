@@ -28,12 +28,12 @@ export interface TaskFormErrors {
 const blank = (value: string): boolean => value.trim().length === 0;
 
 /** Нужен ли заданию текст-материал (tasks.context type=TEXT) — по механике задания. */
-export function needsText(mechanics: TaskMechanic): boolean {
-    return isTextRequiredMechanic(mechanics);
+export function needsText(mechanic: TaskMechanic): boolean {
+    return isTextRequiredMechanic(mechanic);
 }
 
-function validateItem(mechanics: TaskMechanic, item: TaskItemDraft): string | null {
-    switch (mechanics) {
+function validateItem(mechanic: TaskMechanic, item: TaskItemDraft): string | null {
+    switch (mechanic) {
         case 'WORD_FORMATION':
         case 'GAP_FILL':
             if (blank(item.prompt)) return 'Заполните предложение с пропуском';
@@ -124,12 +124,12 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
                     errors.items[item.id] = `Ответ должен быть одним из: ${enumValues.join(', ')}`;
                 }
             } else {
-                const message = validateItem(form.mechanics, item);
+                const message = validateItem(form.mechanic, item);
                 if (message) errors.items[item.id] = message;
             }
         });
         // Чтение (TFNS) — текст-материал обязателен.
-        if (form.mechanics === 'TFNS' && blank(form.materialText)) {
+        if (form.mechanic === 'TFNS' && blank(form.materialText)) {
             errors.text = 'Текст обязателен для чтения (TFNS)';
         }
         return errors;
@@ -137,13 +137,13 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
 
     // Обычное задание (examType=NONE) — прежние правила по пунктам и тексту.
     form.items.forEach((item) => {
-        const message = validateItem(form.mechanics, item);
+        const message = validateItem(form.mechanic, item);
         if (message) errors.items[item.id] = message;
     });
 
     if (!form.items.length) {
         errors.text = 'Добавьте хотя бы один пункт задания';
-    } else if (needsText(form.mechanics) && blank(form.materialText)) {
+    } else if (needsText(form.mechanic) && blank(form.materialText)) {
         errors.text = 'Текст обязателен для TFNS / MATCHING';
     }
 

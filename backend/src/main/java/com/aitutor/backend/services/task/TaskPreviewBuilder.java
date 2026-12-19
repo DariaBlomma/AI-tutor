@@ -36,10 +36,10 @@ public class TaskPreviewBuilder {
         if (items == null || items.isEmpty()) {
             return null;
         }
-        TaskMechanic mechanics = task.getMechanic();
+        TaskMechanic mechanic = task.getMechanic();
         List<String> lines = new ArrayList<>();
         for (TaskItem item : items) {
-            lines.add(lineFor(item, mechanics));
+            lines.add(lineFor(item, mechanic));
         }
         return numberedPreview(lines);
     }
@@ -65,11 +65,11 @@ public class TaskPreviewBuilder {
         return sb.isEmpty() ? null : sb.toString();
     }
 
-    private String lineFor(TaskItem item, TaskMechanic mechanics) {
-        if (mechanics == null) {
+    private String lineFor(TaskItem item, TaskMechanic mechanic) {
+        if (mechanic == null) {
             return truncate(item.getPrompt());
         }
-        return switch (mechanics) {
+        return switch (mechanic) {
             // GAP_FILL: к prompt дописываем необязательные подсказки-опции через слэш.
             case GAP_FILL -> truncate(withOptions(item.getPrompt(), item.getData()));
             case WORD_FORMATION -> truncate(item.getPrompt());

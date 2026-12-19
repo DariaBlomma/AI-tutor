@@ -6,7 +6,7 @@ export interface TaskItemCardProps {
     isFirst: boolean;
     isLast: boolean;
     /** Механика задания (на уровне Task) — определяет набор полей карточки. */
-    mechanics: TaskMechanic;
+    mechanic: TaskMechanic;
     /** Текст ошибки валидации пункта (подсветка карточки), если есть. */
     error?: string;
     onChange: (id: number, patch: Partial<TaskItemDraft>) => void;

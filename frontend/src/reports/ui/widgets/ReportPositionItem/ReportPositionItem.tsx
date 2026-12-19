@@ -9,7 +9,7 @@ interface ReportPositionItemProps {
 }
 
 export function ReportPositionItem({ item, index }: ReportPositionItemProps) {
-    const isMatching = item.itemType === 'MATCHING';
+    const isMatching = item.mechanic === 'MATCHING';
     const positionLabel = isMatching ? `Пара ${index + 1}` : `Пункт ${item.position + 1}`;
 
     return (
