@@ -2,11 +2,12 @@ import { useQueries } from '@tanstack/react-query';
 import { StudentDashboardService } from '@/student/services/StudentDashboardService';
 import type { ReportsAssignmentResponse } from '@/reports/types';
 import { extractErrorMessage } from '@/core/api/utils/errors';
+import { getNewAssignmentFilter } from '@/task/utils';
 
-/** Результат хука useStudentDashboardData — два блока с данными. */
+/** Result of useStudentDashboardData — two blocks of data. */
 export interface UseStudentDashboardDataResult {
-    block1: ReportsAssignmentResponse[]; // «Нужно сделать» — HIGH priority
-    block2: ReportsAssignmentResponse[]; // «Новые задания» — LOW priority
+    block1: ReportsAssignmentResponse[]; // "Needs doing" — HIGH priority
+    block2: ReportsAssignmentResponse[]; // "New assignments" — LOW priority
     isLoading: boolean;
     isError: boolean;
     error: string | null;
@@ -16,21 +17,22 @@ export interface UseStudentDashboardDataResult {
 const PAGE_SIZE = 10;
 
 /**
- * Хук для загрузки данных дашборда с серверной пагинацией.
- * Делает два параллельных запроса — по PAGE_SIZE элементов для каждого блока.
- * Фильтрация выполняется на бэкенде.
+ * Loads dashboard data with server-side pagination.
+ * Runs two parallel queries — PAGE_SIZE items per block.
+ * Filtering is done on the backend.
  */
 export function useStudentDashboardData(): UseStudentDashboardDataResult {
     const todayStart = new Date();
     todayStart.setHours(0, 0, 0, 0);
     const deadlineTo = new Date(todayStart);
     deadlineTo.setDate(deadlineTo.getDate() + 14);
-    const createdAtFrom = new Date(todayStart);
-    createdAtFrom.setDate(createdAtFrom.getDate() - 14);
+
+    // Block 2 reuses the unified "New" rule (see task/utils/task-status.ts)
+    const newAssignmentFilter = getNewAssignmentFilter();
 
     const [block1Query, block2Query] = useQueries({
         queries: [
-            // Block 1: «Нужно сделать» — status=ASSIGNED|IN_PROGRESS, deadline от сегодня до +14 дней
+            // Block 1: "Needs doing" — status=ASSIGNED|IN_PROGRESS, deadline from today up to +14 days
             {
                 queryKey: ['student', 'dashboard', 'block1'],
                 queryFn: () => StudentDashboardService.getWorks({
@@ -45,7 +47,7 @@ export function useStudentDashboardData(): UseStudentDashboardDataResult {
                 staleTime: 5 * 60 * 1000,
                 retry: 2,
             },
-            // Block 2: «Новые задания» — status=ASSIGNED, создано ≤ 14 дней назад, deadline > 14 дней
+            // Block 2: "New assignments" — same rule as the "New" filter chip
             {
                 queryKey: ['student', 'dashboard', 'block2'],
                 queryFn: () => StudentDashboardService.getWorks({
@@ -53,9 +55,7 @@ export function useStudentDashboardData(): UseStudentDashboardDataResult {
                     size: PAGE_SIZE,
                     sortBy: 'createdAt',
                     sortDirection: 'desc',
-                    status: 'ASSIGNED',
-                    createdAtFrom: createdAtFrom.toISOString(),
-                    deadlineExcludeFrom: deadlineTo.toISOString(),
+                    ...newAssignmentFilter,
                 }),
                 staleTime: 5 * 60 * 1000,
                 retry: 2,

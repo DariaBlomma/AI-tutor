@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { useTaskFilters } from '@/task/hooks/useTaskFilters';
 import { useStudentHomeworkData } from '@/student/hooks/useStudentHomeworkData';
 import { useMappedHomework } from '@/student/hooks/useMappedHomework';
-import type { DatePreset, DateRange, FilterChipType } from '@/task/types/ui';
+import type { DatePreset, DateRange, FilterChipType } from '@/task/utils';
 import type { StudentWorkCard } from '@/student/types/models';
 
 export interface UseReportsTaskViewResult {

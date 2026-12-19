@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { DatePreset, DateRange, FilterChipType, UITaskStatus } from '@/task/types/ui';
+import type { DatePreset, DateRange, FilterChipType, UITaskStatus } from '@/task/utils';
 import type { StudentBrief, StudentWorkCard } from '@/student/types/models';
 
 /** Props общего компонента фильтров-чипов списка назначений. */

@@ -1,7 +1,7 @@
 // Типы модуля «Банк заданий» — зеркалят DTO бэкенда
 // (com.aitutor.backend.dto.task / topic / tasktype).
 
-import {DatePreset} from "@/task/types";
+import type { DatePreset } from '@/task/utils';
 
 // Зеркалит com.aitutor.backend.enums.WorkStatus.
 // Общий тип статуса назначения задания (student_work.status) для модулей task/student/teacher.

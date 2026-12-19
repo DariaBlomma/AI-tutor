@@ -1,11 +1,11 @@
 import type { StudentWorkCard } from '@/student/types/models';
-import type { UITaskStatus } from '@/task/types/ui';
-import { mapBackendStatusToUI } from '@/task/types/ui';
+import type { UITaskStatus } from '@/task/utils';
+import { getAssignmentStatusLabel } from '@/task/utils';
 
 /**
- * Определяет UI-статус (бейдж) карточки назначения на основе бэкенд-данных.
- * Делегирует в mapBackendStatusToUI из task/types/ui.
+ * Determines the UI status (badge) of an assignment card from backend data.
+ * Delegates to the unified getAssignmentStatusLabel rule from task/utils/task-status.
  */
 export function getReportsAssignmentBadgeType(card: StudentWorkCard): UITaskStatus {
-    return mapBackendStatusToUI(card.status, card.deadline, card.createdAt);
+    return getAssignmentStatusLabel(card);
 }

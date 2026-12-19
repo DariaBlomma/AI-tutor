@@ -3,7 +3,7 @@ import { useTaskFilters } from '@/task/hooks/useTaskFilters';
 import { useMappedHomework } from '@/student/hooks/useMappedHomework';
 import { useTeacherStudents } from '@/teacher/hooks/useTeacherStudents';
 import { useTeacherStudentWorks } from '@/teacher/hooks/useTeacherStudentWorks';
-import type { DatePreset, DateRange, FilterChipType } from '@/task/types/ui';
+import type { DatePreset, DateRange, FilterChipType } from '@/task/utils';
 import type { StudentBrief, StudentWorkCard } from '@/student/types/models';
 
 export interface UseTeacherReportsTaskViewResult {

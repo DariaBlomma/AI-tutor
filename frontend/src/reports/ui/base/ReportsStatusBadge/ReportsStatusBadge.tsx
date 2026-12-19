@@ -1,4 +1,4 @@
-import { UITASK_STATUS_LABELS } from '@/task/types/ui';
+import { UITASK_STATUS_LABELS } from '@/task/utils';
 import type { ReportsStatusBadgeProps } from '@/reports/types/ui';
 import styles from './ReportsStatusBadge.module.scss';
 

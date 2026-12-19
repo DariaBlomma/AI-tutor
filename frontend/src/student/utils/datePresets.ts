@@ -49,12 +49,3 @@ export const PRESET_LABELS: Record<DatePreset, string> = {
     month: 'Этот месяц',
     custom: 'Произвольный',
 };
-
-/** Возвращает ISO-строку для даты N дней назад (в 00:00:00). */
-export function formatToInstant(daysAgo: number): string {
-    const now = new Date();
-    now.setHours(0, 0, 0, 0);
-    const date = new Date(now);
-    date.setDate(now.getDate() - daysAgo);
-    return date.toISOString();
-}

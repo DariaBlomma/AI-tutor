@@ -1,8 +1,8 @@
 import { useMemo, useCallback } from 'react';
 import { PRESET_LABELS } from '@/student/utils/datePresets.ts';
-import { UITaskStatus, FILTER_CHIP_LABELS, type FilterChipType } from '@/task/types/ui';
+import { UITaskStatus, FILTER_CHIP_LABELS, type FilterChipType } from '@/task/utils';
 import { DateTimePicker } from '@/shared/ui-kit/DateTimePicker/DateTimePicker';
-import type { DatePreset } from '@/task/types/ui';
+import type { DatePreset } from '@/task/utils';
 import type { ReportsAssignmentFiltersProps } from '@/reports/types/ui';
 import styles from './ReportsAssignmentFilters.module.scss';
 

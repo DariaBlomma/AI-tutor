@@ -1,4 +1,4 @@
-import { UITaskStatus } from '@/task/types/ui';
+import { UITaskStatus } from '@/task/utils';
 import { ReportsTasksLayout } from '@/reports/ui/layouts/ReportsTasksLayout/ReportsTasksLayout';
 import { ReportsAssignmentFilters } from '@/reports/ui/widgets/ReportsAssignmentFilters/ReportsAssignmentFilters';
 import { ReportsTasksList } from '@/reports/ui/base/ReportsTasksList/ReportsTasksList';

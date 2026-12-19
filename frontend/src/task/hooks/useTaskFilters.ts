@@ -1,8 +1,8 @@
 import { useState, useCallback, useMemo } from 'react';
-import type {FilterChipType, DatePreset, DateRange, UseTaskFiltersResult} from '@/task/types/ui';
+import type { UseTaskFiltersResult } from '@/task/types/ui';
+import type { TaskApiFilters } from '@/task/types';
+import { UI_STATUS_TO_BACKEND, UITaskStatus, type DatePreset, type DateRange, type FilterChipType } from '@/task/utils';
 import { getDateRange } from '@/student/utils/datePresets.ts';
-import { UI_STATUS_TO_BACKEND, UITaskStatus } from '@/task/types/ui';
-import {TaskApiFilters} from "@/task/types";
 
 export function useTaskFilters(pageSize: number = 10): UseTaskFiltersResult {
     const [statusFilter, setStatusFilter] = useState<FilterChipType>('all');
@@ -39,10 +39,10 @@ export function useTaskFilters(pageSize: number = 10): UseTaskFiltersResult {
         const mapping = UI_STATUS_TO_BACKEND[statusFilter];
         const params: TaskApiFilters = { ...baseParams, status: mapping.status };
 
-        // Пользовательская дата применяется ТОЛЬКО для completed и overdue
+        // User date range applies only to completed and overdue
         const useUserDate = statusFilter === UITaskStatus.COMPLETED || statusFilter === UITaskStatus.OVERDUE;
 
-        // КРИТИЧНЫЙ ФИКС: используем dateRange, если выбран custom
+        // Use dateRange when the custom preset is selected
         const userRange = datePreset === 'custom' ? dateRange : getDateRange(datePreset);
 
         if (useUserDate) {
@@ -54,7 +54,7 @@ export function useTaskFilters(pageSize: number = 10): UseTaskFiltersResult {
                 params.deadlineTo = userRange.to;
             }
         } else {
-            // Для остальных статусов (new, urgent, in-progress) берем даты строго из маппинга
+            // Other statuses (new, urgent, in-progress) take dates strictly from the shared mapping
             if (mapping.deadlineFrom) params.deadlineFrom = mapping.deadlineFrom();
             if (mapping.deadlineTo) params.deadlineTo = mapping.deadlineTo();
             if (mapping.createdAtFrom) params.createdAtFrom = mapping.createdAtFrom();
@@ -64,7 +64,7 @@ export function useTaskFilters(pageSize: number = 10): UseTaskFiltersResult {
         }
 
         return params;
-    }, [page, statusFilter, datePreset, dateRange, pageSize]); // <-- dateRange добавлен в зависимости
+    }, [page, statusFilter, datePreset, dateRange, pageSize]);
 
     return {
         statusFilter,

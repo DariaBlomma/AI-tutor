@@ -1,5 +1,5 @@
 import type { TaskAssignmentStatus } from '@/task/types';
-import type { DatePreset } from '@/task/types/ui';
+import type { DatePreset } from '@/task/utils';
 
 // Общие фильтры списка назначений (используются и учеником, и учителем).
 export interface ReportsAssignmentFilters {

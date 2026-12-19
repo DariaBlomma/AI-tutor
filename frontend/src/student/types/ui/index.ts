@@ -18,4 +18,3 @@ export interface WorkExecutionViewProps {
 }
 
 export type { DatePreset, DateRange } from '@/student/utils/datePresets.ts';
-export type { FilterChipType } from '@/task/types/ui';
