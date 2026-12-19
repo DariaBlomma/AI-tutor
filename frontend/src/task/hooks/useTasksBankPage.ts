@@ -47,6 +47,8 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
         [debouncedSearch, grammarTypeId, mechanic, levels, examType, courseIdsFilter, includeMixed, excludeStudentId],
     );
 
+    // Список перезагружается сам при монтировании и при каждой смене fetcher (см. useTasksBank),
+    // в том числе после возврата со страницы редактирования/удаления — отдельный reload не нужен.
     const { setPage, reload, ...list } = useTasksBank(fetcher);
 
     // Смена фильтра возвращает на первую страницу: иначе при галочке/фильтре остаётся
@@ -71,8 +73,14 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
     const applySearch = (value: string) => {
         setSearchInput(value);
         setPage(0);
-        window.setTimeout(() => setDebouncedSearch(value), SEARCH_DEBOUNCE_MS);
     };
+
+    // Дебаунс поиска: таймер перезапускается на каждый новый ввод, поэтому в запрос уходит
+    // только значение, на котором пользователь задержался, а не каждая промежуточная буква.
+    useEffect(() => {
+        const timerId = window.setTimeout(() => setDebouncedSearch(searchInput), SEARCH_DEBOUNCE_MS);
+        return () => window.clearTimeout(timerId);
+    }, [searchInput]);
 
     // Глобальный сброс всех фильтров.
     // Объявлен после useTasksBank: setPage читается в deps сразу при рендере.
@@ -87,14 +95,6 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
         setExcludeStudentId(null);
         setPage(0);
     }, [setPage]);
-
-    // Актуальность списка после возврата со страницы редактирования/удаления: fetcher стабилен
-    // при неизменных фильтрах, effect выполнится один раз на монтирование экрана.
-    // ВАЖНО: reload обязан быть стабильной ссылкой (в хуке — useCallback), иначе этот эффект
-    // сам же и менял бы свои deps → бесконечный цикл «запрос → перезагрузка».
-    useEffect(() => {
-        reload();
-    }, [reload, fetcher]);
 
     // Ученики учителя для фильтра «Не выполнено учеником» (GET /api/teacher/students, кэш react-query).
     const { students, isLoading: studentsLoading, isError: studentsLoadError } = useTeacherStudents();
