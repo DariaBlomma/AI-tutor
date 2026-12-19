@@ -25,6 +25,7 @@ import com.aitutor.backend.helpers.PublicIdGenerator;
 import com.aitutor.backend.mappers.TaskMapper;
 import com.aitutor.backend.services.course.CourseService;
 import com.aitutor.backend.services.task.format.FormatValidatorRegistry;
+import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.TopicRepository;
 import com.aitutor.backend.repositories.UserRepository;
@@ -62,6 +63,7 @@ public class TaskService {
     private final TaskTypeRepository taskTypeRepository;
     private final UserRepository userRepository;
     private final StudentWorkRepository studentWorkRepository;
+    private final StudentProfileRepository studentProfileRepository;
     private final TaskMapper taskMapper;
     private final CourseService courseService;
     private final TaskPreviewBuilder previewBuilder;
@@ -100,17 +102,23 @@ public class TaskService {
     /**
      * Серверная пагинация банка заданий: та же спецификация фильтров, но полный граф
      * (topics, taskTypes, items) дотягивается только для id текущей страницы — 2 запроса на страницу.
+     * excludePerformedByStudentId — фильтр «ещё не выполнялось учеником» (nullable): банк общий,
+     * поэтому фильтровать можно только по своим ученикам, чужой ученик даёт 403.
      */
     @Transactional(readOnly = true)
     public Page<TaskSummaryResponse> getAllPaged(Long taskTypeId, boolean includeMixed, String search,
                                                  TaskMechanic mechanic, java.util.List<CefrLevel> levels, ExamType examType,
-                                                 List<Long> courseIds,
+                                                 List<Long> courseIds, Long excludePerformedByStudentId,
                                                  int page, int size, Long teacherId) {
+        if (excludePerformedByStudentId != null) {
+            assertTeacherOwnsStudent(teacherId, excludePerformedByStudentId);
+        }
         Specification<Task> spec = buildSpec(taskTypeId, includeMixed, search)
                 .and(TaskSpecifications.byMechanic(mechanic))
                 .and(TaskSpecifications.byLevels(levels))
                 .and(TaskSpecifications.byExamType(examType))
-                .and(TaskSpecifications.byCourses(courseIds));
+                .and(TaskSpecifications.byCourses(courseIds))
+                .and(TaskSpecifications.notPerformedByStudent(excludePerformedByStudentId));
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
 
         Page<Long> idPage = taskRepository.findAll(spec, PageRequest.of(page, size, sort))
@@ -440,6 +448,15 @@ public class TaskService {
             throw new AccessDeniedException("Редактировать и удалять задание может только его автор");
         }
         return task;
+    }
+
+    /** Ученик жёстко привязан к одному учителю (student_profiles.teacher_id) — чужой ученик даёт 403. */
+    private void assertTeacherOwnsStudent(Long teacherId, Long studentId) {
+        boolean owns = studentProfileRepository.findByTeacherId(teacherId).stream()
+                .anyMatch(p -> p.getUser().getId().equals(studentId));
+        if (!owns) {
+            throw new AccessDeniedException("Ученик не привязан к этому учителю: id=" + studentId);
+        }
     }
 
     /** Есть ли у задания незавершённые назначения (ASSIGNED / IN_PROGRESS), без удалённых. */

@@ -1,0 +1,135 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTasksBank, type UseTasksBankResult } from './useTasksBank.ts';
+import { useTeacherStudents } from '@/teacher/hooks';
+import { TasksBankService } from '@/task/services/TasksBankService.ts';
+import { buildStudentFilterOptions, buildTasksQueryParams, getStudentSelectState } from '@/task/utils';
+import type { TasksBankFiltersState } from '@/task/types';
+import type { CefrLevel, ExamType, TaskMechanic } from '@/task/types';
+
+const SEARCH_DEBOUNCE_MS = 300;
+
+/**
+ * Данные страницы «Банк заданий»: состояние фильтров сайдбара и список банка по ним.
+ * Серверные фильтры (поиск, грамматический тип, механика, уровни, экзамен, курсы, смешанные,
+ * «не выполнено учеником») собираются в параметры GET /api/tasks; темы — временный клиентский
+ * фильтр в пределах страницы (на бэке параметра topicId пока нет), его значение отдаём наверх.
+ */
+export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
+    // Поиск: input обновляется сразу, запрос — с дебаунсом.
+    const [searchInput, setSearchInput] = useState('');
+    const [debouncedSearch, setDebouncedSearch] = useState('');
+    const [grammarTypeId, setGrammarTypeId] = useState<number | null>(null);
+    const [mechanic, setMechanic] = useState<TaskMechanic | null>(null);
+    const [levels, setLevels] = useState<CefrLevel[]>([]);
+    const [examType, setExamType] = useState<ExamType | null>(null);
+    const [topicId, setTopicId] = useState<number | null>(null);
+    // Фильтр по курсам (мультиселект BaseSelectMulti — та же react-select, что сингл-селекты).
+    // Значение храним строками (value селекта), в запрос конвертируем в number[].
+    const [courseIdsFilter, setCourseIdsFilter] = useState<string[]>([]);
+    // Галочка «Включать смешанные задания»: по умолчанию выключена — совпадает с дефолтом
+    // бэкенда (TaskController: includeMixed=false). Разница состояний теперь видна сразу.
+    const [includeMixed, setIncludeMixed] = useState(false);
+    // Фильтр «Не выполнено учеником» (серверный, excludePerformedByStudentId): скрывает задания,
+    // назначенные ученику (ASSIGNED / IN_PROGRESS) или выполненные им (COMPLETED).
+    const [excludeStudentId, setExcludeStudentId] = useState<number | null>(null);
+
+    const fetcher = useCallback(
+        (page: number, size: number) => TasksBankService.getTasks(buildTasksQueryParams({
+            search: debouncedSearch,
+            grammarTypeId,
+            mechanic,
+            levels,
+            examType,
+            courseIdsFilter,
+            includeMixed,
+            excludeStudentId,
+        }, page, size)),
+        [debouncedSearch, grammarTypeId, mechanic, levels, examType, courseIdsFilter, includeMixed, excludeStudentId],
+    );
+
+    const { setPage, reload, ...list } = useTasksBank(fetcher);
+
+    // Смена фильтра возвращает на первую страницу: иначе при галочке/фильтре остаётся
+    // старый page, а новых страниц может не быть — бэк отдаёт пустую страницу, UI выглядит сломанным.
+    // Скролл при этом НЕ трогаем: пользователь кликнул чип/галочку там, где ему удобно
+    // (обычно в блоке фильтров или у пагинации внизу) — прыжок в начало только мешает.
+    const applyFilter = <T,>(setter: (value: T) => void) => (value: T) => {
+        setter(value);
+        setPage(0);
+    };
+    const changeGrammarType = applyFilter(setGrammarTypeId);
+    const changeMechanic = applyFilter(setMechanic);
+    const changeLevels = applyFilter(setLevels);
+    const changeExamType = applyFilter(setExamType);
+    const changeTopic = applyFilter(setTopicId);
+    const changeIncludeMixed = applyFilter(setIncludeMixed);
+    // Мультиселект курсов: тот же сброс на первую страницу, что у остальных фильтров.
+    const changeCourseIds = applyFilter(setCourseIdsFilter);
+    // Селект ученика: value — строка (id ученика), '' — фильтр сброшен.
+    const changeStudent = (value: string) => applyFilter(setExcludeStudentId)(value ? Number(value) : null);
+
+    const applySearch = (value: string) => {
+        setSearchInput(value);
+        setPage(0);
+        window.setTimeout(() => setDebouncedSearch(value), SEARCH_DEBOUNCE_MS);
+    };
+
+    // Глобальный сброс всех фильтров.
+    // Объявлен после useTasksBank: setPage читается в deps сразу при рендере.
+    const clearAllFilters = useCallback(() => {
+        setGrammarTypeId(null);
+        setMechanic(null);
+        setLevels([]);
+        setExamType(null);
+        setTopicId(null);
+        setCourseIdsFilter([]);
+        setIncludeMixed(false);
+        setExcludeStudentId(null);
+        setPage(0);
+    }, [setPage]);
+
+    // Актуальность списка после возврата со страницы редактирования/удаления: fetcher стабилен
+    // при неизменных фильтрах, effect выполнится один раз на монтирование экрана.
+    // ВАЖНО: reload обязан быть стабильной ссылкой (в хуке — useCallback), иначе этот эффект
+    // сам же и менял бы свои deps → бесконечный цикл «запрос → перезагрузка».
+    useEffect(() => {
+        reload();
+    }, [reload, fetcher]);
+
+    // Ученики учителя для фильтра «Не выполнено учеником» (GET /api/teacher/students, кэш react-query).
+    const { students, isLoading: studentsLoading, isError: studentsLoadError } = useTeacherStudents();
+    const studentOptions = useMemo(() => buildStudentFilterOptions(students), [students]);
+    const studentSelect = getStudentSelectState({
+        isLoading: studentsLoading,
+        isError: studentsLoadError,
+        isEmpty: students.length === 0,
+    });
+
+    return {
+        ...list,
+        setPage,
+        reload,
+        searchInput,
+        applySearch,
+        grammarTypeId,
+        changeGrammarType,
+        mechanic,
+        changeMechanic,
+        levels,
+        changeLevels,
+        examType,
+        changeExamType,
+        topicId,
+        changeTopic,
+        courseIdsFilter,
+        changeCourseIds,
+        includeMixed,
+        changeIncludeMixed,
+        excludeStudentId,
+        changeStudent,
+        studentOptions,
+        studentFilterDisabled: studentSelect.isDisabled,
+        studentFilterPlaceholder: studentSelect.placeholder,
+        clearAllFilters,
+    };
+}

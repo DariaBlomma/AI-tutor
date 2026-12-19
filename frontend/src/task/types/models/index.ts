@@ -65,6 +65,12 @@ export interface TasksQueryParams {
      * задания, входящие хотя бы в один выбранный курс. Серверный фильтр.
      */
     courseIds?: number[];
+    /**
+     * Фильтр «ещё не выполнялось учеником»: GET /api/tasks?excludePerformedByStudentId=… —
+     * скрываются задания, назначенные ученику (ASSIGNED / IN_PROGRESS) или выполненные им (COMPLETED).
+     * Серверный фильтр; ученик должен быть своим, чужой даёт 403.
+     */
+    excludePerformedByStudentId?: number;
     page?: number;
     size?: number;
 }

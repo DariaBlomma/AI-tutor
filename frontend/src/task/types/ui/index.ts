@@ -9,6 +9,7 @@ export type { TaskBulkActionsBarProps } from './task-bulk-actions-bar';
 export type { TaskExamFormatFieldsProps } from './exam-format-fields';
 export type { TaskListeningMaterialProps } from './task-listening-material';
 export type { TaskTranscriptProps } from './task-transcript';
+export * from './tasks-bank-page';
 
 import type { TaskMechanic } from '../models';
 

@@ -44,13 +44,17 @@ public class TaskController {
             @RequestParam(required = false) com.aitutor.backend.enums.ExamType examType,
             // Фильтр по курсам (мультиселект банка заданий): задания, входящие хотя бы в один выбранный курс.
             @RequestParam(required = false) java.util.List<Long> courseIds,
+            // Фильтр «ещё не выполнялось учеником»: скрываются задания, назначенные этому ученику
+            // (ASSIGNED / IN_PROGRESS) или выполненные им (COMPLETED). Только по своим ученикам.
+            @RequestParam(required = false) Long excludePerformedByStudentId,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         if (levels != null && levels.size() > 2) {
             throw new IllegalArgumentException("Максимум 2 уровня для фильтра");
         }
-        return taskService.getAllPaged(taskTypeId, includeMixed, search, mechanic, levels, examType, courseIds, page, size, userDetails.getId());
+        return taskService.getAllPaged(taskTypeId, includeMixed, search, mechanic, levels, examType, courseIds,
+                excludePerformedByStudentId, page, size, userDetails.getId());
     }
 
     /** Детальная карточка: полный контент (topics, taskTypes, items). */

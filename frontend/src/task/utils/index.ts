@@ -6,3 +6,4 @@ export * from './task-status';
 export * from './taskFormHydration';
 export * from './taskItem';
 export * from './validateTaskForm';
+export * from './tasks-bank-filters';
