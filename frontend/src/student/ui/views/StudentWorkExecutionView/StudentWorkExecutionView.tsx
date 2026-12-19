@@ -84,7 +84,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
     if (isExpired) {
         return (
             <div className={styles.page}>
-                <BackLink to="/student/work" label="К заданиям" ariaLabel="Назад к заданиям" />
+                <BackLink to="/" label="К заданиям" ariaLabel="Назад к заданиям" />
                 <div className={styles.expiredBanner}>
                     <h2>Срок выполнения истёк</h2>
                     <p>Вы не успели завершить задание до дедлайна.</p>
@@ -116,7 +116,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
     if (isError || !workDetail) {
         return (
             <div className={styles.page}>
-                <BackLink to="/student/work" label="К заданиям" ariaLabel="Назад к заданиям" />
+                <BackLink to="/" label="К заданиям" ariaLabel="Назад к заданиям" />
                 <div className={styles.error}>
                     <p>Не удалось загрузить задание</p>
                     {error && <p className={styles.errorDetail}>{error}</p>}
@@ -129,7 +129,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
     if (allItemsSolved) {
         return (
             <div className={styles.page}>
-                <BackLink to="/student/work" label="К заданиям" ariaLabel="Назад к заданиям" />
+                <BackLink to="/" label="К заданиям" ariaLabel="Назад к заданиям" />
                 <Loader />
                 <p style={{ textAlign: 'center', marginTop: '20px', color: '#666' }}>
                     {isCompleting
@@ -187,7 +187,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
 
     return (
         <div className={styles.page}>
-            <BackLink to="/student/work" label="К заданиям" ariaLabel="Назад к заданиям" />
+            <BackLink to="/" label="К заданиям" ariaLabel="Назад к заданиям" />
 
             <div className={styles.header}>
                 <h1>{workDetail.taskName}</h1>
