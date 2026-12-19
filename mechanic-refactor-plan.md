@@ -296,3 +296,49 @@
 - `useExamMechanics` → state `mechanics` — список ExamMechanicDropdownItem (оправдано: список сущностей)
 
 ---
+
+## РЕЗУЛЬТАТЫ РЕФАКТОРИНГА (19.12.2026) ✅
+
+### Выполнено
+
+**Бэк (не закоммичено, оставлёно на ревью):**
+- Б1: `TaskController.java:40` — query-параметр `mechanics` → `mechanic`; прокидка в `TaskService.getAllPaged`, `TaskSpecifications.byMechanics` → `byMechanic`
+- Б2: `StudentWorkResponse.mechanic: List<String>` → `TaskMechanic` (заполнение `StudentWorkService.java:353` → `task.getMechanic()`)
+- Б3: `StudentWorkDetailResponse.mechanic: List<String>` → `TaskMechanic` (заполнение `StudentExecutionService.java:581` → `task.getMechanic()`)
+- Б4: в `WorkReportDetailDto` добавлено `mechanic: TaskMechanic`, заполняется в обоих builder-ах (`StudentExecutionService.java:408`, `TeacherReportService.java:134`)
+- Дополнительно найдено и исправлено: `TeacherReportService.toItemAnswer` вообще не заполнял `mechanic` в `WorkItemAnswerDto` (в отчёте учителя механика пункта всегда была `null`) — добавлено в оба ветки билдера
+- Локальные переменные `mechanics` → `mechanic` в сервисах (в `TaskService` `ExamMechanic mechanic` переименован в `examMechanic`, чтобы освободить имя для `TaskMechanic mechanic`)
+- Устаревшие комментарии в DTO (StudentWork*, TaskReportRow, ExamTaskReportRow, WorkItemAnswerDto, ExamMechanicRequest/DropdownItem)
+- Тестовые фикстуры под новую модель: `TaskItemAnswersTest` (пункты теперь обязаны иметь `task` с `task.mechanic`), `CompletedReportsServiceExamTest` (`.baseItemType` → `.mechanic`, `Task.builder()` без обязательного `mechanic`)
+
+**Фронт (закоммичено в `9481b10 front: renaming mechanic`):**
+- Слои 1–3: все переименования по типам, утилитам, хукам, компонентам (см. ШАГи 3–4)
+- Мёртвый тип `StudentWorkListItemResponse` и алиас `WorkMechanics` удалены
+- `WorkItemAnswerDto.itemType` → `mechanic`
+- Убран мёртвый `itemType: 'MATCHING'` из `buildMatchingItems` (`buildTaskPayload.ts`)
+
+**Зачистка (не закоммичено, оставлёно на ревью):**
+- `taskItem.ts`: убран неиспользуемый параметр `_mechanic` у `createEmptyItem` (по provenance через git: он был мёртвым и до переименования — под именем `_mechanics`, та же lint-ошибка существовала в HEAD), каскадно убран из `createEmptyItems`, обновлены 5 вызовов в `TaskForm.tsx` / `TaskCreateView.tsx`
+
+### Проверки
+
+| Проверка | Результат |
+|---|---|
+| `tsc -b tsconfig.app.json --force` (рабочее дерево) | 1 ошибка: `auth/ResetPasswordForm:38 serverError` — **чужая, из коммита `134f077`**; на чистом HEAD её 3 (эта + 2 исправленные нами) |
+| `eslint` по изменённым файлам (Node 18.20.8) | **0 ошибок**; 2 предупреждения `react-hooks/exhaustive-deps` (`useWorkExecution.ts:60`, `TasksBankView.tsx:136`) — **существовали в HEAD**, не связаны с рефакторингом |
+| Бэк: `mvn test-compile` (JDK 21) | main + тесты компилируются |
+| Бэк: `mvn test -Dtest='!BackendApplicationTests'` | 15 тестов: `CompletedReportsServiceExamTest` 3/3, `ExamScoreCalculatorTest` 9/9, `TaskItemAnswersTest` 3/3 — **все зелёные** |
+| Бэк: `BackendApplicationTests.contextLoads` | падает и **до** правок: `MailSenderAutoConfiguration` — окружение/зависимости, к рефакторингу отношения не имеет |
+| Сверка хвостов ШАГ 2Б | все 4 пункта на месте: `TaskController:40`, `StudentWorkResponse:44`, `StudentWorkDetailResponse:45`, `WorkReportDetailDto:35` |
+
+### Осталось вне этого прохода (не блокирует)
+
+1. **`npm run type-check` сломан**: `tsc --noEmit` по корневому solution-tsconfig (`"files": []`) ничего не проверяет → заменить на `tsc -b`. (Из-за этого разрывы контракта не ловились; я его в правки не вносил — скрипт в `package.json`.)
+2. `auth/ResetPasswordForm` → `AuthTriangleFormLayout` проп `serverError` (коммит `134f077`) — чинить в auth-проходе.
+3. 2 предупреждения `exhaustive-deps` (см. выше) — существовали раньше.
+4. `StudentWorkService.completeWork` типизирован `StudentWorkDetailResponse`, бэк отдаёт `StudentWorkCompleteResponse` — расхождение не про mechanic, чинить отдельно.
+5. `StudentWorkService.getWorkSummary` — метод не вызывается ниоткуда.
+6. `backend/README.md` всё ещё описывает старый контракт (`item_type`, `ItemType`, примеры JSON с `"itemType"`) — нужен отдельный проход по докам.
+7. `TaskReportRow` / `ExamTaskReportRow` / `WorkItemAnswerDto.mechanic` остались `String` в бэке (заполняются `TaskMechanic.name()`) — на проводе это идентично enum-у, при желании ужесточить до `TaskMechanic`.
+
+---

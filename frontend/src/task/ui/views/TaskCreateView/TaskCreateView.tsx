@@ -25,7 +25,7 @@ function emptyForm(): CreateTaskFormState {
         transcript: '',
         matchingStatements: '',
         matchingAnswers: '',
-        items: [createEmptyItem('WORD_FORMATION')],
+        items: [createEmptyItem()],
         courseIds: [],
     };
 }

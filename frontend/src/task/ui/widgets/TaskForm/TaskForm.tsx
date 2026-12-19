@@ -160,7 +160,7 @@ export function TaskForm({
     // Смена механики задания (обычное задание) пересобирает пункты под новый тип.
     const handleTaskMechanicChange = (next: TaskMechanic) => {
         setMechanic(next);
-        setItems((prev) => (prev.length ? prev.map((item) => ({ ...createEmptyItem(next), id: item.id })) : prev));
+        setItems((prev) => (prev.length ? prev.map((item) => ({ ...createEmptyItem(), id: item.id })) : prev));
     };
 
     // Смена экзамена: сбрасываем механику, поля формата и инструкцию (пока механика не выбрана).
@@ -171,7 +171,7 @@ export function TaskForm({
         setInstruction('');
         if (next === 'NONE') {
             setMechanic('WORD_FORMATION');
-            setItems([createEmptyItem('WORD_FORMATION')]);
+            setItems([createEmptyItem()]);
         } else {
             setItems([]);
         }
@@ -191,7 +191,7 @@ export function TaskForm({
         setMechanic(base);
         const mechRules = parseExamFormatRules(examMechanic.formatRules);
         if (mechRules?.layout === 'per_item') {
-            setItems(createEmptyItems(base, mechRules.items?.count ?? 1));
+            setItems(createEmptyItems(mechRules.items?.count ?? 1));
         } else {
             // matching: пункты собираются из утверждений/ответов при отправке, карточек нет.
             setItems([]);
@@ -436,7 +436,7 @@ export function TaskForm({
                     {showErrors && !isExam && !items.length && <div className={styles.fieldError}>Добавьте хотя бы один пункт задания</div>}
 
                     {!isExam && (
-                        <button type="button" className={styles.addBtn} disabled={itemsLocked} onClick={() => setItems((prev) => [...prev, createEmptyItem(mechanic)])}>
+                        <button type="button" className={styles.addBtn} disabled={itemsLocked} onClick={() => setItems((prev) => [...prev, createEmptyItem()])}>
                             + Добавить пункт
                         </button>
                     )}
