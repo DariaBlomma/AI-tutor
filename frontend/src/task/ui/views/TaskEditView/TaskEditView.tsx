@@ -25,7 +25,7 @@ export function TaskEditView({ publicId }: TaskEditViewProps) {
     }, [navigate, publicId]);
 
     // Факт использования задания (назначено/решено) — блокирует пункты и текст материала.
-    // Название и инструкция остаются редактируемыми всегда.
+    // Название, инструкция и расшифровка записи остаются редактируемыми всегда.
     // Ошибку загрузки не считаем блокировкой: сервер всё равно проверит контент на PUT (400).
     const { usage } = useTaskUsage(publicId);
     const itemsLocked = Boolean(usage && (usage.hasActiveAssignments || usage.hasSubmissions));

@@ -13,7 +13,7 @@ export interface TaskExamFormatFieldsProps {
     rules: ExamFormatRules;
     /** URL аудио (обязателен для аудирования). */
     audioUrl: string;
-    /** Расшифровка записи (обязательна для аудирования; хранится для заданий рефлексии). */
+    /** Расшифровка записи (обязательна для аудирования; хранится для заданий рефлексии): HTML из rich-text редактора. */
     transcript: string;
     /** Утверждения 1–N — по одному утверждению на строку (становятся пунктами data.text). */
     statementsText: string;
@@ -30,6 +30,9 @@ export interface TaskExamFormatFieldsProps {
     transcriptError?: string;
     statementsError?: string;
     answersError?: string;
-    /** Блокировка правки (задание назначено/решено). */
+    /**
+     * Блокировка правки URL аудио, утверждений и ответов (задание назначено/решено).
+     * Расшифровка записи не блокируется — её можно править всегда.
+     */
     disabled?: boolean;
 }

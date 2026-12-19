@@ -31,6 +31,8 @@ import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.ExamMechanicRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
 import com.aitutor.backend.repositories.task.TaskTypeRepository;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -300,6 +302,11 @@ public class TaskService {
 
         if (itemsLocked) {
             assertItemsUnchanged(task, request);
+            // Расшифровку записи можно править всегда: контекст отличается от сохранённого только ею
+            // (проверено в assertItemsUnchanged), поэтому записываем его и у заблокированного задания.
+            if (!sameText(task.getContext(), request.getContext())) {
+                task.setContext(request.getContext());
+            }
         } else {
             task.setContext(request.getContext());
 
@@ -455,11 +462,13 @@ public class TaskService {
      * Сравнение «содержательных» полей запроса с текущим состоянием задания при заблокированных
      * пунктах (задание назначено/решено): отличие контекста или пунктов — 400.
      * Название и инструкция всегда разрешены к изменению. Метаданные (теги) менять разрешаем.
+     * Расшифровка записи (tasks.context.transcript) тоже разрешена всегда: контекст сверяется
+     * без неё, остальные поля контекста должны совпасть (sameContext).
      * Пустая строка и null эквивалентны (фронт шлёт orNull).
      */
     private void assertItemsUnchanged(Task task, TaskUpdateRequest request) {
         String violation = null;
-        if (!sameText(task.getContext(), request.getContext())) {
+        if (!sameContext(task.getContext(), request.getContext())) {
             violation = "текст задания";
         } else if (!sameItems(task.getItems(), request.getItems())) {
             violation = "пункты и ответы задания";
@@ -474,6 +483,30 @@ public class TaskService {
         String a = stored == null ? "" : stored.trim();
         String b = incoming == null ? "" : incoming.trim();
         return a.equals(b);
+    }
+
+    /**
+     * Контекст совпадает без учёта расшифровки записи: tasks.context.transcript можно править всегда,
+     * даже у назначенного задания. Остальные поля контекста сравниваются как JSON (порядок ключей
+     * и пробелы не значимы, как в sameJson); изменение любого из них или битый JSON — не совпадение.
+     */
+    static boolean sameContext(String stored, String incoming) {
+        String a = stored == null ? "" : stored.trim();
+        String b = incoming == null ? "" : incoming.trim();
+        if (a.equals(b)) {
+            return true;
+        }
+        try {
+            JsonNode storedNode = CONTENT_MAPPER.readTree(a.isEmpty() ? "null" : a);
+            JsonNode incomingNode = CONTENT_MAPPER.readTree(b.isEmpty() ? "null" : b);
+            if (storedNode instanceof ObjectNode storedObject && incomingNode instanceof ObjectNode incomingObject) {
+                storedObject.remove("transcript");
+                incomingObject.remove("transcript");
+            }
+            return storedNode.equals(incomingNode);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            return false;
+        }
     }
 
     /** Сопоставление пунктов по позиции: состав, prompt, ответ и content должны совпадать. */

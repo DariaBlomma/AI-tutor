@@ -1,11 +1,14 @@
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
 import { BaseInputTextarea } from '@/shared/ui-kit/BaseInputTextarea/BaseInputTextarea';
+import { BaseRichTextEditor } from '@/shared/ui-kit/BaseRichTextEditor/BaseRichTextEditor.tsx';
 import type { TaskExamFormatFieldsProps } from '@/task/types';
 import styles from './TaskExamFormatFields.module.scss';
 
-// Поля экзамен-формата matching (аудирование): URL аудио + расшифровка записи,
+// Поля экзамен-формата matching (аудирование): URL аудио + расшифровка записи
+// (rich-text редактор: абзацы и выделения сохраняются как HTML),
 // утверждения (по одному на строку — становятся пунктами data.text) и ответы
 // одной строкой пар «цифра+буква» (1A 2B 3C).
+// disabled блокирует URL аудио, утверждения и ответы; расшифровка записи редактируется всегда.
 // per_item сюда не попадает — его пункты рендерятся карточками в TaskForm.
 export function TaskExamFormatFields({
     audioUrl,
@@ -42,15 +45,13 @@ export function TaskExamFormatFields({
             </div>
 
             <div className={styles.field}>
-                <BaseInputTextarea
+                <BaseRichTextEditor
                     label="Расшифровка записи"
                     isRequired
                     value={transcript}
                     error={transcriptError}
                     placeholder="Текст записи целиком"
-                    disabled={disabled}
-                    readOnly={disabled}
-                    onChange={(e) => onTranscriptChange(e.target.value)}
+                    onChange={onTranscriptChange}
                 />
             </div>
 

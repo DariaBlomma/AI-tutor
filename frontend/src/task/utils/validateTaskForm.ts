@@ -1,4 +1,5 @@
 import type { TaskMechanic, TaskItemDraft } from '@/task/types';
+import { isRichTextBlank } from '@/shared/utils';
 import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS, isTextRequiredMechanic } from '@/task/data';
 import { parseMatchingStatements, validateMatchingAnswersKey } from './examFormat';
 import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
@@ -91,8 +92,9 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
 
         if (rules.layout === 'matching') {
             // Аудирование matching: аудио + расшифровка + утверждения (построчно) + ответы «1A 2B …».
+            // Расшифровка — HTML из rich-text редактора: пустота проверяется по тексту без тегов.
             if (blank(form.audioUrl)) errors.audio = 'Укажите URL аудио';
-            if (blank(form.transcript)) errors.transcript = 'Укажите расшифровку записи';
+            if (isRichTextBlank(form.transcript)) errors.transcript = 'Укажите расшифровку записи';
             const statements = parseMatchingStatements(form.matchingStatements);
             if (!statements.length) {
                 errors.statements = 'Введите утверждения — по одному на строку';

@@ -27,7 +27,12 @@ export interface CreateTaskFormState {
     materialText: string;
     /** URL аудио (tasks.context.audioUrl) — для аудирования (matching). */
     audioUrl: string;
-    /** Расшифровка записи (tasks.context.transcript) — обязательна для аудирования. */
+    /**
+     * Расшифровка записи (tasks.context.transcript) — обязательна для аудирования, править её можно
+     * всегда (блокировка назначенного задания её не касается).
+     * HTML из rich-text редактора; у старых данных — чистый текст с \n, он превращается в HTML
+     * только если расшифровку правили — лишний раз данные не перезаписываем.
+     */
     transcript: string;
     /** Утверждения matching-аудирования — по одному на строку (становятся пунктами data.text). */
     matchingStatements: string;

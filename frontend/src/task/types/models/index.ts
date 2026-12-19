@@ -183,7 +183,10 @@ export interface TaskContextDto {
     url?: string;
     /** URL аудио (tasks.context.audioUrl) — аудирование (matching). */
     audioUrl?: string;
-    /** Расшифровка записи (tasks.context.transcript) — хранится для дочерних заданий рефлексии. */
+    /**
+     * Расшифровка записи (tasks.context.transcript) — хранится для дочерних заданий рефлексии.
+     * Новые данные — HTML (rich-text редактор), старые — чистый текст с \n.
+     */
     transcript?: string;
     /** Заголовки (tasks.context.headings) — материал matching-чтения (варианты сопоставления 1–N). */
     headings?: string[];
