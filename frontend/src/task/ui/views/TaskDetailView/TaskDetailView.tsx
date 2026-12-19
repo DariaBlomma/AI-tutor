@@ -11,6 +11,7 @@ import { TaskAssignPopup } from '@/task/ui/widgets/TaskAssignPopup/TaskAssignPop
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
 import { TaskDetailItem } from '@/task/ui/widgets/TaskDetailItem/TaskDetailItem';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
+import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.tsx';
 import { StudentAssignmentBadgeContainer } from '@/student/ui/widgets/StudentAssignmentBadgeContainer/StudentAssignmentBadgeContainer.tsx';
 import { parseTaskContext } from '@/task/utils/parseTaskContent';
 import styles from './TaskDetailView.module.scss';
@@ -20,7 +21,8 @@ interface TaskDetailViewProps {
 }
 
 // Экран «Просмотр задания»: максимум подробностей — название, описание (инструкция),
-// материал, все пункты; правильный ответ — под каждым пунктом (только учителю).
+// материал (для аудирования — плеер и расшифровка записи), все пункты; правильный ответ —
+// под каждым пунктом (только учителю).
 // Чипы (типы/темы/механики/Mixed) показываются один раз в шапке, под publicId —
 // переиспользуется компонент TaskPreviewChips со списком банка; механику в каждом пункте не дублируем.
 // Быстрые действия учителя: назначение ученику, редактирование и inline-мультиселект курсов.
@@ -127,7 +129,10 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                 <section className={styles.section}>
                     <h2 className={styles.sectionTitle}>Материал</h2>
                     {context.type === 'AUDIO' && context.url ? (
-                        <TaskListeningMaterial audioUrl={context.url} title={context.title} />
+                        <>
+                            <TaskListeningMaterial audioUrl={context.url} title={context.title} />
+                            <TaskTranscript transcript={context.transcript} className={styles.transcript} />
+                        </>
                     ) : (
                         <>
                             {context.title && <p className={styles.materialTitle}>{context.title}</p>}

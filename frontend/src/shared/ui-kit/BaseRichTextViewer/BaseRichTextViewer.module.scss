@@ -1,0 +1,26 @@
+// Текст rich-text в показе: та же типографика, что у материала задания (TaskDetailView).
+.content {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--c1);
+
+  p {
+    margin: 0 0 8px;
+  }
+
+  // Редактор оборачивает текст пункта списка в <p> — внутри пункта отступов нет.
+  li > p {
+    margin: 0;
+  }
+
+  ul,
+  ol {
+    margin: 4px 0 8px;
+    padding-left: 22px;
+  }
+
+  // Последний блок не добавляет отступ снизу — его задаёт место вставки.
+  > :last-child {
+    margin-bottom: 0;
+  }
+}

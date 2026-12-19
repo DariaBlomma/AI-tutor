@@ -89,9 +89,14 @@ export function RichTextEditorCore({
         <div className={styles.wrapper}>
             <FormFieldLabel label={label} isRequired={isRequired} />
             <div
-                className={`${styles.container} ${!isEditable ? styles.containerDisabled : ''} ${
-                    error ? styles.hasError : ''
-                } ${className || ''}`}
+                className={[
+                    styles.container,
+                    !isEditable ? styles.containerDisabled : '',
+                    error ? styles.hasError : '',
+                    className,
+                ]
+                    .filter(Boolean)
+                    .join(' ')}
             >
                 <div className={styles.toolbar}>
                     <ToolbarButton

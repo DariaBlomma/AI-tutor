@@ -8,6 +8,7 @@ export type { TaskRefItem, TaskRefCrudPanelProps } from './task-ref-crud-panel';
 export type { TaskBulkActionsBarProps } from './task-bulk-actions-bar';
 export type { TaskExamFormatFieldsProps } from './exam-format-fields';
 export type { TaskListeningMaterialProps } from './task-listening-material';
+export type { TaskTranscriptProps } from './task-transcript';
 
 import type { TaskMechanic } from '../models';
 

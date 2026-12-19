@@ -21,3 +21,8 @@
     color: var(--c1);
     margin: 0;
 }
+
+// Расшифровка идёт после заголовка или текста материала — только если они есть.
+.transcript:not(:first-child) {
+    margin-top: 12px;
+}
