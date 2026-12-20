@@ -23,6 +23,7 @@ import com.aitutor.backend.exceptions.InvalidRequestException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.helpers.PublicIdGenerator;
 import com.aitutor.backend.mappers.TaskMapper;
+import com.aitutor.backend.services.audio.AudioFileService;
 import com.aitutor.backend.services.course.CourseService;
 import com.aitutor.backend.services.task.format.FormatValidatorRegistry;
 import com.aitutor.backend.repositories.StudentProfileRepository;
@@ -52,6 +53,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -71,6 +73,7 @@ public class TaskService {
     private final PublicIdGenerator publicIdGenerator;
     private final ExamMechanicRepository examMechanicRepository;
     private final FormatValidatorRegistry formatValidatorRegistry;
+    private final AudioFileService audioFileService;
 
     /**
      * Лёгкий список банка заданий: без контента (items), только мета + превью.
@@ -241,6 +244,7 @@ public class TaskService {
         TaskMechanic mechanic = request.getMechanic();
         ExamMechanic examMechanic = resolveMechanic(request.getExamMechanicId(), examType, true, null);
         validateExamOrGeneric(examMechanic, mechanic, request.getContext(), request.getItems());
+        audioFileService.assertAvailable(request.getContext());
 
         Boolean isPrimary = request.getIsPrimary() == null ? Boolean.TRUE : request.getIsPrimary();
         Task parentTask = resolveParentTask(isPrimary, request.getParentTaskId(), null);
@@ -301,6 +305,15 @@ public class TaskService {
         TaskMechanic mechanic = request.getMechanic();
         validateExamOrGeneric(examMechanic, mechanic, request.getContext(), request.getItems());
 
+        // Загруженное аудио: новый файл должен существовать (его мог удалить cleanup, пока форма была открыта),
+        // а переставший использоваться старый — удаляется в конце, после записи нового context.
+        UUID replacedAudioPublicId = audioFileService.extractUploadedPublicId(task.getContext());
+        boolean audioReplaced = !Objects.equals(
+                replacedAudioPublicId, audioFileService.extractUploadedPublicId(request.getContext()));
+        if (audioReplaced) {
+            audioFileService.assertAvailable(request.getContext());
+        }
+
         Set<Topic> topics = resolveTopics(request.getTopicIds());
         Set<TaskType> taskTypes = resolveTaskTypes(request.getTaskTypeIds());
 
@@ -352,6 +365,13 @@ public class TaskService {
         // Полная синхронизация курсов в той же транзакции
         courseService.syncTaskCourses(id, request.getCourseIds(), teacherId);
 
+        // Заменить аудио можно только у задания без работ учеников (иначе context заблокирован),
+        // значит старый файл больше никому не нужен. Проверка ссылок идёт в БД — новый context должен быть записан.
+        if (replacedAudioPublicId != null && audioReplaced) {
+            taskRepository.flush();
+            audioFileService.deleteIfUnreferenced(replacedAudioPublicId);
+        }
+
         return taskMapper.toResponse(task);
     }
 
@@ -361,6 +381,13 @@ public class TaskService {
         // Проверку «не удалено» делает findOwnedActiveTask: повторный DELETE вернёт 404, а не 500.
         Task task = findOwnedActiveTask(id, teacherId);
         task.setDeletedAt(Instant.now());
+        // Загруженное аудио удаляется, только если задание больше никому не нужно: по работам учеников
+        // аудио продолжает играть. Проверка ссылок идёт в БД — soft delete должен быть записан.
+        UUID audioPublicId = audioFileService.extractUploadedPublicId(task.getContext());
+        if (audioPublicId != null) {
+            taskRepository.flush();
+            audioFileService.deleteIfUnreferenced(audioPublicId);
+        }
     }
 
     // ---------- экзамен-механика / parent-child ----------

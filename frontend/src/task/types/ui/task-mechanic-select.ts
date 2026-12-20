@@ -1,4 +1,10 @@
-import type { TaskMechanic } from '@/task/types';
+import type { TaskMechanic } from '@/task/types/models';
+
+/** Метаданные механики задания для селекта. */
+export interface TaskMechanicInfo {
+    value: TaskMechanic;
+    label: string;
+}
 
 export interface TaskMechanicSelectProps {
     value: TaskMechanic;

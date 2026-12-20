@@ -1,8 +1,8 @@
-import type { CreateTaskFormState } from '@/task/hooks/useCreateTask';
-import type { ExamType, TaskItemDraft, TaskMechanic, TaskResponseDto } from '@/task/types';
+import type { CreateTaskFormState, ExamType, TaskItemDraft, TaskMechanic, TaskResponseDto } from '@/task/types';
 import { TFNS_ANSWERS } from '@/task/data';
-import { buildMatchingAnswers, buildMatchingStatements } from './examFormat';
-import { parseGapFillContent, parseMatchingData, parseTaskContext, parseWordFormationContent } from './parseTaskContent';
+import { buildMatchingAnswers, buildMatchingStatements } from './examFormat.ts';
+import { parseGapFillContent, parseMatchingData, parseTaskContext, parseWordFormationContent } from './parseTaskContent.ts';
+import { createEmptyItem } from './taskItem.ts';
 
 let hydratedItemId = -1; // отдельные id для предзаполненных пунктов (новые карточки используют nextItemId >= 1)
 
@@ -44,6 +44,30 @@ function itemResponseToDraft(mechanic: TaskMechanic, item: TaskResponseDto['item
     return draft;
 }
 
+/** Пустая форма создания: обычное задание (examType=NONE) с одним пунктом WORD_FORMATION. */
+export function createEmptyTaskForm(): CreateTaskFormState {
+    return {
+        name: '',
+        instruction: '',
+        topicIds: [],
+        grammarTypeIds: [],
+        mechanic: 'WORD_FORMATION',
+        levels: [],
+        examType: 'NONE',
+        examMechanicId: null,
+        isPrimary: true,
+        parentTaskId: null,
+        materialTitle: '',
+        materialText: '',
+        audioUrl: '',
+        transcript: '',
+        matchingStatements: '',
+        matchingAnswers: '',
+        items: [createEmptyItem()],
+        courseIds: [],
+    };
+}
+
 /**
  * Детальная карточка задания -> состояние конструктора для режима редактирования.
  * Механика задания берётся из task.mechanic: смешанных по механике заданий бэк не создаёт
@@ -75,7 +99,8 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         parentTaskId: task.parentTaskId ?? null,
         materialTitle: !isAudio ? (context?.title ?? '') : '',
         materialText: context?.type === 'TEXT' ? (context.text ?? '') : '',
-        // У старых данных аудио лежит в context.url, у новых — в context.audioUrl.
+        // У старых данных аудио лежит в context.url, у новых — в context.audioUrl
+        // (внешняя ссылка или файл, загруженный на сервер: /audio/files/{publicId}).
         audioUrl: isAudio ? (context?.url ?? '') : '',
         transcript: isAudio ? (context?.transcript ?? '') : '',
         matchingStatements: isMatching ? buildMatchingStatements(matchingData.map((d) => d?.text ?? '')) : '',

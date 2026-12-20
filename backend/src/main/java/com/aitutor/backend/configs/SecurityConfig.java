@@ -79,6 +79,13 @@ public class SecurityConfig {
                         // Зона учителя доступна и админу (ADMIN — надмножество TEACHER).
                         .requestMatchers("/teacher/**").hasAnyRole("TEACHER", "ADMIN")
                         .requestMatchers("/student/**").hasRole("STUDENT")
+
+                        // Загруженные аудиофайлы: заливать, читать метаданные и удалять может только учитель;
+                        // воспроизведение (/audio/files/{id}) — любой аутентифицированный, доступ к конкретному
+                        // файлу проверяет AudioFileService (ученик — только аудио назначенного задания).
+                        .requestMatchers("/audio/files/upload", "/audio/files/*/meta").hasRole("TEACHER")
+                        .requestMatchers(HttpMethod.DELETE, "/audio/files/*").hasRole("TEACHER")
+                        .requestMatchers("/audio/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex

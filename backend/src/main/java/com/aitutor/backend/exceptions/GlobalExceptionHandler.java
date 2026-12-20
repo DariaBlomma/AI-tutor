@@ -11,6 +11,9 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.async.AsyncRequestNotUsableException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -51,6 +54,50 @@ public class GlobalExceptionHandler {
             HttpServletRequest request
     ) {
         return buildErrorResponse(HttpStatus.BAD_REQUEST, ex, request);
+    }
+
+    /**
+     * Лимит multipart (spring.servlet.multipart.max-file-size) сработал до контроллера — 400
+     * с понятным текстом вместо 500. Прочие ошибки разбора multipart (оборванная загрузка) — тоже 400.
+     */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleMaxUploadSize(
+            MaxUploadSizeExceededException ex,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, ex, request,
+                "Файл больше 25 МБ — уменьшите размер или сожмите аудио.", null);
+    }
+
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ErrorResponse> handleMultipart(
+            MultipartException ex,
+            HttpServletRequest request
+    ) {
+        log.warn("Не удалось разобрать multipart-запрос {} {}: {}", request.getMethod(), request.getRequestURI(), ex.getMessage());
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, ex, request,
+                "Не удалось прочитать загруженный файл. Попробуйте ещё раз.", null);
+    }
+
+    /** Параметр пути/запроса не приводится к типу (например, не-UUID в /audio/files/{id}) — 400, не 500. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, ex, request, "Некорректный параметр запроса", null);
+    }
+
+    /**
+     * Аудио-хранилище недоступно (диск, права, bind-mount): 503, чтобы клиент мог повторить позже.
+     * Причину уже залогировал сервис на месте сбоя — здесь только маппинг.
+     */
+    @ExceptionHandler(StorageUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleStorageUnavailable(
+            StorageUnavailableException ex,
+            HttpServletRequest request
+    ) {
+        return buildErrorResponse(HttpStatus.SERVICE_UNAVAILABLE, ex, request);
     }
 
     @ExceptionHandler(ConflictException.class)

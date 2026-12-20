@@ -35,3 +35,5 @@ databaseChangeLog:
       file: db/changelog/changes/016-task-levels-many.sql
   - include:
       file: db/changelog/changes/017-seed-exam-mechanics-2027.sql
+  - include:
+      file: db/changelog/changes/018-create-audio-files-table.sql

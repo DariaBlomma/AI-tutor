@@ -20,8 +20,8 @@ export type TaskMechanic = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
 
 /**
  * Формат материала задания (tasks.context.type).
- * TEXT — чтение/грамматика (tasks.context.text), AUDIO — аудирование (tasks.context.url).
- * Загрузка файла не реализована: для аудирования на форме задаётся URL аудио.
+ * TEXT — чтение/грамматика (tasks.context.text), AUDIO — аудирование (tasks.context.audioUrl:
+ * внешняя ссылка или файл, загруженный на сервер, /audio/files/{publicId}).
  */
 export type MaterialFormat = 'TEXT' | 'AUDIO';
 

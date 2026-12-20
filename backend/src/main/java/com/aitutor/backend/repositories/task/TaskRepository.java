@@ -60,4 +60,40 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
     @Query(value = "SELECT t FROM Task t WHERE t.id IN :ids",
            countQuery = "SELECT COUNT(t) FROM Task t WHERE t.id IN :ids")
     Page<Task> findPageByIdIn(@Param("ids") List<Long> ids, Pageable pageable);
+
+    /**
+     * «Живая» ли ссылка на аудиофайл: действующее задание либо мягко удалённое, по которому
+     * остались работы учеников (аудио в их работах и истории должно продолжать играть).
+     * Идёт по индексу выражения (context->>'audioUrl'), миграция 018.
+     */
+    @Query(value = """
+            SELECT EXISTS(
+                SELECT 1 FROM tasks t
+                WHERE t.context->>'audioUrl' = :url
+                  AND (t.deleted_at IS NULL
+                       OR EXISTS (SELECT 1 FROM student_work sw WHERE sw.task_id = t.id)))
+            """, nativeQuery = true)
+    boolean existsLiveReferenceByAudioUrl(@Param("url") String url);
+
+    /** Все аудио-URL с живыми ссылками — один запрос вместо по одному на файл в cleanup. */
+    @Query(value = """
+            SELECT DISTINCT t.context->>'audioUrl'
+            FROM tasks t
+            WHERE t.context->>'audioUrl' LIKE :prefix
+              AND (t.deleted_at IS NULL
+                   OR EXISTS (SELECT 1 FROM student_work sw WHERE sw.task_id = t.id))
+            """, nativeQuery = true)
+    List<String> findLiveReferencedAudioUrls(@Param("prefix") String prefix);
+
+    /**
+     * Есть ли у ученика назначение (не удалённое) на задание с этим аудио — доступ ученика
+     * к загруженному файлу. Удалённое задание не исключаем: свои работы по нему ученик открывает и дальше.
+     */
+    @Query(value = """
+            SELECT EXISTS(
+                SELECT 1 FROM tasks t
+                JOIN student_work sw ON sw.task_id = t.id AND sw.deleted_at IS NULL
+                WHERE t.context->>'audioUrl' = :url AND sw.student_id = :studentId)
+            """, nativeQuery = true)
+    boolean existsStudentWorkByAudioUrl(@Param("url") String url, @Param("studentId") Long studentId);
 }

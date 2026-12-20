@@ -42,3 +42,6 @@ docker-compose.override.yml
 
 .directory
 .aider*
+
+# Локальное аудио-хранилище dev-профиля (app.audio.storage-path дефолт)
+audio-data/

@@ -1,3 +1,4 @@
+export * from './audio-source';
 export * from './buildTaskPayload';
 export * from './examFormat';
 export * from './formatCorrectAnswer';

@@ -4,8 +4,26 @@ import { API_BASE_URL } from '@/shared/types';
 
 const DRIVE_DOWNLOAD_URL = 'https://drive.google.com/uc?export=download&id=';
 const AUDIO_STREAM_PATH = '/audio/stream';
+// Загруженные на сервер файлы: AudioFileController, /api/audio/files/{publicId}.
+const AUDIO_FILES_PATH = '/audio/files';
+const SERVER_AUDIO_PUBLIC_ID_PATTERN =
+    /^\/audio\/files\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 // Ключ совпадает с ACCESS_KEY в AuthService/AxiosInstance.
 const ACCESS_TOKEN_KEY = 'token:access';
+
+/**
+ * publicId файла, загруженного на сервер, из канонического URL (/audio/files/{publicId})
+ * либо null — внешняя ссылка или URL с битым id.
+ */
+export function getServerAudioPublicId(rawUrl: string): string | null {
+    const match = SERVER_AUDIO_PUBLIC_ID_PATTERN.exec(rawUrl.trim());
+    return match ? match[1] : null;
+}
+
+/** Аудио загружено на сервер (tasks.context.audioUrl = /audio/files/{publicId}), а не внешняя ссылка. */
+export function isServerAudioUrl(rawUrl: string): boolean {
+    return rawUrl.trim().startsWith(`${AUDIO_FILES_PATH}/`);
+}
 
 /**
  * File id из форм ссылок Google Диска (file/d/<ID>, open?id=, uc?id=) или null.
@@ -31,9 +49,10 @@ export function getGoogleDriveFileId(rawUrl: string): string | null {
 }
 
 /**
- * Канонизация аудио-URL для хранения (tasks.context.url): share/open/uc-ссылка Google Диска
+ * Канонизация аудио-URL для хранения (tasks.context.audioUrl): share/open/uc-ссылка Google Диска
  * подменяется на `uc?export=download&id=<FILE_ID>`. Воспроизведение идёт не по этому URL,
- * а через toAudioStreamUrl. Прочие URL возвращаются без изменений.
+ * а через toAudioStreamUrl. Файл, загруженный на сервер (/audio/files/{publicId}), и прочие URL
+ * возвращаются без изменений.
  */
 export function normalizeAudioUrl(url: string): string {
     const trimmed = url.trim();
@@ -44,14 +63,19 @@ export function normalizeAudioUrl(url: string): string {
 
 /**
  * URL для <audio>: аудио Google Диска стримится через бэкенд (/audio/stream?fileId=…),
- * прочие URL проходят без изменений. Эндпоинт закрыт аутентификацией, но HTMLMediaElement
- * не умеет слать Authorization — access-токен передаётся query-параметром token.
+ * загруженный на сервер файл — напрямую (/audio/files/{publicId}), прочие URL проходят
+ * без изменений. Эндпоинты закрыты аутентификацией, но HTMLMediaElement не умеет слать
+ * Authorization — access-токен передаётся query-параметром token.
  */
 export function toAudioStreamUrl(url: string): string {
     const trimmed = url.trim();
     if (!trimmed) return url;
+    const token = encodeURIComponent(localStorage.getItem(ACCESS_TOKEN_KEY) ?? '');
+    const publicId = getServerAudioPublicId(trimmed);
+    if (publicId) {
+        return `${API_BASE_URL}${AUDIO_FILES_PATH}/${encodeURIComponent(publicId)}?token=${token}`;
+    }
     const fileId = getGoogleDriveFileId(trimmed);
     if (!fileId) return url;
-    const token = localStorage.getItem(ACCESS_TOKEN_KEY) ?? '';
-    return `${API_BASE_URL}${AUDIO_STREAM_PATH}?fileId=${encodeURIComponent(fileId)}&token=${encodeURIComponent(token)}`;
+    return `${API_BASE_URL}${AUDIO_STREAM_PATH}?fileId=${encodeURIComponent(fileId)}&token=${token}`;
 }

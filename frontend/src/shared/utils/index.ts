@@ -1,3 +1,4 @@
+export * from './audio-file';
 export * from './audio-url-utils';
 export * from './getInitials';
 export * from './rich-text-utils';

@@ -9,3 +9,4 @@ export * from './useTaskRefs';
 export * from './useTaskUsage';
 export * from './useTasksBank';
 export * from './useTasksBankPage';
+export * from './useUpdateTask';

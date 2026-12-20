@@ -16,7 +16,10 @@ jwt:
   refresh-expiration: 30d
 
 app:
-  frontend-base-url: "https://recipes-app-t1kp.vercel.app"
+  frontend-base-url: "https://ai-tutor-psi-ashy.vercel.app/"
   password-reset-ttl-minutes: 30
   rate-limit-max-requests-per-hour: 3
   mail-from: ${MAIL_FROM}
+  audio:
+    # path for backend to store audio, inside docker
+    storage-path: /data/audio
