@@ -7,6 +7,9 @@ import type { TasksBankFiltersState } from '@/task/types';
 import type { CefrLevel, ExamType, TaskMechanic } from '@/task/types';
 
 const SEARCH_DEBOUNCE_MS = 300;
+// Галочка «Включать смешанные задания» включена по умолчанию: иначе созданное задание
+// с двумя и более грамматическими типами не попадает в банк и выглядит потерянным.
+const DEFAULT_INCLUDE_MIXED = true;
 
 /**
  * Данные страницы «Банк заданий»: состояние фильтров сайдбара и список банка по ним.
@@ -26,9 +29,9 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
     // Фильтр по курсам (мультиселект BaseSelectMulti — та же react-select, что сингл-селекты).
     // Значение храним строками (value селекта), в запрос конвертируем в number[].
     const [courseIdsFilter, setCourseIdsFilter] = useState<string[]>([]);
-    // Галочка «Включать смешанные задания»: по умолчанию выключена — совпадает с дефолтом
-    // бэкенда (TaskController: includeMixed=false). Разница состояний теперь видна сразу.
-    const [includeMixed, setIncludeMixed] = useState(false);
+    // Галочка «Включать смешанные задания»: по умолчанию включена (DEFAULT_INCLUDE_MIXED).
+    // Значение всегда уходит в запрос явным параметром — дефолт бэкенда не используется.
+    const [includeMixed, setIncludeMixed] = useState(DEFAULT_INCLUDE_MIXED);
     // Фильтр «Не выполнено учеником» (серверный, excludePerformedByStudentId): скрывает задания,
     // назначенные ученику (ASSIGNED / IN_PROGRESS) или выполненные им (COMPLETED).
     const [excludeStudentId, setExcludeStudentId] = useState<number | null>(null);
@@ -91,7 +94,7 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
         setExamType(null);
         setTopicId(null);
         setCourseIdsFilter([]);
-        setIncludeMixed(false);
+        setIncludeMixed(DEFAULT_INCLUDE_MIXED);
         setExcludeStudentId(null);
         setPage(0);
     }, [setPage]);

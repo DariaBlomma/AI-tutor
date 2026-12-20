@@ -13,7 +13,7 @@ export interface TasksBankQueryFilters {
     examType: ExamType | null;
     /** Выбранные курсы — value селекта (строки id), в запрос уходят number[]. */
     courseIdsFilter: string[];
-    /** Галочка «Включать смешанные задания»: по умолчанию выключена — совпадает с дефолтом бэка. */
+    /** Галочка «Включать смешанные задания»: по умолчанию включена (сброс фильтров тоже её включает). */
     includeMixed: boolean;
     /** Ученик фильтра «Не выполнено учеником»; null — фильтр выключен. */
     excludeStudentId: number | null;
