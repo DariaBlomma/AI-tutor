@@ -8,6 +8,7 @@ import tools.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -16,7 +17,9 @@ import java.util.List;
  * - пропуски (WORD_FORMATION, GAP_FILL) — первые несколько prompt'ов с "___";
  *   если в data есть options (список-подсказка), они дописываются через " / " после prompt;
  * - форматы с материалом/вариантами (TFNS, MATCHING) — первые несколько утверждений/текстов пунктов;
- * - устный диалог-расспрос (SPEAKING_QUESTIONS) — первые несколько вопросов.
+ * - устный диалог-расспрос (SPEAKING_QUESTIONS) — первые несколько вопросов;
+ * - устное интервью (SPEAKING_INTERVIEW) — пунктов нет, превью строится из расшифровки записи
+ *   (tasks.context.transcript): первые строки — вопросы интервьюера.
  */
 @Component
 public class TaskPreviewBuilder {
@@ -34,10 +37,18 @@ public class TaskPreviewBuilder {
     }
 
     public String build(Task task, List<TaskItem> items, String contextJson) {
+        TaskMechanic mechanic = task.getMechanic();
+        // Устное «Интервью»: пунктов нет — материал (аудио + расшифровка) в tasks.context,
+        // превью строим из расшифровки записи (вопросы интервьюера); каждая строка — truncate.
+        if (mechanic == TaskMechanic.SPEAKING_INTERVIEW) {
+            return numberedPreview(interviewQuestions(transcriptLines(transcriptFrom(contextJson)))
+                    .stream()
+                    .map(this::truncate)
+                    .toList());
+        }
         if (items == null || items.isEmpty()) {
             return null;
         }
-        TaskMechanic mechanic = task.getMechanic();
         List<String> lines = new ArrayList<>();
         for (TaskItem item : items) {
             lines.add(lineFor(item, mechanic));
@@ -119,6 +130,64 @@ public class TaskPreviewBuilder {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    // ---------- устное интервью: превью из расшифровки записи ----------
+
+    /** Расшифровка записи из tasks.context (type=AUDIO) или null. */
+    private String transcriptFrom(String contextJson) {
+        if (contextJson == null || contextJson.isBlank()) {
+            return null;
+        }
+        try {
+            String transcript = objectMapper.readTree(contextJson).path("transcript").asText(null);
+            return transcript != null && !transcript.isBlank() ? transcript : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /**
+     * Текст расшифровки построчно. Расшифровка — HTML из Tiptap (абзацы-реплики) или старый
+     * чистый текст с переносами: концы блоков и <br> превращаются в переводы строк,
+     * остальные теги — в пробелы, базовые HTML-сущности раскрываются.
+     */
+    private List<String> transcriptLines(String transcriptHtml) {
+        if (transcriptHtml == null || transcriptHtml.isBlank()) {
+            return List.of();
+        }
+        String text = transcriptHtml
+                .replaceAll("(?i)</(p|div|li|h[1-6])>", "\n")
+                .replaceAll("(?i)<br\\s*/?>", "\n")
+                .replaceAll("<[^>]*>", " ")
+                .replace("&nbsp;", " ")
+                .replace("&lt;", "<")
+                .replace("&gt;", ">")
+                .replace("&quot;", "\"")
+                .replace("&#39;", "'")
+                .replace("&amp;", "&");
+        return Arrays.stream(text.split("\n"))
+                .map(String::trim)
+                .filter(line -> !line.isEmpty())
+                .toList();
+    }
+
+    /**
+     * Вопросы интервьюера из строк расшифровки. Формат учителя — реплики «Interviewer: …»
+     * и «Student: …»: берём реплики интервьюера без префикса; среди них предпочитаем строки
+     * с «?» (заставка «Hello everybody! …» — не вопрос). Без такой разметки — строки с «?»,
+     * а если и их нет — все строки как есть.
+     */
+    private List<String> interviewQuestions(List<String> lines) {
+        String prefix = "interviewer:";
+        List<String> replicas = lines.stream()
+                .filter(line -> line.toLowerCase().startsWith(prefix))
+                .map(line -> line.substring(prefix.length()).trim())
+                .filter(line -> !line.isEmpty())
+                .toList();
+        List<String> source = replicas.isEmpty() ? lines : replicas;
+        List<String> questions = source.stream().filter(line -> line.contains("?")).toList();
+        return questions.isEmpty() ? source : questions;
     }
 
     private String truncate(String text) {
