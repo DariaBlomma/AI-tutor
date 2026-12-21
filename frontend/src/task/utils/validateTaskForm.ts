@@ -67,6 +67,24 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
             return errors;
         }
 
+        // Устная часть, «Задать вопросы»: ровно N вопросов без эталона, материала нет.
+        if (rules.layout === 'speaking_questions') {
+            const expected = typeof rules.items?.count === 'number' ? rules.items.count : null;
+            if (expected != null && form.items.length !== expected) {
+                errors.itemsCount = `Ожидается ${expected} вопросов, сейчас ${form.items.length}`;
+            }
+            form.items.forEach((item) => {
+                if (blank(item.prompt)) errors.items[item.id] = 'Введите текст вопроса';
+            });
+            return errors;
+        }
+
+        // Устная часть, «Интервью»: материал — аудио (ссылка или файл на сервере), пунктов нет.
+        if (rules.layout === 'speaking_interview') {
+            if (blank(form.audioUrl)) errors.audio = 'Добавьте аудио: ссылку или файл';
+            return errors;
+        }
+
         if (rules.layout === 'matching') {
             // Аудирование matching: аудио (ссылка или файл на сервере) + расшифровка
             // + утверждения (построчно) + ответы «1A 2B …».

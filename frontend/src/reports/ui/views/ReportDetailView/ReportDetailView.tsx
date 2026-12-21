@@ -5,6 +5,8 @@ import { ReportSummary } from '@/reports/ui/widgets/ReportSummary/ReportSummary'
 import { ReportTaskPreview } from '@/reports/ui/widgets/ReportTaskPreview/ReportTaskPreview';
 import { ReportPositionItem } from '@/reports/ui/widgets/ReportPositionItem/ReportPositionItem';
 import { ReportAiComment } from '@/reports/ui/widgets/ReportAiComment/ReportAiComment';
+import { SpeakingResultSection } from '@/speaking/ui/widgets/SpeakingResultSection/SpeakingResultSection.tsx';
+import { isSpeakingMechanic } from '@/task/utils/examFormat';
 import type { WorkReportDetailDto } from '@/reports/types';
 import styles from './ReportDetailView.module.scss';
 
@@ -45,27 +47,42 @@ export function ReportDetailView({
 
     if (!report) return null;
 
+    // Устная работа: вместо разбора по позициям — проверка учителя (расшифровка, ошибки,
+    // комментарий в цветной разметке); у работ нет пунктов-прогрессов.
+    const isSpeakingWork = isSpeakingMechanic(report.mechanic);
+
     return (
         <div className={styles.page}>
             <BackLink to="/reports" label="К отчетам" />
 
             <ReportSummary report={report} showStudentName={showStudentName} />
 
-            <ReportTaskPreview report={report} />
+            {isSpeakingWork ? (
+                <SpeakingResultSection
+                    taskInstruction={report.taskInstruction}
+                    context={report.context}
+                    questions={report.speakingQuestions}
+                    review={report.speakingReview}
+                />
+            ) : (
+                <>
+                    <ReportTaskPreview report={report} />
 
-            <section className={styles.section}>
-                <h2 className={styles.sectionTitle}>Разбор по позициям</h2>
-                <div className={styles.positionsList}>
-                    {report.items.map((item, index) => (
-                        <ReportPositionItem key={item.taskItemId} item={item} index={index} />
-                    ))}
-                </div>
-            </section>
+                    <section className={styles.section}>
+                        <h2 className={styles.sectionTitle}>Разбор по позициям</h2>
+                        <div className={styles.positionsList}>
+                            {report.items.map((item, index) => (
+                                <ReportPositionItem key={item.taskItemId} item={item} index={index} />
+                            ))}
+                        </div>
+                    </section>
 
-            <section className={styles.section}>
-                <h2 className={styles.sectionTitle}>Комментарий ИИ</h2>
-                <ReportAiComment />
-            </section>
+                    <section className={styles.section}>
+                        <h2 className={styles.sectionTitle}>Комментарий ИИ</h2>
+                        <ReportAiComment />
+                    </section>
+                </>
+            )}
         </div>
     );
 }

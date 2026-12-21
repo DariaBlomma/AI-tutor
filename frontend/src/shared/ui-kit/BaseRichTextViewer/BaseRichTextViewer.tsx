@@ -24,6 +24,13 @@ function renderNodes(nodes: RichTextNode[]): Array<JSX.Element | string> {
 function renderNode(node: RichTextNode, key: number): JSX.Element | string {
     if (node.type === 'text') return node.text;
     if (node.tag === 'br') return <br key={key} />;
+    if (node.tag === 'span' && node.color) {
+        return (
+            <span key={key} style={{ color: node.color }}>
+                {renderNodes(node.children)}
+            </span>
+        );
+    }
 
     const Tag = node.tag;
     return <Tag key={key}>{renderNodes(node.children)}</Tag>;

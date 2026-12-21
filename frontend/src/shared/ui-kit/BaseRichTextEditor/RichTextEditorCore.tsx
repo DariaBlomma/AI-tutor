@@ -1,6 +1,8 @@
 import { useEffect, useMemo } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
+import { Color, TextStyle } from '@tiptap/extension-text-style';
+import { RICH_TEXT_COLORS } from '@/shared/data';
 import { FormFieldLabel } from '@/shared/ui-kit/FormFieldLabel/FormFieldLabel';
 import { isRichTextBlank, normalizeRichText, toRichTextHtml } from '@/shared/utils';
 import { ToolbarButton } from './ToolbarButton.tsx';
@@ -9,7 +11,7 @@ import styles from './BaseRichTextEditor.module.scss';
 
 // Набор расширений общий для всех редакторов. Из StarterKit выключено всё, чего нет в тулбаре:
 // в данных остаются только абзацы, переносы, списки и выделения (жирный/курсив/подчёркивание).
-const extensions = [
+const baseExtensions = [
     StarterKit.configure({
         heading: false,
         codeBlock: false,
@@ -21,6 +23,11 @@ const extensions = [
         trailingNode: false,
     }),
 ];
+
+// Палитра цветов разметки (withColorPalette): TextStyle хранит цвет в атрибутах span,
+// Color даёт команды setColor/unsetColor. В данных остаются span только из RICH_TEXT_COLORS —
+// их показывает BaseRichTextViewer (whitelist в parseRichText).
+const colorExtensions = [TextStyle, Color];
 
 // Ядро rich-text редактора (Tiptap): тулбар + редактируемая область, контролируемое HTML-значение.
 export function RichTextEditorCore({
@@ -35,9 +42,14 @@ export function RichTextEditorCore({
     label,
     isRequired,
     error,
+    withColorPalette = false,
 }: RichTextEditorCoreProps) {
     const isEditable = !disabled && !readOnly;
     const html = toRichTextHtml(value);
+    const extensions = useMemo(
+        () => (withColorPalette ? [...baseExtensions, ...colorExtensions] : baseExtensions),
+        [withColorPalette],
+    );
 
     const editorProps = useMemo(() => {
         // Tiptap принимает только строковые атрибуты — необязательные добавляем при наличии.
@@ -155,6 +167,29 @@ export function RichTextEditorCore({
                     >
                         ↷
                     </ToolbarButton>
+                    {withColorPalette && (
+                        <>
+                            <div className={styles.divider} />
+                            {RICH_TEXT_COLORS.map((colorOption) => (
+                                <ToolbarButton
+                                    key={colorOption.value}
+                                    onClick={() => editor.chain().focus().setColor(colorOption.value).run()}
+                                    active={editor.isActive('textStyle', { color: colorOption.value })}
+                                    disabled={!isEditable}
+                                    title={colorOption.label}
+                                >
+                                    <span className={styles.colorSwatch} style={{ background: colorOption.value }} />
+                                </ToolbarButton>
+                            ))}
+                            <ToolbarButton
+                                onClick={() => editor.chain().focus().unsetColor().run()}
+                                disabled={!isEditable}
+                                title="Убрать цвет"
+                            >
+                                ✕
+                            </ToolbarButton>
+                        </>
+                    )}
                 </div>
                 <div className={styles.body}>
                     <EditorContent editor={editor} />

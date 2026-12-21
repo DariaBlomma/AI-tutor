@@ -1,5 +1,6 @@
 package com.aitutor.backend.entities;
 
+import com.aitutor.backend.enums.SpeakingDifficulty;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -51,6 +52,11 @@ public class StudentWork {
 
     @Column(name = "completed_at")
     private Instant completedAt;
+
+    /** Режим сложности устного задания (Этап 2 устной части); на Этапе 1 всегда NULL. */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "difficulty_name", length = 20)
+    private SpeakingDifficulty difficultyName;
 
     // Статистика для отчётов: заполняется фичей «Выполнение задания» (пишется при сдаче работы).
     @Column(name = "first_try_correct")

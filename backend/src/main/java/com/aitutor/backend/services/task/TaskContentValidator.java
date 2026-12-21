@@ -10,7 +10,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Валидирует JSONB-контент (task_items.data и tasks.context) по механике задания.
- * Форматы: WORD_FORMATION, GAP_FILL, TFNS, MATCHING.
+ * Форматы: WORD_FORMATION, GAP_FILL, TFNS, MATCHING, SPEAKING_QUESTIONS, SPEAKING_INTERVIEW.
+ * Экзамен-задания дополнительно проверяет формат-валидатор по layout (services/task/format).
  * Полное описание формата — в README (backend/README.md, раздел «Формат контента заданий»).
  */
 @Component
@@ -22,14 +23,31 @@ public class TaskContentValidator {
 
     private final ObjectMapper objectMapper;
 
+    /**
+     * Состав списка пунктов: у форматов с пунктами должен быть хотя бы один; без пунктов — только
+     * устное «Интервью» (материал — аудио в tasks.context). Сами пункты проверяет validateItem.
+     */
+    public void validateItems(TaskMechanic mechanic, java.util.List<TaskItemRequest> items) {
+        boolean noItems = mechanic == TaskMechanic.SPEAKING_INTERVIEW;
+        if (noItems && !items.isEmpty()) {
+            throw new InvalidRequestException("SPEAKING_INTERVIEW: задание без пунктов, материал — аудио в tasks.context");
+        }
+        if (!noItems && items.isEmpty()) {
+            throw new InvalidRequestException("Добавьте хотя бы один пункт задания");
+        }
+    }
+
     /** Проверяет tasks.context (общий материал задания) с учётом механики задания. */
     public void validateContext(String contextJson, TaskMechanic mechanic, java.util.List<TaskItemRequest> items) {
         boolean needsMaterial = mechanic == TaskMechanic.MATCHING || mechanic == TaskMechanic.TFNS;
-        if (!needsMaterial) {
+        boolean needsAudio = mechanic == TaskMechanic.SPEAKING_INTERVIEW;
+        if (!needsMaterial && !needsAudio) {
             return; // контекст нужен только для форматов с материалом
         }
         if (contextJson == null || contextJson.isBlank()) {
-            throw new InvalidRequestException("Для TFNS/MATCHING нужен tasks.context с материалом (текст/аудио)");
+            throw new InvalidRequestException(needsAudio
+                    ? "SPEAKING_INTERVIEW: нужен tasks.context с аудио (type=AUDIO, url или audioUrl)"
+                    : "Для TFNS/MATCHING нужен tasks.context с материалом (текст/аудио)");
         }
         JsonNode ctx = parse(contextJson, "tasks.context");
         requireObject(ctx, "tasks.context");
@@ -40,6 +58,9 @@ public class TaskContentValidator {
         }
         switch (type) {
             case "TEXT" -> {
+                if (mechanic == TaskMechanic.SPEAKING_INTERVIEW) {
+                    throw new InvalidRequestException("SPEAKING_INTERVIEW: tasks.context.type должен быть AUDIO");
+                }
                 if (mechanic == TaskMechanic.MATCHING) {
                     // MATCHING с материалом чтения: варианты сопоставления — заголовки.
                     JsonNode headings = ctx.get("headings");
@@ -73,6 +94,9 @@ public class TaskContentValidator {
             case GAP_FILL -> validateGapFill(item, mechanic);
             case TFNS -> validateTfns(item, mechanic);
             case MATCHING -> validateMatching(item);
+            case SPEAKING_QUESTIONS -> validateSpeakingQuestion(item);
+            case SPEAKING_INTERVIEW -> throw new InvalidRequestException(
+                    "SPEAKING_INTERVIEW: задание без пунктов, материал — аудио в tasks.context");
         }
     }
 
@@ -140,6 +164,21 @@ public class TaskContentValidator {
         }
         if (item.getCorrectAnswer() != null) {
             throw new InvalidRequestException("MATCHING: correctAnswer не используется и должен быть NULL, эталон — data.correctAnswer");
+        }
+    }
+
+    // ---- SPEAKING_QUESTIONS (устный диалог-расспрос) ---------------------
+
+    /** Вопрос — только prompt: устный ответ проверяет учитель, эталона и data нет. */
+    private void validateSpeakingQuestion(com.aitutor.backend.dto.task.TaskItemRequest item) {
+        if (item.getPrompt() == null || item.getPrompt().isBlank()) {
+            throw new InvalidRequestException("SPEAKING_QUESTIONS: текст вопроса (prompt) обязателен");
+        }
+        if (item.getCorrectAnswer() != null && !item.getCorrectAnswer().isBlank()) {
+            throw new InvalidRequestException("SPEAKING_QUESTIONS: у устного задания нет эталона, correctAnswer должен быть пустым");
+        }
+        if (item.getData() != null && !item.getData().isBlank()) {
+            throw new InvalidRequestException("SPEAKING_QUESTIONS: data не используется и должен быть пустым");
         }
     }
 

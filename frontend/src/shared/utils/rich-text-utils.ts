@@ -2,6 +2,7 @@
 // (BaseRichTextViewer): проверка пустоты по тексту, старые чисто-текстовые данные с переносами
 // строк и разбор HTML в безопасное для React дерево.
 import type { RichTextNode, RichTextTag } from '@/shared/types';
+import { RICH_TEXT_COLORS } from '@/shared/data';
 
 // Удаляет все теги и неразрывные пробелы — остаётся только видимый текст.
 const visibleText = (html: string): string =>
@@ -41,6 +42,19 @@ export function toRichTextHtml(value: string): string {
 // Теги, которые показывает BaseRichTextViewer, — ровно набор rich-text редактора.
 const RICH_TEXT_TAGS: ReadonlySet<string> = new Set(['p', 'br', 'ul', 'ol', 'li', 'strong', 'b', 'em', 'i', 'u']);
 
+// Цветные span показываются только с цветом из палитры разметки устной части (RICH_TEXT_COLORS);
+// span с прочими стилями/цветами разворачивается — показываем его содержимое без атрибутов.
+const ALLOWED_COLORS: ReadonlySet<string> = new Set(RICH_TEXT_COLORS.map((color) => color.value.toLowerCase()));
+
+/** HEX цвета из inline-стиля (style="color:#..."), если он из палитры; иначе null. */
+export function parseRichTextColor(style: string | null): string | null {
+    if (!style) return null;
+    const match = /(?:^|;)\s*color\s*:\s*(#[0-9a-f]{3,8})\s*(?:;|$)/i.exec(style);
+    if (!match) return null;
+    const color = match[1].toLowerCase();
+    return ALLOWED_COLORS.has(color) ? color : null;
+}
+
 // Прочие теги разворачиваются (показываем их текст), а содержимое этих пропускается целиком.
 const SKIPPED_TAGS: ReadonlySet<string> = new Set([
     'script', 'style', 'iframe', 'object', 'embed', 'noscript', 'template', 'svg', 'math', 'head', 'title',
@@ -72,6 +86,13 @@ function readNodes(parent: Node): RichTextNode[] {
 
         if (tag === 'br') {
             nodes.push({ type: 'element', tag: 'br', children: [] });
+        } else if (tag === 'span') {
+            const color = parseRichTextColor((node as Element).getAttribute('style'));
+            if (color) {
+                nodes.push({ type: 'element', tag: 'span', color, children: readNodes(node) });
+            } else {
+                nodes.push(...readNodes(node));
+            }
         } else if (RICH_TEXT_TAGS.has(tag)) {
             nodes.push({ type: 'element', tag: tag as RichTextTag, children: readNodes(node) });
         } else {

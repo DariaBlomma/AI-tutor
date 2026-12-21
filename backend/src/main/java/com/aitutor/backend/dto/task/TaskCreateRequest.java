@@ -5,6 +5,7 @@ import com.aitutor.backend.enums.ExamType;
 import com.aitutor.backend.enums.TaskMechanic;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import lombok.*;
 import java.util.List;
@@ -26,7 +27,11 @@ public class TaskCreateRequest {
 
     private String context;   // JSON-строка: общий текст/списки, если нужны
 
-    @NotEmpty(message = "Добавьте хотя бы один пункт задания")
+    /**
+     * Полный список пунктов. Может быть пустым только у формата без пунктов (устное «Интервью»);
+     * для остальных нужен хотя бы один пункт — проверяет TaskContentValidator.validateItems.
+     */
+    @NotNull(message = "Пункты задания обязательны: передайте список (для задания без пунктов — пустой)")
     @Valid
     private List<TaskItemRequest> items;
 

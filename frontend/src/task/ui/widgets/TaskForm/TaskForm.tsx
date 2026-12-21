@@ -6,6 +6,8 @@ import { TaskCourseSelectMulti } from '@/task/ui/widgets/TaskCourseSelectMulti/T
 import { TaskInstructionSection } from '@/task/ui/widgets/TaskInstructionSection/TaskInstructionSection.tsx';
 import { TaskMechanicSelect } from '@/task/ui/widgets/TaskMechanicSelect/TaskMechanicSelect.tsx';
 import { TaskExamFormatFields } from '@/task/ui/widgets/TaskExamFormatFields/TaskExamFormatFields.tsx';
+import { TaskSpeakingQuestionsFields } from '@/task/ui/widgets/TaskSpeakingQuestionsFields/TaskSpeakingQuestionsFields.tsx';
+import { TaskSpeakingInterviewFields } from '@/task/ui/widgets/TaskSpeakingInterviewFields/TaskSpeakingInterviewFields.tsx';
 import { TextSection } from '@/shared/widgets/TextSection/TextSection.tsx';
 import { TaskItemCard } from '@/task/ui/widgets/TaskItemCard/TaskItemCard.tsx';
 import type { CreateTaskFormState, TaskAudioSource, TaskExamContext, TaskFormProps } from '@/task/types';
@@ -103,10 +105,13 @@ export function TaskForm({
     const layout = rules?.layout ?? null;
     const isMatchingExam = isExam && layout === 'matching';
     const isPerItemExam = isExam && layout === 'per_item';
+    // Устная часть ЕГЭ: «Диалог-расспрос» (вопросы) и «Интервью» (аудио).
+    const isSpeakingQuestions = isExam && layout === 'speaking_questions';
+    const isSpeakingInterview = isExam && layout === 'speaking_interview';
 
-    // Проба аудио (только для аудирования): неработающая ссылка или невоспроизводимый файл
-    // видны сразу и блокируют сохранение.
-    const audioCheckStatus = useAudioUrlCheck(isMatchingExam ? audioUrl : '');
+    // Проба аудио (аудирование и устное «Интервью»): неработающая ссылка или невоспроизводимый
+    // файл видны сразу и блокируют сохранение.
+    const audioCheckStatus = useAudioUrlCheck(isMatchingExam || isSpeakingInterview ? audioUrl : '');
     const audioCheckError = audioCheckStatus === 'error' ? audioCheckErrorMessage(audioSource) : undefined;
     // Механика задания: для экзамена — mechanic выбранной экзамен-механики.
     const effectiveMechanic = selectedMechanic?.mechanic ?? mechanic;
@@ -185,8 +190,11 @@ export function TaskForm({
         const mechRules = parseExamFormatRules(examMechanic.formatRules);
         if (mechRules?.layout === 'per_item') {
             setItems(createEmptyItems(mechRules.items?.count ?? 1));
+        } else if (mechRules?.layout === 'speaking_questions') {
+            setItems(createEmptyItems(mechRules.items?.count ?? 4));
         } else {
-            // matching: пункты собираются из утверждений/ответов при отправке, карточек нет.
+            // matching и устное «Интервью»: карточек пунктов нет —
+            // matching собирается строками утверждений/ответов, интервью — только аудио.
             setItems([]);
         }
         // Авто-подстановка инструкции под выбранный экзамен-формат (перезаписываем поле; нет текста — очищаем).
@@ -419,7 +427,34 @@ export function TaskForm({
                 />
             )}
 
-            {/* ПУНКТЫ ЗАДАНИЯ — обычные задания и экзамен per_item (matching собирается строками выше) */}
+            {/* УСТНАЯ ЧАСТЬ — «Задать вопросы»: пункты-вопросы без эталона */}
+            {isSpeakingQuestions && (
+                <TaskSpeakingQuestionsFields
+                    items={items}
+                    itemErrors={errors.items}
+                    showErrors={showErrors}
+                    disabled={itemsLocked}
+                    onChange={handleItemChange}
+                />
+            )}
+
+            {/* УСТНАЯ ЧАСТЬ — «Интервью»: аудио (ссылка или файл на сервере) */}
+            {isSpeakingInterview && (
+                <TaskSpeakingInterviewFields
+                    audioUrl={audioUrl}
+                    audioSource={audioSource}
+                    audioUploading={audioUploading}
+                    audioError={audioCheckError ?? (showErrors ? errors.audio : undefined)}
+                    audioCheckStatus={audioCheckStatus}
+                    disabled={itemsLocked}
+                    onAudioUrlChange={setAudioUrl}
+                    onAudioSourceChange={handleAudioSourceChange}
+                    onAudioUploadingChange={setAudioUploading}
+                    onAudioRemove={handleAudioRemove}
+                />
+            )}
+
+            {/* ПУНКТЫ ЗАДАНИЯ — обычные задания и экзамен per_item (matching и speaking собираются выше) */}
             {(!isExam || isPerItemExam) && (
                 <div className={styles.section}>
                     <div className={styles.sectionTitle}>Пункты задания</div>

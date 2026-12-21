@@ -1,5 +1,6 @@
 package com.aitutor.backend.dto.report;
 
+import com.aitutor.backend.dto.speaking.WorkReviewDto;
 import com.aitutor.backend.enums.TaskMechanic;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,6 +28,8 @@ public class WorkReportDetailDto {
     private Long taskId;
     private String taskPublicId;
     private String taskName;
+    /** Инструкция задания («что нужно сделать») — показывается в отчёте устных работ. */
+    private String taskInstruction;
     private List<String> topics;
     private List<String> taskTypes;
     private Boolean isMixed;
@@ -46,10 +49,10 @@ public class WorkReportDetailDto {
     /** Количество ошибок по финальным ответам позиций. */
     private int errorsCount;
 
-    /** Набранные баллы за экзамен (nullable — только для экзаменов). */
+    /** Набранные баллы (экзамен — по модели scoring; устные — из проверки учителя). */
     private Integer score;
 
-    /** Максимальный балл за экзамен (nullable — только для экзаменов). */
+    /** Максимальный балл (экзамен — по модели scoring; устные — maxScore механики). */
     private Integer maxScore;
 
     /** Позиции задания с ответами ученика и эталоном, по порядку position. */
@@ -57,5 +60,11 @@ public class WorkReportDetailDto {
 
     /** Комментарий ИИ. Сейчас всегда null — поле готово под будущую AI-интеграцию, заглушек нет. */
     private String aiComment;
+
+    /** Проверка учителя устной работы: расшифровка, ошибки, комментарий (null для других форматов). */
+    private WorkReviewDto speakingReview;
+
+    /** Вопросы устного «Диалог-расспроса» (task_items.prompt); null для остальных форматов. */
+    private List<String> speakingQuestions;
 
 }

@@ -2,6 +2,7 @@ package com.aitutor.backend.services.report;
 
 import com.aitutor.backend.dto.report.WorkItemAnswerDto;
 import com.aitutor.backend.dto.report.WorkReportDetailDto;
+import com.aitutor.backend.dto.speaking.WorkReviewDto;
 import com.aitutor.backend.dto.student.StudentWorkResponse;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.StudentWorkItemProgress;
@@ -10,6 +11,7 @@ import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.entities.User;
+import com.aitutor.backend.entities.WorkReview;
 import com.aitutor.backend.enums.ExamType;
 import com.aitutor.backend.enums.TaskMechanic;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
@@ -18,6 +20,7 @@ import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
+import com.aitutor.backend.services.speaking.SpeakingReviewService;
 import com.aitutor.backend.services.student.StudentWorkService;
 import com.aitutor.backend.services.task.TaskItemAnswers;
 import lombok.RequiredArgsConstructor;
@@ -48,6 +51,7 @@ public class TeacherReportService {
     private final StudentProfileRepository studentProfileRepository;
     private final StudentWorkService studentWorkService;
     private final TaskItemAnswers taskItemAnswers;
+    private final SpeakingReviewService speakingReviewService;
     private final ExamScoreCalculator examScoreCalculator;
 
     /**
@@ -119,10 +123,19 @@ public class TeacherReportService {
             errors = countFinalErrors(progresses);
         }
 
-        // Подсчет баллов для экзаменов
+        // Подсчет баллов: экзамены — по модели scoring механики; устные — баллы из проверки
+        // учителя (work_reviews, scoring_model = manual), авто-подсчёта для них нет.
         Integer score = null;
         Integer maxScore = null;
-        if (task.getExamType() != ExamType.NONE && task.getExamMechanic() != null) {
+        WorkReviewDto speakingReview = null;
+        if (task.getMechanic().isSpeaking()) {
+            java.util.Optional<WorkReview> review = speakingReviewService.findReview(workId);
+            if (review.isPresent()) {
+                speakingReview = speakingReviewService.toDto(review.get());
+                score = review.get().getScore();
+                maxScore = speakingReviewService.maxScore(task.getExamMechanic());
+            }
+        } else if (task.getExamType() != ExamType.NONE && task.getExamMechanic() != null) {
             int correctAnswers = taskItemAnswers.countCorrectAnswers(progresses);
             int itemsTotal = task.getItems().size();
             ExamScoreCalculator.ExamScore examScore = examScoreCalculator.calculate(
@@ -130,6 +143,9 @@ public class TeacherReportService {
             score = examScore.score();
             maxScore = examScore.maxScore();
         }
+        List<String> speakingQuestions = task.getMechanic().isSpeaking()
+                ? task.getItems().stream().map(TaskItem::getPrompt).toList()
+                : null;
 
         return WorkReportDetailDto.builder()
                 .workId(work.getId())
@@ -138,6 +154,7 @@ public class TeacherReportService {
                 .taskId(task.getId())
                 .taskPublicId(task.getPublicId())
                 .taskName(task.getName())
+                .taskInstruction(task.getInstruction())
                 .topics(topicNames(task.getTopics()))
                 .taskTypes(taskTypeNames(task.getTaskTypes()))
                 .isMixed(task.getIsMixed())
@@ -152,6 +169,8 @@ public class TeacherReportService {
                 .items(items)
                 // Комментарий ИИ: поле в DTO есть, значение всегда null до подключения AI-сервиса.
                 .aiComment(null)
+                .speakingReview(speakingReview)
+                .speakingQuestions(speakingQuestions)
                 .build();
     }
 

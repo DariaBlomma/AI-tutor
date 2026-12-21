@@ -76,6 +76,16 @@ public class TaskService {
     private final AudioFileService audioFileService;
 
     /**
+     * Назначения, по которым работа ещё не завершена: ученик не начал / выполняет / сдал на проверку /
+     * получил работу назад на доработку. Пока есть такое назначение, контент задания заблокирован.
+     */
+    private static final Set<TaskAssignmentStatus> UNFINISHED_STATUSES = Set.of(
+            TaskAssignmentStatus.ASSIGNED,
+            TaskAssignmentStatus.IN_PROGRESS,
+            TaskAssignmentStatus.PENDING_REVIEW,
+            TaskAssignmentStatus.NEEDS_REVISION);
+
+    /**
      * Лёгкий список банка заданий: без контента (items), только мета + превью.
      * Поддерживает фильтры: тип задания (строгий/с смешанными) и поиск по name/publicId.
      * Против N+1: сначала берём только id спецификацией, затем одним запросом грузим темы, типы и уровни
@@ -417,8 +427,13 @@ public class TaskService {
         return mechanic;
     }
 
-    /** Для экзамен-заданий структуру проверяет только ExamFormatValidator (не общий contentValidator). */
+    /**
+     * Состав пунктов (общий для экзамен- и обычных заданий) проверяет contentValidator,
+     * дальше: для экзамен-заданий структуру проверяет только ExamFormatValidator (не общий
+     * contentValidator), для обычных — contentValidator по механике.
+     */
     private void validateExamOrGeneric(ExamMechanic examMechanic, TaskMechanic mechanic, String context, List<TaskItemRequest> items) {
+        contentValidator.validateItems(mechanic, items);
         if (examMechanic != null) {
             formatValidatorRegistry.validate(examMechanic, context, items);
         } else {
@@ -488,10 +503,9 @@ public class TaskService {
         }
     }
 
-    /** Есть ли у задания незавершённые назначения (ASSIGNED / IN_PROGRESS), без удалённых. */
+    /** Есть ли у задания незавершённые назначения (см. UNFINISHED_STATUSES), без удалённых. */
     private boolean isAssigned(Long taskId) {
-        return studentWorkRepository.existsByTaskIdAndDeletedAtIsNullAndStatusIn(
-                taskId, Set.of(TaskAssignmentStatus.ASSIGNED, TaskAssignmentStatus.IN_PROGRESS));
+        return studentWorkRepository.existsByTaskIdAndDeletedAtIsNullAndStatusIn(taskId, UNFINISHED_STATUSES);
     }
 
     /** Есть ли у задания сдачи (COMPLETED); удалённое назначение не отменяет факта решения. */

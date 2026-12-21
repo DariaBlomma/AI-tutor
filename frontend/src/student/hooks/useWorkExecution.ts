@@ -2,6 +2,7 @@ import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { StudentWorkService } from '@/student/services/StudentWorkService';
 import { extractErrorMessage } from '@/core/api/utils/errors';
+import { isSpeakingMechanic } from '@/task/utils/examFormat';
 import type { StudentWorkDetailResponse } from '@/student/types/work';
 
 export interface FeedbackState {
@@ -41,7 +42,13 @@ export interface UseWorkExecutionResult {
     submitMatchingAnswer: () => Promise<void>;
     nextItem: () => void;
     completeWork: () => Promise<void>;
+    /** Сдача устной работы на проверку (→ PENDING_REVIEW); только устные механики. */
+    submitForReview: () => Promise<void>;
     isSubmitting: boolean;
+    /** Идёт сдача устной работы на проверку. */
+    isSubmittingForReview: boolean;
+    /** Ошибка последней сдачи устной работы на проверку (например 409 «уже сдана»). */
+    submitForReviewError: string | null;
     isCompleting: boolean;
     isExpired: boolean;
     retryComplete: () => void;
@@ -238,7 +245,12 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
     const completionStartedRef = useRef(false);
 
     // Определяем ДО useEffect завершения: matching — один шаг, завершаем по закрытию всех пар.
-    const allItemsSolved = isMatching
+    // Устная работа завершается проверкой учителя (SpeakingReviewService), а не кнопкой «Завершить»:
+    // авто-комплит для неё не запускаем (у интервью пунктов нет — иначе сработал бы сразу).
+    const isSpeakingWork = workDetail?.mechanic ? isSpeakingMechanic(workDetail.mechanic) : false;
+    const allItemsSolved = isSpeakingWork
+        ? false
+        : isMatching
         ? progressUnits.length > 0 && solvedItems >= progressUnits.length
         : currentItemIndex === totalItems;
 
@@ -269,6 +281,17 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
         completionStartedRef.current = false;
     }, []);
 
+    // Сдача устной работы на проверку (аудио ученик записывает вне сайта): статус PENDING_REVIEW.
+    // Ошибка (например 409 «уже сдана») показывается на экране устной работы, без авто-повтора.
+    const submitForReviewMutation = useMutation({
+        mutationFn: () => StudentWorkService.submitForReview(workId),
+        onSuccess: () => queryClient.invalidateQueries({ queryKey }),
+    });
+
+    const submitForReview = useCallback(async () => {
+        await submitForReviewMutation.mutateAsync();
+    }, [submitForReviewMutation]);
+
     // Автоматическое завершение: только вызываем мутацию, навигация — в компоненте
     useEffect(() => {
         if (allItemsSolved && !completionStartedRef.current && !isLoading && !isCompleting) {
@@ -298,7 +321,12 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
         submitMatchingAnswer,
         nextItem,
         completeWork,
+        submitForReview,
         isSubmitting: submitMutation.isPending || submitMatchingMutation.isPending,
+        isSubmittingForReview: submitForReviewMutation.isPending,
+        submitForReviewError: submitForReviewMutation.error
+            ? extractErrorMessage(submitForReviewMutation.error)
+            : null,
         isCompleting,
         isExpired,
         retryComplete,

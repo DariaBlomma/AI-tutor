@@ -15,7 +15,8 @@ import java.util.List;
  * Зависит от содержимого:
  * - пропуски (WORD_FORMATION, GAP_FILL) — первые несколько prompt'ов с "___";
  *   если в data есть options (список-подсказка), они дописываются через " / " после prompt;
- * - форматы с материалом/вариантами (TFNS, MATCHING) — первые несколько утверждений/текстов пунктов.
+ * - форматы с материалом/вариантами (TFNS, MATCHING) — первые несколько утверждений/текстов пунктов;
+ * - устный диалог-расспрос (SPEAKING_QUESTIONS) — первые несколько вопросов.
  */
 @Component
 public class TaskPreviewBuilder {
@@ -74,7 +75,8 @@ public class TaskPreviewBuilder {
             case GAP_FILL -> truncate(withOptions(item.getPrompt(), item.getData()));
             case WORD_FORMATION -> truncate(item.getPrompt());
             // TFNS: показываем утверждение из prompt.
-            case TFNS -> truncate(item.getPrompt());
+            // SPEAKING_*: текст вопроса из prompt (у «Интервью» пунктов нет — до сюда не доходит).
+            case TFNS, SPEAKING_QUESTIONS, SPEAKING_INTERVIEW -> truncate(item.getPrompt());
             // MATCHING: prompt = NULL — показываем текст пункта из data.text.
             case MATCHING -> matchingLine(item);
         };

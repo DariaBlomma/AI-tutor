@@ -6,7 +6,7 @@ import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreview
 import { Loader } from '@/shared/ui-kit/Loader/Loader';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
 import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils/parseTaskContent';
-import { validateMatchingAnswer } from '@/task/utils/examFormat';
+import { validateMatchingAnswer, isSpeakingMechanic } from '@/task/utils/examFormat';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
 import type { CefrLevel, TaskMechanic } from '@/task/types';
 import type { WorkExecutionViewProps } from '@/student/types/ui';
@@ -43,7 +43,10 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
         submitMatchingAnswer,
         nextItem,
         completeWork,
+        submitForReview,
         isSubmitting,
+        isSubmittingForReview,
+        submitForReviewError,
         isCompleting,
         isExpired,
         retryComplete,
@@ -121,6 +124,74 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                     <p>Не удалось загрузить задание</p>
                     {error && <p className={styles.errorDetail}>{error}</p>}
                 </div>
+            </div>
+        );
+    }
+
+    // === ЭКРАН: УСТНАЯ ЧАСТЬ ЕГЭ (Диалог-расспрос / Интервью) ===
+    // Ответ ученик записывает вне сайта: на экране вопросы (или аудио интервью) и кнопка
+    // «Сдать на проверку». После сдачи — статус «На проверке», результат появится в отчётах.
+    const speakingContext = parseTaskContext(workDetail.context ?? null);
+    const isPendingReview = workDetail.status === 'PENDING_REVIEW';
+
+    if (workDetail.mechanic && isSpeakingMechanic(workDetail.mechanic)) {
+        return (
+            <div className={styles.page}>
+                <BackLink to="/" label="К заданиям" ariaLabel="Назад к заданиям" />
+
+                <div className={styles.header}>
+                    <h1>{workDetail.taskName}</h1>
+                </div>
+
+                <TaskPreviewChips
+                    grammarTypes={workDetail.taskTypes ?? []}
+                    topics={workDetail.topics ?? []}
+                    mechanic={workDetail.mechanic as TaskMechanic | null}
+                    isMixed={workDetail.isMixed ?? false}
+                    levels={(workDetail.levels ?? []) as CefrLevel[]}
+                />
+
+                {workDetail.instruction && (
+                    <div className={styles.speakingInstruction}>
+                        <p>{workDetail.instruction}</p>
+                    </div>
+                )}
+
+                {speakingContext?.type === 'AUDIO' && speakingContext.url && (
+                    <div className={styles.listening}>
+                        <TaskListeningMaterial audioUrl={speakingContext.url} title={speakingContext.title} />
+                    </div>
+                )}
+
+                {workDetail.mechanic === 'SPEAKING_QUESTIONS' && workDetail.items.length > 0 && (
+                    <div className={styles.speakingQuestions}>
+                        <h2 className={styles.speakingTitle}>Вопросы</h2>
+                        <ol className={styles.speakingList}>
+                            {workDetail.items.map((item) => (
+                                <li key={item.id}>{item.prompt}</li>
+                            ))}
+                        </ol>
+                    </div>
+                )}
+
+                {isPendingReview ? (
+                    <div className={styles.pendingReview}>
+                        <div className={styles.pendingReviewTitle}>Работа сдана на проверку</div>
+                        <p>Учитель проверит работу и выставит баллы — результат появится в отчётах.</p>
+                    </div>
+                ) : (
+                    <div className={styles.actions}>
+                        <button
+                            type="button"
+                            className={`${styles.btn} ${styles.btnPrimary}`}
+                            onClick={() => void submitForReview()}
+                            disabled={isSubmittingForReview}
+                        >
+                            {isSubmittingForReview ? 'Сдаём...' : 'Сдать на проверку'}
+                        </button>
+                        {submitForReviewError && <div className={styles.speakingError}>{submitForReviewError}</div>}
+                    </div>
+                )}
             </div>
         );
     }

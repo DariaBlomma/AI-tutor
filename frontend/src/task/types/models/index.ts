@@ -15,8 +15,15 @@ export type TaskAssignmentStatus =
     | 'NEEDS_REVISION'; // Требует доработки (возвращено ученику)
 
 /** com.aitutor.backend.enums.TaskMechanic — механика задания (на уровне Task, а не TaskItem).
- * Ранее — ItemType на уровне TaskItem. */
-export type TaskMechanic = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
+ * Ранее — ItemType на уровне TaskItem. Устные механики (SPEAKING_*) — только через экзамен-механики,
+ * в прямом дропдауне их нет (как и у MATCHING). */
+export type TaskMechanic =
+    | 'WORD_FORMATION'
+    | 'GAP_FILL'
+    | 'TFNS'
+    | 'MATCHING'
+    | 'SPEAKING_QUESTIONS'
+    | 'SPEAKING_INTERVIEW';
 
 /**
  * Формат материала задания (tasks.context.type).
@@ -98,8 +105,9 @@ export const EXAM_TYPE_OPTIONS: Array<{ value: ExamType; label: string }> = [
     { value: 'EGE', label: 'ЕГЭ' },
 ];
 
-/** Layout экзамен-формата (exam_mechanics.format_rules.layout). */
-export type ExamFormatLayout = 'matching' | 'per_item';
+/** Layout экзамен-формата (exam_mechanics.format_rules.layout).
+ * speaking_questions / speaking_interview — устная часть ЕГЭ (задания 2 и 3). */
+export type ExamFormatLayout = 'matching' | 'per_item' | 'speaking_questions' | 'speaking_interview';
 
 /**
  * Правила ответа экзамен-формата (format_rules.answer). Параметры — по layout:
@@ -124,6 +132,8 @@ export interface ExamFormatRules {
     layout: ExamFormatLayout;
     items?: { count?: number };
     answer?: ExamFormatAnswerRules;
+    /** speaking_interview: требуется ли аудио в tasks.context (по умолчанию true). */
+    audio?: { required?: boolean };
 }
 
 /**
@@ -278,7 +288,7 @@ export interface TaskUpdateRequestDto {
 
 /** GET /api/tasks/by-public-id/{publicId}/usage -> TaskUsageResponse (факт использования задания учениками). */
 export interface TaskUsageDto {
-    /** Есть незавершённые назначения (ASSIGNED / IN_PROGRESS). */
+    /** Есть незавершённые назначения (ASSIGNED / IN_PROGRESS / PENDING_REVIEW / NEEDS_REVISION). */
     hasActiveAssignments: boolean;
     /** Есть сдачи (COMPLETED), в том числе по ранее удалённым назначениям. */
     hasSubmissions: boolean;

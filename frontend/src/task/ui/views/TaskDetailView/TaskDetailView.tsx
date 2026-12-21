@@ -142,15 +142,18 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                 </section>
             )}
 
-            {/* Только учитель: правильные ответы задания (ученик их не видит) — под каждым пунктом. */}
-            <section className={styles.section}>
-                <h2 className={styles.sectionTitle}>Пункты ({task.items.length})</h2>
-                <ol className={styles.items}>
-                    {task.items.map((item) => (
-                        <TaskDetailItem key={item.id} item={item} mechanic={task.mechanic ?? 'WORD_FORMATION'} showAnswers={isTeacher} />
-                    ))}
-                </ol>
-            </section>
+            {/* Только учитель: правильные ответы задания (ученик их не видит) — под каждым пунктом.
+                У устного «Интервью» пунктов нет — секция не рисуется вовсе. */}
+            {task.items.length > 0 && (
+                <section className={styles.section}>
+                    <h2 className={styles.sectionTitle}>Пункты ({task.items.length})</h2>
+                    <ol className={styles.items}>
+                        {task.items.map((item) => (
+                            <TaskDetailItem key={item.id} item={item} mechanic={task.mechanic ?? 'WORD_FORMATION'} showAnswers={isTeacher} />
+                        ))}
+                    </ol>
+                </section>
+            )}
 
             {isTeacher && assignPopupOpen && (
                 <TaskAssignPopup open onClose={() => setAssignPopupOpen(false)} tasks={[{ id: task.id, name: task.name }]} />

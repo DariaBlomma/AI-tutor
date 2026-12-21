@@ -37,3 +37,9 @@ databaseChangeLog:
       file: db/changelog/changes/017-seed-exam-mechanics-2027.sql
   - include:
       file: db/changelog/changes/018-create-audio-files-table.sql
+  - include:
+      file: db/changelog/changes/019-alter-speaking-mechanics.sql
+  - include:
+      file: db/changelog/changes/020-create-work-reviews-table.sql
+  - include:
+      file: db/changelog/changes/021-seed-speaking-mechanics-2027.sql

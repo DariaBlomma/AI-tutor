@@ -87,6 +87,34 @@ class ExamScoreCalculatorTest {
         assertThat(score.maxScore()).isEqualTo(3);
     }
 
+    // ---------- maxScore (ручные проверки устных работ) ----------
+
+    @Test
+    void maxScore_manualModel() {
+        assertThat(calculator.maxScore(mechanic("{\"model\":\"manual\",\"maxScore\":4}"))).isEqualTo(4);
+    }
+
+    @Test
+    void maxScore_missing_returnsNull() {
+        assertThat(calculator.maxScore(mechanic("{\"model\":\"per_correct\",\"pointsPerCorrect\":1}")))
+                .isNull();
+    }
+
+    @Test
+    void maxScore_zero_returnsNull() {
+        assertThat(calculator.maxScore(mechanic("{\"model\":\"manual\",\"maxScore\":0}"))).isNull();
+    }
+
+    @Test
+    void maxScore_nullScoring_returnsNull() {
+        assertThat(calculator.maxScore(mechanic(null))).isNull();
+    }
+
+    @Test
+    void maxScore_brokenJson_returnsNull() {
+        assertThat(calculator.maxScore(mechanic("not-a-json"))).isNull();
+    }
+
     private static ExamMechanic mechanic(String scoring) {
         return ExamMechanic.builder()
                 .mechanicKey("EGE_LISTENING_MATCHING")

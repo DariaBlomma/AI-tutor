@@ -29,7 +29,15 @@ export function examInstructionFor(examType: ExamType, examTaskNumber: string): 
 
 /** Layout по механике задания (для fallback, когда правила недоступны). */
 export function inferLayoutFromMechanic(mechanic: TaskMechanic): ExamFormatLayout {
-    return mechanic === 'MATCHING' ? 'matching' : 'per_item';
+    if (mechanic === 'MATCHING') return 'matching';
+    if (mechanic === 'SPEAKING_QUESTIONS') return 'speaking_questions';
+    if (mechanic === 'SPEAKING_INTERVIEW') return 'speaking_interview';
+    return 'per_item';
+}
+
+/** Устные механики (Этап 1 устной части ЕГЭ): ответ записывается вне сайта, проверяет учитель. */
+export function isSpeakingMechanic(mechanic: TaskMechanic): boolean {
+    return mechanic === 'SPEAKING_QUESTIONS' || mechanic === 'SPEAKING_INTERVIEW';
 }
 
 /** Сколько пунктов ожидает формат (null — если не задано). */
@@ -172,6 +180,10 @@ export function inferMechanicFallback(id: number, baseMechanic: TaskMechanic, it
             items: { count: Math.max(1, itemCount) },
             answer: { type: 'enum', range: ['A', 'F'], example: '1A 2B 3C' },
         };
+    } else if (layout === 'speaking_questions') {
+        formatRules = { layout, items: { count: Math.max(1, itemCount) } };
+    } else if (layout === 'speaking_interview') {
+        formatRules = { layout, audio: { required: true } };
     } else {
         formatRules = {
             layout,

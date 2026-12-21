@@ -1,6 +1,7 @@
 // Зеркалит DTO бэкенда из пакета com.aitutor.backend.dto.report.
 
 import type { TaskMechanic } from '@/task/types';
+import type { WorkReviewDto } from '@/speaking/types';
 
 export * from './reports-assignment';
 export * from './reports-completed';
@@ -14,6 +15,8 @@ export interface WorkReportDetailDto {
     taskId: number;
     taskPublicId: string;
     taskName: string;
+    /** Инструкция задания («что нужно сделать») — показывается в отчёте устных работ. */
+    taskInstruction: string | null;
     topics: string[];
     taskTypes: string[];
     isMixed: boolean | null;
@@ -24,12 +27,16 @@ export interface WorkReportDetailDto {
     completedAt: string | null;
     durationSeconds: number | null;
     errorsCount: number;
-    /** Набранные баллы за экзамен (только для экзаменов). */
+    /** Набранные баллы (экзамен — по модели scoring; устные — из проверки учителя). */
     score: number | null;
-    /** Максимальный балл за экзамен (только для экзаменов). */
+    /** Максимальный балл (экзамен — по модели scoring; устные — maxScore механики). */
     maxScore: number | null;
     items: WorkItemAnswerDto[];
     aiComment: string | null;
+    /** Проверка учителя устной работы (null для остальных механик). */
+    speakingReview: WorkReviewDto | null;
+    /** Вопросы устного «Диалог-расспроса» (null для остальных механик). */
+    speakingQuestions: string[] | null;
 }
 
 /** Одна позиция в WorkReportDetailDto */

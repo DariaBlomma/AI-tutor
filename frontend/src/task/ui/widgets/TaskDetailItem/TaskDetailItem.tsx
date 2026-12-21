@@ -39,7 +39,8 @@ export function TaskDetailItem({ item, mechanic, showAnswers }: TaskDetailItemPr
                 <p className={styles.itemMeta}>{matching.text}</p>
             )}
 
-            {showAnswers && (
+            {/* У устных механик эталона нет (ученик отвечает устно) — строку «Ответ» не показываем. */}
+            {showAnswers && mechanic !== 'SPEAKING_QUESTIONS' && mechanic !== 'SPEAKING_INTERVIEW' && (
                 <p className={styles.itemAnswer}>
                     Ответ: <strong>{formatCorrectAnswer(mechanic, item)}</strong>
                 </p>

@@ -87,8 +87,9 @@ function buildMatchingItems(statementsText: string, answersText: string): TaskIt
  * Текст-материал (context) сериализуется по механике:
  * - аудирование (matching) — context { type:AUDIO, audioUrl (ссылка или файл на сервере), transcript }
  *   + пункты-утверждения;
+ * - устное «Интервью» (speaking_interview) — context { type:AUDIO, audioUrl }, пунктов нет;
  * - чтение (per_item TFNS) — context { type:TEXT, text };
- * - грамматика/словообразование — без материала.
+ * - грамматика/словообразование и устный «Диалог-расспрос» (вопросы в пунктах) — без материала.
  * Для экзамен-заданий ответы пакуются в items по правилам формата.
  */
 export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContext): TaskCreateRequestDto {
@@ -97,7 +98,11 @@ export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContex
     let context: string | null = null;
     let items: TaskItemRequestDto[];
 
-    if (mechanic && rules && rules.layout === 'matching') {
+    if (mechanic && rules && rules.layout === 'speaking_interview') {
+        // Устная часть, «Интервью»: материал — аудио (ссылка или файл), пунктов нет.
+        context = buildAudioContext(form.audioUrl);
+        items = [];
+    } else if (mechanic && rules && rules.layout === 'matching') {
         context = buildAudioContext(form.audioUrl, form.transcript);
         items = buildMatchingItems(form.matchingStatements, form.matchingAnswers);
     } else {

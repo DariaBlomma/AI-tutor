@@ -37,6 +37,11 @@ export interface RichTextEditorCoreProps {
     readOnly?: boolean;
     /** Дополнительный класс к контейнеру редактора. */
     className?: string;
+    /**
+     * Тулбар с палитрой цветов разметки (устная часть ЕГЭ: RICH_TEXT_COLORS, 4 цвета + сброс).
+     * По умолчанию выключено — обычный тулбар расшифровки не меняется.
+     */
+    withColorPalette?: boolean;
 }
 
 /**

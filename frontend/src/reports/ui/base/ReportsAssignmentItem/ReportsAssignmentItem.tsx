@@ -15,7 +15,8 @@ export function ReportsAssignmentItem({ card, showProgress, studentId = null }: 
     const assignedAtFormatted = formatAssignedAt(card.createdAt);
 
     // Учительский контекст: отчёт доступен только для завершённых работ (иначе бэк отдаёт 409),
-    // поэтому незавершённые карточки не кликабельны.
+    // поэтому незавершённые карточки не кликабельны — кроме «На проверке»: открытие формы проверки
+    // устной работы (PENDING_REVIEW достижим только устными механиками).
     const isTeacherContext = studentId !== null;
 
     const handleClick = () => {
@@ -25,10 +26,16 @@ export function ReportsAssignmentItem({ card, showProgress, studentId = null }: 
                     to: '/teacher/students/$studentId/work/$workId/report',
                     params: { studentId: String(studentId), workId: String(card.id) },
                 });
+            } else if (card.status === 'PENDING_REVIEW') {
+                navigate({
+                    to: '/teacher/students/$studentId/work/$workId/review',
+                    params: { studentId: String(studentId), workId: String(card.id) },
+                });
             }
             return;
         }
-        if (card.status === 'ASSIGNED' || card.status === 'IN_PROGRESS') {
+        if (card.status === 'ASSIGNED' || card.status === 'IN_PROGRESS' || card.status === 'PENDING_REVIEW') {
+            // Сданная на проверку работа открывается в том же экране — состояние «сдано на проверку».
             navigate({ to: '/student/work/$workId/execution', params: { workId: String(card.id) } });
         } else if (card.status === 'COMPLETED') {
             navigate({ to: '/student/work/$workId/report', params: { workId: String(card.id) } });
@@ -36,8 +43,8 @@ export function ReportsAssignmentItem({ card, showProgress, studentId = null }: 
     };
 
     const interactive = isTeacherContext
-        ? card.status === 'COMPLETED'
-        : card.status === 'ASSIGNED' || card.status === 'IN_PROGRESS' || card.status === 'COMPLETED';
+        ? card.status === 'COMPLETED' || card.status === 'PENDING_REVIEW'
+        : card.status === 'ASSIGNED' || card.status === 'IN_PROGRESS' || card.status === 'PENDING_REVIEW' || card.status === 'COMPLETED';
 
     return (
         <div

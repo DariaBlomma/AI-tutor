@@ -1,0 +1,75 @@
+.page {
+    padding: 20px;
+    min-height: 100vh;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.header {
+    margin-bottom: 16px;
+
+    h1 {
+        font-size: 22px;
+        font-weight: 700;
+        margin-bottom: 4px;
+    }
+}
+
+.studentName {
+    font-size: 14px;
+    color: var(--c3);
+    margin-bottom: 8px;
+}
+
+.instruction {
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 12px 14px;
+    background: rgba(157, 124, 242, 0.05);
+    border: 1px solid rgba(157, 124, 242, 0.2);
+    border-radius: var(--r, 6px);
+}
+
+.listening {
+    margin: 16px 0;
+}
+
+.section {
+    margin-bottom: 16px;
+}
+
+.sectionTitle {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(157, 124, 242, 0.2);
+}
+
+.questions {
+    margin: 0;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    li {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}
+
+.savedNotice {
+    font-size: 13px;
+    color: var(--ok, #a0e86b);
+    margin: 8px 0;
+    padding: 8px 10px;
+    background: rgba(157, 124, 242, 0.05);
+    border-radius: var(--r, 6px);
+}
+
+.notice {
+    font-size: 14px;
+    color: var(--c3);
+    padding: 20px 0;
+}
