@@ -1,17 +1,27 @@
+import { useNavigate } from '@tanstack/react-router';
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
 import { Loader } from '@/shared/ui-kit/Loader/Loader';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial.tsx';
+import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.tsx';
 import { parseTaskContext } from '@/task/utils/parseTaskContent.ts';
 import { SpeakingReviewForm } from '@/speaking/ui/widgets/SpeakingReviewForm/SpeakingReviewForm.tsx';
 import { useSpeakingReview } from '@/speaking/hooks';
-import type { SpeakingReviewViewProps } from '@/speaking/types';
+import type { SpeakingReviewSaveRequest, SpeakingReviewViewProps } from '@/speaking/types';
 import styles from './SpeakingReviewView.module.scss';
 
 // Страница проверки учителем устной работы: задание (название/инструкция), исходные данные
-// (вопросы «Диалог-расспроса» или аудио «Интервью») и форма проверки. Открывается для работ
-// со статусом «На проверке» и для уже проверенных (правка).
+// (вопросы «Диалог-расспроса» или аудио «Интервью» + расшифровка) и форма проверки. Открывается
+// для работ со статусом «На проверке» и для уже проверенных (правка). После успешного
+// сохранения — редирект на «Отчёты».
 export function SpeakingReviewView({ workId }: SpeakingReviewViewProps) {
-    const { form, isLoading, isError, error, saveReview, isSaving, saveError, isSaved } = useSpeakingReview(workId);
+    const navigate = useNavigate();
+    const { form, isLoading, isError, error, saveReview, isSaving, saveError } = useSpeakingReview(workId);
+
+    // Сохранение прошло -> работа проверена: сразу к «Отчётам». Ошибка бэка остаётся на форме.
+    const handleSave = async (payload: SpeakingReviewSaveRequest) => {
+        await saveReview(payload);
+        void navigate({ to: '/reports' });
+    };
 
     if (isLoading) {
         return (
@@ -49,6 +59,13 @@ export function SpeakingReviewView({ workId }: SpeakingReviewViewProps) {
                 </div>
             )}
 
+            {/* Расшифровка записи (вопросы интервьюера) — с цветами и форматированием */}
+            {context?.type === 'AUDIO' && context.transcript && (
+                <section className={styles.section}>
+                    <TaskTranscript transcript={context.transcript} />
+                </section>
+            )}
+
             {form.questions.length > 0 && (
                 <section className={styles.section}>
                     <h2 className={styles.sectionTitle}>Вопросы</h2>
@@ -60,9 +77,7 @@ export function SpeakingReviewView({ workId }: SpeakingReviewViewProps) {
                 </section>
             )}
 
-            {isSaved && <div className={styles.savedNotice}>Проверка сохранена — работа переведена в «Выполнено».</div>}
-
-            <SpeakingReviewForm form={form} onSave={saveReview} isSaving={isSaving} saveError={saveError} />
+            <SpeakingReviewForm form={form} onSave={handleSave} isSaving={isSaving} saveError={saveError} />
         </div>
     );
 }

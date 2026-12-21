@@ -32,6 +32,14 @@ export function SpeakingResultSection({
                 </section>
             )}
 
+            {/* Расшифровка записи (вопросы интервьюера) — с цветами и форматированием */}
+            {parsedContext?.type === 'AUDIO' && parsedContext.transcript && (
+                <section className={styles.block}>
+                    <h2 className={styles.blockTitle}>Расшифровка записи</h2>
+                    <BaseRichTextViewer value={parsedContext.transcript} />
+                </section>
+            )}
+
             {questions && questions.length > 0 && (
                 <section className={styles.block}>
                     <h2 className={styles.blockTitle}>Вопросы</h2>
@@ -47,8 +55,8 @@ export function SpeakingResultSection({
                 <section className={styles.block}>
                     <h2 className={styles.blockTitle}>Проверка учителя</h2>
                     <SpeakingMarkupLegend />
+                    {/* Расшифровка без подзаголовка — блок и так под «Проверкой учителя» */}
                     <div className={styles.reviewBlock}>
-                        <h3 className={styles.reviewLabel}>Расшифровка ответа</h3>
                         <BaseRichTextViewer value={review.transcriptHtml} />
                     </div>
                     {review.errorsHtml && (

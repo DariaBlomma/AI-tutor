@@ -7,8 +7,9 @@ import styles from './TaskSpeakingInterviewFields.module.scss';
 
 // Блок материала устного «Интервью» (speaking_interview): аудио — внешняя ссылка или файл,
 // загруженный на сервер (переключатель источника), + обязательная расшифровка записи
-// (rich-text редактор, как у аудирования). Пунктов у интервью нет: ученик записывает устные
-// ответы вне сайта. Расшифровка записи редактируется всегда — disabled на неё не действует.
+// (rich-text редактор с палитрой цветов: в расшифровке — вопросы интервьюера). Пунктов у
+// интервью нет: ученик записывает устные ответы вне сайта. Расшифровка редактируется всегда —
+// disabled на неё не действует.
 export function TaskSpeakingInterviewFields({
     audioUrl,
     audioSource,
@@ -87,9 +88,10 @@ export function TaskSpeakingInterviewFields({
                 <BaseRichTextEditor
                     label="Расшифровка записи"
                     isRequired
+                    withColorPalette
                     value={transcript}
                     error={transcriptError}
-                    placeholder="Текст записи целиком"
+                    placeholder="Текст записи целиком (вопросы интервьюера)"
                     onChange={onTranscriptChange}
                 />
             </div>

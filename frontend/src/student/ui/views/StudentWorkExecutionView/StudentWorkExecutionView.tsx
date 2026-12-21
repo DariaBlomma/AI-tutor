@@ -8,6 +8,7 @@ import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
 import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils/parseTaskContent';
 import { validateMatchingAnswer, isSpeakingMechanic } from '@/task/utils/examFormat';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
+import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.tsx';
 import type { CefrLevel, TaskMechanic } from '@/task/types';
 import type { WorkExecutionViewProps } from '@/student/types/ui';
 import styles from './StudentWorkExecutionView.module.scss';
@@ -160,6 +161,13 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 {speakingContext?.type === 'AUDIO' && speakingContext.url && (
                     <div className={styles.listening}>
                         <TaskListeningMaterial audioUrl={speakingContext.url} title={speakingContext.title} />
+                    </div>
+                )}
+
+                {/* Расшифровка записи (вопросы интервьюера) — с цветами и форматированием */}
+                {speakingContext?.type === 'AUDIO' && speakingContext.transcript && (
+                    <div className={styles.listening}>
+                        <TaskTranscript transcript={speakingContext.transcript} />
                     </div>
                 )}
 

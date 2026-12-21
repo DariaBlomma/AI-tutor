@@ -28,14 +28,24 @@ describe('normalizeRichText', () => {
 });
 
 describe('parseRichTextColor', () => {
-    it('returns allowed palette colors lower-cased', () => {
-        expect(parseRichTextColor('color: #00B050')).toStrictEqual('#00b050');
-        expect(parseRichTextColor('color:#92D050;')).toStrictEqual('#92d050');
-        expect(parseRichTextColor('font-size:12px; color:#0070C0')).toStrictEqual('#0070c0');
+    it('returns the canonical palette color for HEX styles', () => {
+        expect(parseRichTextColor('color: #00B050')).toStrictEqual('#00B050');
+        expect(parseRichTextColor('color:#92D050;')).toStrictEqual('#92D050');
+        expect(parseRichTextColor('font-size:12px; color:#0070C0')).toStrictEqual('#0070C0');
+        expect(parseRichTextColor('color:#f00')).toStrictEqual('#FF0000');
+    });
+
+    it('accepts rgb() — the browser-normalized form Tiptap saves', () => {
+        expect(parseRichTextColor('color: rgb(255, 0, 0);')).toStrictEqual('#FF0000');
+        expect(parseRichTextColor('color: rgb(0, 176, 80);')).toStrictEqual('#00B050');
+        expect(parseRichTextColor('color: rgb(146,208,80);')).toStrictEqual('#92D050');
+        expect(parseRichTextColor('color: rgba(255, 0, 0, 1)')).toStrictEqual('#FF0000');
     });
 
     it('returns null for colors outside the palette', () => {
         expect(parseRichTextColor('color:#123456')).toStrictEqual(null);
+        expect(parseRichTextColor('color: rgb(1, 2, 3);')).toStrictEqual(null);
+        expect(parseRichTextColor('color: rgba(255, 0, 0, 0.5)')).toStrictEqual(null);
         expect(parseRichTextColor('color:red')).toStrictEqual(null);
     });
 
@@ -55,7 +65,24 @@ describe('parseRichText', () => {
                     {
                         type: 'element',
                         tag: 'span',
-                        color: '#00b050',
+                        color: '#00B050',
+                        children: [{ type: 'text', text: 'слово' }],
+                    },
+                ],
+            },
+        ]);
+    });
+
+    it('keeps a span with a browser-normalized rgb color from the palette', () => {
+        expect(parseRichText('<p><span style="color: rgb(255, 0, 0);">слово</span></p>')).toStrictEqual([
+            {
+                type: 'element',
+                tag: 'p',
+                children: [
+                    {
+                        type: 'element',
+                        tag: 'span',
+                        color: '#FF0000',
                         children: [{ type: 'text', text: 'слово' }],
                     },
                 ],
@@ -72,7 +99,7 @@ describe('parseRichText', () => {
                     {
                         type: 'element',
                         tag: 'span',
-                        color: '#ff0000',
+                        color: '#FF0000',
                         children: [{ type: 'element', tag: 'strong', children: [{ type: 'text', text: 'слово' }] }],
                     },
                 ],

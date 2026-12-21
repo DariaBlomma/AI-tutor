@@ -44,15 +44,47 @@ const RICH_TEXT_TAGS: ReadonlySet<string> = new Set(['p', 'br', 'ul', 'ol', 'li'
 
 // Цветные span показываются только с цветом из палитры разметки устной части (RICH_TEXT_COLORS);
 // span с прочими стилями/цветами разворачивается — показываем его содержимое без атрибутов.
-const ALLOWED_COLORS: ReadonlySet<string> = new Set(RICH_TEXT_COLORS.map((color) => color.value.toLowerCase()));
+// Канонический ключ цвета — «r,g,b»: Tiptap сохраняет цвет в формате браузера (rgb(255, 0, 0)),
+// палитра задана HEX — оба вида сверяются с палитрой.
 
-/** HEX цвета из inline-стиля (style="color:#..."), если он из палитры; иначе null. */
+/** «r,g,b» из HEX (#f00 / #ff0000); не-HEX -> null. */
+function hexToRgbKey(hex: string): string | null {
+    const match = /^#([0-9a-f]{3}|[0-9a-f]{6})$/.exec(hex);
+    if (!match) return null;
+    const digits = match[1].length === 3
+        ? match[1].split('').map((char) => char + char).join('')
+        : match[1];
+    const value = parseInt(digits, 16);
+    return `${(value >> 16) & 255},${(value >> 8) & 255},${value & 255}`;
+}
+
+/** Канонические ключи цветов палитры: «r,g,b» -> HEX палитры (то, что показываем в выводе). */
+const PALETTE_COLORS_BY_RGB_KEY: ReadonlyMap<string, string> = new Map(
+    RICH_TEXT_COLORS.map((option) => {
+        const key = hexToRgbKey(option.value.toLowerCase());
+        return key ? [key, option.value] : null;
+    }).filter((entry): entry is [string, string] => entry !== null),
+);
+
+/**
+ * Цвет из inline-стиля span (style="color: …"), если он из палитры разметки; иначе null.
+ * Возвращает HEX палитры (канонический вид). Принимаются HEX и rgb()/rgba() — так цвет
+ * нормализует браузер при сохранении из Tiptap.
+ */
 export function parseRichTextColor(style: string | null): string | null {
     if (!style) return null;
-    const match = /(?:^|;)\s*color\s*:\s*(#[0-9a-f]{3,8})\s*(?:;|$)/i.exec(style);
+    const match = /(?:^|;)\s*color\s*:\s*([^;]+)/i.exec(style);
     if (!match) return null;
-    const color = match[1].toLowerCase();
-    return ALLOWED_COLORS.has(color) ? color : null;
+    const value = match[1].trim().toLowerCase();
+    if (value.startsWith('#')) {
+        const key = hexToRgbKey(value);
+        return key ? PALETTE_COLORS_BY_RGB_KEY.get(key) ?? null : null;
+    }
+    const rgbMatch = /^rgba?\(\s*(\d{1,3})\s*,\s*(\d{1,3})\s*,\s*(\d{1,3})\s*(?:,\s*([^)]+))?\)$/.exec(value);
+    if (!rgbMatch) return null;
+    // Полупрозрачный цвет палитре не соответствует.
+    if (rgbMatch[4] !== undefined && rgbMatch[4] !== '1') return null;
+    return PALETTE_COLORS_BY_RGB_KEY.get(`${rgbMatch[1]},${rgbMatch[2]},${rgbMatch[3]}`) ?? null;
 }
 
 // Прочие теги разворачиваются (показываем их текст), а содержимое этих пропускается целиком.

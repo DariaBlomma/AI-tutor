@@ -42,12 +42,14 @@ export function LayoutRoot() {
 
     // Дочерние маршруты наследуют активный пункт родителя.
     // «Зона отчётов» — это и страница /reports, и детальный отчёт (drill-down):
-    // /student/work/{workId}/report и /teacher/students/{studentId}/work/{workId}/report.
+    // /student/work/{workId}/report и /teacher/students/{studentId}/work/{workId}/report,
+    // а также проверка устной работы учителем: /teacher/students/{studentId}/work/{workId}/review.
     // Ученик видит эту зону как «ДЗ» (homework), учитель — как «Отчёты» (reports).
     const baseNavActive =
         NAV_ACTIVE_BY_PATH[pathname] ??
         Object.entries(NAV_ACTIVE_BY_PATH).find(([path]) => path !== '/' && pathname.startsWith(`${path}/`))?.[1];
-    const isReportsArea = pathname.startsWith('/reports') || pathname.endsWith('/report');
+    const isReportsArea =
+        pathname.startsWith('/reports') || pathname.endsWith('/report') || pathname.endsWith('/review');
     const navActive: AppBottomNavActive | undefined = isReportsArea
         ? (isTeacher ? 'reports' : 'homework')
         : baseNavActive;

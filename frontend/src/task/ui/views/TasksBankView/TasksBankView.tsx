@@ -315,6 +315,7 @@ export function TasksBankView() {
                         (<150 мс) спиннер не показывают вовсе. */}
                     {!isError && (
                         <LoadingWidget active={isLoading} mode="overlay" dimContent>
+
                             <div className={styles.list} aria-busy={isLoading}>
                                 {visibleTasks.map((task) => (
                                     <TaskCard
@@ -332,6 +333,8 @@ export function TasksBankView() {
                                     />
                                 ))}
                             </div>
+
+
                         </LoadingWidget>
                     )}
 

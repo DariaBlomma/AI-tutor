@@ -7,13 +7,16 @@ import { SpeakingMarkupLegend } from '@/speaking/ui/base/SpeakingMarkupLegend/Sp
 import type { SpeakingReviewFormProps } from '@/speaking/types';
 import styles from './SpeakingReviewForm.module.scss';
 
-// Форма проверки учителем устной работы: расшифровка (обязательная), баллы (обязательные,
-// целые 0..maxScore), ошибки и комментарий (необязательные) — rich-text с палитрой цветов.
-// Легенда цветов видима всегда. Сохранение доступно только при заполненных обязательных полях.
+// Форма проверки учителем устной работы: расшифровка (обязательная, размечается цветами
+// по легенде), баллы (обязательные, целые 0..maxScore) и комментарий (необязательный).
+// Легенда и инструкция по расцветке — до расшифровки. Сохранение доступно только при
+// заполненных обязательных полях.
 export function SpeakingReviewForm({ form, onSave, isSaving, saveError }: SpeakingReviewFormProps) {
     const [transcriptHtml, setTranscriptHtml] = useState(form.review?.transcriptHtml ?? '');
     const [scoreInput, setScoreInput] = useState(form.review?.score != null ? String(form.review.score) : '');
-    const [errorsHtml, setErrorsHtml] = useState(form.review?.errorsHtml ?? '');
+    // Поле «Ошибки» скрыто (решение пользователя 21.12.2026). Состояние сохранено как есть:
+    // уже размеченные ошибки при пересохранении не затираются, а возврат поля — одна раскомментация.
+    const [errorsHtml] = useState(form.review?.errorsHtml ?? '');
     const [commentHtml, setCommentHtml] = useState(form.review?.commentHtml ?? '');
     const [showErrors, setShowErrors] = useState(false);
 
@@ -36,6 +39,12 @@ export function SpeakingReviewForm({ form, onSave, isSaving, saveError }: Speaki
         <div className={styles.form}>
             <div className={styles.sectionTitle}>Проверка</div>
 
+            {/* Инструкция по расцветке и легенда — до расшифровки: учитель сразу видит, что и какими цветами размечать */}
+            <div className={styles.hint}>
+                Разметьте расшифровку ответа цветами по легенде: цвет — тип ошибки.
+            </div>
+            <SpeakingMarkupLegend />
+
             <div className={styles.field}>
                 <BaseRichTextEditor
                     label="Расшифровка ответа"
@@ -52,23 +61,12 @@ export function SpeakingReviewForm({ form, onSave, isSaving, saveError }: Speaki
                 <BaseInputText
                     label={`Баллы (от 0 до ${form.maxScore ?? '—'})`}
                     isRequired
+                    variant="full"
                     inputMode="numeric"
                     value={scoreInput}
                     error={showErrors && scoreError ? scoreError : undefined}
                     placeholder="Например: 4"
                     onChange={(e) => setScoreInput(e.target.value)}
-                />
-            </div>
-
-            <SpeakingMarkupLegend />
-
-            <div className={styles.field}>
-                <BaseRichTextEditor
-                    label="Ошибки"
-                    withColorPalette
-                    value={errorsHtml}
-                    placeholder="Разметьте ошибки цветами по легенде"
-                    onChange={setErrorsHtml}
                 />
             </div>
 
@@ -81,6 +79,10 @@ export function SpeakingReviewForm({ form, onSave, isSaving, saveError }: Speaki
                     onChange={setCommentHtml}
                 />
             </div>
+
+            {/* Поле «Ошибки» скрыто (решение пользователя 21.12.2026). При возврате: вернуть
+                setter в useState errorsHtml и добавить редактор «Ошибки» с withColorPalette
+                (value={errorsHtml}, onChange=setErrorsHtml) перед «Комментарием». */}
 
             {saveError && <div className={styles.serverError}>{saveError}</div>}
 
