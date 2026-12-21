@@ -40,6 +40,24 @@ export function isSpeakingMechanic(mechanic: TaskMechanic): boolean {
     return mechanic === 'SPEAKING_QUESTIONS' || mechanic === 'SPEAKING_INTERVIEW';
 }
 
+/** Номер задания как число для сортировки; нечисловой номер уходит в конец своей группы. */
+function examTaskNumberOrder(examTaskNumber: string): number {
+    const value = Number(examTaskNumber);
+    return Number.isFinite(value) ? value : Number.MAX_SAFE_INTEGER;
+}
+
+/**
+ * Порядок экзамен-механик в дропдаунах формы: обычные — в исходном порядке (как пришли с бэка),
+ * устные — всегда последними и между собой по номеру задания («…Задание 2» выше «…Задания 3»).
+ */
+export function sortExamMechanicsForDropdown(mechanics: ExamMechanicDropdownItem[]): ExamMechanicDropdownItem[] {
+    const regular = mechanics.filter((m) => !isSpeakingMechanic(m.mechanic));
+    const speaking = mechanics
+        .filter((m) => isSpeakingMechanic(m.mechanic))
+        .sort((a, b) => examTaskNumberOrder(a.examTaskNumber) - examTaskNumberOrder(b.examTaskNumber));
+    return [...regular, ...speaking];
+}
+
 /** Сколько пунктов ожидает формат (null — если не задано). */
 export function perItemCount(rules: ExamFormatRules | null): number | null {
     const count = rules?.items?.count;

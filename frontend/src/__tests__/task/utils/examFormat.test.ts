@@ -4,11 +4,14 @@ import {
     inferMechanicFallback,
     isSpeakingMechanic,
     parseExamFormatRules,
+    sortExamMechanicsForDropdown,
 } from '@/task/utils';
 import {
+    fakeSpeakingInterviewMechanic,
     fakeSpeakingQuestionsMechanic,
     speakingQuestionsRules,
 } from '@/__tests__/fakeData';
+import type { ExamMechanicDropdownItem } from '@/task/types';
 
 describe('inferLayoutFromMechanic', () => {
     it('maps MATCHING to matching layout', () => {
@@ -82,6 +85,62 @@ describe('inferMechanicFallback', () => {
         expect(fallback.mechanicKey).toStrictEqual('');
         expect(fallback.name).toStrictEqual('');
         expect(fallback.examTaskNumber).toStrictEqual('');
+    });
+});
+
+describe('sortExamMechanicsForDropdown', () => {
+    const listeningMechanic: ExamMechanicDropdownItem = {
+        id: 11,
+        mechanicKey: 'EGE_LISTENING_MATCHING',
+        name: '1. Аудирование',
+        examTaskNumber: '1',
+        formatVersion: 1,
+        mechanic: 'MATCHING',
+        formatRules: '{"layout":"matching","items":{"count":7},"answer":{"type":"enum","range":["A","F"],"pairs":6}}',
+        scoring: '{"model":"deduction","maxScore":2,"perError":1,"floor":0,"expectedAnswers":6}',
+    };
+
+    const grammarMechanic: ExamMechanicDropdownItem = {
+        id: 12,
+        mechanicKey: 'EGE_GRAMMAR',
+        name: '19-24. Грамматика',
+        examTaskNumber: '19-24',
+        formatVersion: 1,
+        mechanic: 'GAP_FILL',
+        formatRules: '{"layout":"per_item","items":{"count":6},"answer":{"type":"text"}}',
+        scoring: '{"model":"per_correct","pointsPerCorrect":1,"expectedAnswers":6}',
+    };
+
+    it('puts speaking mechanics last, ordered by exam task number', () => {
+        const result = sortExamMechanicsForDropdown([
+            fakeSpeakingQuestionsMechanic,
+            listeningMechanic,
+            fakeSpeakingInterviewMechanic,
+            grammarMechanic,
+        ]);
+        expect(result).toStrictEqual([
+            listeningMechanic,
+            grammarMechanic,
+            fakeSpeakingQuestionsMechanic,
+            fakeSpeakingInterviewMechanic,
+        ]);
+    });
+
+    it('keeps regular mechanics in their original order', () => {
+        const result = sortExamMechanicsForDropdown([grammarMechanic, listeningMechanic]);
+        expect(result).toStrictEqual([grammarMechanic, listeningMechanic]);
+    });
+
+    it('keeps only speaking mechanics sorted when there are no regular ones', () => {
+        const result = sortExamMechanicsForDropdown([fakeSpeakingInterviewMechanic, fakeSpeakingQuestionsMechanic]);
+        expect(result).toStrictEqual([fakeSpeakingQuestionsMechanic, fakeSpeakingInterviewMechanic]);
+    });
+
+    it('does not mutate the input list', () => {
+        const input = [fakeSpeakingInterviewMechanic, listeningMechanic, fakeSpeakingQuestionsMechanic];
+        const copy = [...input];
+        sortExamMechanicsForDropdown(input);
+        expect(input).toStrictEqual(copy);
     });
 });
 
