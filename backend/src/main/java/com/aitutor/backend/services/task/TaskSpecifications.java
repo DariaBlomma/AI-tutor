@@ -3,8 +3,10 @@ package com.aitutor.backend.services.task;
 import com.aitutor.backend.entities.Course;
 import com.aitutor.backend.entities.CourseTask;
 import com.aitutor.backend.entities.ExamMechanic;
+import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.enums.ExamMechanicStatus;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.enums.TaskMechanic;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
@@ -18,6 +20,10 @@ import java.util.List;
  * Фильтры банка заданий. Всегда добавляют условие soft-delete (deleted_at IS NULL).
  */
 public final class TaskSpecifications {
+
+    /** Статусы, в которых задание считается выполнявшимся учеником (см. notPerformedByStudent). */
+    private static final List<TaskAssignmentStatus> PERFORMED_STATUSES = List.of(
+            TaskAssignmentStatus.ASSIGNED, TaskAssignmentStatus.IN_PROGRESS, TaskAssignmentStatus.COMPLETED);
 
     private TaskSpecifications() {
     }
@@ -117,6 +123,32 @@ public final class TaskSpecifications {
                             cb.isNull(course.get("deletedAt"))
                     ));
             return cb.exists(sub);
+        };
+    }
+
+    /**
+     * Фильтр «ещё не выполнялось учеником» (банк заданий): скрываем задания, у которых есть
+     * назначение этому ученику в статусах ASSIGNED / IN_PROGRESS / COMPLETED.
+     * EXPIRED / CANCELLED выполнением не считаются — такое задание можно назначить повторно.
+     * deletedAt не фильтруем — как TaskService#isSolved: удалённое назначение не отменяет того,
+     * что ученик уже решал задание.
+     * Коррелированный NOT EXISTS без дублей строк (пагинация/подсчёт не ломаются).
+     * studentId == null — фильтр не применяется.
+     */
+    public static Specification<Task> notPerformedByStudent(Long studentId) {
+        return (root, query, cb) -> {
+            if (studentId == null) {
+                return cb.conjunction();
+            }
+            Subquery<Long> sub = query.subquery(Long.class);
+            Root<StudentWork> sw = sub.from(StudentWork.class);
+            sub.select(cb.literal(1L))
+                    .where(
+                            cb.equal(sw.get("student").get("id"), studentId),
+                            cb.equal(sw.get("task"), root),
+                            sw.get("status").in(PERFORMED_STATUSES)
+                    );
+            return cb.not(cb.exists(sub));
         };
     }
 

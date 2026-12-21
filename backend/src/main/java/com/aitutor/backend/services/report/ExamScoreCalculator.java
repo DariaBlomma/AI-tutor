@@ -72,6 +72,19 @@ public class ExamScoreCalculator {
         return new ExamScore(pointsPerCorrect * correctAnswers, pointsPerCorrect * expectedAnswers);
     }
 
+    /**
+     * Максимум балла механики из scoring; null — механики нет или maxScore не задан.
+     * Для ручных проверок (scoring_model = manual): авто-подсчёт им не нужен, нужен только максимум.
+     */
+    public Integer maxScore(ExamMechanic mechanic) {
+        JsonNode scoring = parseScoring(mechanic);
+        if (scoring == null) {
+            return null;
+        }
+        int maxScore = scoring.path("maxScore").asInt(0);
+        return maxScore > 0 ? maxScore : null;
+    }
+
     private JsonNode parseScoring(ExamMechanic mechanic) {
         if (mechanic == null || mechanic.getScoring() == null || mechanic.getScoring().isBlank()) {
             return null;

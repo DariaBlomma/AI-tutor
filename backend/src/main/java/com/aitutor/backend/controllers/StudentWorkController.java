@@ -129,6 +129,16 @@ public class StudentWorkController {
         return studentExecutionService.submitMatching(userDetails.getId(), workId, request);
     }
 
+    /**
+     * Сдача устной работы на проверку (аудио ученик записывает вне сайта): статус «На проверке».
+     * Доступно только устным форматам; повторная сдача — 409, завершит работу проверка учителя.
+     */
+    @PostMapping("/student/work/{workId}/submit-for-review")
+    public StudentWorkDetailResponse submitForReview(@PathVariable Long workId,
+                                                     @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return studentExecutionService.submitForReview(userDetails.getId(), workId);
+    }
+
     /** Завершение работы: COMPLETED + итоговая статистика. Только когда все пункты SOLVED (force нет). */
     @PostMapping("/student/work/{workId}/complete")
     public StudentWorkCompleteResponse completeWork(@PathVariable Long workId,

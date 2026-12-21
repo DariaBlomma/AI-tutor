@@ -1,2 +1,6 @@
+export * from './useAssignTaskToStudents';
+export * from './useTaskCourses';
+export * from './useTeacherCourses';
+export * from './useTeacherName';
 export * from './useTeacherStudents';
 export * from './useTeacherStudentWorks';

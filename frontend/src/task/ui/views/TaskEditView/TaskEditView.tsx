@@ -1,17 +1,11 @@
 import { useCallback, useMemo } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { Loader } from '@/shared/ui-kit/Loader/Loader';
-import { TaskForm } from '@/task/ui/widgets/TaskForm/TaskForm';
-import { useUpdateTask } from '@/task/hooks/useCreateTask';
-import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
-import { useTaskDetail } from '@/task/hooks/useTaskDetail';
-import { useTaskUsage } from '@/task/hooks/useTaskUsage';
-import { taskToFormState } from '@/task/utils/taskFormHydration';
+import { Loader } from '@/shared/ui-kit/Loader/Loader.tsx';
+import { TaskForm } from '@/task/ui/widgets/TaskForm/TaskForm.tsx';
+import { useTaskDetail, useTaskUsage, useUpdateTask } from '@/task/hooks';
+import { taskToFormState } from '@/task/utils';
+import type { CreateTaskFormState, TaskEditViewProps, TaskExamContext } from '@/task/types';
 import styles from './TaskEditView.module.scss';
-
-interface TaskEditViewProps {
-    publicId: string;
-}
 
 // Экран «Редактирование задания»: та же форма конструктора, что при создании (TaskForm),
 // но предзаполнена карточкой GET /api/tasks/by-public-id/{publicId}; PUT /api/tasks/{id}.
@@ -25,7 +19,7 @@ export function TaskEditView({ publicId }: TaskEditViewProps) {
     }, [navigate, publicId]);
 
     // Факт использования задания (назначено/решено) — блокирует пункты и текст материала.
-    // Название и инструкция остаются редактируемыми всегда.
+    // Название, инструкция и расшифровка записи остаются редактируемыми всегда.
     // Ошибку загрузки не считаем блокировкой: сервер всё равно проверит контент на PUT (400).
     const { usage } = useTaskUsage(publicId);
     const itemsLocked = Boolean(usage && (usage.hasActiveAssignments || usage.hasSubmissions));

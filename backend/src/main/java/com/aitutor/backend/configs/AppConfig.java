@@ -4,6 +4,8 @@ import lombok.Data;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
+import java.time.Duration;
+
 @Data
 @Component
 @ConfigurationProperties(prefix = "app")
@@ -21,4 +23,15 @@ public class AppConfig {
     }
 
     private final Mail mail = new Mail();
+
+    /** Загруженные аудиофайлы — app.audio.* (каталог на диске, срок жизни неиспользуемых файлов). */
+    @Data
+    public static class Audio {
+        /** Каталог хранения; прод-контейнер: bind-mount ${AUDIO_HOST_DIR}:/data/audio. */
+        private String storagePath = "./audio-data";
+        /** Сколько живёт файл, на который никто не ссылается (загружен, но задание не сохранено). */
+        private Duration orphanTtl = Duration.ofHours(2);
+    }
+
+    private final Audio audio = new Audio();
 }

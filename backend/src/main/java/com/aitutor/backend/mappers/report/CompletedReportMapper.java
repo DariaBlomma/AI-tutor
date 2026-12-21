@@ -6,8 +6,10 @@ import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.StudentWorkItemProgress;
+import com.aitutor.backend.entities.WorkReview;
 import com.aitutor.backend.enums.ItemProgressStatus;
 import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
+import com.aitutor.backend.repositories.WorkReviewRepository;
 import com.aitutor.backend.services.report.ExamScoreCalculator;
 import com.aitutor.backend.services.task.TaskItemAnswers;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +31,7 @@ public class CompletedReportMapper {
     private final StudentWorkItemProgressRepository progressRepository;
     private final ExamScoreCalculator scoreCalculator;
     private final TaskItemAnswers taskItemAnswers;
+    private final WorkReviewRepository workReviewRepository;
 
     /**
      * Попытка выполнения одной работы. correctItems — только пункты в статусе SOLVED
@@ -52,8 +55,22 @@ public class CompletedReportMapper {
      * ответам против эталонов (TaskItemAnswers), база сравнения — expectedAnswers из
      * модели scoring (для «Аудирование 1» — 6 пар, а не 7 утверждений). Балл — по модели
      * scoring механики: 2 — все пары верны, 1 — одна ошибка, 0 — две и более ошибок.
+     * Устные работы — исключение: баллы выставляет учитель (work_reviews, scoring_model =
+     * manual), авто-подсчёта нет; без проверки попытка получает 0.
      */
     public ExamAttempt toExamAttempt(StudentWork work, ExamMechanic mechanic) {
+        if (mechanic.getMechanic() != null && mechanic.getMechanic().isSpeaking()) {
+            Integer maxScore = scoreCalculator.maxScore(mechanic);
+            int score = workReviewRepository.findByStudentWorkId(work.getId())
+                    .map(WorkReview::getScore)
+                    .orElse(0);
+            return ExamAttempt.builder()
+                    .workId(work.getId())
+                    .completedAt(work.getCompletedAt())
+                    .score(score)
+                    .maxScore(maxScore != null ? maxScore : 0)
+                    .build();
+        }
         List<StudentWorkItemProgress> progresses = progressRepository.findByWorkIdWithItem(work.getId());
         int correctAnswers = taskItemAnswers.countCorrectAnswers(progresses);
         ExamScoreCalculator.ExamScore score = scoreCalculator.calculate(

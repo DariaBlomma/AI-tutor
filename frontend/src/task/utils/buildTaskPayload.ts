@@ -1,16 +1,17 @@
 import type {
+    CreateTaskFormState,
     GapFillContentDto,
     TaskContextDto,
     TaskCreateRequestDto,
+    TaskExamContext,
     TaskItemDraft,
     TaskItemRequestDto,
     TaskMechanic,
     TfnsContentDto,
     WordFormationContentDto,
 } from '@/task/types';
-import { isTextRequiredMechanic } from '../data';
-import { buildAudioContext, parseMatchingStatements } from './examFormat';
-import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
+import { isTextRequiredMechanic } from '@/task/data';
+import { buildAudioContext, parseMatchingStatements } from './examFormat.ts';
 
 const blank = (value: string): boolean => value.trim().length === 0;
 const orNull = (value: string): string | null => (blank(value) ? null : value.trim());
@@ -84,9 +85,12 @@ function buildMatchingItems(statementsText: string, answersText: string): TaskIt
 /**
  * Сборка TaskCreateRequest из состояния конструктора.
  * Текст-материал (context) сериализуется по механике:
- * - аудирование (matching) — context { type:AUDIO, audioUrl, transcript } + пункты-утверждения;
+ * - аудирование (matching) — context { type:AUDIO, audioUrl (ссылка или файл на сервере), transcript }
+ *   + пункты-утверждения;
+ * - устное «Интервью» (speaking_interview) — context { type:AUDIO, audioUrl, transcript }, пунктов нет;
  * - чтение (per_item TFNS) — context { type:TEXT, text };
- * - грамматика/словообразование — без материала.
+ * - грамматика/словообразование — без материала; устный «Диалог-расспрос» — вопросы в пунктах
+ *   (prompt без эталона), материала нет.
  * Для экзамен-заданий ответы пакуются в items по правилам формата.
  */
 export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContext): TaskCreateRequestDto {
@@ -95,7 +99,19 @@ export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContex
     let context: string | null = null;
     let items: TaskItemRequestDto[];
 
-    if (mechanic && rules && rules.layout === 'matching') {
+    if (mechanic && rules && rules.layout === 'speaking_questions') {
+        // Устная часть, «Задать вопросы»: вопросы из textarea (по одному на строку, нумерация
+        // отбрасывается) — пункты только с prompt, без эталона и data, материала нет.
+        items = parseMatchingStatements(form.speakingQuestions).map((prompt) => ({
+            prompt,
+            correctAnswer: null,
+            data: null,
+        }));
+    } else if (mechanic && rules && rules.layout === 'speaking_interview') {
+        // Устная часть, «Интервью»: аудио (ссылка или файл) + расшифровка записи.
+        context = buildAudioContext(form.audioUrl, form.transcript);
+        items = [];
+    } else if (mechanic && rules && rules.layout === 'matching') {
         context = buildAudioContext(form.audioUrl, form.transcript);
         items = buildMatchingItems(form.matchingStatements, form.matchingAnswers);
     } else {

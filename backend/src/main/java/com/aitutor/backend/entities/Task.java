@@ -4,6 +4,7 @@ import com.aitutor.backend.enums.ExamType;
 import com.aitutor.backend.enums.TaskMechanic;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
@@ -134,6 +135,13 @@ public class Task {
     @Builder.Default
     private Set<TaskType> taskTypes = new HashSet<>();
 
+    /**
+     * Пункты задания — bag (List без @OrderColumn). При join fetch вместе с другими коллекциями
+     * Hibernate не убирает дубли строк: каждый пункт попадал сюда по разу на каждую комбинацию
+     * типа/темы/уровня задания. Поэтому пункты не входят в EntityGraph'ы TaskRepository и грузятся
+     * отдельным запросом, а батч — чтобы список банка не делал запрос на каждое задание.
+     */
+    @BatchSize(size = 50)
     @OneToMany(mappedBy = "task", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position ASC")
     @Builder.Default

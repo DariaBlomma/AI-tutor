@@ -16,6 +16,7 @@ const STUDENT_PATH = '/student';
  * - GET /api/student/work/{workId} — детальная информация
  * - POST /api/student/work/{workId}/start — старт работы
  * - POST /api/student/work/{workId}/items/{itemId}/submit — проверка ответа
+ * - POST /api/student/work/{workId}/submit-for-review — сдача устной работы на проверку
  * - POST /api/student/work/{workId}/complete — завершение работы
  * - GET /api/student/work/{workId}/summary — результаты
  */
@@ -60,6 +61,12 @@ export class StudentWorkService {
     /** POST /api/student/work/{workId}/complete — завершение работы (IN_PROGRESS → COMPLETED). */
     static async completeWork(workId: number): Promise<StudentWorkDetailResponse> {
         const response = await api.post<StudentWorkDetailResponse>(`${STUDENT_PATH}/work/${workId}/complete`);
+        return response.data;
+    }
+
+    /** POST /api/student/work/{workId}/submit-for-review — сдать устную работу на проверку (→ PENDING_REVIEW). */
+    static async submitForReview(workId: number): Promise<StudentWorkDetailResponse> {
+        const response = await api.post<StudentWorkDetailResponse>(`${STUDENT_PATH}/work/${workId}/submit-for-review`);
         return response.data;
     }
 

@@ -1,29 +1,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import { AuthService } from '@/auth/services/AuthService.ts';
-import { TasksBankService } from '@/task/services/TasksBankService';
-import { useTasksBank } from '@/task/hooks/useTasksBank';
-import { useTaskRefs } from '@/task/hooks/useTaskRefs';
-import { Pagination } from '@/shared/ui-kit/Pagination/Pagination';
-import { LoadingWidget } from '@/shared/ui-kit/Loader/LoadingWidget';
-import { useTeacherCourses } from '@/teacher/hooks/useTeacherCourses';
+import { TasksBankService } from '@/task/services/TasksBankService.ts';
+import { useTasksBankPage } from '@/task/hooks';
+import { useTaskRefs } from '@/task/hooks/useTaskRefs.ts';
+import { Pagination } from '@/shared/ui-kit/Pagination/Pagination.tsx';
+import { LoadingWidget } from '@/shared/ui-kit/Loader/LoadingWidget.tsx';
+import { useTeacherCourses } from '@/teacher/hooks/useTeacherCourses.ts';
 import { TaskBulkActionsBar } from '@/task/ui/widgets/TaskBulkActionsBar/TaskBulkActionsBar.tsx';
-import { TaskDeletePopup } from '@/task/ui/widgets/TaskDeletePopup/TaskDeletePopup';
-import { TaskAssignPopup } from '@/task/ui/widgets/TaskAssignPopup/TaskAssignPopup';
-import { TaskCoursePopup } from '@/task/ui/widgets/TaskCoursePopup/TaskCoursePopup';
-import { TaskCard } from './TaskCard';
-import { FilterIcon } from './FilterIcon';
+import { TaskDeletePopup } from '@/task/ui/widgets/TaskDeletePopup/TaskDeletePopup.tsx';
+import { TaskAssignPopup } from '@/task/ui/widgets/TaskAssignPopup/TaskAssignPopup.tsx';
+import { TaskCoursePopup } from '@/task/ui/widgets/TaskCoursePopup/TaskCoursePopup.tsx';
+import { TasksBankFilters } from '@/task/ui/widgets/TasksBankFilters/TasksBankFilters.tsx';
+import { TaskCard } from './TaskCard.tsx';
+import { FilterIcon } from './FilterIcon.tsx';
 import type { TasksBulkAction } from '@/task/types';
-import type { CefrLevel, ExamType, TaskMechanic, TaskSummary } from '@/task/types';
-import { TasksBankFilters } from '../../widgets/TasksBankFilters';
+import type { TaskSummary } from '@/task/types';
 import styles from './TasksBankView.module.scss';
-
-const SEARCH_DEBOUNCE_MS = 300;
 
 // Страница «Банк заданий» — общая для учителя и ученика:
 // список и фильтры видят все авторизованные; кнопки создания — только учителю.
-// Фильтры: поиск (name/publicId), грамматический тип и пагинация — серверные (GET /api/tasks);
-// темы — временный клиентский фильтр в пределах страницы (на бэке эндпоинта topicId пока нет).
+// Фильтры и загрузка списка — в хуке useTasksBankPage: поиск (name/publicId), грамматический тип
+// и пагинация — серверные (GET /api/tasks); темы — временный клиентский фильтр в пределах страницы
+// (на бэке эндпоинта topicId пока нет).
 // Управление справочниками (создание/редактирование/удаление) — на отдельных страницах
 // /tasks-bank/topics и /tasks-bank/grammar-types (кнопка «+» у чипов, только учитель).
 export function TasksBankView() {
@@ -88,81 +87,46 @@ export function TasksBankView() {
         clearSelection();
     }, [clearSelection]);
 
-    // Поиск: input обновляется сразу, запрос — с дебаунсом.
-    const [searchInput, setSearchInput] = useState('');
-    const [debouncedSearch, setDebouncedSearch] = useState('');
-    const [grammarTypeId, setGrammarTypeId] = useState<number | null>(null);
-    const [mechanic, setMechanic] = useState<TaskMechanic | null>(null);
-    const [levels, setLevels] = useState<CefrLevel[]>([]);
-    const [examType, setExamType] = useState<ExamType | null>(null);
-    const [topicId, setTopicId] = useState<number | null>(null);
-    // Фильтр по курсам (мультиселект BaseSelectMulti — та же react-select, что сингл-селекты).
-    // Значение храним строками (value селекта), в запрос конвертируем в number[].
-    const [courseIdsFilter, setCourseIdsFilter] = useState<string[]>([]);
-    // Галочка «Включать смешанные задания»: по умолчанию выключена — совпадает с дефолтом
-    // бэкенда (TaskController: includeMixed=false). Разница состояний теперь видна сразу.
-    const [includeMixed, setIncludeMixed] = useState(false);
+    // Фильтры сайдбара и список банка по ним: состояние, обработчики и серверная пагинация.
+    const {
+        pageItems,
+        totalCount,
+        totalPages,
+        page,
+        setPage,
+        isLoading,
+        isError,
+        error,
+        reload,
+        searchInput,
+        applySearch,
+        grammarTypeId,
+        changeGrammarType,
+        mechanic,
+        changeMechanic,
+        levels,
+        changeLevels,
+        examType,
+        changeExamType,
+        topicId,
+        changeTopic,
+        courseIdsFilter,
+        changeCourseIds,
+        includeMixed,
+        changeIncludeMixed,
+        excludeStudentId,
+        changeStudent,
+        studentOptions,
+        studentFilterDisabled,
+        studentFilterPlaceholder,
+        clearAllFilters,
+    } = useTasksBankPage();
 
     // Mobile filter sidebar toggle
     const [filtersOpen, setFiltersOpen] = useState(false);
 
-    // Смена фильтра возвращает на первую страницу: иначе при галочке/фильтре остаётся
-    // старый page, а новых страниц может не быть — бэк отдаёт пустую страницу, UI выглядит сломанным.
-    // Скролл при этом НЕ трогаем: пользователь кликнул чип/галочку там, где ему удобно
-    // (обычно в блоке фильтров или у пагинации внизу) — прыжок в начало только мешает.
-    const applyFilter = <T,>(setter: (value: T) => void) => (value: T) => {
-        setter(value);
-        setPage(0);
-    };
-    const changeGrammarType = applyFilter(setGrammarTypeId);
-    const changeMechanic = applyFilter(setMechanic);
-    const changeLevels = applyFilter(setLevels);
-    const changeExamType = applyFilter(setExamType);
-    const changeTopic = applyFilter(setTopicId);
-    const changeIncludeMixed = applyFilter(setIncludeMixed);
-    // Мультиселект курсов: тот же сброс на первую страницу, что у остальных фильтров.
-    const changeCourseIds = applyFilter(setCourseIdsFilter);
-
-    const applySearch = (value: string) => {
-        setSearchInput(value);
-        setPage(0);
-        window.setTimeout(() => setDebouncedSearch(value), SEARCH_DEBOUNCE_MS);
-    };
-
     // Позиция скролла на момент смены состояния загрузки (для возврата после загрузки новой страницы).
     const scrollPosOnPageChange = useRef<number | null>(null);
-
-    const fetcher = useCallback(
-        (page: number, size: number) =>
-            TasksBankService.getTasks({
-                search: debouncedSearch.trim() || undefined,
-                taskTypeId: grammarTypeId ?? undefined,
-                mechanic: mechanic ?? undefined,
-                levels: levels.length ? levels : undefined,
-                examType: examType ?? undefined,
-                // Фильтр по курсам: пустой мультиселект = не применять (undefined), иначе number[].
-                courseIds: courseIdsFilter.length ? courseIdsFilter.map(Number) : undefined,
-                includeMixed,
-                page,
-                size,
-            }),
-        [debouncedSearch, grammarTypeId, mechanic, levels, examType, courseIdsFilter, includeMixed],
-    );
-
-    const { pageItems, totalCount, totalPages, page, setPage, isLoading, isError, error, reload } = useTasksBank(fetcher);
-
-    // Глобальный сброс всех фильтров.
-    // Объявлен после useTasksBank: setPage читается в deps сразу при рендере.
-    const clearAllFilters = useCallback(() => {
-        setGrammarTypeId(null);
-        setMechanic(null);
-        setLevels([]);
-        setExamType(null);
-        setTopicId(null);
-        setCourseIdsFilter([]);
-        setIncludeMixed(false);
-        setPage(0);
-    }, [setPage]);
 
     // Карточки выбранных заданий (для bulk-модалок): selectedIds сохраняются между страницами
     // и фильтрами, но объекты берём из текущей страницы — вне её карточек у нас нет.
@@ -184,14 +148,6 @@ export function TasksBankView() {
     const handleAssignSuccess = useCallback(async () => {
         setAssignmentsReloadToken((t) => t + 1);
     }, []);
-
-    // Актуальность списка после возврата со страницы редактирования/удаления: fetcher стабилен
-    // при неизменных фильтрах, effect выполнится один раз на монтирование экрана.
-    // ВАЖНО: reload обязан быть стабильной ссылкой (в хуке — useCallback), иначе этот эффект
-    // сам же и менял бы свои deps → бесконечный цикл «запрос → перезагрузка».
-    useEffect(() => {
-        reload();
-    }, [reload, fetcher]);
 
     // Смена страницы (пагинация): сохраняем позицию скролла — кнопки остаются под
     // списком там же, куда пользователь уже дотянулся; прыжок в верх только мешает.
@@ -315,26 +271,31 @@ export function TasksBankView() {
             <div className={styles.content}>
                 <aside className={`${styles.filters} ${filtersOpen ? styles.filtersOpen : ''}`}>
                     <TasksBankFilters
-                    grammarTypes={refs.grammarTypes}
-                    topicsForFilter={topicsForFilter}
+                        grammarTypes={refs.grammarTypes}
+                        topicsForFilter={topicsForFilter}
                         grammarTypeId={grammarTypeId}
                         mechanic={mechanic}
                         levels={levels}
-                    examType={examType}
-                    topicId={topicId}
-                    courseIdsFilter={courseIdsFilter}
-                    includeMixed={includeMixed}
-                    courseOptions={courseOptions}
-                    teacherCoursesLoading={teacherCourses.isLoading}
-                    onCreateCourse={createCourse}
-                    onChangeGrammarType={changeGrammarType}
+                        examType={examType}
+                        topicId={topicId}
+                        courseIdsFilter={courseIdsFilter}
+                        includeMixed={includeMixed}
+                        courseOptions={courseOptions}
+                        teacherCoursesLoading={teacherCourses.isLoading}
+                        onCreateCourse={createCourse}
+                        onChangeGrammarType={changeGrammarType}
                         changeMechanic={changeMechanic}
-                    changeLevels={changeLevels}
-                    changeExamType={changeExamType}
-                    changeTopic={changeTopic}
-                    changeCourseIds={changeCourseIds}
-                    changeIncludeMixed={changeIncludeMixed}
-                    onClearAll={isTeacher ? clearAllFilters : undefined}
+                        changeLevels={changeLevels}
+                        changeExamType={changeExamType}
+                        changeTopic={changeTopic}
+                        changeCourseIds={changeCourseIds}
+                        changeIncludeMixed={changeIncludeMixed}
+                        studentOptions={studentOptions}
+                        excludeStudentId={excludeStudentId}
+                        studentFilterDisabled={studentFilterDisabled}
+                        studentFilterPlaceholder={studentFilterPlaceholder}
+                        changeStudent={changeStudent}
+                        onClearAll={isTeacher ? clearAllFilters : undefined}
                     manageGrammarTypesTo={isTeacher ? '/tasks-bank/grammar-types' : undefined}
                     manageTopicsTo={isTeacher ? '/tasks-bank/topics' : undefined}
                 />
@@ -354,6 +315,7 @@ export function TasksBankView() {
                         (<150 мс) спиннер не показывают вовсе. */}
                     {!isError && (
                         <LoadingWidget active={isLoading} mode="overlay" dimContent>
+
                             <div className={styles.list} aria-busy={isLoading}>
                                 {visibleTasks.map((task) => (
                                     <TaskCard
@@ -371,6 +333,8 @@ export function TasksBankView() {
                                     />
                                 ))}
                             </div>
+
+
                         </LoadingWidget>
                     )}
 

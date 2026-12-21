@@ -1,3 +1,4 @@
-// Типы модуля tasks (банк заданий).
+// Типы модуля task (банк заданий).
+export * from './forms';
 export * from './models';
 export * from './ui';

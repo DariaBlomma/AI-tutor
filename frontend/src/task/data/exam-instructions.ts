@@ -22,6 +22,18 @@ export const EXAM_INSTRUCTIONS: ExamInstructionEntry[] = [
     },
     {
         examType: 'EGE',
+        examTaskNumber: '2',
+        instruction:
+            'Study the advertisement. In 1.5 minutes you are to ask four direct questions to find out about the following:',
+    },
+    {
+        examType: 'EGE',
+        examTaskNumber: '3',
+        instruction:
+            'You are going to give an interview. You have to answer five questions. Give full answers to the questions (2–3 sentences).\n\nRemember that you have 40 seconds to answer each question.',
+    },
+    {
+        examType: 'EGE',
         examTaskNumber: '19-24',
         instruction:
             'Прочитайте текст. В заданиях 19–24 из слов в скобках образуйте грамматическую форму так, чтобы она соответствовала содержанию текста (времена, причастия, степени сравнения, формы глагола и т.п.).',

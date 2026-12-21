@@ -1,29 +1,7 @@
-import type { TaskMechanic, TaskItemDraft } from '@/task/types';
+import type { CreateTaskFormState, TaskExamContext, TaskFormErrors, TaskItemDraft, TaskMechanic } from '@/task/types';
+import { isRichTextBlank } from '@/shared/utils';
 import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS, isTextRequiredMechanic } from '@/task/data';
-import { parseMatchingStatements, validateMatchingAnswersKey } from './examFormat';
-import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
-
-export interface TaskFormErrors {
-    name?: string;
-    instruction?: string;
-    /** Минимум один уровень CEFR (обязательное поле с миграции 021), максимум 2. */
-    levels?: string;
-    text?: string;
-    /** Ошибка количества пунктов per_item-формата (фиксированный состав). */
-    itemsCount?: string;
-    /** Не выбрана экзамен-механика при examType != NONE. */
-    examMechanic?: string;
-    /** Ошибка URL аудио (аудирование). */
-    audio?: string;
-    /** Ошибка расшифровки записи (аудирование matching, обязательна). */
-    transcript?: string;
-    /** Ошибка списка утверждений (matching: по одному утверждению на строку). */
-    statements?: string;
-    /** Ошибка ответа одной строкой пар «1A 2B …» (matching). */
-    answers?: string;
-    /** id пункта -> текст ошибки (подсветка карточки). */
-    items: Record<number, string>;
-}
+import { parseMatchingStatements, validateMatchingAnswersKey } from './examFormat.ts';
 
 const blank = (value: string): boolean => value.trim().length === 0;
 
@@ -89,10 +67,34 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
             return errors;
         }
 
+        // Устная часть, «Задать вопросы»: пункты (опоры для вопросов) из textarea —
+        // по одному на строку, ровно items.count из format_rules, как у утверждений matching.
+        if (rules.layout === 'speaking_questions') {
+            const prompts = parseMatchingStatements(form.speakingQuestions);
+            if (!prompts.length) {
+                errors.questions = 'Введите пункты — по одному на строку';
+                return errors;
+            }
+            const expected = typeof rules.items?.count === 'number' ? rules.items.count : null;
+            if (expected != null && prompts.length !== expected) {
+                errors.questions = `Ожидается ${expected} пунктов, сейчас ${prompts.length}`;
+            }
+            return errors;
+        }
+
+        // Устная часть, «Интервью»: аудио (ссылка или файл) + обязательная расшифровка записи.
+        if (rules.layout === 'speaking_interview') {
+            if (blank(form.audioUrl)) errors.audio = 'Добавьте аудио: ссылку или файл';
+            if (isRichTextBlank(form.transcript)) errors.transcript = 'Укажите расшифровку записи';
+            return errors;
+        }
+
         if (rules.layout === 'matching') {
-            // Аудирование matching: аудио + расшифровка + утверждения (построчно) + ответы «1A 2B …».
-            if (blank(form.audioUrl)) errors.audio = 'Укажите URL аудио';
-            if (blank(form.transcript)) errors.transcript = 'Укажите расшифровку записи';
+            // Аудирование matching: аудио (ссылка или файл на сервере) + расшифровка
+            // + утверждения (построчно) + ответы «1A 2B …».
+            // Расшифровка — HTML из rich-text редактора: пустота проверяется по тексту без тегов.
+            if (blank(form.audioUrl)) errors.audio = 'Добавьте аудио: ссылку или файл';
+            if (isRichTextBlank(form.transcript)) errors.transcript = 'Укажите расшифровку записи';
             const statements = parseMatchingStatements(form.matchingStatements);
             if (!statements.length) {
                 errors.statements = 'Введите утверждения — по одному на строку';
@@ -162,6 +164,7 @@ export function isFormValid(errors: TaskFormErrors, grammarTypesSelected: boolea
         !errors.transcript &&
         !errors.statements &&
         !errors.answers &&
+        !errors.questions &&
         Object.keys(errors.items).length === 0 &&
         grammarTypesSelected
     );

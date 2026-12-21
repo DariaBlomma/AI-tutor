@@ -19,9 +19,12 @@ export const TASK_MECHANICS_LABELS: Record<TaskMechanic, string> = {
     GAP_FILL: 'Gap fill',
     TFNS: 'True / False / Not stated',
     MATCHING: 'Matching',
+    SPEAKING_QUESTIONS: 'Задать вопросы',
+    SPEAKING_INTERVIEW: 'Интервью',
 };
 
-// Обычный MATCHING временно не реализован — доступен только через экзамен-механики.
+// Обычные MATCHING и устные механики (SPEAKING_*) не реализованы вне экзамена —
+// доступны только через экзамен-механики.
 const TASK_MECHANICS_ORDER: TaskMechanic[] = ['WORD_FORMATION', 'GAP_FILL', 'TFNS'];
 
 /** Опции селекта механики в конструкторе: «КЛЮЧ — подпись». */

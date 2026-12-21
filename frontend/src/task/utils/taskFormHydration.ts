@@ -1,8 +1,8 @@
-import type { CreateTaskFormState } from '@/task/hooks/useCreateTask';
-import type { ExamType, TaskItemDraft, TaskMechanic, TaskResponseDto } from '@/task/types';
+import type { CreateTaskFormState, ExamType, TaskItemDraft, TaskMechanic, TaskResponseDto } from '@/task/types';
 import { TFNS_ANSWERS } from '@/task/data';
-import { buildMatchingAnswers, buildMatchingStatements } from './examFormat';
-import { parseGapFillContent, parseMatchingData, parseTaskContext, parseWordFormationContent } from './parseTaskContent';
+import { buildMatchingAnswers, buildMatchingStatements } from './examFormat.ts';
+import { parseGapFillContent, parseMatchingData, parseTaskContext, parseWordFormationContent } from './parseTaskContent.ts';
+import { createEmptyItem } from './taskItem.ts';
 
 let hydratedItemId = -1; // отдельные id для предзаполненных пунктов (новые карточки используют nextItemId >= 1)
 
@@ -44,6 +44,31 @@ function itemResponseToDraft(mechanic: TaskMechanic, item: TaskResponseDto['item
     return draft;
 }
 
+/** Пустая форма создания: обычное задание (examType=NONE) с одним пунктом WORD_FORMATION. */
+export function createEmptyTaskForm(): CreateTaskFormState {
+    return {
+        name: '',
+        instruction: '',
+        topicIds: [],
+        grammarTypeIds: [],
+        mechanic: 'WORD_FORMATION',
+        levels: [],
+        examType: 'NONE',
+        examMechanicId: null,
+        isPrimary: true,
+        parentTaskId: null,
+        materialTitle: '',
+        materialText: '',
+        audioUrl: '',
+        transcript: '',
+        matchingStatements: '',
+        matchingAnswers: '',
+        speakingQuestions: '',
+        items: [createEmptyItem()],
+        courseIds: [],
+    };
+}
+
 /**
  * Детальная карточка задания -> состояние конструктора для режима редактирования.
  * Механика задания берётся из task.mechanic: смешанных по механике заданий бэк не создаёт
@@ -58,9 +83,12 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
     const mechanic = task.mechanic ?? 'WORD_FORMATION';
     const isAudio = context?.type === 'AUDIO';
     const isMatching = mechanic === 'MATCHING';
+    // Устный «Диалог-расспрос»: пункты-вопросы редактируются одной textarea (по одному на строку).
+    const isSpeakingQuestions = mechanic === 'SPEAKING_QUESTIONS';
     const examType: ExamType = task.examType && task.examType !== 'NONE' ? task.examType : 'NONE';
 
     const matchingData = isMatching ? sortedItems.map((item) => parseMatchingData(item.data)) : [];
+    const speakingPrompts = isSpeakingQuestions ? sortedItems.map((item) => item.prompt ?? '') : [];
 
     return {
         name: task.name ?? '',
@@ -75,12 +103,16 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         parentTaskId: task.parentTaskId ?? null,
         materialTitle: !isAudio ? (context?.title ?? '') : '',
         materialText: context?.type === 'TEXT' ? (context.text ?? '') : '',
-        // У старых данных аудио лежит в context.url, у новых — в context.audioUrl.
+        // У старых данных аудио лежит в context.url, у новых — в context.audioUrl
+        // (внешняя ссылка или файл, загруженный на сервер: /audio/files/{publicId}).
         audioUrl: isAudio ? (context?.url ?? '') : '',
         transcript: isAudio ? (context?.transcript ?? '') : '',
         matchingStatements: isMatching ? buildMatchingStatements(matchingData.map((d) => d?.text ?? '')) : '',
         matchingAnswers: isMatching ? buildMatchingAnswers(matchingData.map((d) => d?.correctAnswer ?? '')) : '',
-        items: isMatching ? [] : sortedItems.map((item) => itemResponseToDraft(mechanic, item)),
+        // Тот же формат «нумерованные строки», что и у утверждений matching: сборка обратно в пункты
+        // идёт тем же парсером строк (нумерация отбрасывается).
+        speakingQuestions: isSpeakingQuestions ? buildMatchingStatements(speakingPrompts) : '',
+        items: isMatching || isSpeakingQuestions ? [] : sortedItems.map((item) => itemResponseToDraft(mechanic, item)),
         courseIds: task.courseIds ?? [],
     };
 }

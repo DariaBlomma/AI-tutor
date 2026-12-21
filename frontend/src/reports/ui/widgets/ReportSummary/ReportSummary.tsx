@@ -1,5 +1,6 @@
 import { getInitials } from '@/shared/utils/getInitials';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
+import { isSpeakingMechanic } from '@/task/utils/examFormat';
 import type { TaskMechanic } from '@/task/types';
 import type { WorkReportDetailDto } from '@/reports/types';
 import styles from './ReportSummary.module.scss';
@@ -29,6 +30,8 @@ interface ReportSummaryProps {
 export function ReportSummary({ report, showStudentName = false }: ReportSummaryProps) {
     // Механика задания — на уровне Task, не нужно извлекать из пунктов.
     const mechanic: TaskMechanic | null = report.mechanic ?? null;
+    // Устная работа: у неё нет пунктов-прогрессов — вместо времени/ошибок/позиций только баллы.
+    const isSpeakingWork = mechanic != null && isSpeakingMechanic(mechanic);
     // «Позиций» — верные единицы из учитываемых: для matching это пары (утверждения
     // с эталоном, «лишние» не считаются), для остальных форматов — все пункты.
     const countedItems = report.items.filter(
@@ -55,34 +58,49 @@ export function ReportSummary({ report, showStudentName = false }: ReportSummary
 
             <TaskPreviewChips
                 levels={[]}
-                grammarTypes={report.taskTypes.map((t) => ({ id: 0, name: t, description: null, isActive: true }))}
-                topics={report.topics.map((t) => ({ id: 0, name: t }))}
+                // id синтетический — нужен TaskPreviewChips только для React-ключей,
+                // поэтому берём индекс, чтобы ключи не дублировались.
+                grammarTypes={report.taskTypes.map((t, i) => ({ id: i, name: t, description: null, isActive: true }))}
+                topics={report.topics.map((t, i) => ({ id: i, name: t }))}
                 mechanic={mechanic}
                 isMixed={report.isMixed ?? false}
             />
 
             <div className={styles.metrics}>
-                <div className={styles.metric}>
-                    <span className={styles.metricLabel}>Время</span>
-                    <span className={styles.metricValue}>{formatDuration(report.durationSeconds)}</span>
-                </div>
-                <div className={styles.metric}>
-                    <span className={styles.metricLabel}>Ошибок</span>
-                    <span className={styles.metricValue}>{report.errorsCount}</span>
-                </div>
-                <div className={styles.metric}>
-                    <span className={styles.metricLabel}>Позиций</span>
-                    <span className={styles.metricValue}>
-                        {solvedItems} / {totalItems}
-                    </span>
-                </div>
-                {report.score != null && report.maxScore != null && (
-                    <div className={styles.metric}>
-                        <span className={styles.metricLabel}>Баллы</span>
-                        <span className={styles.metricValue}>
-                            {report.score} / {report.maxScore}
-                        </span>
-                    </div>
+                {isSpeakingWork ? (
+                    report.score != null && report.maxScore != null && (
+                        <div className={styles.metric}>
+                            <span className={styles.metricLabel}>Баллы</span>
+                            <span className={styles.metricValue}>
+                                {report.score} / {report.maxScore}
+                            </span>
+                        </div>
+                    )
+                ) : (
+                    <>
+                        <div className={styles.metric}>
+                            <span className={styles.metricLabel}>Время</span>
+                            <span className={styles.metricValue}>{formatDuration(report.durationSeconds)}</span>
+                        </div>
+                        <div className={styles.metric}>
+                            <span className={styles.metricLabel}>Ошибок</span>
+                            <span className={styles.metricValue}>{report.errorsCount}</span>
+                        </div>
+                        <div className={styles.metric}>
+                            <span className={styles.metricLabel}>Позиций</span>
+                            <span className={styles.metricValue}>
+                                {solvedItems} / {totalItems}
+                            </span>
+                        </div>
+                        {report.score != null && report.maxScore != null && (
+                            <div className={styles.metric}>
+                                <span className={styles.metricLabel}>Баллы</span>
+                                <span className={styles.metricValue}>
+                                    {report.score} / {report.maxScore}
+                                </span>
+                            </div>
+                        )}
+                    </>
                 )}
             </div>
         </div>

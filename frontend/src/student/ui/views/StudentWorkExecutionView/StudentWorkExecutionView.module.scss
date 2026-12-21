@@ -304,3 +304,64 @@
         font-size: 13px;
     }
 }
+
+// Устная часть ЕГЭ: инструкция, вопросы и состояние «сдано на проверку».
+.speakingError {
+    font-size: 12px;
+    color: var(--err);
+    margin-top: 8px;
+    text-align: center;
+}
+
+.speakingInstruction {
+    padding: 12px 14px;
+    background: rgba(157, 124, 242, 0.05);
+    border: 1px solid rgba(157, 124, 242, 0.2);
+    border-radius: var(--r);
+    margin-bottom: 16px;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.speakingQuestions {
+    margin: 16px 0;
+}
+
+.speakingTitle {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.speakingList {
+    margin: 0;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    li {
+        font-size: 14px;
+        line-height: 1.5;
+    }
+}
+
+.pendingReview {
+    padding: 16px;
+    background: rgba(157, 124, 242, 0.05);
+    border: 1px solid rgba(157, 124, 242, 0.2);
+    border-radius: var(--r);
+    margin-top: 16px;
+
+    p {
+        font-size: 13px;
+        color: var(--c3);
+        margin-top: 6px;
+    }
+}
+
+.pendingReviewTitle {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ok);
+}

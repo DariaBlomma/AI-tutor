@@ -295,3 +295,71 @@ export * from './student-work';
     ✅ teacher/utils/report-utils.ts (все связанные функции для работы с отчётами в одном файле)
 - ❌ teacher/utils/format-report.ts (если есть другие функции для отчётов — объединить)
   ✅ teacher/utils/report-utils.ts (все функции по отчётам — в одном файле)
+## 11. ТЕСТЫ (Vitest, чикагская школа)
+
+### 11.1. Расположение и имена
+- Тесты живут в `src/__tests__/`, внутри НЕЁ ЗЕРКАЛИТСЯ структура `src/` (папки единственного числа, как в src):
+  `src/task/utils/validateTaskForm.ts` → `src/__tests__/task/utils/validateTaskForm.test.ts`.
+- Файл теста = имя тестируемого файла + `.test.ts` (БЕЗ дубля «Test» в имени, не .spec.ts).
+- Только .ts-тесты чистых функций; тесты НЕ кладут рядом с исходником и не создают папку tests/ внутри модуля.
+
+### 11.2. Школа (чикагская): без моков, сравнение состояния
+- Тестируем ТОЛЬКО чистые функции: utils/, валидаторы, сборщики payload, parse*-функции.
+  Сеть, хуки и компоненты тестами не покрываются (если понадобится — отдельное решение: renderHook /
+  @testing-library + подмена сети; это отдельный шаг, не делать молча).
+- Тест = вход → ожидаемый результат, сравнение через `toStrictEqual` (ловит и лишние, и потерянные поля).
+- Моков нет (никаких vi.mock для того, что проверяем): зависимость появляется через аргументы/данные.
+- describe — ИМЯ тестируемой функции; it — короткое описание на английском («what it returns/does»).
+- На каждую функцию минимум: основной сценарий, граничные случаи (пусто/битые данные/границы диапазонов),
+  и сценарий «остальные поля не изменились» — через `{ ...fakeSchema, override }` vs `{ ...fakeSchema, expected }`.
+- Тестам нужны DOM-функции (например, parseRichText через DOMParser) — первой строкой файла
+  комментарий `// @vitest-environment jsdom`. По умолчанию окружение node.
+
+### 11.3. Общие фикстуры: `src/__tests__/fakeData/`
+- Папка `fakeData/` с файлами по доменам (task.ts, speaking.ts, …) + barrel `index.ts`
+  (правила barrel — раздел 5.1). Импорт: `import { fakeTaskFormState } from '@/__tests__/fakeData'`.
+- Фейк — ПОЛНЫЙ объект (все поля типа заполнены осмысленными значениями), НЕ пустышка:
+  тесты с `{ ...fakeSchema, override }` должны ловить потерю/затирание соседних полей.
+- В fakeData/ только данные (константы/фабрики без логики — как data/, раздел 6).
+
+### 11.4. Запуск и конфиг
+- `npm run test` — один проход vitest (CI-режим); `npm run test -- --watch` — watch.
+- Конфиг тестов — ОТДЕЛЬНЫЙ `vitest.config.ts` в корне frontend (алиас `@` + секция `test`).
+  Секцию `test` в `vite.config.ts` НЕ заводить: версии vite у проекта и vitest различаются,
+  из-за этого ломаются типы `npm run build`.
+- Новый файл в `__tests__/` barrel'а НЕ требует (папка __tests__/ — не .ts-группа, а зеркало).
+- Тестам нужны DOM-функции (например, parseRichText через DOMParser) — первой строкой файла
+  комментарий `// @vitest-environment jsdom`. По умолчанию окружение node (см. 11.2).
+
+### 11.5. Пример
+```typescript
+import { getOrderFieldsForDuplication } from "@/customFields/utils";
+import { fakeCustomFieldSchema } from "@/__tests__/fakeData";
+
+describe('getOrderFieldsForDuplication', () => {
+  it('returns fields with id undefined and empty values array', () => {
+    const fields = [{ id: '1', values: [1, 2, 3] }];
+    const result = getOrderFieldsForDuplication(fields);
+    expect(result).toStrictEqual([{ id: undefined, values: [] }]);
+  });
+
+  it('replaces only id and values without modifying other field properties', () => {
+    const fields = [{ ...fakeCustomFieldSchema, id: '1', values: [1, 2, 3] }];
+    const result = getOrderFieldsForDuplication(fields);
+    expect(result).toStrictEqual([{ ...fakeCustomFieldSchema, id: undefined, values: [] }]);
+  });
+
+  it('handles empty input array', () => {
+    const result = getOrderFieldsForDuplication([]);
+    expect(result).toStrictEqual([]);
+  });
+});
+```
+
+### 11.6. АНТИПАТТЕРНЫ тестов (так НЕ делать)
+- ❌ `src/task/utils/validateTaskForm.spec.ts`     ✅ `src/__tests__/task/utils/validateTaskForm.test.ts`
+- ❌ `someUtilTest.test.ts` (двойной Test)          ✅ `someUtil.test.ts`
+- ❌ `__tests__/tasks/…` (мн. число, не как в src)  ✅ `__tests__/task/…`
+- ❌ vi.mock сети/модулей ради проверки функции     ✅ чистая функция: аргументы → toStrictEqual
+- ❌ пустышки-объекты с 1 полем                     ✅ полная схема из fakeData/ с {...fake, override}
+- ❌ it на русском / describe 'проверка функции'    ✅ describe '<имя функции>', it на английском

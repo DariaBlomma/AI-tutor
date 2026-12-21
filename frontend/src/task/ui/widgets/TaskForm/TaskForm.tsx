@@ -1,52 +1,44 @@
 import { useCallback, useMemo, useState } from 'react';
-import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
-import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti';
-import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle';
+import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
+import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti.tsx';
+import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle.tsx';
 import { TaskCourseSelectMulti } from '@/task/ui/widgets/TaskCourseSelectMulti/TaskCourseSelectMulti.tsx';
 import { TaskInstructionSection } from '@/task/ui/widgets/TaskInstructionSection/TaskInstructionSection.tsx';
 import { TaskMechanicSelect } from '@/task/ui/widgets/TaskMechanicSelect/TaskMechanicSelect.tsx';
 import { TaskExamFormatFields } from '@/task/ui/widgets/TaskExamFormatFields/TaskExamFormatFields.tsx';
+import { TaskSpeakingQuestionsFields } from '@/task/ui/widgets/TaskSpeakingQuestionsFields/TaskSpeakingQuestionsFields.tsx';
+import { TaskSpeakingInterviewFields } from '@/task/ui/widgets/TaskSpeakingInterviewFields/TaskSpeakingInterviewFields.tsx';
 import { TextSection } from '@/shared/widgets/TextSection/TextSection.tsx';
-import { TaskItemCard } from '@/task/ui/widgets/TaskItemCard/TaskItemCard';
-import type { CreateTaskFormState, TaskExamContext } from '@/task/hooks/useCreateTask';
-import { useTaskRefs } from '@/task/hooks/useTaskRefs';
-import { useExamMechanics } from '@/task/hooks/useExamMechanics';
+import { TaskItemCard } from '@/task/ui/widgets/TaskItemCard/TaskItemCard.tsx';
+import type { CreateTaskFormState, TaskAudioSource, TaskExamContext, TaskFormProps } from '@/task/types';
+import { useExamMechanics, useTaskRefs } from '@/task/hooks';
 import { useAudioUrlCheck } from '@/shared/hooks';
-import { useTeacherCourses } from '@/teacher/hooks/useTeacherCourses';
-import { needsText, validateTaskForm } from '@/task/utils/validateTaskForm';
-import { createEmptyItem, createEmptyItems } from '@/task/utils/taskItem';
-import { examInstructionFor, inferMechanicFallback, parseExamFormatRules, tfnsChipOptions } from '@/task/utils/examFormat';
+import { useTeacherCourses } from '@/teacher/hooks';
+import {
+    audioCheckErrorMessage,
+    audioSubmitBlockedMessage,
+    audioUrlForSource,
+    createEmptyItem,
+    createEmptyItems,
+    examInstructionFor,
+    inferMechanicFallback,
+    initialAudioSource,
+    needsText,
+    parseExamFormatRules,
+    sortExamMechanicsForDropdown,
+    tfnsChipOptions,
+    validateTaskForm,
+} from '@/task/utils';
 import { INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH } from '@/task/data';
 import { CEFR_LEVEL_OPTIONS, EXAM_TYPE_OPTIONS } from '@/task/types';
 import type { CefrLevel, ExamFormatRules, ExamMechanicDropdownItem, ExamType, TaskMechanic, TaskItemDraft } from '@/task/types';
 import styles from './TaskForm.module.scss';
 
-export interface TaskFormProps {
-    /** Начальное состояние: пустая форма (создание) или предзаполненная карточка (редактирование). */
-    initial: CreateTaskFormState;
-    /** Режим редактирования: механика задания фиксируется (задаётся только при создании). */
-    editMode?: boolean;
-    /**
-     * Задание уже назначено кому-то или кем-то решено (GET .../usage): пункты и текст материала
-     * блокируются — править можно название, инструкцию, уровни, экзамен, темы, грамматические типы.
-     * Бэкенд дублирует проверку на PUT (400).
-     */
-    itemsLocked?: boolean;
-    /** Текст кнопки сохранения (отличается в режимах). */
-    submitLabel: string;
-    submittingLabel: string;
-    isSubmitting: boolean;
-    /** Сообщение об ошибке бэка (400 от TaskContentValidator, 403 и т.п.). */
-    serverError: string | null;
-    /** Отправка: форма + контекст экзамен-механики (для валидации и сборки payload). */
-    onSubmit: (form: CreateTaskFormState, exam: TaskExamContext) => void;
-    onCancel: () => void;
-}
-
 /**
  * Форма конструктора задания — одно и то же тело для экранов создания и редактирования.
  * Обычное задание (examType=NONE): селект механики задания (TaskMechanic) + карточки пунктов.
  * Экзамен (ОГЭ/ЕГЭ): селект экзамен-механики, поля формата (пары / цифры / пункты) по format_rules.
+ * Аудирование: аудио — внешняя ссылка или файл, загруженный на сервер (переключатель в полях формата).
  */
 export function TaskForm({
     initial,
@@ -70,12 +62,17 @@ export function TaskForm({
     const [materialTitle, setMaterialTitle] = useState(initial.materialTitle);
     const [materialText, setMaterialText] = useState(initial.materialText);
     const [audioUrl, setAudioUrl] = useState(initial.audioUrl);
+    // Режим поля аудио (ссылка или файл на сервере): для сохранённого задания распознаётся по URL.
+    const [audioSource, setAudioSource] = useState<TaskAudioSource>(() => initialAudioSource(initial.audioUrl));
+    const [audioUploading, setAudioUploading] = useState(false);
     const [transcript, setTranscript] = useState(initial.transcript);
     const [matchingStatements, setMatchingStatements] = useState(initial.matchingStatements);
     const [matchingAnswers, setMatchingAnswers] = useState(initial.matchingAnswers);
+    // Вопросы устного «Диалог-расспроса» (по одному на строку) — становятся пунктами prompt.
+    const [speakingQuestions, setSpeakingQuestions] = useState(initial.speakingQuestions);
     const [items, setItems] = useState<TaskItemDraft[]>(initial.items);
     const [showErrors, setShowErrors] = useState(false);
-    // Пользователь нажал «Сохранить» при заблокированной проверке ссылки — показываем причину рядом с кнопками.
+    // Пользователь нажал «Сохранить», пока аудио не готово — показываем причину рядом с кнопками.
     const [submitBlocked, setSubmitBlocked] = useState(false);
 
     // Курсы: мультиселект всех курсов учителя с предвыбранными из initial.courseIds.
@@ -111,11 +108,14 @@ export function TaskForm({
     const layout = rules?.layout ?? null;
     const isMatchingExam = isExam && layout === 'matching';
     const isPerItemExam = isExam && layout === 'per_item';
+    // Устная часть ЕГЭ: «Диалог-расспрос» (вопросы) и «Интервью» (аудио).
+    const isSpeakingQuestions = isExam && layout === 'speaking_questions';
+    const isSpeakingInterview = isExam && layout === 'speaking_interview';
 
-    // Проба аудио-URL (только для аудирования): битая ссылка видна сразу и блокирует сохранение.
-    const audioCheckStatus = useAudioUrlCheck(isMatchingExam ? audioUrl : '');
-    const audioCheckError =
-        audioCheckStatus === 'error' ? 'Ссылка не валидна: аудио не загружается. Проверьте, что файл доступен всем, у кого есть ссылка.' : undefined;
+    // Проба аудио (аудирование и устное «Интервью»): неработающая ссылка или невоспроизводимый
+    // файл видны сразу и блокируют сохранение.
+    const audioCheckStatus = useAudioUrlCheck(isMatchingExam || isSpeakingInterview ? audioUrl : '');
+    const audioCheckError = audioCheckStatus === 'error' ? audioCheckErrorMessage(audioSource) : undefined;
     // Механика задания: для экзамена — mechanic выбранной экзамен-механики.
     const effectiveMechanic = selectedMechanic?.mechanic ?? mechanic;
 
@@ -137,10 +137,11 @@ export function TaskForm({
             transcript,
             matchingStatements,
             matchingAnswers,
+            speakingQuestions,
             items,
             courseIds: selectedCourseIds.map(Number),
         }),
-        [name, instruction, topicIds, grammarTypeIds, effectiveMechanic, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, items, selectedCourseIds],
+        [name, instruction, topicIds, grammarTypeIds, effectiveMechanic, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, speakingQuestions, items, selectedCourseIds],
     );
 
     const examContext = useMemo<TaskExamContext>(() => ({ mechanic: selectedMechanic, rules }), [selectedMechanic, rules]);
@@ -152,9 +153,11 @@ export function TaskForm({
 
     const resetExamFields = () => {
         setAudioUrl('');
+        setAudioSource('link');
         setTranscript('');
         setMatchingStatements('');
         setMatchingAnswers('');
+        setSpeakingQuestions('');
     };
 
     // Смена механики задания (обычное задание) пересобирает пункты под новый тип.
@@ -193,12 +196,25 @@ export function TaskForm({
         if (mechRules?.layout === 'per_item') {
             setItems(createEmptyItems(mechRules.items?.count ?? 1));
         } else {
-            // matching: пункты собираются из утверждений/ответов при отправке, карточек нет.
+            // matching и устные механики: карточек пунктов нет — вопросы «Диалог-расспроса»
+            // собираются из textarea (как утверждения matching), у «Интервью» пунктов нет.
             setItems([]);
         }
         // Авто-подстановка инструкции под выбранный экзамен-формат (перезаписываем поле; нет текста — очищаем).
         setInstruction(examInstructionFor(examType, examMechanic.examTaskNumber) ?? '');
     };
+
+    // Смена источника аудио: значение другого режима (ссылка <-> файл на сервере) сбрасывается.
+    const handleAudioSourceChange = (next: TaskAudioSource) => {
+        setAudioSource(next);
+        setAudioUrl((current) => audioUrlForSource(next, current));
+    };
+
+    // «Убрать файл»: аудио сбрасывается, форма возвращается к режиму ссылки с пустым полем.
+    const handleAudioRemove = useCallback(() => {
+        setAudioUrl('');
+        setAudioSource('link');
+    }, []);
 
     const handleItemChange = (id: number, patch: Partial<TaskItemDraft>) => {
         setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
@@ -219,8 +235,9 @@ export function TaskForm({
 
     const handleSubmit = () => {
         setShowErrors(true);
-        // Битая или ещё не проверенная ссылка не сохраняется: причина видна под полем URL аудио.
-        if (audioCheckStatus === 'checking' || audioCheckStatus === 'error') {
+        // Аудио ещё не готово (грузится или проверяется) или не воспроизводится — не сохраняем:
+        // причина видна под полем аудио и рядом с кнопками.
+        if (audioUploading || audioCheckStatus === 'checking' || audioCheckStatus === 'error') {
             setSubmitBlocked(true);
             return;
         }
@@ -228,7 +245,7 @@ export function TaskForm({
         onSubmit(form, examContext);
     };
 
-    const examMechanicOptions = examMechanics.map((m) => ({ value: String(m.id), label: m.name }));
+    const examMechanicOptions = sortExamMechanicsForDropdown(examMechanics).map((m) => ({ value: String(m.id), label: m.name }));
     const tfnsChips = isPerItemExam && effectiveMechanic === 'TFNS' ? tfnsChipOptions(rules) : undefined;
 
     return (
@@ -303,7 +320,7 @@ export function TaskForm({
             {itemsLocked && (
                 <div className={styles.warning}>
                     ⚠ Задание уже назначено ученикам или кем-то решено — пункты и текст материала защищены от правки
-                    (название, инструкция, уровни, экзамен, темы и грамматические типы можно менять).
+                    (название, инструкция, расшифровка записи, уровни, экзамен, темы и грамматические типы можно менять).
                 </div>
             )}
 
@@ -392,10 +409,15 @@ export function TaskForm({
                     mechanic={selectedMechanic}
                     rules={rules}
                     audioUrl={audioUrl}
+                    audioSource={audioSource}
+                    audioUploading={audioUploading}
                     transcript={transcript}
                     statementsText={matchingStatements}
                     answersText={matchingAnswers}
                     onAudioUrlChange={setAudioUrl}
+                    onAudioSourceChange={handleAudioSourceChange}
+                    onAudioUploadingChange={setAudioUploading}
+                    onAudioRemove={handleAudioRemove}
                     onTranscriptChange={setTranscript}
                     onStatementsTextChange={setMatchingStatements}
                     onAnswersTextChange={setMatchingAnswers}
@@ -408,7 +430,36 @@ export function TaskForm({
                 />
             )}
 
-            {/* ПУНКТЫ ЗАДАНИЯ — обычные задания и экзамен per_item (matching собирается строками выше) */}
+            {/* УСТНАЯ ЧАСТЬ — «Задать вопросы»: вопросы по одному на строку (становятся пунктами prompt) */}
+            {isSpeakingQuestions && (
+                <TaskSpeakingQuestionsFields
+                    value={speakingQuestions}
+                    onChange={setSpeakingQuestions}
+                    error={showErrors ? errors.questions : undefined}
+                    disabled={itemsLocked}
+                />
+            )}
+
+            {/* УСТНАЯ ЧАСТЬ — «Интервью»: аудио (ссылка или файл) + расшифровка записи */}
+            {isSpeakingInterview && (
+                <TaskSpeakingInterviewFields
+                    audioUrl={audioUrl}
+                    audioSource={audioSource}
+                    audioUploading={audioUploading}
+                    transcript={transcript}
+                    audioError={audioCheckError ?? (showErrors ? errors.audio : undefined)}
+                    audioCheckStatus={audioCheckStatus}
+                    transcriptError={showErrors ? errors.transcript : undefined}
+                    disabled={itemsLocked}
+                    onAudioUrlChange={setAudioUrl}
+                    onAudioSourceChange={handleAudioSourceChange}
+                    onAudioUploadingChange={setAudioUploading}
+                    onAudioRemove={handleAudioRemove}
+                    onTranscriptChange={setTranscript}
+                />
+            )}
+
+            {/* ПУНКТЫ ЗАДАНИЯ — обычные задания и экзамен per_item (matching и speaking собираются выше) */}
             {(!isExam || isPerItemExam) && (
                 <div className={styles.section}>
                     <div className={styles.sectionTitle}>Пункты задания</div>
@@ -444,11 +495,14 @@ export function TaskForm({
             )}
 
             {serverError && <div className={styles.serverError}>{serverError}</div>}
+            {submitBlocked && audioUploading && (
+                <div className={styles.warning}>{audioSubmitBlockedMessage(audioSource, 'uploading')}</div>
+            )}
             {submitBlocked && audioCheckStatus === 'checking' && (
-                <div className={styles.warning}>Сохранение недоступно: дождитесь завершения проверки ссылки.</div>
+                <div className={styles.warning}>{audioSubmitBlockedMessage(audioSource, 'checking')}</div>
             )}
             {submitBlocked && audioCheckStatus === 'error' && (
-                <div className={styles.serverError}>Сохранение недоступно: исправьте URL аудио — ссылка не работает.</div>
+                <div className={styles.serverError}>{audioSubmitBlockedMessage(audioSource, 'error')}</div>
             )}
 
             {/* ДЕЙСТВИЯ */}

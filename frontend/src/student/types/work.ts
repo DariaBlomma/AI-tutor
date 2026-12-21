@@ -10,6 +10,8 @@ export interface StudentWorkDetailResponse {
     taskId: number;
     taskPublicId: string;
     taskName: string;
+    /** Инструкция задания («что нужно сделать») — есть у любого типа заданий. */
+    instruction?: string | null;
     /** JSON-контекст задания (tasks.context): материал TEXT/AUDIO и, для аудирования, утверждения. */
     context?: string | null;
     status: TaskAssignmentStatus;

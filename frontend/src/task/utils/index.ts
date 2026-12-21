@@ -1,3 +1,4 @@
+export * from './audio-source';
 export * from './buildTaskPayload';
 export * from './examFormat';
 export * from './formatCorrectAnswer';
@@ -6,3 +7,4 @@ export * from './task-status';
 export * from './taskFormHydration';
 export * from './taskItem';
 export * from './validateTaskForm';
+export * from './tasks-bank-filters';

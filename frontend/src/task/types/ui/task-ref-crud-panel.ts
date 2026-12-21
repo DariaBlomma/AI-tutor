@@ -1,4 +1,4 @@
-import type { Topic, GrammarType } from '@/task/types';
+import type { Topic, GrammarType } from '@/task/types/models';
 
 /** Элемент справочника: тема (только name) или грамматический тип (name + description). */
 export type TaskRefItem = Topic | GrammarType;

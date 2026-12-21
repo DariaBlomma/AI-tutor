@@ -1,41 +1,15 @@
 import { useCallback, useState } from 'react';
-import { BasePlusButtonLink } from '@/shared/ui-kit/BasePlusButtonLink/BasePlusButtonLink';
-import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle';
-import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti';
+import { BasePlusButtonLink } from '@/shared/ui-kit/BasePlusButtonLink/BasePlusButtonLink.tsx';
+import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle.tsx';
+import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti.tsx';
 import { TaskCourseSelectMulti } from '@/task/ui/widgets/TaskCourseSelectMulti/TaskCourseSelectMulti.tsx';
 import { CEFR_LEVEL_OPTIONS, EXAM_TYPE_OPTIONS } from '@/task/types';
 import { TASK_MECHANICS_FILTER_OPTIONS } from '@/task/data';
-import type { CefrLevel, ExamType, TaskMechanic } from '@/task/types';
+import type { CefrLevel, TasksBankFiltersProps } from '@/task/types';
 // todo: refactor to use its own styles or a common layout
 import styles from './TasksBankFilters.module.scss';
 
 const MAX_LEVELS = 2;
-
-export interface TasksBankFiltersProps {
-    grammarTypes: { id: number; name: string }[];
-    topicsForFilter: { id: number; name: string }[];
-    grammarTypeId: number | null;
-    /** Механика задания (tasks.mechanic). */
-    mechanic: TaskMechanic | null;
-    levels: CefrLevel[];
-    examType: ExamType | null;
-    topicId: number | null;
-    courseIdsFilter: string[];
-    includeMixed: boolean;
-    courseOptions: { value: string; label: string }[];
-    teacherCoursesLoading: boolean;
-    onCreateCourse: (name: string) => Promise<string | null>;
-    onChangeGrammarType: (value: number | null) => void;
-    changeMechanic: (value: TaskMechanic | null) => void;
-    changeLevels: (value: CefrLevel[]) => void;
-    changeExamType: (value: ExamType | null) => void;
-    changeTopic: (value: number | null) => void;
-    changeCourseIds: (value: string[]) => void;
-    changeIncludeMixed: (value: boolean) => void;
-    onClearAll?: () => void;
-    manageGrammarTypesTo?: '/tasks-bank/grammar-types';
-    manageTopicsTo?: '/tasks-bank/topics';
-}
 
 export function TasksBankFilters({
     grammarTypes,
@@ -57,6 +31,11 @@ export function TasksBankFilters({
     changeTopic,
     changeCourseIds,
     changeIncludeMixed,
+    studentOptions,
+    excludeStudentId,
+    studentFilterDisabled,
+    studentFilterPlaceholder,
+    changeStudent,
     onClearAll,
     manageGrammarTypesTo,
     manageTopicsTo,
@@ -85,6 +64,20 @@ export function TasksBankFilters({
                     Сбросить всё
                 </button>
             )}
+
+            {/* Фильтр «Не выполнено учеником»: список учеников и состояние — в useTasksBankPage. */}
+            <div className={styles.filterBlock}>
+                <div className={styles.filterLabel}>Не выполнено учеником</div>
+                <BaseSelectSingle
+                    options={studentOptions}
+                    value={excludeStudentId != null ? String(excludeStudentId) : ''}
+                    onChange={changeStudent}
+                    placeholder={studentFilterPlaceholder}
+                    isDisabled={studentFilterDisabled}
+                    isSearchable
+                    ariaLabel="Фильтр: не выполнено учеником"
+                />
+            </div>
 
             <div className={styles.filterBlock}>
                 <div className={styles.filterLabel}>Грамматические типы</div>

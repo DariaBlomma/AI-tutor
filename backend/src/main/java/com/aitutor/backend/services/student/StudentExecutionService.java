@@ -2,6 +2,7 @@ package com.aitutor.backend.services.student;
 
 import com.aitutor.backend.dto.report.WorkItemAnswerDto;
 import com.aitutor.backend.dto.report.WorkReportDetailDto;
+import com.aitutor.backend.dto.speaking.WorkReviewDto;
 import com.aitutor.backend.dto.student.StudentItemProgressDto;
 import com.aitutor.backend.dto.student.StudentSubmitAnswerRequest;
 import com.aitutor.backend.dto.student.StudentSubmitAnswerResponse;
@@ -19,6 +20,7 @@ import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.TaskType;
 import com.aitutor.backend.entities.Topic;
+import com.aitutor.backend.entities.WorkReview;
 import com.aitutor.backend.enums.ItemProgressStatus;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.enums.TaskMechanic;
@@ -29,6 +31,7 @@ import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.services.student.checking.AnswerChecker;
 import com.aitutor.backend.services.student.checking.CheckResult;
+import com.aitutor.backend.services.speaking.SpeakingReviewService;
 import com.aitutor.backend.services.task.TaskItemAnswers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -68,6 +71,7 @@ public class StudentExecutionService {
     private final StudentWorkItemProgressRepository progressRepository;
     private final List<AnswerChecker> checkers;
     private final TaskItemAnswers taskItemAnswers;
+    private final SpeakingReviewService speakingReviewService;
     private final ObjectMapper objectMapper;
 
     /**
@@ -280,6 +284,27 @@ public class StudentExecutionService {
     }
 
     /**
+     * Сдача устной работы на проверку (Этап 1 устной части ЕГЭ): аудио ученик записывает вне сайта,
+     * на сайте только подтверждение сдачи. ASSIGNED / IN_PROGRESS → PENDING_REVIEW; повторная сдача
+     * запрещена (409) — работу завершит проверка учителя. Доступно только устным форматам.
+     */
+    @Transactional
+    public StudentWorkDetailResponse submitForReview(Long studentId, Long workId) {
+        StudentWork work = loadOwnedWork(studentId, workId);
+        assertNotTerminal(work);
+        if (!work.getTask().getMechanic().isSpeaking()) {
+            throw new InvalidRequestException("Сдать на проверку можно только устное задание");
+        }
+        if (work.getStatus() != TaskAssignmentStatus.ASSIGNED
+                && work.getStatus() != TaskAssignmentStatus.IN_PROGRESS) {
+            throw new ConflictException("Работа уже сдана или выполнена, текущий статус: " + work.getStatus());
+        }
+        work.setStatus(TaskAssignmentStatus.PENDING_REVIEW);
+        studentWorkRepository.save(work);
+        return buildDetail(work);
+    }
+
+    /**
      * Завершение работы: статус COMPLETED, completedAt, агрегированная статистика
      * в student_work (first_try_correct / correct_after_hints / total_hints_given).
      * Разрешено только когда ВСЕ пункты закрыты (SOLVED или FAILED) — флага force нет.
@@ -295,6 +320,11 @@ public class StudentExecutionService {
         }
         if (work.getStatus() != TaskAssignmentStatus.IN_PROGRESS) {
             throw new ConflictException("Нельзя завершить работу со статусом " + work.getStatus());
+        }
+        // Устные задания завершаются проверкой учителя (SpeakingReviewService.saveReview),
+        // пунктов-прогрессов у них нет — обычное «Завершить» проходило бы мимо проверки.
+        if (work.getTask().getMechanic().isSpeaking()) {
+            throw new ConflictException("Устная работа завершается проверкой учителя");
         }
 
         // Завершение проверяется по «единицам прогресса»: для matching — пары (утверждения
@@ -405,6 +435,23 @@ public class StudentExecutionService {
                 .map(p -> toItemAnswer(p, p.getTaskItem()))
                 .toList();
 
+        // Баллы устных работ выставляет учитель (work_reviews), авто-подсчёта для них нет;
+        // без сохранённой проверки score/maxScore остаются null.
+        Integer score = null;
+        Integer maxScore = null;
+        WorkReviewDto speakingReview = null;
+        if (task.getMechanic().isSpeaking()) {
+            java.util.Optional<WorkReview> review = speakingReviewService.findReview(workId);
+            if (review.isPresent()) {
+                speakingReview = speakingReviewService.toDto(review.get());
+                score = review.get().getScore();
+                maxScore = speakingReviewService.maxScore(task.getExamMechanic());
+            }
+        }
+        List<String> speakingQuestions = task.getMechanic().isSpeaking()
+                ? task.getItems().stream().map(TaskItem::getPrompt).toList()
+                : null;
+
         return WorkReportDetailDto.builder()
                 .workId(work.getId())
                 .studentId(work.getStudent().getId())
@@ -412,6 +459,7 @@ public class StudentExecutionService {
                 .taskId(task.getId())
                 .taskPublicId(task.getPublicId())
                 .taskName(task.getName())
+                .taskInstruction(task.getInstruction())
                 .topics(topicNames(task.getTopics()))
                 .taskTypes(taskTypeNames(task.getTaskTypes()))
                 .isMixed(task.getIsMixed())
@@ -421,8 +469,12 @@ public class StudentExecutionService {
                 .completedAt(work.getCompletedAt())
                 .durationSeconds(durationSeconds(work))
                 .errorsCount(errors)
+                .score(score)
+                .maxScore(maxScore)
                 .items(items)
                 .aiComment(null)
+                .speakingReview(speakingReview)
+                .speakingQuestions(speakingQuestions)
                 .build();
     }
 
@@ -557,6 +609,7 @@ public class StudentExecutionService {
                 .taskId(task.getId())
                 .taskPublicId(task.getPublicId())
                 .taskName(task.getName())
+                .instruction(task.getInstruction())
                 .context(task.getContext())
                 .status(work.getStatus())
                 .deadline(work.getDeadline())

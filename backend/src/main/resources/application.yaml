@@ -18,6 +18,12 @@ spring:
         dialect: org.hibernate.dialect.PostgreSQLDialect
   jackson:
     default-property-inclusion: non_null
+  servlet:
+    multipart:
+      # Загрузка аудиофайлов на сервер (AudioFileController): лимит файла 25 МБ,
+      # запас на multipart-обвязку запроса.
+      max-file-size: 25MB
+      max-request-size: 30MB
   mail:
     host: ${MAIL_HOST}
     port: ${MAIL_PORT}
@@ -40,6 +46,13 @@ server:
   port: 8080
   servlet:
     context-path: /api
+
+app:
+  audio:
+    # Файл, на который никто не ссылается (загружен, но задание не сохранено), живёт 2 часа;
+    # раз в сутки проверка удаляет такие файлы.
+    orphan-ttl: 2h
+    cleanup-cron: "0 0 4 * * *"
 
 #logging:
 #  level:

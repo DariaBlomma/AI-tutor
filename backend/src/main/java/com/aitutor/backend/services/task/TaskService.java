@@ -23,14 +23,18 @@ import com.aitutor.backend.exceptions.InvalidRequestException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.helpers.PublicIdGenerator;
 import com.aitutor.backend.mappers.TaskMapper;
+import com.aitutor.backend.services.audio.AudioFileService;
 import com.aitutor.backend.services.course.CourseService;
 import com.aitutor.backend.services.task.format.FormatValidatorRegistry;
+import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.TopicRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.ExamMechanicRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
 import com.aitutor.backend.repositories.task.TaskTypeRepository;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -49,6 +53,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -60,6 +65,7 @@ public class TaskService {
     private final TaskTypeRepository taskTypeRepository;
     private final UserRepository userRepository;
     private final StudentWorkRepository studentWorkRepository;
+    private final StudentProfileRepository studentProfileRepository;
     private final TaskMapper taskMapper;
     private final CourseService courseService;
     private final TaskPreviewBuilder previewBuilder;
@@ -67,12 +73,24 @@ public class TaskService {
     private final PublicIdGenerator publicIdGenerator;
     private final ExamMechanicRepository examMechanicRepository;
     private final FormatValidatorRegistry formatValidatorRegistry;
+    private final AudioFileService audioFileService;
+
+    /**
+     * Назначения, по которым работа ещё не завершена: ученик не начал / выполняет / сдал на проверку /
+     * получил работу назад на доработку. Пока есть такое назначение, контент задания заблокирован.
+     */
+    private static final Set<TaskAssignmentStatus> UNFINISHED_STATUSES = Set.of(
+            TaskAssignmentStatus.ASSIGNED,
+            TaskAssignmentStatus.IN_PROGRESS,
+            TaskAssignmentStatus.PENDING_REVIEW,
+            TaskAssignmentStatus.NEEDS_REVISION);
 
     /**
      * Лёгкий список банка заданий: без контента (items), только мета + превью.
      * Поддерживает фильтры: тип задания (строгий/с смешанными) и поиск по name/publicId.
-     * Против N+1: сначала берём только id спецификацией, затем одним запросом грузим полный граф
-     * (topics, taskTypes, items) через EntityGraph — итого 2 запроса вместо 1+3N.
+     * Против N+1: сначала берём только id спецификацией, затем одним запросом грузим темы, типы и уровни
+     * через EntityGraph, а пункты — одним батчевым запросом (@BatchSize на Task.items) — итого 3 запроса
+     * вместо 1+4N.
      */
     @Transactional(readOnly = true)
     public List<TaskSummaryResponse> getAll(Long taskTypeId, boolean includeMixed, String search) {
@@ -96,19 +114,26 @@ public class TaskService {
     }
 
     /**
-     * Серверная пагинация банка заданий: та же спецификация фильтров, но полный граф
-     * (topics, taskTypes, items) дотягивается только для id текущей страницы — 2 запроса на страницу.
+     * Серверная пагинация банка заданий: та же спецификация фильтров, но темы, типы и уровни
+     * дотягиваются только для id текущей страницы (EntityGraph), пункты — батчевым запросом;
+     * итого 3 запроса на страницу.
+     * excludePerformedByStudentId — фильтр «ещё не выполнялось учеником» (nullable): банк общий,
+     * поэтому фильтровать можно только по своим ученикам, чужой ученик даёт 403.
      */
     @Transactional(readOnly = true)
     public Page<TaskSummaryResponse> getAllPaged(Long taskTypeId, boolean includeMixed, String search,
                                                  TaskMechanic mechanic, java.util.List<CefrLevel> levels, ExamType examType,
-                                                 List<Long> courseIds,
+                                                 List<Long> courseIds, Long excludePerformedByStudentId,
                                                  int page, int size, Long teacherId) {
+        if (excludePerformedByStudentId != null) {
+            assertTeacherOwnsStudent(teacherId, excludePerformedByStudentId);
+        }
         Specification<Task> spec = buildSpec(taskTypeId, includeMixed, search)
                 .and(TaskSpecifications.byMechanic(mechanic))
                 .and(TaskSpecifications.byLevels(levels))
                 .and(TaskSpecifications.byExamType(examType))
-                .and(TaskSpecifications.byCourses(courseIds));
+                .and(TaskSpecifications.byCourses(courseIds))
+                .and(TaskSpecifications.notPerformedByStudent(excludePerformedByStudentId));
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
 
         Page<Long> idPage = taskRepository.findAll(spec, PageRequest.of(page, size, sort))
@@ -231,6 +256,7 @@ public class TaskService {
         TaskMechanic mechanic = request.getMechanic();
         ExamMechanic examMechanic = resolveMechanic(request.getExamMechanicId(), examType, true, null);
         validateExamOrGeneric(examMechanic, mechanic, request.getContext(), request.getItems());
+        audioFileService.assertAvailable(request.getContext());
 
         Boolean isPrimary = request.getIsPrimary() == null ? Boolean.TRUE : request.getIsPrimary();
         Task parentTask = resolveParentTask(isPrimary, request.getParentTaskId(), null);
@@ -291,6 +317,15 @@ public class TaskService {
         TaskMechanic mechanic = request.getMechanic();
         validateExamOrGeneric(examMechanic, mechanic, request.getContext(), request.getItems());
 
+        // Загруженное аудио: новый файл должен существовать (его мог удалить cleanup, пока форма была открыта),
+        // а переставший использоваться старый — удаляется в конце, после записи нового context.
+        UUID replacedAudioPublicId = audioFileService.extractUploadedPublicId(task.getContext());
+        boolean audioReplaced = !Objects.equals(
+                replacedAudioPublicId, audioFileService.extractUploadedPublicId(request.getContext()));
+        if (audioReplaced) {
+            audioFileService.assertAvailable(request.getContext());
+        }
+
         Set<Topic> topics = resolveTopics(request.getTopicIds());
         Set<TaskType> taskTypes = resolveTaskTypes(request.getTaskTypeIds());
 
@@ -300,6 +335,11 @@ public class TaskService {
 
         if (itemsLocked) {
             assertItemsUnchanged(task, request);
+            // Расшифровку записи можно править всегда: контекст отличается от сохранённого только ею
+            // (проверено в assertItemsUnchanged), поэтому записываем его и у заблокированного задания.
+            if (!sameText(task.getContext(), request.getContext())) {
+                task.setContext(request.getContext());
+            }
         } else {
             task.setContext(request.getContext());
 
@@ -337,6 +377,13 @@ public class TaskService {
         // Полная синхронизация курсов в той же транзакции
         courseService.syncTaskCourses(id, request.getCourseIds(), teacherId);
 
+        // Заменить аудио можно только у задания без работ учеников (иначе context заблокирован),
+        // значит старый файл больше никому не нужен. Проверка ссылок идёт в БД — новый context должен быть записан.
+        if (replacedAudioPublicId != null && audioReplaced) {
+            taskRepository.flush();
+            audioFileService.deleteIfUnreferenced(replacedAudioPublicId);
+        }
+
         return taskMapper.toResponse(task);
     }
 
@@ -346,6 +393,13 @@ public class TaskService {
         // Проверку «не удалено» делает findOwnedActiveTask: повторный DELETE вернёт 404, а не 500.
         Task task = findOwnedActiveTask(id, teacherId);
         task.setDeletedAt(Instant.now());
+        // Загруженное аудио удаляется, только если задание больше никому не нужно: по работам учеников
+        // аудио продолжает играть. Проверка ссылок идёт в БД — soft delete должен быть записан.
+        UUID audioPublicId = audioFileService.extractUploadedPublicId(task.getContext());
+        if (audioPublicId != null) {
+            taskRepository.flush();
+            audioFileService.deleteIfUnreferenced(audioPublicId);
+        }
     }
 
     // ---------- экзамен-механика / parent-child ----------
@@ -373,8 +427,13 @@ public class TaskService {
         return mechanic;
     }
 
-    /** Для экзамен-заданий структуру проверяет только ExamFormatValidator (не общий contentValidator). */
+    /**
+     * Состав пунктов (общий для экзамен- и обычных заданий) проверяет contentValidator,
+     * дальше: для экзамен-заданий структуру проверяет только ExamFormatValidator (не общий
+     * contentValidator), для обычных — contentValidator по механике.
+     */
     private void validateExamOrGeneric(ExamMechanic examMechanic, TaskMechanic mechanic, String context, List<TaskItemRequest> items) {
+        contentValidator.validateItems(mechanic, items);
         if (examMechanic != null) {
             formatValidatorRegistry.validate(examMechanic, context, items);
         } else {
@@ -435,10 +494,18 @@ public class TaskService {
         return task;
     }
 
-    /** Есть ли у задания незавершённые назначения (ASSIGNED / IN_PROGRESS), без удалённых. */
+    /** Ученик жёстко привязан к одному учителю (student_profiles.teacher_id) — чужой ученик даёт 403. */
+    private void assertTeacherOwnsStudent(Long teacherId, Long studentId) {
+        boolean owns = studentProfileRepository.findByTeacherId(teacherId).stream()
+                .anyMatch(p -> p.getUser().getId().equals(studentId));
+        if (!owns) {
+            throw new AccessDeniedException("Ученик не привязан к этому учителю: id=" + studentId);
+        }
+    }
+
+    /** Есть ли у задания незавершённые назначения (см. UNFINISHED_STATUSES), без удалённых. */
     private boolean isAssigned(Long taskId) {
-        return studentWorkRepository.existsByTaskIdAndDeletedAtIsNullAndStatusIn(
-                taskId, Set.of(TaskAssignmentStatus.ASSIGNED, TaskAssignmentStatus.IN_PROGRESS));
+        return studentWorkRepository.existsByTaskIdAndDeletedAtIsNullAndStatusIn(taskId, UNFINISHED_STATUSES);
     }
 
     /** Есть ли у задания сдачи (COMPLETED); удалённое назначение не отменяет факта решения. */
@@ -455,11 +522,13 @@ public class TaskService {
      * Сравнение «содержательных» полей запроса с текущим состоянием задания при заблокированных
      * пунктах (задание назначено/решено): отличие контекста или пунктов — 400.
      * Название и инструкция всегда разрешены к изменению. Метаданные (теги) менять разрешаем.
+     * Расшифровка записи (tasks.context.transcript) тоже разрешена всегда: контекст сверяется
+     * без неё, остальные поля контекста должны совпасть (sameContext).
      * Пустая строка и null эквивалентны (фронт шлёт orNull).
      */
     private void assertItemsUnchanged(Task task, TaskUpdateRequest request) {
         String violation = null;
-        if (!sameText(task.getContext(), request.getContext())) {
+        if (!sameContext(task.getContext(), request.getContext())) {
             violation = "текст задания";
         } else if (!sameItems(task.getItems(), request.getItems())) {
             violation = "пункты и ответы задания";
@@ -474,6 +543,30 @@ public class TaskService {
         String a = stored == null ? "" : stored.trim();
         String b = incoming == null ? "" : incoming.trim();
         return a.equals(b);
+    }
+
+    /**
+     * Контекст совпадает без учёта расшифровки записи: tasks.context.transcript можно править всегда,
+     * даже у назначенного задания. Остальные поля контекста сравниваются как JSON (порядок ключей
+     * и пробелы не значимы, как в sameJson); изменение любого из них или битый JSON — не совпадение.
+     */
+    static boolean sameContext(String stored, String incoming) {
+        String a = stored == null ? "" : stored.trim();
+        String b = incoming == null ? "" : incoming.trim();
+        if (a.equals(b)) {
+            return true;
+        }
+        try {
+            JsonNode storedNode = CONTENT_MAPPER.readTree(a.isEmpty() ? "null" : a);
+            JsonNode incomingNode = CONTENT_MAPPER.readTree(b.isEmpty() ? "null" : b);
+            if (storedNode instanceof ObjectNode storedObject && incomingNode instanceof ObjectNode incomingObject) {
+                storedObject.remove("transcript");
+                incomingObject.remove("transcript");
+            }
+            return storedNode.equals(incomingNode);
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            return false;
+        }
     }
 
     /** Сопоставление пунктов по позиции: состав, prompt, ответ и content должны совпадать. */

@@ -10,14 +10,38 @@
   border-bottom: 1px solid rgba(157, 124, 242, 0.2);
 }
 
-.field {
+.sourceSwitch {
+  display: flex;
   margin-bottom: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(157, 124, 242, 0.3);
+  border-radius: var(--r, 6px);
 }
 
-.fieldError {
-  font-size: 11px;
-  color: #ff6b6b;
-  margin-top: 4px;
+.sourceOption {
+  flex: 1;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  color: var(--c3);
+  font-size: 13px;
+  font-family: inherit;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.sourceOptionActive {
+  background: rgba(157, 124, 242, 0.15);
+  color: var(--c1);
+  font-weight: 600;
+}
+
+.field {
+  margin-bottom: 14px;
 }
 
 .fieldHint {

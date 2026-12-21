@@ -15,13 +15,20 @@ export type TaskAssignmentStatus =
     | 'NEEDS_REVISION'; // Требует доработки (возвращено ученику)
 
 /** com.aitutor.backend.enums.TaskMechanic — механика задания (на уровне Task, а не TaskItem).
- * Ранее — ItemType на уровне TaskItem. */
-export type TaskMechanic = 'WORD_FORMATION' | 'GAP_FILL' | 'TFNS' | 'MATCHING';
+ * Ранее — ItemType на уровне TaskItem. Устные механики (SPEAKING_*) — только через экзамен-механики,
+ * в прямом дропдауне их нет (как и у MATCHING). */
+export type TaskMechanic =
+    | 'WORD_FORMATION'
+    | 'GAP_FILL'
+    | 'TFNS'
+    | 'MATCHING'
+    | 'SPEAKING_QUESTIONS'
+    | 'SPEAKING_INTERVIEW';
 
 /**
  * Формат материала задания (tasks.context.type).
- * TEXT — чтение/грамматика (tasks.context.text), AUDIO — аудирование (tasks.context.url).
- * Загрузка файла не реализована: для аудирования на форме задаётся URL аудио.
+ * TEXT — чтение/грамматика (tasks.context.text), AUDIO — аудирование (tasks.context.audioUrl:
+ * внешняя ссылка или файл, загруженный на сервер, /audio/files/{publicId}).
  */
 export type MaterialFormat = 'TEXT' | 'AUDIO';
 
@@ -65,6 +72,12 @@ export interface TasksQueryParams {
      * задания, входящие хотя бы в один выбранный курс. Серверный фильтр.
      */
     courseIds?: number[];
+    /**
+     * Фильтр «ещё не выполнялось учеником»: GET /api/tasks?excludePerformedByStudentId=… —
+     * скрываются задания, назначенные ученику (ASSIGNED / IN_PROGRESS) или выполненные им (COMPLETED).
+     * Серверный фильтр; ученик должен быть своим, чужой даёт 403.
+     */
+    excludePerformedByStudentId?: number;
     page?: number;
     size?: number;
 }
@@ -92,8 +105,9 @@ export const EXAM_TYPE_OPTIONS: Array<{ value: ExamType; label: string }> = [
     { value: 'EGE', label: 'ЕГЭ' },
 ];
 
-/** Layout экзамен-формата (exam_mechanics.format_rules.layout). */
-export type ExamFormatLayout = 'matching' | 'per_item';
+/** Layout экзамен-формата (exam_mechanics.format_rules.layout).
+ * speaking_questions / speaking_interview — устная часть ЕГЭ (задания 2 и 3). */
+export type ExamFormatLayout = 'matching' | 'per_item' | 'speaking_questions' | 'speaking_interview';
 
 /**
  * Правила ответа экзамен-формата (format_rules.answer). Параметры — по layout:
@@ -102,7 +116,8 @@ export type ExamFormatLayout = 'matching' | 'per_item';
  * per_item -> { type:'text' } или { type:'enum', values }.
  */
 export interface ExamFormatAnswerRules {
-    type?: 'text' | 'enum';
+    /** text — открытый ответ; enum — из values; none — эталона нет (устная часть). */
+    type?: 'text' | 'enum' | 'none';
     /** Диапазон меток вариантов [начало, конец] (например ["A","F"]). */
     range?: [string, string];
     /** Сколько пар в ключе ответа (например 6 при 7 утверждениях — одно лишнее). */
@@ -118,6 +133,8 @@ export interface ExamFormatRules {
     layout: ExamFormatLayout;
     items?: { count?: number };
     answer?: ExamFormatAnswerRules;
+    /** speaking_interview: требуется ли аудио в tasks.context (по умолчанию true). */
+    audio?: { required?: boolean };
 }
 
 /**
@@ -183,7 +200,10 @@ export interface TaskContextDto {
     url?: string;
     /** URL аудио (tasks.context.audioUrl) — аудирование (matching). */
     audioUrl?: string;
-    /** Расшифровка записи (tasks.context.transcript) — хранится для дочерних заданий рефлексии. */
+    /**
+     * Расшифровка записи (tasks.context.transcript) — хранится для дочерних заданий рефлексии.
+     * Новые данные — HTML (rich-text редактор), старые — чистый текст с \n.
+     */
     transcript?: string;
     /** Заголовки (tasks.context.headings) — материал matching-чтения (варианты сопоставления 1–N). */
     headings?: string[];
@@ -269,7 +289,7 @@ export interface TaskUpdateRequestDto {
 
 /** GET /api/tasks/by-public-id/{publicId}/usage -> TaskUsageResponse (факт использования задания учениками). */
 export interface TaskUsageDto {
-    /** Есть незавершённые назначения (ASSIGNED / IN_PROGRESS). */
+    /** Есть незавершённые назначения (ASSIGNED / IN_PROGRESS / PENDING_REVIEW / NEEDS_REVISION). */
     hasActiveAssignments: boolean;
     /** Есть сдачи (COMPLETED), в том числе по ранее удалённым назначениям. */
     hasSubmissions: boolean;

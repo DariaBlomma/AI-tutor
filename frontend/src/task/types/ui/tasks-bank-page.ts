@@ -1,0 +1,101 @@
+import type { BaseSelectOption } from '@/shared/ui-kit/BaseSelectSingle/types';
+import type { CefrLevel, ExamType, TaskMechanic } from '@/task/types/models';
+
+/** Значения серверных фильтров банка заданий — из них собираются параметры GET /api/tasks. */
+export interface TasksBankQueryFilters {
+    /** Поиск по названию или publicId — уже дебаунсированное значение поля. */
+    search: string;
+    /** Грамматический тип; имя query-параметра бэкенда — taskTypeId. */
+    grammarTypeId: number | null;
+    /** Механика задания (tasks.mechanic). */
+    mechanic: TaskMechanic | null;
+    levels: CefrLevel[];
+    examType: ExamType | null;
+    /** Выбранные курсы — value селекта (строки id), в запрос уходят number[]. */
+    courseIdsFilter: string[];
+    /** Галочка «Включать смешанные задания»: по умолчанию включена (сброс фильтров тоже её включает). */
+    includeMixed: boolean;
+    /** Ученик фильтра «Не выполнено учеником»; null — фильтр выключен. */
+    excludeStudentId: number | null;
+}
+
+/**
+ * Фильтры сайдбара банка заданий: значения, обработчики и данные селекта ученика.
+ * Отдаёт хук useTasksBankPage; смена любого фильтра возвращает список на первую страницу.
+ */
+export interface TasksBankFiltersState {
+    /** Текст поля поиска (name/publicId): обновляется сразу, в запрос уходит с дебаунсом. */
+    searchInput: string;
+    applySearch: (value: string) => void;
+
+    grammarTypeId: number | null;
+    changeGrammarType: (value: number | null) => void;
+    /** Механика задания (tasks.mechanic). */
+    mechanic: TaskMechanic | null;
+    changeMechanic: (value: TaskMechanic | null) => void;
+    levels: CefrLevel[];
+    changeLevels: (value: CefrLevel[]) => void;
+    examType: ExamType | null;
+    changeExamType: (value: ExamType | null) => void;
+    /** Тема — временный клиентский фильтр в пределах страницы (на бэке параметра topicId нет). */
+    topicId: number | null;
+    changeTopic: (value: number | null) => void;
+    courseIdsFilter: string[];
+    changeCourseIds: (value: string[]) => void;
+    includeMixed: boolean;
+    changeIncludeMixed: (value: boolean) => void;
+
+    /** Ученик фильтра «Не выполнено учеником»; null — фильтр выключен. */
+    excludeStudentId: number | null;
+    /** Смена ученика: value селекта (строка с id), '' — сбросить фильтр. */
+    changeStudent: (value: string) => void;
+    /** Опции селекта ученика: «Все задания» (фильтр выключен) + ученики учителя. */
+    studentOptions: BaseSelectOption<string>[];
+    /** Селект ученика выключен, пока список грузится, не загрузился или пуст. */
+    studentFilterDisabled: boolean;
+    studentFilterPlaceholder: string;
+
+    clearAllFilters: () => void;
+}
+
+/** Состояние загрузки списка учеников для селекта фильтра «Не выполнено учеником». */
+export interface StudentFilterListState {
+    isLoading: boolean;
+    isError: boolean;
+    isEmpty: boolean;
+}
+
+/** Props сайдбара фильтров банка заданий (TasksBankFilters) — чистая верстка, состояние в useTasksBankPage. */
+export interface TasksBankFiltersProps {
+    grammarTypes: { id: number; name: string }[];
+    topicsForFilter: { id: number; name: string }[];
+    grammarTypeId: number | null;
+    /** Механика задания (tasks.mechanic). */
+    mechanic: TaskMechanic | null;
+    levels: CefrLevel[];
+    examType: ExamType | null;
+    topicId: number | null;
+    courseIdsFilter: string[];
+    includeMixed: boolean;
+    courseOptions: { value: string; label: string }[];
+    teacherCoursesLoading: boolean;
+    onCreateCourse: (name: string) => Promise<string | null>;
+    onChangeGrammarType: (value: number | null) => void;
+    changeMechanic: (value: TaskMechanic | null) => void;
+    changeLevels: (value: CefrLevel[]) => void;
+    changeExamType: (value: ExamType | null) => void;
+    changeTopic: (value: number | null) => void;
+    changeCourseIds: (value: string[]) => void;
+    changeIncludeMixed: (value: boolean) => void;
+    /** Опции селекта ученика фильтра «Не выполнено учеником»: «Все задания» + ученики учителя. */
+    studentOptions: BaseSelectOption<string>[];
+    /** Выбранный ученик; null — фильтр выключен. */
+    excludeStudentId: number | null;
+    studentFilterDisabled: boolean;
+    studentFilterPlaceholder: string;
+    /** Смена ученика: value селекта, '' — сбросить фильтр. */
+    changeStudent: (value: string) => void;
+    onClearAll?: () => void;
+    manageGrammarTypesTo?: '/tasks-bank/grammar-types';
+    manageTopicsTo?: '/tasks-bank/topics';
+}
