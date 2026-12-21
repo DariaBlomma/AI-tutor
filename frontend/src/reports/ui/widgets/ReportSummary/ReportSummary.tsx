@@ -55,8 +55,10 @@ export function ReportSummary({ report, showStudentName = false }: ReportSummary
 
             <TaskPreviewChips
                 levels={[]}
-                grammarTypes={report.taskTypes.map((t) => ({ id: 0, name: t, description: null, isActive: true }))}
-                topics={report.topics.map((t) => ({ id: 0, name: t }))}
+                // id синтетический — нужен TaskPreviewChips только для React-ключей,
+                // поэтому берём индекс, чтобы ключи не дублировались.
+                grammarTypes={report.taskTypes.map((t, i) => ({ id: i, name: t, description: null, isActive: true }))}
+                topics={report.topics.map((t, i) => ({ id: i, name: t }))}
                 mechanic={mechanic}
                 isMixed={report.isMixed ?? false}
             />
