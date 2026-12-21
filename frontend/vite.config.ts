@@ -3,6 +3,7 @@ import path from 'node:path';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import tanstackRouter from '@tanstack/router-plugin/vite';
+import layerByPath from './build/postcss-layer-by-path.ts';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -19,6 +20,9 @@ export default defineConfig({
     },
   },
   css: {
+    postcss: {
+      plugins: [layerByPath],
+    },
     preprocessorOptions: {
       scss: {
         api: 'modern-compiler',

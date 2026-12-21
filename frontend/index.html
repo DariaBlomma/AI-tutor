@@ -5,6 +5,11 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>TutorAI</title>
+    <!-- Порядок каскадных слоёв фиксируется здесь: файлы подключаются в любом порядке,
+         приоритет задаёт только этот список (см. build/postcss-layer-by-path.js). -->
+    <style>
+      @layer vendor, global, ui-kit, shared, ui-base, ui-widgets, ui-layouts, ui-views, routes, misc;
+    </style>
   </head>
   <body>
     <div id="root"></div>
