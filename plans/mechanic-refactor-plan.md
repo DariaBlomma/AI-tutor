@@ -2,7 +2,7 @@
 
 Контекст: на бэке поле `mechanic` перенесено из `TaskItem` в `Task`. В `ExamMechanic` поле `mechanic` тоже есть (тип `TaskMechanic`). Бэк полностью поправлен, фронт — частично. Задача: найти ВСЕ места на фронте, связанные с этими данными, а затем отрефакторить послойно.
 
-Эталон — текущий код бэка (`backend/`). Enum: `TaskMechanic` = `WORD_FORMATION | GAP_FILL | TFNS | MATCHING`.
+Эталон — текущий код бэка (`../backend`). Enum: `TaskMechanic` = `WORD_FORMATION | GAP_FILL | TFNS | MATCHING`.
 
 > **⚠️ УТОЧНЕНИЕ (решения пользователя, 18.12.2026):**
 > 1. На бэке миграция тоже проведена не до конца. Целевой контракт — **`mechanic` (единичное значение `TaskMechanic`) везде**: имя поля `mechanic`, без списков `List<String>`, без варианта `mechanics`. Хвосты бэка см. в разделе ШАГ 2Б; проверка фронта в ШАГе 3 — относительно целевого контракта, а не текущего кода бэка.
@@ -17,24 +17,24 @@
 
 | DTO | Файл | Поле mechanic | Прочие ключевые поля |
 |---|---|---|---|
-| `TaskCreateRequest` | `backend/src/main/java/com/aitutor/backend/dto/task/TaskCreateRequest.java` | `mechanic: TaskMechanic` (строка 45) | `name, instruction, context, items: List<TaskItemRequest>, levels, examType, examMechanicId, isPrimary, parentTaskId, topicIds, taskTypeIds, courseIds` |
-| `TaskUpdateRequest` | `backend/src/main/java/com/aitutor/backend/dto/task/TaskUpdateRequest.java` | `mechanic: TaskMechanic` (строка 47) | те же, что у Create |
-| `TaskResponse` | `backend/src/main/java/com/aitutor/backend/dto/task/TaskResponse.java` | `mechanic: TaskMechanic` (строка 30) | `id, publicId, name, previewText, instruction, context, isMixed, levels, examType, topics, taskTypes, items: List<TaskItemResponse>, createdAt, courseIds, isPrimary, parentTaskId, examMechanicId, examTaskNumber` |
-| `TaskSummaryResponse` | `backend/src/main/java/com/aitutor/backend/dto/task/TaskSummaryResponse.java` | `mechanic: TaskMechanic` (строка 31) | `id, publicId, name, previewText, isMixed, levels, examType, topics, taskTypes, itemCount, createdAt, createdById, courseIds, isPrimary, parentTaskId, examMechanicId, examTaskNumber` |
-| `TaskItemRequest` | `backend/src/main/java/com/aitutor/backend/dto/task/TaskItemRequest.java` | **НЕТ mechanic** | `prompt, correctAnswer, data` |
-| `TaskItemResponse` | `backend/src/main/java/com/aitutor/backend/dto/task/TaskItemResponse.java` | **НЕТ mechanic** | `id, prompt, correctAnswer, data, position` |
-| `TaskAssignmentDto` | `backend/src/main/java/com/aitutor/backend/dto/task/TaskAssignmentDto.java` | — | record: `studentId, studentName, lastName` |
-| `TaskUsageResponse` | `backend/src/main/java/com/aitutor/backend/dto/task/TaskUsageResponse.java` | — | `hasActiveAssignments, hasSubmissions` |
-| `TaskCourseIdsRequest` | `backend/src/main/java/com/aitutor/backend/dto/task/TaskCourseIdsRequest.java` | — | `courseIds: Set<Long>` |
+| `TaskCreateRequest` | `../backend/src/main/java/com/aitutor/backend/dto/task/TaskCreateRequest.java` | `mechanic: TaskMechanic` (строка 45) | `name, instruction, context, items: List<TaskItemRequest>, levels, examType, examMechanicId, isPrimary, parentTaskId, topicIds, taskTypeIds, courseIds` |
+| `TaskUpdateRequest` | `../backend/src/main/java/com/aitutor/backend/dto/task/TaskUpdateRequest.java` | `mechanic: TaskMechanic` (строка 47) | те же, что у Create |
+| `TaskResponse` | `../backend/src/main/java/com/aitutor/backend/dto/task/TaskResponse.java` | `mechanic: TaskMechanic` (строка 30) | `id, publicId, name, previewText, instruction, context, isMixed, levels, examType, topics, taskTypes, items: List<TaskItemResponse>, createdAt, courseIds, isPrimary, parentTaskId, examMechanicId, examTaskNumber` |
+| `TaskSummaryResponse` | `../backend/src/main/java/com/aitutor/backend/dto/task/TaskSummaryResponse.java` | `mechanic: TaskMechanic` (строка 31) | `id, publicId, name, previewText, isMixed, levels, examType, topics, taskTypes, itemCount, createdAt, createdById, courseIds, isPrimary, parentTaskId, examMechanicId, examTaskNumber` |
+| `TaskItemRequest` | `../backend/src/main/java/com/aitutor/backend/dto/task/TaskItemRequest.java` | **НЕТ mechanic** | `prompt, correctAnswer, data` |
+| `TaskItemResponse` | `../backend/src/main/java/com/aitutor/backend/dto/task/TaskItemResponse.java` | **НЕТ mechanic** | `id, prompt, correctAnswer, data, position` |
+| `TaskAssignmentDto` | `../backend/src/main/java/com/aitutor/backend/dto/task/TaskAssignmentDto.java` | — | record: `studentId, studentName, lastName` |
+| `TaskUsageResponse` | `../backend/src/main/java/com/aitutor/backend/dto/task/TaskUsageResponse.java` | — | `hasActiveAssignments, hasSubmissions` |
+| `TaskCourseIdsRequest` | `../backend/src/main/java/com/aitutor/backend/dto/task/TaskCourseIdsRequest.java` | — | `courseIds: Set<Long>` |
 
 ### 1.2. DTO папки `dto/exammechanic`
 
 | DTO | Файл | Поле mechanic |
 |---|---|---|
-| `ExamMechanicRequest` | `backend/src/main/java/com/aitutor/backend/dto/exammechanic/ExamMechanicRequest.java` | `mechanic: TaskMechanic` (строка 45) |
-| `ExamMechanicResponse` | `backend/src/main/java/com/aitutor/backend/dto/exammechanic/ExamMechanicResponse.java` | `mechanic: TaskMechanic` (строка 26) |
-| `ExamMechanicSummaryResponse` | `backend/src/main/java/com/aitutor/backend/dto/exammechanic/ExamMechanicSummaryResponse.java` | `mechanic: TaskMechanic` (строка 21) |
-| `ExamMechanicDropdownItem` | `backend/src/main/java/com/aitutor/backend/dto/exammechanic/ExamMechanicDropdownItem.java` | `mechanic: TaskMechanic` (строка 26) |
+| `ExamMechanicRequest` | `../backend/src/main/java/com/aitutor/backend/dto/exammechanic/ExamMechanicRequest.java` | `mechanic: TaskMechanic` (строка 45) |
+| `ExamMechanicResponse` | `../backend/src/main/java/com/aitutor/backend/dto/exammechanic/ExamMechanicResponse.java` | `mechanic: TaskMechanic` (строка 26) |
+| `ExamMechanicSummaryResponse` | `../backend/src/main/java/com/aitutor/backend/dto/exammechanic/ExamMechanicSummaryResponse.java` | `mechanic: TaskMechanic` (строка 21) |
+| `ExamMechanicDropdownItem` | `../backend/src/main/java/com/aitutor/backend/dto/exammechanic/ExamMechanicDropdownItem.java` | `mechanic: TaskMechanic` (строка 26) |
 
 ### 1.3. Производные DTO, где встречается `mechanic` (заполняется бэком из Task/ExamMechanic)
 
@@ -338,7 +338,7 @@
 3. 2 предупреждения `exhaustive-deps` (см. выше) — существовали раньше.
 4. `StudentWorkService.completeWork` типизирован `StudentWorkDetailResponse`, бэк отдаёт `StudentWorkCompleteResponse` — расхождение не про mechanic, чинить отдельно.
 5. `StudentWorkService.getWorkSummary` — метод не вызывается ниоткуда.
-6. `backend/README.md` всё ещё описывает старый контракт (`item_type`, `ItemType`, примеры JSON с `"itemType"`) — нужен отдельный проход по докам.
+6. `../backend/README.md` всё ещё описывает старый контракт (`item_type`, `ItemType`, примеры JSON с `"itemType"`) — нужен отдельный проход по докам.
 7. `TaskReportRow` / `ExamTaskReportRow` / `WorkItemAnswerDto.mechanic` остались `String` в бэке (заполняются `TaskMechanic.name()`) — на проводе это идентично enum-у, при желании ужесточить до `TaskMechanic`.
 
 ---
