@@ -10,40 +10,6 @@
   border-bottom: 1px solid rgba(157, 124, 242, 0.2);
 }
 
-.questionCard {
-  background: rgba(157, 124, 242, 0.05);
-  border: 1px solid rgba(157, 124, 242, 0.2);
-  border-radius: var(--r, 6px);
-  padding: 14px;
-  margin-bottom: 10px;
-}
-
-.questionError {
-  border-color: #ff6b6b;
-}
-
-.locked {
-  background: rgba(157, 124, 242, 0.08);
-  border-color: rgba(157, 124, 242, 0.15);
-  opacity: 0.85;
-}
-
-.questionHeader {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--p);
-  margin-bottom: 8px;
-}
-
-.questionField {
-  margin-bottom: 8px;
-}
-
-.itemError {
-  font-size: 11px;
-  color: #ff6b6b;
-  margin-top: 6px;
-  padding: 6px 8px;
-  background: rgba(255, 107, 107, 0.08);
-  border-radius: 4px;
+.field {
+  margin-bottom: 14px;
 }

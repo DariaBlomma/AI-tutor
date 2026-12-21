@@ -1,15 +1,17 @@
 import { validateTaskForm } from '@/task/utils';
 import {
     fakeTaskFormState,
-    fakeTaskItemDraft,
     fakeSpeakingInterviewMechanic,
     fakeSpeakingQuestionsMechanic,
     speakingInterviewRules,
     speakingQuestionsRules,
 } from '@/__tests__/fakeData';
 
-/** Форма устного «Диалог-расспроса»: 4 вопроса-пункта (только prompt), экзамен EGE. */
-function speakingQuestionsForm(prompts: string[]) {
+const FOUR_QUESTIONS =
+    '1. Where is the museum located?\n2. What are the opening hours?\n3. How much is the ticket?\n4. Are guided tours available?';
+
+/** Форма устного «Диалог-расспроса»: вопросы одной textarea (по одному на строку), пунктов в форме нет. */
+function speakingQuestionsForm(questionsText: string) {
     return {
         ...fakeTaskFormState,
         name: 'Устная часть: Задание 2 (Диалог-расспрос)',
@@ -17,20 +19,13 @@ function speakingQuestionsForm(prompts: string[]) {
         mechanic: 'SPEAKING_QUESTIONS' as const,
         examType: 'EGE' as const,
         examMechanicId: 21,
-        items: prompts.map((prompt, index) => ({
-            ...fakeTaskItemDraft,
-            id: index + 1,
-            prompt,
-            answer: '',
-            base: '',
-            options: '',
-            explanation: '',
-        })),
+        speakingQuestions: questionsText,
+        items: [],
     };
 }
 
-/** Форма устного «Интервью»: только аудио, пунктов нет. */
-function speakingInterviewForm(audioUrl: string) {
+/** Форма устного «Интервью»: аудио + обязательная расшифровка записи, пунктов нет. */
+function speakingInterviewForm(audioUrl: string, transcript = '<p>текст записи</p>') {
     return {
         ...fakeTaskFormState,
         name: 'Устная часть: Задание 3 (Интервью)',
@@ -39,6 +34,7 @@ function speakingInterviewForm(audioUrl: string) {
         examType: 'EGE' as const,
         examMechanicId: 22,
         audioUrl,
+        transcript,
         items: [],
     };
 }
@@ -55,50 +51,42 @@ const interviewExam = {
 
 describe('validateTaskForm', () => {
     describe('speaking_questions layout', () => {
-        it('accepts a form with exactly four filled questions', () => {
-            const errors = validateTaskForm(speakingQuestionsForm([
-                'Where is the museum located?',
-                'What are the opening hours?',
-                'How much is the ticket?',
-                'Are guided tours available?',
-            ]), questionsExam);
+        it('accepts a form with exactly four questions, one per line', () => {
+            const errors = validateTaskForm(speakingQuestionsForm(FOUR_QUESTIONS), questionsExam);
             expect(errors).toStrictEqual({ items: {} });
         });
 
-        it('marks empty question prompts per item', () => {
-            const errors = validateTaskForm(speakingQuestionsForm([
-                'Where is the museum located?',
-                '   ',
-                'How much is the ticket?',
-                'Are guided tours available?',
-            ]), questionsExam);
+        it('counts prompts after dropping optional numbering', () => {
+            const errors = validateTaskForm(
+                speakingQuestionsForm('price\nlocation'),
+                questionsExam,
+            );
             expect(errors).toStrictEqual({
-                items: { 2: 'Введите текст вопроса' },
+                items: {},
+                questions: 'Ожидается 4 пунктов, сейчас 2',
             });
         });
 
-        it('requires the exact questions count from format_rules', () => {
-            const errors = validateTaskForm(speakingQuestionsForm([
-                'Where is the museum located?',
-                'What are the opening hours?',
-            ]), questionsExam);
+        it('requires prompts — one per line', () => {
+            const errors = validateTaskForm(speakingQuestionsForm(''), questionsExam);
             expect(errors).toStrictEqual({
                 items: {},
-                itemsCount: 'Ожидается 4 вопросов, сейчас 2',
+                questions: 'Введите пункты — по одному на строку',
             });
         });
     });
 
     describe('speaking_interview layout', () => {
-        it('requires audio (link or uploaded file)', () => {
-            const errors = validateTaskForm(speakingInterviewForm(''), interviewExam);
+        it('requires audio and transcript', () => {
+            const errors = validateTaskForm(speakingInterviewForm('', ''), interviewExam);
             expect(errors).toStrictEqual({
                 items: {},
                 audio: 'Добавьте аудио: ссылку или файл',
+                transcript: 'Укажите расшифровку записи',
             });
         });
 
-        it('accepts a form with audio filled and no items', () => {
+        it('accepts a form with audio and transcript filled', () => {
             const errors = validateTaskForm(speakingInterviewForm('/audio/files/abc'), interviewExam);
             expect(errors).toStrictEqual({ items: {} });
         });

@@ -68,6 +68,8 @@ export function TaskForm({
     const [transcript, setTranscript] = useState(initial.transcript);
     const [matchingStatements, setMatchingStatements] = useState(initial.matchingStatements);
     const [matchingAnswers, setMatchingAnswers] = useState(initial.matchingAnswers);
+    // Вопросы устного «Диалог-расспроса» (по одному на строку) — становятся пунктами prompt.
+    const [speakingQuestions, setSpeakingQuestions] = useState(initial.speakingQuestions);
     const [items, setItems] = useState<TaskItemDraft[]>(initial.items);
     const [showErrors, setShowErrors] = useState(false);
     // Пользователь нажал «Сохранить», пока аудио не готово — показываем причину рядом с кнопками.
@@ -135,10 +137,11 @@ export function TaskForm({
             transcript,
             matchingStatements,
             matchingAnswers,
+            speakingQuestions,
             items,
             courseIds: selectedCourseIds.map(Number),
         }),
-        [name, instruction, topicIds, grammarTypeIds, effectiveMechanic, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, items, selectedCourseIds],
+        [name, instruction, topicIds, grammarTypeIds, effectiveMechanic, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, speakingQuestions, items, selectedCourseIds],
     );
 
     const examContext = useMemo<TaskExamContext>(() => ({ mechanic: selectedMechanic, rules }), [selectedMechanic, rules]);
@@ -154,6 +157,7 @@ export function TaskForm({
         setTranscript('');
         setMatchingStatements('');
         setMatchingAnswers('');
+        setSpeakingQuestions('');
     };
 
     // Смена механики задания (обычное задание) пересобирает пункты под новый тип.
@@ -191,11 +195,9 @@ export function TaskForm({
         const mechRules = parseExamFormatRules(examMechanic.formatRules);
         if (mechRules?.layout === 'per_item') {
             setItems(createEmptyItems(mechRules.items?.count ?? 1));
-        } else if (mechRules?.layout === 'speaking_questions') {
-            setItems(createEmptyItems(mechRules.items?.count ?? 4));
         } else {
-            // matching и устное «Интервью»: карточек пунктов нет —
-            // matching собирается строками утверждений/ответов, интервью — только аудио.
+            // matching и устные механики: карточек пунктов нет — вопросы «Диалог-расспроса»
+            // собираются из textarea (как утверждения matching), у «Интервью» пунктов нет.
             setItems([]);
         }
         // Авто-подстановка инструкции под выбранный экзамен-формат (перезаписываем поле; нет текста — очищаем).
@@ -428,30 +430,32 @@ export function TaskForm({
                 />
             )}
 
-            {/* УСТНАЯ ЧАСТЬ — «Задать вопросы»: пункты-вопросы без эталона */}
+            {/* УСТНАЯ ЧАСТЬ — «Задать вопросы»: вопросы по одному на строку (становятся пунктами prompt) */}
             {isSpeakingQuestions && (
                 <TaskSpeakingQuestionsFields
-                    items={items}
-                    itemErrors={errors.items}
-                    showErrors={showErrors}
+                    value={speakingQuestions}
+                    onChange={setSpeakingQuestions}
+                    error={showErrors ? errors.questions : undefined}
                     disabled={itemsLocked}
-                    onChange={handleItemChange}
                 />
             )}
 
-            {/* УСТНАЯ ЧАСТЬ — «Интервью»: аудио (ссылка или файл на сервере) */}
+            {/* УСТНАЯ ЧАСТЬ — «Интервью»: аудио (ссылка или файл) + расшифровка записи */}
             {isSpeakingInterview && (
                 <TaskSpeakingInterviewFields
                     audioUrl={audioUrl}
                     audioSource={audioSource}
                     audioUploading={audioUploading}
+                    transcript={transcript}
                     audioError={audioCheckError ?? (showErrors ? errors.audio : undefined)}
                     audioCheckStatus={audioCheckStatus}
+                    transcriptError={showErrors ? errors.transcript : undefined}
                     disabled={itemsLocked}
                     onAudioUrlChange={setAudioUrl}
                     onAudioSourceChange={handleAudioSourceChange}
                     onAudioUploadingChange={setAudioUploading}
                     onAudioRemove={handleAudioRemove}
+                    onTranscriptChange={setTranscript}
                 />
             )}
 

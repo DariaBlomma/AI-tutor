@@ -67,21 +67,25 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
             return errors;
         }
 
-        // Устная часть, «Задать вопросы»: ровно N вопросов без эталона, материала нет.
+        // Устная часть, «Задать вопросы»: пункты (опоры для вопросов) из textarea —
+        // по одному на строку, ровно items.count из format_rules, как у утверждений matching.
         if (rules.layout === 'speaking_questions') {
-            const expected = typeof rules.items?.count === 'number' ? rules.items.count : null;
-            if (expected != null && form.items.length !== expected) {
-                errors.itemsCount = `Ожидается ${expected} вопросов, сейчас ${form.items.length}`;
+            const prompts = parseMatchingStatements(form.speakingQuestions);
+            if (!prompts.length) {
+                errors.questions = 'Введите пункты — по одному на строку';
+                return errors;
             }
-            form.items.forEach((item) => {
-                if (blank(item.prompt)) errors.items[item.id] = 'Введите текст вопроса';
-            });
+            const expected = typeof rules.items?.count === 'number' ? rules.items.count : null;
+            if (expected != null && prompts.length !== expected) {
+                errors.questions = `Ожидается ${expected} пунктов, сейчас ${prompts.length}`;
+            }
             return errors;
         }
 
-        // Устная часть, «Интервью»: материал — аудио (ссылка или файл на сервере), пунктов нет.
+        // Устная часть, «Интервью»: аудио (ссылка или файл) + обязательная расшифровка записи.
         if (rules.layout === 'speaking_interview') {
             if (blank(form.audioUrl)) errors.audio = 'Добавьте аудио: ссылку или файл';
+            if (isRichTextBlank(form.transcript)) errors.transcript = 'Укажите расшифровку записи';
             return errors;
         }
 
@@ -160,6 +164,7 @@ export function isFormValid(errors: TaskFormErrors, grammarTypesSelected: boolea
         !errors.transcript &&
         !errors.statements &&
         !errors.answers &&
+        !errors.questions &&
         Object.keys(errors.items).length === 0 &&
         grammarTypesSelected
     );

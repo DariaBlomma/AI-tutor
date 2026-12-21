@@ -1,23 +1,28 @@
 import { BaseAudioUpload } from '@/shared/ui-kit/BaseAudioUpload/BaseAudioUpload.tsx';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
+import { BaseRichTextEditor } from '@/shared/ui-kit/BaseRichTextEditor/BaseRichTextEditor.tsx';
 import type { TaskSpeakingInterviewFieldsProps } from '@/task/types';
 import { audioCheckHint } from '@/task/utils';
 import styles from './TaskSpeakingInterviewFields.module.scss';
 
-// Блок аудио устного «Интервью» (speaking_interview): внешняя ссылка или файл, загруженный
-// на сервер (переключатель источника) — тот же формат аудио-материала, что и у аудирования.
-// Расшифровки и пунктов у интервью нет: ученик записывает устные ответы вне сайта.
+// Блок материала устного «Интервью» (speaking_interview): аудио — внешняя ссылка или файл,
+// загруженный на сервер (переключатель источника), + обязательная расшифровка записи
+// (rich-text редактор, как у аудирования). Пунктов у интервью нет: ученик записывает устные
+// ответы вне сайта. Расшифровка записи редактируется всегда — disabled на неё не действует.
 export function TaskSpeakingInterviewFields({
     audioUrl,
     audioSource,
     audioUploading,
+    transcript,
     audioError,
     audioCheckStatus = 'idle',
+    transcriptError,
     disabled = false,
     onAudioUrlChange,
     onAudioSourceChange,
     onAudioUploadingChange,
     onAudioRemove,
+    onTranscriptChange,
 }: TaskSpeakingInterviewFieldsProps) {
     // Пока грузится новый файл, статус проверки относится к прежнему аудио — подсказку не показываем.
     const checkHint = audioUploading ? null : audioCheckHint(audioSource, audioCheckStatus);
@@ -76,6 +81,17 @@ export function TaskSpeakingInterviewFields({
                         {checkHint}
                     </div>
                 )}
+            </div>
+
+            <div className={styles.field}>
+                <BaseRichTextEditor
+                    label="Расшифровка записи"
+                    isRequired
+                    value={transcript}
+                    error={transcriptError}
+                    placeholder="Текст записи целиком"
+                    onChange={onTranscriptChange}
+                />
             </div>
         </div>
     );

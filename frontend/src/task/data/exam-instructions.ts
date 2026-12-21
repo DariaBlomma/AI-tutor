@@ -24,13 +24,13 @@ export const EXAM_INSTRUCTIONS: ExamInstructionEntry[] = [
         examType: 'EGE',
         examTaskNumber: '2',
         instruction:
-            'Задайте собеседнику четыре вопроса по предложенной ситуации. Ответы на вопросы не требуются — запишите устно только сами вопросы вне сайта и сдайте работу на проверку.',
+            'Study the advertisement. In 1.5 minutes you are to ask four direct questions to find out about the following:',
     },
     {
         examType: 'EGE',
         examTaskNumber: '3',
         instruction:
-            'Прослушайте фрагмент интервью (аудио ниже), запишите свои устные ответы на его вопросы вне сайта и сдайте работу на проверку.',
+            'You are going to give an interview. You have to answer five questions. Give full answers to the questions (2–3 sentences).\n\nRemember that you have 40 seconds to answer each question.',
     },
     {
         examType: 'EGE',

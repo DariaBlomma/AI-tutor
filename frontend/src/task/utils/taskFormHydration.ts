@@ -63,6 +63,7 @@ export function createEmptyTaskForm(): CreateTaskFormState {
         transcript: '',
         matchingStatements: '',
         matchingAnswers: '',
+        speakingQuestions: '',
         items: [createEmptyItem()],
         courseIds: [],
     };
@@ -82,9 +83,12 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
     const mechanic = task.mechanic ?? 'WORD_FORMATION';
     const isAudio = context?.type === 'AUDIO';
     const isMatching = mechanic === 'MATCHING';
+    // Устный «Диалог-расспрос»: пункты-вопросы редактируются одной textarea (по одному на строку).
+    const isSpeakingQuestions = mechanic === 'SPEAKING_QUESTIONS';
     const examType: ExamType = task.examType && task.examType !== 'NONE' ? task.examType : 'NONE';
 
     const matchingData = isMatching ? sortedItems.map((item) => parseMatchingData(item.data)) : [];
+    const speakingPrompts = isSpeakingQuestions ? sortedItems.map((item) => item.prompt ?? '') : [];
 
     return {
         name: task.name ?? '',
@@ -105,7 +109,10 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         transcript: isAudio ? (context?.transcript ?? '') : '',
         matchingStatements: isMatching ? buildMatchingStatements(matchingData.map((d) => d?.text ?? '')) : '',
         matchingAnswers: isMatching ? buildMatchingAnswers(matchingData.map((d) => d?.correctAnswer ?? '')) : '',
-        items: isMatching ? [] : sortedItems.map((item) => itemResponseToDraft(mechanic, item)),
+        // Тот же формат «нумерованные строки», что и у утверждений matching: сборка обратно в пункты
+        // идёт тем же парсером строк (нумерация отбрасывается).
+        speakingQuestions: isSpeakingQuestions ? buildMatchingStatements(speakingPrompts) : '',
+        items: isMatching || isSpeakingQuestions ? [] : sortedItems.map((item) => itemResponseToDraft(mechanic, item)),
         courseIds: task.courseIds ?? [],
     };
 }

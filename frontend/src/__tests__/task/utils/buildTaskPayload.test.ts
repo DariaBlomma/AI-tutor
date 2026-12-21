@@ -1,15 +1,17 @@
 import { buildTaskPayload } from '@/task/utils';
 import {
     fakeTaskFormState,
-    fakeTaskItemDraft,
     fakeSpeakingInterviewMechanic,
     fakeSpeakingQuestionsMechanic,
     speakingInterviewRules,
     speakingQuestionsRules,
 } from '@/__tests__/fakeData';
 
+const FOUR_QUESTIONS =
+    '1. Where is the museum located?\n2. What are the opening hours?\n3. How much is the ticket?\n4. Are guided tours available?';
+
 describe('buildTaskPayload', () => {
-    it('builds speaking_interview payload: AUDIO context, no items', () => {
+    it('builds speaking_interview payload: AUDIO context with transcript, no items', () => {
         const form = {
             ...fakeTaskFormState,
             name: 'Устная часть: Задание 3 (Интервью)',
@@ -18,6 +20,7 @@ describe('buildTaskPayload', () => {
             examType: 'EGE' as const,
             examMechanicId: 22,
             audioUrl: '/audio/files/abc',
+            transcript: '<p>текст записи</p>',
             items: [],
         };
         const payload = buildTaskPayload(form, {
@@ -28,7 +31,11 @@ describe('buildTaskPayload', () => {
         expect(payload).toStrictEqual({
             name: 'Устная часть: Задание 3 (Интервью)',
             instruction: 'Прослушайте интервью и запишите ответы.',
-            context: JSON.stringify({ type: 'AUDIO', audioUrl: '/audio/files/abc' }),
+            context: JSON.stringify({
+                type: 'AUDIO',
+                audioUrl: '/audio/files/abc',
+                transcript: '<p>текст записи</p>',
+            }),
             levels: ['B2'],
             mechanic: 'SPEAKING_INTERVIEW',
             examType: 'EGE',
@@ -42,13 +49,29 @@ describe('buildTaskPayload', () => {
         });
     });
 
-    it('builds speaking_questions payload: four prompt-only items, no context', () => {
-        const prompts = [
-            'Where is the museum located?',
-            'What are the opening hours?',
-            'How much is the ticket?',
-            'Are guided tours available?',
-        ];
+    it('omits transcript from interview context when it is blank', () => {
+        const form = {
+            ...fakeTaskFormState,
+            name: 'Устная часть: Задание 3 (Интервью)',
+            mechanic: 'SPEAKING_INTERVIEW' as const,
+            examType: 'EGE' as const,
+            examMechanicId: 22,
+            audioUrl: '/audio/files/abc',
+            transcript: '',
+            items: [],
+        };
+        const payload = buildTaskPayload(form, {
+            mechanic: fakeSpeakingInterviewMechanic,
+            rules: speakingInterviewRules,
+        });
+
+        expect(JSON.parse(payload.context ?? '{}')).toStrictEqual({
+            type: 'AUDIO',
+            audioUrl: '/audio/files/abc',
+        });
+    });
+
+    it('builds speaking_questions payload: four prompt-only items from textarea, no context', () => {
         const form = {
             ...fakeTaskFormState,
             name: 'Устная часть: Задание 2 (Диалог-расспрос)',
@@ -56,15 +79,8 @@ describe('buildTaskPayload', () => {
             mechanic: 'SPEAKING_QUESTIONS' as const,
             examType: 'EGE' as const,
             examMechanicId: 21,
-            items: prompts.map((prompt, index) => ({
-                ...fakeTaskItemDraft,
-                id: index + 1,
-                prompt,
-                answer: '',
-                base: '',
-                options: '',
-                explanation: '',
-            })),
+            speakingQuestions: FOUR_QUESTIONS,
+            items: [],
         };
         const payload = buildTaskPayload(form, {
             mechanic: fakeSpeakingQuestionsMechanic,
@@ -81,11 +97,12 @@ describe('buildTaskPayload', () => {
             examMechanicId: 21,
             isPrimary: true,
             parentTaskId: null,
-            items: prompts.map((prompt) => ({
-                prompt,
-                correctAnswer: null,
-                data: null,
-            })),
+            items: [
+                { prompt: 'Where is the museum located?', correctAnswer: null, data: null },
+                { prompt: 'What are the opening hours?', correctAnswer: null, data: null },
+                { prompt: 'How much is the ticket?', correctAnswer: null, data: null },
+                { prompt: 'Are guided tours available?', correctAnswer: null, data: null },
+            ],
             topicIds: [3],
             taskTypeIds: [5],
             courseIds: [7],

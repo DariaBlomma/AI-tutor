@@ -37,6 +37,7 @@ export const fakeTaskFormState: CreateTaskFormState = {
     transcript: '',
     matchingStatements: '',
     matchingAnswers: '',
+    speakingQuestions: '',
     items: [fakeTaskItemDraft],
     courseIds: [7],
 };
@@ -85,7 +86,7 @@ export const fakeSpeakingInterviewTask: TaskResponseDto = {
     name: 'Устная часть: Задание 3 (Интервью)',
     previewText: null,
     instruction: 'Прослушайте фрагмент интервью и запишите ответы.',
-    context: '{"type":"AUDIO","audioUrl":"/audio/files/abc"}',
+    context: '{"type":"AUDIO","audioUrl":"/audio/files/abc","transcript":"<p>текст записи</p>"}',
     isMixed: false,
     levels: ['B2'],
     examType: 'EGE',

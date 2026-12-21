@@ -20,6 +20,7 @@ describe('createEmptyTaskForm', () => {
             transcript: '',
             matchingStatements: '',
             matchingAnswers: '',
+            speakingQuestions: '',
             items: [{ id: 1, prompt: '', answer: '', base: '', options: '', explanation: '' }],
             courseIds: [],
         });
@@ -27,7 +28,7 @@ describe('createEmptyTaskForm', () => {
 });
 
 describe('taskToFormState', () => {
-    it('hydrates a speaking_interview task: audio from context, no items', () => {
+    it('hydrates a speaking_interview task: audio and transcript from context, no items', () => {
         expect(taskToFormState(fakeSpeakingInterviewTask)).toStrictEqual({
             name: 'Устная часть: Задание 3 (Интервью)',
             instruction: 'Прослушайте фрагмент интервью и запишите ответы.',
@@ -42,22 +43,21 @@ describe('taskToFormState', () => {
             materialTitle: '',
             materialText: '',
             audioUrl: '/audio/files/abc',
-            transcript: '',
+            transcript: '<p>текст записи</p>',
             matchingStatements: '',
             matchingAnswers: '',
+            speakingQuestions: '',
             items: [],
             courseIds: [],
         });
     });
 
-    it('hydrates a speaking_questions task: four prompt-only drafts, no audio', () => {
+    it('hydrates a speaking_questions task: numbered questions textarea, no item drafts', () => {
         const form = taskToFormState(fakeSpeakingQuestionsTask);
-        expect(form.items).toStrictEqual([
-            { id: -1, prompt: 'Where is the museum located?', answer: '', base: '', options: '', explanation: '' },
-            { id: -2, prompt: 'What are the opening hours?', answer: '', base: '', options: '', explanation: '' },
-            { id: -3, prompt: 'How much is the ticket?', answer: '', base: '', options: '', explanation: '' },
-            { id: -4, prompt: 'Are guided tours available?', answer: '', base: '', options: '', explanation: '' },
-        ]);
+        expect(form.speakingQuestions).toStrictEqual(
+            '1. Where is the museum located?\n2. What are the opening hours?\n3. How much is the ticket?\n4. Are guided tours available?',
+        );
+        expect(form.items).toStrictEqual([]);
         expect(form.audioUrl).toStrictEqual('');
         expect(form.transcript).toStrictEqual('');
         expect(form.mechanic).toStrictEqual('SPEAKING_QUESTIONS');

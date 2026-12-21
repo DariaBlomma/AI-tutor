@@ -59,6 +59,8 @@ export interface CreateTaskFormState {
     matchingStatements: string;
     /** Ответы matching-аудирования одной строкой пар «цифра+буква» (например 1A 2B 3C). */
     matchingAnswers: string;
+    /** Вопросы устного «Диалог-расспроса» — по одному на строку (становятся пунктами prompt). */
+    speakingQuestions: string;
     items: TaskItemDraft[];
     /** Курсы, в которые добавляется задание. */
     courseIds: number[];
@@ -90,6 +92,8 @@ export interface TaskFormErrors {
     transcript?: string;
     /** Ошибка списка утверждений (matching: по одному утверждению на строку). */
     statements?: string;
+    /** Ошибка списка вопросов устного «Диалог-расспроса» (по одному вопросу на строку). */
+    questions?: string;
     /** Ошибка ответа одной строкой пар «1A 2B …» (matching). */
     answers?: string;
     /** id пункта -> текст ошибки (подсветка карточки). */
