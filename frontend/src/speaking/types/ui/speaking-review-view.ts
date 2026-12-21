@@ -10,7 +10,7 @@ export interface SpeakingReviewFormProps {
     /** Данные формы: задание, максимум балла, сохранённая проверка (если есть). */
     form: SpeakingReviewFormDto;
     /** Сохранение проверки; ошибка бэка приходит в saveError. */
-    onSave: (payload: SpeakingReviewSaveRequest) => Promise<void>;
+    onSave: (payload: SpeakingReviewSaveRequest) => Promise<unknown>;
     isSaving: boolean;
     saveError: string | null;
 }

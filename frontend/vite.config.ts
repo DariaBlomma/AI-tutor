@@ -7,6 +7,7 @@ import tanstackRouter from '@tanstack/router-plugin/vite';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // https://vite.dev/config/
+// Тесты — в отдельном vitest.config.ts (см. FRONTEND_CODE_STYLE.md, раздел 11).
 export default defineConfig({
   plugins: [
     tanstackRouter({ target: 'react', autoCodeSplitting: true }),

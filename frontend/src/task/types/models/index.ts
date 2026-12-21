@@ -116,7 +116,8 @@ export type ExamFormatLayout = 'matching' | 'per_item' | 'speaking_questions' | 
  * per_item -> { type:'text' } или { type:'enum', values }.
  */
 export interface ExamFormatAnswerRules {
-    type?: 'text' | 'enum';
+    /** text — открытый ответ; enum — из values; none — эталона нет (устная часть). */
+    type?: 'text' | 'enum' | 'none';
     /** Диапазон меток вариантов [начало, конец] (например ["A","F"]). */
     range?: [string, string];
     /** Сколько пар в ключе ответа (например 6 при 7 утверждениях — одно лишнее). */

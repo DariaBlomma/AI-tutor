@@ -27,6 +27,7 @@ import { Route as TasksBankEditPublicIdRouteImport } from './routes/tasks-bank/e
 import { Route as StudentWorkWorkIdExecutionRouteImport } from './routes/student/work.$workId.execution'
 import { Route as StudentWorkWorkIdReportRouteImport } from './routes/student/work.$workId.report'
 import { Route as TeacherStudentsStudentIdWorkWorkIdReportRouteImport } from './routes/teacher/students/$studentId/work/$workId.report'
+import { Route as TeacherStudentsStudentIdWorkWorkIdReviewRouteImport } from './routes/teacher/students/$studentId/work/$workId.review'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -120,6 +121,12 @@ const TeacherStudentsStudentIdWorkWorkIdReportRoute =
     path: '/teacher/students/$studentId/work/$workId/report',
     getParentRoute: () => rootRouteImport,
   } as any)
+const TeacherStudentsStudentIdWorkWorkIdReviewRoute =
+  TeacherStudentsStudentIdWorkWorkIdReviewRouteImport.update({
+    id: '/teacher/students/$studentId/work/$workId/review',
+    path: '/teacher/students/$studentId/work/$workId/review',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -140,6 +147,7 @@ export interface FileRoutesByFullPath {
   '/student/work/$workId/execution': typeof StudentWorkWorkIdExecutionRoute
   '/student/work/$workId/report': typeof StudentWorkWorkIdReportRoute
   '/teacher/students/$studentId/work/$workId/report': typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
+  '/teacher/students/$studentId/work/$workId/review': typeof TeacherStudentsStudentIdWorkWorkIdReviewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -160,6 +168,7 @@ export interface FileRoutesByTo {
   '/student/work/$workId/execution': typeof StudentWorkWorkIdExecutionRoute
   '/student/work/$workId/report': typeof StudentWorkWorkIdReportRoute
   '/teacher/students/$studentId/work/$workId/report': typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
+  '/teacher/students/$studentId/work/$workId/review': typeof TeacherStudentsStudentIdWorkWorkIdReviewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -181,6 +190,7 @@ export interface FileRoutesById {
   '/student/work/$workId/execution': typeof StudentWorkWorkIdExecutionRoute
   '/student/work/$workId/report': typeof StudentWorkWorkIdReportRoute
   '/teacher/students/$studentId/work/$workId/report': typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
+  '/teacher/students/$studentId/work/$workId/review': typeof TeacherStudentsStudentIdWorkWorkIdReviewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/student/work/$workId/execution'
     | '/student/work/$workId/report'
     | '/teacher/students/$studentId/work/$workId/report'
+    | '/teacher/students/$studentId/work/$workId/review'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/student/work/$workId/execution'
     | '/student/work/$workId/report'
     | '/teacher/students/$studentId/work/$workId/report'
+    | '/teacher/students/$studentId/work/$workId/review'
   id:
     | '__root__'
     | '/'
@@ -243,6 +255,7 @@ export interface FileRouteTypes {
     | '/student/work/$workId/execution'
     | '/student/work/$workId/report'
     | '/teacher/students/$studentId/work/$workId/report'
+    | '/teacher/students/$studentId/work/$workId/review'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -258,6 +271,7 @@ export interface RootRouteChildren {
   StudentWorkWorkIdRoute: typeof StudentWorkWorkIdRouteWithChildren
   TasksBankEditPublicIdRoute: typeof TasksBankEditPublicIdRoute
   TeacherStudentsStudentIdWorkWorkIdReportRoute: typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
+  TeacherStudentsStudentIdWorkWorkIdReviewRoute: typeof TeacherStudentsStudentIdWorkWorkIdReviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -388,6 +402,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeacherStudentsStudentIdWorkWorkIdReportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/teacher/students/$studentId/work/$workId/review': {
+      id: '/teacher/students/$studentId/work/$workId/review'
+      path: '/teacher/students/$studentId/work/$workId/review'
+      fullPath: '/teacher/students/$studentId/work/$workId/review'
+      preLoaderRoute: typeof TeacherStudentsStudentIdWorkWorkIdReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -436,6 +457,8 @@ const rootRouteChildren: RootRouteChildren = {
   TasksBankEditPublicIdRoute: TasksBankEditPublicIdRoute,
   TeacherStudentsStudentIdWorkWorkIdReportRoute:
     TeacherStudentsStudentIdWorkWorkIdReportRoute,
+  TeacherStudentsStudentIdWorkWorkIdReviewRoute:
+    TeacherStudentsStudentIdWorkWorkIdReviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

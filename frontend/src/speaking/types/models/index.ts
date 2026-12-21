@@ -1,2 +1,2 @@
-// Типы модуля speaking (устная часть ЕГЭ).
-export * from './models';
+// Типы модуля speaking — зеркалят dto/speaking бэкенда (speaking-review.ts).
+export * from './speaking-review';
