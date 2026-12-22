@@ -108,6 +108,11 @@ export function TasksBankView() {
         changeLevels,
         examType,
         changeExamType,
+        examMechanicId,
+        changeExamMechanic,
+        examMechanics,
+        examMechanicsLoading,
+        examMechanicsError,
         topicId,
         changeTopic,
         courseIdsFilter,
@@ -277,6 +282,10 @@ export function TasksBankView() {
                         mechanic={mechanic}
                         levels={levels}
                         examType={examType}
+                        examMechanicId={examMechanicId}
+                        examMechanics={examMechanics}
+                        examMechanicsLoading={examMechanicsLoading}
+                        examMechanicsError={examMechanicsError}
                         topicId={topicId}
                         courseIdsFilter={courseIdsFilter}
                         includeMixed={includeMixed}
@@ -287,6 +296,7 @@ export function TasksBankView() {
                         changeMechanic={changeMechanic}
                         changeLevels={changeLevels}
                         changeExamType={changeExamType}
+                        changeExamMechanic={changeExamMechanic}
                         changeTopic={changeTopic}
                         changeCourseIds={changeCourseIds}
                         changeIncludeMixed={changeIncludeMixed}

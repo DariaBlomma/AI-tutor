@@ -104,6 +104,21 @@ public final class TaskSpecifications {
     }
 
     /**
+     * Фильтр по конкретной экзамен-механике (id exam_mechanics). Точный фильтр банка:
+     * несколько экзамен-механик могут мапиться на один tasks.mechanic, и по нему они неотличимы.
+     * Обычные задания (exam_mechanic_id IS NULL) при фильтре не попадают.
+     */
+    public static Specification<Task> byExamMechanicId(Long examMechanicId) {
+        return (root, query, cb) -> {
+            if (examMechanicId == null) {
+                return cb.conjunction();
+            }
+            Join<Object, Object> mechanic = root.join("examMechanic");
+            return cb.equal(mechanic.get("id"), examMechanicId);
+        };
+    }
+
+    /**
      * Фильтр по курсам (мультиселект на странице банка заданий): оставляем задания,
      * которые входят хотя бы в один из выбранных активных (не удалённых) курсов.
      * EXISTS + correlated join вместо count-подзапроса — без дублей строк на пагинации.

@@ -66,6 +66,11 @@ export interface TasksQueryParams {
     levels?: CefrLevel[];
     /** Тип экзамена (enum ExamType: OGE/EGE) — серверный фильтр. */
     examType?: ExamType;
+    /**
+     * Конкретная экзамен-механика (id exam_mechanics) — серверный фильтр фильтра механики банка:
+     * несколько экзамен-механик могут мапиться на один tasks.mechanic, и по нему они неотличимы.
+     */
+    examMechanicId?: number;
     includeMixed?: boolean;
     /**
      * Фильтр по курсам (мультиселект банка заданий): GET /api/tasks?courseIds=1&courseIds=2 —
