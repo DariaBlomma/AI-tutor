@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
+import { BaseSelectMultiCreatable } from '@/shared/ui-kit/BaseSelectMultiCreatable/BaseSelectMultiCreatable.tsx';
 import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti.tsx';
 import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle.tsx';
 import { TaskCourseSelectMulti } from '@/task/ui/widgets/TaskCourseSelectMulti/TaskCourseSelectMulti.tsx';
@@ -243,6 +244,29 @@ export function TaskForm({
         setSelectedCourseIds(values);
     }, []);
 
+    // Создание темы/грам. типа прямо из селекта: возвращаем String(id) для автовыбора,
+    // null (ошибка) — текст показываем у того поля, где создавали (refs.error уже свежий).
+    const [refsErrorField, setRefsErrorField] = useState<'topics' | 'grammarTypes' | null>(null);
+    const { createTopic, createGrammarType } = refs;
+
+    const handleCreateTopic = useCallback(
+        async (name: string) => {
+            const topic = await createTopic(name);
+            setRefsErrorField(topic ? null : 'topics');
+            return topic ? String(topic.id) : null;
+        },
+        [createTopic],
+    );
+
+    const handleCreateGrammarType = useCallback(
+        async (name: string) => {
+            const grammarType = await createGrammarType(name);
+            setRefsErrorField(grammarType ? null : 'grammarTypes');
+            return grammarType ? String(grammarType.id) : null;
+        },
+        [createGrammarType],
+    );
+
     const moveItem = (index: number, target: number) => {
         setItems((prev) => {
             if (target < 0 || target >= prev.length) return prev;
@@ -366,27 +390,33 @@ export function TaskForm({
                 </div>
 
                 <div className={styles.field}>
-                    <BaseSelectMulti
+                    <BaseSelectMultiCreatable
                         options={refs.topics.map((t) => ({ value: String(t.id), label: t.name }))}
                         value={topicIds.map(String)}
                         onChange={(ids) => setTopicIds(ids.map(Number))}
-                        placeholder="Выберите темы"
+                        placeholder="Выберите темы или введите новую"
                         isClearable
                         label="Лексические темы"
+                        createLabel="тему"
+                        onCreate={handleCreateTopic}
                     />
+                    {refsErrorField === 'topics' && refs.error && <div className={styles.fieldError}>{refs.error}</div>}
                 </div>
 
                 <div className={styles.field}>
-                    <BaseSelectMulti
+                    <BaseSelectMultiCreatable
                         options={refs.grammarTypes.map((g) => ({ value: String(g.id), label: g.name }))}
                         value={grammarTypeIds.map(String)}
                         onChange={(ids) => setGrammarTypeIds(ids.map(Number))}
-                        placeholder="Выберите типы"
+                        placeholder="Выберите типы или введите новый"
                         isClearable
                         error={showErrors && selectedTypesCount === 0 ? 'Выберите хотя бы один грамматический тип' : undefined}
                         label="Грамматические типы"
                         isRequired
+                        createLabel="грамматический тип"
+                        onCreate={handleCreateGrammarType}
                     />
+                    {refsErrorField === 'grammarTypes' && refs.error && <div className={styles.fieldError}>{refs.error}</div>}
                     {selectedTypesCount > 1 && (
                         <div className={styles.warning}>
                             ⚠ Выбрано несколько грамматических типов — задание будет смешанным (Mixed). Смешивайте типы только если это нужно.
