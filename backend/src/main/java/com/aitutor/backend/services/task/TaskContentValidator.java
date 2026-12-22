@@ -41,16 +41,37 @@ public class TaskContentValidator {
     public void validateContext(String contextJson, TaskMechanic mechanic, java.util.List<TaskItemRequest> items) {
         boolean needsMaterial = mechanic == TaskMechanic.MATCHING || mechanic == TaskMechanic.TFNS;
         boolean needsAudio = mechanic == TaskMechanic.SPEAKING_INTERVIEW;
-        if (!needsMaterial && !needsAudio) {
-            return; // контекст нужен только для форматов с материалом
+        boolean optionalWordBank = mechanic == TaskMechanic.GAP_FILL;
+        if (!needsMaterial && !needsAudio && !optionalWordBank) {
+            return; // контекст нужен только для форматов с материалом (у GAP_FILL — опциональный банк слов)
         }
         if (contextJson == null || contextJson.isBlank()) {
+            if (optionalWordBank) {
+                return; // банк слов необязателен: без context задание собирается как раньше
+            }
             throw new InvalidRequestException(needsAudio
                     ? "SPEAKING_INTERVIEW: нужен tasks.context с аудио (type=AUDIO, url или audioUrl)"
                     : "Для TFNS/MATCHING нужен tasks.context с материалом (текст/аудио)");
         }
         JsonNode ctx = parse(contextJson, "tasks.context");
         requireObject(ctx, "tasks.context");
+
+        // Банк слов GAP_FILL: { type:"TEXT", wordBank:[...] } — других полей не ждём.
+        if (optionalWordBank) {
+            checkKnownFields(ctx, "GAP_FILL context", "type", "wordBank");
+            String gapType = textOrNull(ctx, "type");
+            if (gapType != null && !gapType.equals("TEXT")) {
+                throw new InvalidRequestException("tasks.context.type должен быть TEXT (банк слов GAP_FILL)");
+            }
+            if (ctx.has("wordBank")) {
+                JsonNode wordBank = ctx.get("wordBank");
+                if (!wordBank.isArray() || wordBank.isEmpty()) {
+                    throw new InvalidRequestException("tasks.context.wordBank должен быть непустым массивом строк");
+                }
+                wordBank.forEach(w -> requireTextNode(w, "элемент tasks.context.wordBank"));
+            }
+            return;
+        }
 
         String type = textOrNull(ctx, "type");
         if (type == null) {

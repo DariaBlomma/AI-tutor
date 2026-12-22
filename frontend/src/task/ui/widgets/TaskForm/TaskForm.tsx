@@ -8,6 +8,7 @@ import { TaskMechanicSelect } from '@/task/ui/widgets/TaskMechanicSelect/TaskMec
 import { TaskExamFormatFields } from '@/task/ui/widgets/TaskExamFormatFields/TaskExamFormatFields.tsx';
 import { TaskSpeakingQuestionsFields } from '@/task/ui/widgets/TaskSpeakingQuestionsFields/TaskSpeakingQuestionsFields.tsx';
 import { TaskSpeakingInterviewFields } from '@/task/ui/widgets/TaskSpeakingInterviewFields/TaskSpeakingInterviewFields.tsx';
+import { TaskGapFillFields } from '@/task/ui/widgets/TaskGapFillFields/TaskGapFillFields.tsx';
 import { TextSection } from '@/shared/widgets/TextSection/TextSection.tsx';
 import { TaskItemCard } from '@/task/ui/widgets/TaskItemCard/TaskItemCard.tsx';
 import type { CreateTaskFormState, TaskAudioSource, TaskExamContext, TaskFormProps } from '@/task/types';
@@ -31,7 +32,7 @@ import {
 } from '@/task/utils';
 import { INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH } from '@/task/data';
 import { CEFR_LEVEL_OPTIONS, EXAM_TYPE_OPTIONS } from '@/task/types';
-import type { CefrLevel, ExamFormatRules, ExamMechanicDropdownItem, ExamType, TaskMechanic, TaskItemDraft } from '@/task/types';
+import type { CefrLevel, ExamFormatRules, ExamMechanicDropdownItem, ExamType, GapFillHintsMode, TaskMechanic, TaskItemDraft } from '@/task/types';
 import styles from './TaskForm.module.scss';
 
 /**
@@ -70,6 +71,12 @@ export function TaskForm({
     const [matchingAnswers, setMatchingAnswers] = useState(initial.matchingAnswers);
     // Вопросы устного «Диалог-расспроса» (по одному на строку) — становятся пунктами prompt.
     const [speakingQuestions, setSpeakingQuestions] = useState(initial.speakingQuestions);
+    // Gap fill (обычное задание): режим подсказок + textarea предложений/ответов/банка/пояснений.
+    const [gapFillMode, setGapFillMode] = useState<GapFillHintsMode>(initial.gapFillMode);
+    const [gapFillSentences, setGapFillSentences] = useState(initial.gapFillSentences);
+    const [gapFillAnswers, setGapFillAnswers] = useState(initial.gapFillAnswers);
+    const [gapFillWordBank, setGapFillWordBank] = useState(initial.gapFillWordBank);
+    const [gapFillExplanations, setGapFillExplanations] = useState(initial.gapFillExplanations);
     const [items, setItems] = useState<TaskItemDraft[]>(initial.items);
     const [showErrors, setShowErrors] = useState(false);
     // Пользователь нажал «Сохранить», пока аудио не готово — показываем причину рядом с кнопками.
@@ -118,6 +125,8 @@ export function TaskForm({
     const audioCheckError = audioCheckStatus === 'error' ? audioCheckErrorMessage(audioSource) : undefined;
     // Механика задания: для экзамена — mechanic выбранной экзамен-механики.
     const effectiveMechanic = selectedMechanic?.mechanic ?? mechanic;
+    // Обычный gap fill: пункты вводятся textarea (предложения/ответы/пояснения + банк слов).
+    const isGapFill = !isExam && effectiveMechanic === 'GAP_FILL';
 
     const form = useMemo<CreateTaskFormState>(
         () => ({
@@ -138,10 +147,15 @@ export function TaskForm({
             matchingStatements,
             matchingAnswers,
             speakingQuestions,
+            gapFillMode,
+            gapFillSentences,
+            gapFillAnswers,
+            gapFillWordBank,
+            gapFillExplanations,
             items,
             courseIds: selectedCourseIds.map(Number),
         }),
-        [name, instruction, topicIds, grammarTypeIds, effectiveMechanic, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, speakingQuestions, items, selectedCourseIds],
+        [name, instruction, topicIds, grammarTypeIds, effectiveMechanic, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, speakingQuestions, gapFillMode, gapFillSentences, gapFillAnswers, gapFillWordBank, gapFillExplanations, items, selectedCourseIds],
     );
 
     const examContext = useMemo<TaskExamContext>(() => ({ mechanic: selectedMechanic, rules }), [selectedMechanic, rules]);
@@ -158,6 +172,11 @@ export function TaskForm({
         setMatchingStatements('');
         setMatchingAnswers('');
         setSpeakingQuestions('');
+        setGapFillMode('word_bank');
+        setGapFillSentences('');
+        setGapFillAnswers('');
+        setGapFillWordBank('');
+        setGapFillExplanations('');
     };
 
     // Смена механики задания (обычное задание) пересобирает пункты под новый тип.
@@ -459,8 +478,29 @@ export function TaskForm({
                 />
             )}
 
-            {/* ПУНКТЫ ЗАДАНИЯ — обычные задания и экзамен per_item (matching и speaking собираются выше) */}
-            {(!isExam || isPerItemExam) && (
+            {/* GAP_FILL (обычное задание) — предложения/ответы/пояснения textarea + банк слов */}
+            {isGapFill && (
+                <TaskGapFillFields
+                    mode={gapFillMode}
+                    sentences={gapFillSentences}
+                    answers={gapFillAnswers}
+                    wordBank={gapFillWordBank}
+                    explanations={gapFillExplanations}
+                    sentencesError={showErrors ? errors.gapFillSentences : undefined}
+                    answersError={showErrors ? errors.gapFillAnswers : undefined}
+                    wordBankError={showErrors ? errors.gapFillWordBank : undefined}
+                    explanationsError={showErrors ? errors.gapFillExplanations : undefined}
+                    disabled={itemsLocked}
+                    onModeChange={setGapFillMode}
+                    onSentencesChange={setGapFillSentences}
+                    onAnswersChange={setGapFillAnswers}
+                    onWordBankChange={setGapFillWordBank}
+                    onExplanationsChange={setGapFillExplanations}
+                />
+            )}
+
+            {/* ПУНКТЫ ЗАДАНИЯ — обычные задания и экзамен per_item (matching, speaking и gap fill собираются выше) */}
+            {(!isExam || isPerItemExam) && !isGapFill && (
                 <div className={styles.section}>
                     <div className={styles.sectionTitle}>Пункты задания</div>
 

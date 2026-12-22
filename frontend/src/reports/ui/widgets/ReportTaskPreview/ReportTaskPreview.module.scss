@@ -22,6 +22,14 @@
     margin: 0;
 }
 
+// Банк слов gap fill — строкой «Слова: …» после текста материала.
+.wordBank {
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--c1);
+    margin: 12px 0 0;
+}
+
 // Расшифровка идёт после заголовка или текста материала — только если они есть.
 .transcript:not(:first-child) {
     margin-top: 12px;

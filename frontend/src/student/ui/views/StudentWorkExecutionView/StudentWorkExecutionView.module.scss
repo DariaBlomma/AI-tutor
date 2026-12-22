@@ -22,6 +22,20 @@
     margin: 16px 0;
 }
 
+.wordBank {
+    margin: 16px 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(157, 124, 242, 0.35);
+    border-radius: var(--r, 10px);
+    background: rgba(157, 124, 242, 0.08);
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.wordBankLabel {
+    font-weight: 600;
+}
+
 .progress {
     margin-bottom: 20px;
 }

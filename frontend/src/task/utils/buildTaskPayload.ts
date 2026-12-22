@@ -12,6 +12,7 @@ import type {
 } from '@/task/types';
 import { isTextRequiredMechanic } from '@/task/data';
 import { buildAudioContext, parseMatchingStatements } from './examFormat.ts';
+import { parseGapFillLines, parseWordBank } from './gap-fill-utils.ts';
 
 const blank = (value: string): boolean => value.trim().length === 0;
 const orNull = (value: string): string | null => (blank(value) ? null : value.trim());
@@ -64,6 +65,31 @@ function buildItemRequest(mechanic: TaskMechanic, item: TaskItemDraft): TaskItem
 }
 
 /**
+ * Сборка gap fill из textarea-полей формы: предложения («1. I ___ to school (go)» — по одному
+ * на строку), ответы и пояснения — нумерованными списками 1:1 к предложениям. Каждая строка
+ * становится пунктом { prompt, correctAnswer, data {explanation} }; подсказка в скобках
+ * остаётся частью prompt. Банк слов (режим word_bank) уходит в tasks.context.wordBank.
+ */
+function buildGapFillItems(
+    form: CreateTaskFormState,
+): { items: TaskItemRequestDto[]; context: string | null } {
+    const sentences = parseGapFillLines(form.gapFillSentences);
+    const answers = parseGapFillLines(form.gapFillAnswers);
+    const explanations = parseGapFillLines(form.gapFillExplanations);
+
+    const items = sentences.map((prompt, index) => ({
+        prompt,
+        correctAnswer: answers[index] ?? null,
+        data: explanations[index] ? JSON.stringify({ explanation: explanations[index] }) : null,
+    }));
+
+    const wordBank = form.gapFillMode === 'word_bank' ? parseWordBank(form.gapFillWordBank) : [];
+    const context: TaskContextDto | null = wordBank.length ? { type: 'TEXT', wordBank } : null;
+
+    return { items, context: context ? JSON.stringify(context) : null };
+}
+
+/**
  * Сборка matching-пунктов из полей формы: утверждения (textarea, по одному на строку)
  * + ключ ответа одной строкой пар «цифра+буква» (например 1A 2B 3C) — пара iX даёт
  * утверждению i эталон 'X' (data {text, correctAnswer}). «Лишние» утверждения (без пары)
@@ -89,6 +115,8 @@ function buildMatchingItems(statementsText: string, answersText: string): TaskIt
  *   + пункты-утверждения;
  * - устное «Интервью» (speaking_interview) — context { type:AUDIO, audioUrl, transcript }, пунктов нет;
  * - чтение (per_item TFNS) — context { type:TEXT, text };
+ * - обычный gap fill — пункты из textarea (предложения/ответы/пояснения), банк слов —
+ *   context { type:TEXT, wordBank }; экзамен-GAP_FILL (per_item) остаётся на карточках;
  * - грамматика/словообразование — без материала; устный «Диалог-расспрос» — вопросы в пунктах
  *   (prompt без эталона), материала нет.
  * Для экзамен-заданий ответы пакуются в items по правилам формата.
@@ -114,6 +142,12 @@ export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContex
     } else if (mechanic && rules && rules.layout === 'matching') {
         context = buildAudioContext(form.audioUrl, form.transcript);
         items = buildMatchingItems(form.matchingStatements, form.matchingAnswers);
+    } else if (!mechanic && form.mechanic === 'GAP_FILL') {
+        // Обычный gap fill: пункты собираются из textarea (предложения/ответы/пояснения),
+        // банк слов — в context.wordBank (необязателен).
+        const gapFill = buildGapFillItems(form);
+        items = gapFill.items;
+        context = gapFill.context;
     } else {
         // per_item (экзамен) или обычное задание — по механике задания.
         if (isTextRequiredMechanic(form.mechanic)) {

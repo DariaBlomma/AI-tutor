@@ -58,6 +58,8 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
 
     // Matching — всё задание одним шагом: утверждения + один инпут ответов «1A 2B …».
     const isMatching = workDetail?.mechanic === 'MATCHING';
+    // Gap fill: банк слов (если есть) показывается над пунктами — общий список слов упражнения.
+    const isGapFill = workDetail?.mechanic === 'GAP_FILL';
     const [formatError, setFormatError] = useState<string | null>(null);
 
     // Автостарт при монтировании
@@ -279,6 +281,13 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 isMixed={workDetail.isMixed ?? false}
                 levels={(workDetail.levels ?? []) as CefrLevel[]}
             />
+
+            {/* Банк слов gap fill (tasks.context.wordBank): общий список слов упражнения */}
+            {isGapFill && context?.wordBank?.length ? (
+                <div className={styles.wordBank}>
+                    <span className={styles.wordBankLabel}>Слова:</span> {context.wordBank.join(', ')}
+                </div>
+            ) : null}
 
             {context?.type === 'AUDIO' && context.url && (
                 <div className={styles.listening}>

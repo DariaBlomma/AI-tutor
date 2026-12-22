@@ -1,5 +1,5 @@
 import { createEmptyTaskForm, taskToFormState } from '@/task/utils';
-import { fakeSpeakingInterviewTask, fakeSpeakingQuestionsTask } from '@/__tests__/fakeData';
+import { fakeSpeakingInterviewTask, fakeSpeakingQuestionsTask, fakeGapFillTask } from '@/__tests__/fakeData';
 
 describe('createEmptyTaskForm', () => {
     it('returns an empty generic WORD_FORMATION form with one blank item', () => {
@@ -21,6 +21,11 @@ describe('createEmptyTaskForm', () => {
             matchingStatements: '',
             matchingAnswers: '',
             speakingQuestions: '',
+            gapFillMode: 'word_bank',
+            gapFillSentences: '',
+            gapFillAnswers: '',
+            gapFillWordBank: '',
+            gapFillExplanations: '',
             items: [{ id: 1, prompt: '', answer: '', base: '', options: '', explanation: '' }],
             courseIds: [],
         });
@@ -47,6 +52,11 @@ describe('taskToFormState', () => {
             matchingStatements: '',
             matchingAnswers: '',
             speakingQuestions: '',
+            gapFillMode: 'hints_in_text',
+            gapFillSentences: '',
+            gapFillAnswers: '',
+            gapFillWordBank: '',
+            gapFillExplanations: '',
             items: [],
             courseIds: [],
         });
@@ -65,5 +75,33 @@ describe('taskToFormState', () => {
         expect(form.examMechanicId).toStrictEqual(21);
         expect(form.matchingStatements).toStrictEqual('');
         expect(form.matchingAnswers).toStrictEqual('');
+    });
+
+    it('hydrates a gap fill task: numbered textareas and word bank mode from context', () => {
+        const form = taskToFormState(fakeGapFillTask);
+
+        expect(form.mechanic).toStrictEqual('GAP_FILL');
+        expect(form.gapFillMode).toStrictEqual('word_bank');
+        expect(form.gapFillSentences).toStrictEqual('1. I ___ to school\n2. He ___ a dinner');
+        expect(form.gapFillAnswers).toStrictEqual('1. went\n2. had');
+        expect(form.gapFillWordBank).toStrictEqual('go, went, have, had');
+        expect(form.gapFillExplanations).toStrictEqual('1. Past Simple\n2. Past Simple');
+        expect(form.items).toStrictEqual([]);
+    });
+
+    it('hydrates a gap fill task with hints in brackets as hints_in_text mode without word bank', () => {
+        const task = {
+            ...fakeGapFillTask,
+            context: null,
+            items: [
+                { id: 1, prompt: 'I ___ to school (go)', correctAnswer: 'went', data: null, position: 0 },
+            ],
+        };
+        const form = taskToFormState(task);
+
+        expect(form.gapFillMode).toStrictEqual('hints_in_text');
+        expect(form.gapFillSentences).toStrictEqual('1. I ___ to school (go)');
+        expect(form.gapFillWordBank).toStrictEqual('');
+        expect(form.gapFillAnswers).toStrictEqual('1. went');
     });
 });

@@ -1,6 +1,7 @@
-import type { CreateTaskFormState, ExamType, TaskItemDraft, TaskMechanic, TaskResponseDto } from '@/task/types';
+import type { CreateTaskFormState, ExamType, GapFillHintsMode, TaskItemDraft, TaskMechanic, TaskResponseDto } from '@/task/types';
 import { TFNS_ANSWERS } from '@/task/data';
 import { buildMatchingAnswers, buildMatchingStatements } from './examFormat.ts';
+import { buildGapFillNumberedText } from './gap-fill-utils.ts';
 import { parseGapFillContent, parseMatchingData, parseTaskContext, parseWordFormationContent } from './parseTaskContent.ts';
 import { createEmptyItem } from './taskItem.ts';
 
@@ -64,6 +65,11 @@ export function createEmptyTaskForm(): CreateTaskFormState {
         matchingStatements: '',
         matchingAnswers: '',
         speakingQuestions: '',
+        gapFillMode: 'word_bank',
+        gapFillSentences: '',
+        gapFillAnswers: '',
+        gapFillWordBank: '',
+        gapFillExplanations: '',
         items: [createEmptyItem()],
         courseIds: [],
     };
@@ -86,9 +92,20 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
     // Устный «Диалог-расспрос»: пункты-вопросы редактируются одной textarea (по одному на строку).
     const isSpeakingQuestions = mechanic === 'SPEAKING_QUESTIONS';
     const examType: ExamType = task.examType && task.examType !== 'NONE' ? task.examType : 'NONE';
+    // Обычный gap fill: пункты редактируются textarea (предложения/ответы/пояснения) + банк слов.
+    const isGapFill = mechanic === 'GAP_FILL' && examType === 'NONE';
 
     const matchingData = isMatching ? sortedItems.map((item) => parseMatchingData(item.data)) : [];
     const speakingPrompts = isSpeakingQuestions ? sortedItems.map((item) => item.prompt ?? '') : [];
+
+    // Gap fill: режим распознаётся по данным — есть подсказки в скобках в prompt'ах
+    // (или банка нет) → «слово в скобках»; есть context.wordBank → «банк слов».
+    const gapFillPrompts = isGapFill ? sortedItems.map((item) => item.prompt ?? '') : [];
+    const hasHintsInText = gapFillPrompts.some((prompt) => /\([^()]*\)/.test(prompt));
+    const gapFillMode: GapFillHintsMode = hasHintsInText || !context?.wordBank?.length ? 'hints_in_text' : 'word_bank';
+    const gapFillExplanations = isGapFill
+        ? sortedItems.map((item) => parseGapFillContent(item.data)?.explanation ?? '')
+        : [];
 
     return {
         name: task.name ?? '',
@@ -112,7 +129,12 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         // Тот же формат «нумерованные строки», что и у утверждений matching: сборка обратно в пункты
         // идёт тем же парсером строк (нумерация отбрасывается).
         speakingQuestions: isSpeakingQuestions ? buildMatchingStatements(speakingPrompts) : '',
-        items: isMatching || isSpeakingQuestions ? [] : sortedItems.map((item) => itemResponseToDraft(mechanic, item)),
+        gapFillMode,
+        gapFillSentences: isGapFill ? buildGapFillNumberedText(gapFillPrompts) : '',
+        gapFillAnswers: isGapFill ? buildGapFillNumberedText(sortedItems.map((item) => item.correctAnswer ?? '')) : '',
+        gapFillWordBank: isGapFill && gapFillMode === 'word_bank' ? (context?.wordBank ?? []).join(', ') : '',
+        gapFillExplanations: isGapFill ? buildGapFillNumberedText(gapFillExplanations) : '',
+        items: isMatching || isSpeakingQuestions || isGapFill ? [] : sortedItems.map((item) => itemResponseToDraft(mechanic, item)),
         courseIds: task.courseIds ?? [],
     };
 }

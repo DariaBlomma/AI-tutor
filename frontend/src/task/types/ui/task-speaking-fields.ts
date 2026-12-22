@@ -1,5 +1,30 @@
 import type { AudioUrlCheckStatus } from '@/shared/types';
-import type { TaskAudioSource } from '@/task/types';
+import type { GapFillHintsMode, TaskAudioSource } from '@/task/types';
+
+/** Пропсы блока пунктов gap fill: режим подсказок + textarea предложений/ответов/банка/пояснений. */
+export interface TaskGapFillFieldsProps {
+    /** Режим подсказок: банк слов отдельным списком или подсказка в скобках в тексте. */
+    mode: GapFillHintsMode;
+    /** Предложения с пропуском ___ — по одному на строку. */
+    sentences: string;
+    /** Ответы — по одному на строку, 1:1 к предложениям. */
+    answers: string;
+    /** Банк слов через запятую (только в режиме word_bank). */
+    wordBank: string;
+    /** Пояснения — по одному на строку, 1:1 к предложениям, необязательное поле. */
+    explanations: string;
+    sentencesError?: string;
+    answersError?: string;
+    wordBankError?: string;
+    explanationsError?: string;
+    /** Пункты заблокированы (задание уже назначено или решено). */
+    disabled?: boolean;
+    onModeChange: (mode: GapFillHintsMode) => void;
+    onSentencesChange: (value: string) => void;
+    onAnswersChange: (value: string) => void;
+    onWordBankChange: (value: string) => void;
+    onExplanationsChange: (value: string) => void;
+}
 
 /** Пропсы блока вопросов устного «Диалог-расспроса» (speaking_questions): textarea, по одному вопросу на строку. */
 export interface TaskSpeakingQuestionsFieldsProps {

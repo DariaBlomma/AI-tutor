@@ -207,6 +207,8 @@ export interface TaskContextDto {
     transcript?: string;
     /** Заголовки (tasks.context.headings) — материал matching-чтения (варианты сопоставления 1–N). */
     headings?: string[];
+    /** Банк слов (tasks.context.wordBank) — материал gap fill: общий список слов упражнения. */
+    wordBank?: string[];
 }
 
 /** task_items.data для WORD_FORMATION: base + explanation. */
