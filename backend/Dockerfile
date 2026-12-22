@@ -18,7 +18,10 @@ RUN groupadd -r appuser && useradd -r -g appuser -d /app -s /sbin/nologin appuse
 COPY --from=builder /app/target/*.jar app.jar
 RUN chown -R appuser:appuser /app
 
+# Создаем папку для аудио и отдаем её appuser
+RUN mkdir -p /data/audio && chown -R appuser:appuser /data
+
 # Переключаемся на непривилегированного пользователя
 USER appuser
 
-ENTRYPOINT ["java", "-Xmx350m", "-Xss512k", "-XX:MaxRAM=450m", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-Xmx350m", "-Xss512k", "-jar", "app.jar"]
