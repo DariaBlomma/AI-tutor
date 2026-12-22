@@ -11,8 +11,10 @@ import { TaskEditView } from '@/task/ui/views/TaskEditView/TaskEditView';
 // publicId="T-000123/edit" и открывал страницу просмотра без ошибки. Буквенный
 // префикс «edit» матчинится раньше параметрического сегмента — коллизии нет.
 export const Route = createFileRoute('/tasks-bank/edit/$publicId')({
-    loader: () => {
-        if (!AuthService.isAuthenticated) {
+    loader: async () => {
+        // ensureSession сверяет токены со storage и обновляет их при необходимости —
+        // проверка не по устаревшей копии сессии в памяти.
+        if (!(await AuthService.ensureSession())) {
             throw redirect({ to: '/auth/login' });
         }
         if (!AuthService.hasTeacherAccess()) {

@@ -7,8 +7,8 @@ export const Route = createRootRoute({
         const currentPath = window.location.pathname;
         const isAuthPage = currentPath.startsWith('/auth');
 
-        // Единая проверка сессии при входе на сайт (см. AuthService.checkSession).
-        const authenticated = await AuthService.checkSession();
+        // Единая проверка сессии при входе на сайт (см. AuthService.ensureSession).
+        const authenticated = await AuthService.ensureSession();
 
         // Авторизованный пользователь не должен попадать на страницы авторизации — на главную.
         if (authenticated && isAuthPage) {

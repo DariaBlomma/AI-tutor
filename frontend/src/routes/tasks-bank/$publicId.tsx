@@ -4,9 +4,11 @@ import { TaskDetailView } from '@/task/ui/views/TaskDetailView/TaskDetailView';
 
 // Страница просмотра задания: открывается по клику на publicId в банке заданий.
 export const Route = createFileRoute('/tasks-bank/$publicId')({
-    loader: () => {
+    loader: async () => {
         // Весь раздел «Банк заданий» закрыт от ученика: доступ только учителю.
-        if (!AuthService.isAuthenticated) {
+        // ensureSession сверяет токены со storage и обновляет их при необходимости —
+        // проверка не по устаревшей копии сессии в памяти.
+        if (!(await AuthService.ensureSession())) {
             throw redirect({ to: '/auth/login' });
         }
         if (!AuthService.hasTeacherAccess()) {

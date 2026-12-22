@@ -1,4 +1,5 @@
-import { api } from '@/core/api/AxiosInstance';
+import axios from 'axios';
+import { API_BASE_URL } from '@/shared/types';
 import type {AuthError, AuthResponse, JwtTokenMin, LoginModel, SignUpModel, ForgotPasswordModel, ResetPasswordModel, UserRole} from "@/auth/types";
 
 const ACCESS_KEY = 'token:access';
@@ -10,8 +11,23 @@ const ERROR_KEY = 'auth:error';
 // Превентивное обновление access-токена: если до истечения остаётся меньше этого времени.
 const REFRESH_AHEAD_MS = 2 * 60 * 1000;
 
+// Чистый клиент для /auth/*: без 401-интерцептора, чтобы ошибка refresh не запускала
+// повторное обновление (риск бесконечного цикла). AuthService — единственный владелец
+// токенов, поэтому api-клиент с интерцепторами сюда не импортируется (получился бы цикл).
+const authApi = axios.create({
+    baseURL: API_BASE_URL,
+    headers: {
+        'Content-Type': 'application/json',
+    },
+});
+
 export class AuthService {
     public static token: JwtTokenMin | undefined;
+
+    // Общий промис обновления: параллельные вызовы (несколько 401, ensureSession + 401)
+    // ждут одно обновление, а не дерут /auth/refresh N раз. Ротация на бэке одноразовая:
+    // второй параллельный refresh с тем же токеном получил бы 401 и стёр бы сессию.
+    private static refreshPromise: Promise<boolean> | null = null;
 
     static init() {
         const access = localStorage.getItem(ACCESS_KEY);
@@ -23,8 +39,9 @@ export class AuthService {
         }
     }
 
-    // Синхронизирует токен с localStorage: интерцептор api (AxiosInstance) обновляет
-    // токены напрямую при 401 — после этого AuthService должен видеть актуальные значения.
+    // Синхронизирует токен с localStorage: источник истины один — AuthService, но
+    // состояние в памяти могло устареть (обновление в другой вкладке), поэтому
+    // каждое чтение токенов идёт через этот синк.
     private static syncFromStorage(): void {
         const access = localStorage.getItem(ACCESS_KEY);
         const refresh = localStorage.getItem(REFRESH_KEY);
@@ -35,6 +52,12 @@ export class AuthService {
         } else {
             this.token = undefined;
         }
+    }
+
+    // Актуальный access-токен для Authorization-заголовка (401-интерцептор axios, <audio>).
+    static getAccessToken(): string | undefined {
+        this.syncFromStorage();
+        return this.token?.access;
     }
 
     static setToken(authResponse: AuthResponse) {
@@ -64,6 +87,7 @@ export class AuthService {
 
     // Id текущего пользователя — из claim "userId" access-токена (бэк выдаёт токены с этим claim).
     static getUserId(): number | undefined {
+        this.syncFromStorage();
         const payload = this.decodeJwtPayload(this.token?.access);
         const value = payload?.userId;
         const id = typeof value === 'number' ? value : Number(value);
@@ -85,9 +109,11 @@ export class AuthService {
         localStorage.removeItem(ERROR_KEY);
     }
 
+    // Свежесть сессии по факту: синк со storage, затем сверка и с expires-полем,
+    // и с claim "exp" JWT — expiresAt от бэка может расходиться с реальным TTL токена.
     static get isAuthenticated(): boolean {
-        if (!this.token?.access || !this.token.expires) return false;
-        return Date.parse(this.token.expires) > Date.now();
+        this.syncFromStorage();
+        return this.hasValidSession();
     }
 
     // Время жизни access-токена из claim "exp" (в секундах); undefined, если разобрать не удалось.
@@ -112,6 +138,7 @@ export class AuthService {
 
     // Роль пользователя: из AuthResponse (localStorage) либо из access-токена (JWT claim "role").
     static getUserRole(): UserRole | undefined {
+        this.syncFromStorage();
         const stored = localStorage.getItem(ROLE_KEY);
         if (stored === 'TEACHER' || stored === 'STUDENT' || stored === 'ADMIN') {
             return stored;
@@ -155,14 +182,14 @@ export class AuthService {
     }
 
     static async signUp(data: SignUpModel) {
-        const response = await api.post<AuthResponse>('/auth/signup', data);
+        const response = await authApi.post<AuthResponse>('/auth/signup', data);
 
         this.setToken(response.data);
         return response.data;
     }
 
     static async login(data: LoginModel) {
-        const response = await api.post<AuthResponse>('/auth/login', data);
+        const response = await authApi.post<AuthResponse>('/auth/login', data);
 
         if (response.data) {
             this.setToken(response.data);
@@ -175,20 +202,23 @@ export class AuthService {
     // POST /api/auth/forgot-password -> 204 No Content.
     // Бэк всегда отвечает нейтрально: существование аккаунта не раскрывается.
     static async forgotPassword(data: ForgotPasswordModel): Promise<void> {
-        await api.post<void>('/auth/forgot-password', data);
+        await authApi.post<void>('/auth/forgot-password', data);
     }
 
     // POST /api/auth/reset-password -> 200 OK (см. ResetPasswordRequest).
     // Бросает InvalidTokenException-ошибку бэка при недействительном/просроченном токене.
     static async resetPassword(data: ResetPasswordModel): Promise<void> {
-        await api.post<void>('/auth/reset-password', data);
+        await authApi.post<void>('/auth/reset-password', data);
     }
 
-    // Проверяет сессию при входе на сайт: если access-токен просрочен, пытается обновить его.
-    // Возвращает true, если сессия активна; false — если нет (токены очищены).
-    static async checkSession(): Promise<boolean> {
+    // Единая async-проверка сессии для лоадеров роутов: синхронизирует состояние со
+    // storage, при протухшем access обновляется по refresh-токену, при живом access
+    // с близким истечением — превентивно. false — сессии нет, токены очищены.
+    static async ensureSession(): Promise<boolean> {
+        this.syncFromStorage();
+
         if (!this.hasValidSession()) {
-            // Access-токен истёк — пробуем обновить по refresh-токену из localStorage.
+            // Access-токен истёк — пробуем обновить по refresh-токену из storage.
             const refreshed = await this.refreshToken();
             if (!refreshed) {
                 this.removeToken();
@@ -203,25 +233,49 @@ export class AuthService {
             await this.refreshToken();
         }
 
-        return this.isAuthenticated || this.hasValidSession();
+        return this.hasValidSession();
     }
 
     static async signOut() {
         try {
-            // POST /api/auth/logout с refresh-токеном в теле (см. AuthController.logout).
-            await api.post('/auth/logout', { refreshToken: this.token?.refresh });
+            // POST /api/auth/logout с refresh-токеном в теле и access в Authorization
+            // (см. AuthController.logout); через чистый клиент, чтобы 401 мёртвой сессии
+            // не попадал в 401-интерцептор.
+            await authApi.post('/auth/logout', { refreshToken: this.token?.refresh }, {
+                headers: this.buildAuthHeaders(),
+            });
         } catch {
             // ignore
         }
         this.removeToken();
     }
 
+    // Authorization-заголовок из актуального access-токена (logout); без токена — без заголовка.
+    private static buildAuthHeaders(): Record<string, string> | undefined {
+        const access = this.getAccessToken();
+        return access ? { Authorization: `Bearer ${access}` } : undefined;
+    }
+
+    // Обновление пары токенов: единственная точка вызова /auth/refresh (с дедупликацией).
+    // Используется и 401-интерцептором axios, и ensureSession. Ошибка обновления не
+    // выбрасывается — возвращается false; очистку токенов при провале делает ensureSession.
     static async refreshToken(): Promise<boolean> {
+        if (this.refreshPromise) {
+            return this.refreshPromise;
+        }
+
+        this.refreshPromise = this.doRefreshToken().finally(() => {
+            this.refreshPromise = null;
+        });
+        return this.refreshPromise;
+    }
+
+    private static async doRefreshToken(): Promise<boolean> {
         this.syncFromStorage();
         if (!this.token?.refresh) return false;
 
         try {
-            const response = await api.post<AuthResponse>('/auth/refresh', {
+            const response = await authApi.post<AuthResponse>('/auth/refresh', {
                 refreshToken: this.token.refresh,
             });
 
