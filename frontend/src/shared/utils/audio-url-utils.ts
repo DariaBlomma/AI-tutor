@@ -8,7 +8,7 @@ const AUDIO_STREAM_PATH = '/audio/stream';
 // Загруженные на сервер файлы: AudioFileController, /api/audio/files/{publicId}.
 const AUDIO_FILES_PATH = '/audio/files';
 const SERVER_AUDIO_PUBLIC_ID_PATTERN =
-    /^\/audio\/files\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4})$/i;
+    /^\/audio\/files\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
 
 /**
  * publicId файла, загруженного на сервер, из канонического URL (/audio/files/{publicId})

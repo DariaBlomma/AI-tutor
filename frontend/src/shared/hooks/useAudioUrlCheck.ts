@@ -3,18 +3,8 @@ import type { AudioUrlCheckStatus } from '@/shared/types';
 import { toAudioStreamUrl } from '@/shared/utils';
 
 const CHECK_DEBOUNCE_MS = 600;
-// Страховка от зависшей проверки: если браузер/сервер не дали событий — фиксируем ошибку,
-// а не оставляем форму в «checking» навсегда (блокировка сохранения без объяснений).
 const CHECK_TIMEOUT_MS = 10000;
 
-/**
- * Проверка доступности аудио по URL: проба через new Audio() — та же механика, что у <audio>
- * (медиа-элемент не требует CORS). loadedmetadata -> ok (файл грузится и является аудио),
- * error -> error (закрытый доступ / удалён / не аудио). Пустой url -> idle.
- * Для ссылок Google Диска проба идёт через стрим-эндпоинт бэкенда (toAudioStreamUrl).
- * Проверка дебаунсится и ограничена таймаутом; начатая загрузка прерывается при смене
- * url/размонтировании, устаревшие колбэки состояние не пишут.
- */
 export function useAudioUrlCheck(url: string): AudioUrlCheckStatus {
     const [status, setStatus] = useState<AudioUrlCheckStatus>('idle');
 
@@ -24,39 +14,88 @@ export function useAudioUrlCheck(url: string): AudioUrlCheckStatus {
             setStatus('idle');
             return;
         }
+
         setStatus('checking');
 
         let cancelled = false;
+        let settled = false;
         let audio: HTMLAudioElement | null = null;
-        let watchdog = 0;
+        let watchdog: number| null = null;
+
+        // Безопасное завершение проверки (гарантирует, что статус изменится только 1 раз)
+        const settle = (next: AudioUrlCheckStatus) => {
+            if (cancelled || settled) return;
+            settled = true;
+            if (watchdog) window.clearTimeout(watchdog);
+            document.removeEventListener('visibilitychange', onVisible);
+            setStatus(next);
+        };
+
+        // Обработчик возврата на вкладку
+        const onVisible = () => {
+            if (!document.hidden && !cancelled && !settled && audio) {
+                // Если вкладка стала видимой, а проверка еще идет, перезапускаем загрузку и таймаут
+                startWatchdog();
+                audio.load();
+            }
+        };
+
+        // Установка таймаута-страховки (всегда только один активный таймаут)
+        const startWatchdog = () => {
+            if (watchdog) window.clearTimeout(watchdog);
+            watchdog = window.setTimeout(() => {
+                if (cancelled || settled) return;
+
+                // Если вкладка скрыта, браузер мог приостановить загрузку.
+                // Это не ошибка файла, просто ждем возврата пользователя.
+                if (document.hidden) return;
+
+                // Иначе это реальный таймаут (сервер не отдает метаданные)
+                console.warn(`[useAudioUrlCheck] Timeout проверки URL: ${trimmed}`);
+                settle('error');
+                if (audio) {
+                    audio.removeAttribute('src');
+                    audio.load();
+                }
+            }, CHECK_TIMEOUT_MS);
+        };
+
+        document.addEventListener('visibilitychange', onVisible);
 
         const timer = window.setTimeout(() => {
+            if (cancelled) return;
+
             const el = new Audio();
             el.preload = 'metadata';
-            const settle = (next: AudioUrlCheckStatus) => () => {
-                if (cancelled) return;
-                window.clearTimeout(watchdog);
-                setStatus(next);
-            };
-            el.addEventListener('loadedmetadata', settle('ok'));
-            el.addEventListener('error', settle('error'));
             audio = el;
+
+            // Слушатели вешаем ДО присвоения src
+            el.addEventListener('loadedmetadata', () => settle('ok'));
+            el.addEventListener('error', () => {
+                // Логируем реальную причину ошибки медиа-элемента для отладки
+                console.error('[useAudioUrlCheck] Media Error:', el.error);
+                settle('error');
+            });
+
             el.src = toAudioStreamUrl(trimmed);
-            watchdog = window.setTimeout(() => {
-                if (cancelled) return;
-                el.removeAttribute('src');
-                el.load();
-                setStatus('error');
-            }, CHECK_TIMEOUT_MS);
+            console.log('[useAudioUrlCheck] Итоговый URL для проверки:', el.src);
+
+
+            // Запускаем единственный таймаут-страховку
+            startWatchdog();
         }, CHECK_DEBOUNCE_MS);
 
+        // Функция очистки при размонтировании или смене URL
         return () => {
             cancelled = true;
             window.clearTimeout(timer);
-            window.clearTimeout(watchdog);
+            if (watchdog) window.clearTimeout(watchdog);
+            document.removeEventListener('visibilitychange', onVisible);
+
             if (audio) {
+                audio.pause(); // Останавливаем воспроизведение/загрузку
                 audio.removeAttribute('src');
-                audio.load();
+                audio.load(); // Сбрасываем внутреннее состояние медиа-элемента
             }
         };
     }, [url]);
