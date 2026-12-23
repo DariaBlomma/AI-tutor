@@ -1,12 +1,13 @@
 // Базовый мультивыбор (react-select isMulti) в стиле проекта — пара к BaseSelectSingle:
-// та же библиотека и те же CSS-классы темы (тёмная фиолетовая гамма).
+// та же библиотека; общие react-select-стили — в BaseSelectShared, здесь только чипы и ошибка.
 // Стандартный подход для кликабельных элементов: hover/active меняют цвет, не размер.
 import Select, {
-  type ClearIndicatorProps,
-  type StylesConfig,
+    type ClearIndicatorProps,
+    type StylesConfig,
 } from 'react-select';
 import type { BaseSelectMultiProps } from './types';
 import { FormFieldLabel } from '@/shared/ui-kit/FormFieldLabel/FormFieldLabel';
+import shared from '@/shared/ui-kit/BaseSelectShared/BaseSelectShared.module.scss';
 import styles from './BaseSelectMulti.module.scss';
 
 const selectStyles: StylesConfig<{ value: string; label: string }, true> = {
@@ -60,32 +61,32 @@ export function BaseSelectMulti<TValue extends string = string>({
                 styles={selectStyles}
                 components={{
                     DropdownIndicator: (props) => (
-                        <div {...props.innerProps} className={styles.dropdownIndicator}>
-                            <span className={styles.arrow} aria-hidden="true">
+                        <div {...props.innerProps} className={shared.dropdownIndicator}>
+                            <span className={shared.arrow} aria-hidden="true">
                                 ▾
                             </span>
                         </div>
                     ),
                     IndicatorSeparator: () => null,
                     ClearIndicator: (props: ClearIndicatorProps<RSType, true>) => (
-                        <div {...props.innerProps} className={styles.clearIndicator}>
+                        <div {...props.innerProps} className={shared.clearIndicator}>
                             <span aria-hidden="true">×</span>
                         </div>
                     ),
                     ...externalComponents,
                 }}
                 classNames={{
-                    control: ({ isFocused }) => `${styles.control} ${isFocused ? styles.controlFocused : ''}`,
-                    valueContainer: () => styles.valueContainer,
-                    placeholder: () => styles.placeholder,
-                    indicatorsContainer: () => styles.indicatorsContainer,
+                    control: ({ isFocused }) => `${shared.control} ${isFocused ? shared.controlFocused : ''}`,
+                    valueContainer: () => `${shared.valueContainer} ${styles.valueContainer}`,
+                    placeholder: () => shared.placeholder,
+                    indicatorsContainer: () => shared.indicatorsContainer,
                     multiValue: () => styles.multiValue,
                     multiValueLabel: () => styles.multiValueLabel,
                     multiValueRemove: () => styles.multiValueRemove,
-                    menu: () => styles.menu,
-                    menuList: () => styles.menuList,
+                    menu: () => shared.menu,
+                    menuList: () => shared.menuList,
                     option: ({ isSelected, isFocused }) =>
-                        `${styles.option} ${isSelected ? styles.optionSelected : ''} ${isFocused ? styles.optionFocused : ''}`,
+                        `${shared.option} ${isSelected ? shared.optionSelected : ''} ${isFocused ? shared.optionFocused : ''}`,
                 }}
             />
             {error && <div className={styles.errorText}>{error}</div>}

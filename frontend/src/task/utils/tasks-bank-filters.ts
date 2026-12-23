@@ -26,10 +26,10 @@ export function buildTasksQueryParams(filters: TasksBankQueryFilters, page: numb
     };
 }
 
-/** Опции селекта ученика: «Все задания» (фильтр выключен) + ученики учителя по имени. */
+/** Опции селекта ученика: «Все ученики» (фильтр выключен) + ученики учителя по имени. */
 export function buildStudentFilterOptions(students: StudentBrief[]): BaseSelectOption<string>[] {
     return [
-        { value: '', label: 'Все задания' },
+        { value: '', label: 'Все ученики' },
         ...students.map((student) => ({ value: String(student.id), label: studentDisplayName(student) })),
     ];
 }
@@ -39,7 +39,7 @@ export function getStudentSelectState(list: StudentFilterListState): { isDisable
     if (list.isLoading) return { isDisabled: true, placeholder: 'Загрузка учеников...' };
     if (list.isError) return { isDisabled: true, placeholder: 'Не удалось загрузить учеников' };
     if (list.isEmpty) return { isDisabled: true, placeholder: 'Нет учеников' };
-    return { isDisabled: false, placeholder: 'Все задания' };
+    return { isDisabled: false, placeholder: 'Все ученики' };
 }
 
 /**

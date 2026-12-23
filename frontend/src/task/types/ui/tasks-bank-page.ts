@@ -60,7 +60,7 @@ export interface TasksBankFiltersState {
     excludeStudentId: number | null;
     /** Смена ученика: value селекта (строка с id), '' — сбросить фильтр. */
     changeStudent: (value: string) => void;
-    /** Опции селекта ученика: «Все задания» (фильтр выключен) + ученики учителя. */
+    /** Опции селекта ученика: «Все ученики» (фильтр выключен) + ученики учителя. */
     studentOptions: BaseSelectOption<string>[];
     /** Селект ученика выключен, пока список грузится, не загрузился или пуст. */
     studentFilterDisabled: boolean;
@@ -107,7 +107,7 @@ export interface TasksBankFiltersProps {
     changeTopic: (value: number | null) => void;
     changeCourseIds: (value: string[]) => void;
     changeIncludeMixed: (value: boolean) => void;
-    /** Опции селекта ученика фильтра «Не выполнено учеником»: «Все задания» + ученики учителя. */
+    /** Опции селекта ученика фильтра «Не выполнено учеником»: «Все ученики» + ученики учителя. */
     studentOptions: BaseSelectOption<string>[];
     /** Выбранный ученик; null — фильтр выключен. */
     excludeStudentId: number | null;

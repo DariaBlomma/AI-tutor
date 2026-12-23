@@ -419,7 +419,7 @@ export function TaskForm({
                     {refsErrorField === 'grammarTypes' && refs.error && <div className={styles.fieldError}>{refs.error}</div>}
                     {selectedTypesCount > 1 && (
                         <div className={styles.warning}>
-                            ⚠ Выбрано несколько грамматических типов — задание будет смешанным (Mixed). Смешивайте типы только если это нужно.
+                            ⚠ Выбрано несколько грамматических типов — задание будет смешанным (Mixed).
                         </div>
                     )}
                 </div>
