@@ -2,6 +2,7 @@ package com.aitutor.backend.dto.student;
 
 import com.aitutor.backend.dto.topic.TopicResponse;
 import com.aitutor.backend.dto.tasktype.TaskTypeResponse;
+import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.enums.TaskMechanic;
 import lombok.AllArgsConstructor;
@@ -28,6 +29,8 @@ public class StudentWorkResponse {
     private String taskPublicId;
     private String taskName;
     private TaskAssignmentStatus status;
+    /** Вариант выполнения: тренировка или контрольная (задаётся при назначении). */
+    private ExecutionVariant executionVariant;
     private Instant deadline;
     private Instant assignedAt;
     private Instant createdAt;
@@ -48,4 +51,6 @@ public class StudentWorkResponse {
     private Integer completedItems;
     /** Общее количество пунктов в работе. */
     private Integer totalItems;
+    /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
+    private String examMechanicName;
 }

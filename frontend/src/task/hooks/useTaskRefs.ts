@@ -6,9 +6,11 @@ import type { GrammarType, Topic } from '@/task/types';
 
 /** Справочники для страницы создания: темы + грамматические типы с мутациями. */
 export interface TaskRefsMutations {
+    /** Создание возвращает созданную запись (null — ошибка): id нужен для автовыбора в creatable-селектах формы задания. */
     createTopic: (name: string) => Promise<Topic | null>;
     renameTopic: (id: number, name: string) => Promise<boolean>;
     removeTopic: (id: number) => Promise<boolean>;
+    /** Создание возвращает созданную запись (null — ошибка): id нужен для автовыбора в creatable-селектах формы задания. */
     createGrammarType: (name: string, description?: string) => Promise<GrammarType | null>;
     /** name + description (для справочника грамматических типы описание обязательно передавать — бэк перезаписывает поле). */
     renameGrammarType: (id: number, name: string, description?: string | null) => Promise<boolean>;

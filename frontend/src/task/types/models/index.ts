@@ -14,6 +14,13 @@ export type TaskAssignmentStatus =
     | 'PENDING_REVIEW' // Ожидает проверки учителем
     | 'NEEDS_REVISION'; // Требует доработки (возвращено ученику)
 
+/** Зеркалит com.aitutor.backend.enums.ExecutionVariant — вариант выполнения назначения
+ * (student_work.execution_variant). Задаётся при назначении, после не меняется. */
+export enum ExecutionVariant {
+    TRAINING = 'TRAINING',
+    TEST = 'TEST',
+}
+
 /** com.aitutor.backend.enums.TaskMechanic — механика задания (на уровне Task, а не TaskItem).
  * Ранее — ItemType на уровне TaskItem. Устные механики (SPEAKING_*) — только через экзамен-механики,
  * в прямом дропдауне их нет (как и у MATCHING). */
@@ -66,6 +73,11 @@ export interface TasksQueryParams {
     levels?: CefrLevel[];
     /** Тип экзамена (enum ExamType: OGE/EGE) — серверный фильтр. */
     examType?: ExamType;
+    /**
+     * Конкретная экзамен-механика (id exam_mechanics) — серверный фильтр фильтра механики банка:
+     * несколько экзамен-механик могут мапиться на один tasks.mechanic, и по нему они неотличимы.
+     */
+    examMechanicId?: number;
     includeMixed?: boolean;
     /**
      * Фильтр по курсам (мультиселект банка заданий): GET /api/tasks?courseIds=1&courseIds=2 —
@@ -169,6 +181,8 @@ export interface TaskSummary {
     /** Экзамен-механика и снимок номера задания (для экзамен-заданий). */
     examMechanicId?: number | null;
     examTaskNumber?: string | null;
+    /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
+    examMechanicName?: string | null;
     /** Признак primary-задания (обычное создание — всегда true). */
     isPrimary?: boolean;
     parentTaskId?: number | null;
@@ -207,6 +221,8 @@ export interface TaskContextDto {
     transcript?: string;
     /** Заголовки (tasks.context.headings) — материал matching-чтения (варианты сопоставления 1–N). */
     headings?: string[];
+    /** Банк слов (tasks.context.wordBank) — материал gap fill: общий список слов упражнения. */
+    wordBank?: string[];
 }
 
 /** task_items.data для WORD_FORMATION: base + explanation. */
@@ -330,6 +346,8 @@ export interface TaskResponseDto {
     /** Экзамен-механика и снимок номера задания (для экзамен-заданий). */
     examMechanicId?: number | null;
     examTaskNumber?: string | null;
+    /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
+    examMechanicName?: string | null;
     /** Признак primary-задания. */
     isPrimary?: boolean;
     parentTaskId?: number | null;

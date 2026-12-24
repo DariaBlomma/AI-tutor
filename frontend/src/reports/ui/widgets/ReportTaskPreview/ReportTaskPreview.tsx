@@ -12,9 +12,11 @@ export function ReportTaskPreview({ report }: ReportTaskPreviewProps) {
     const context = parseTaskContext(report.context);
     // Аудирование: материала-текста нет, показываем расшифровку записи.
     const hasTranscript = !isRichTextBlank(context?.transcript ?? '');
+    // Банк слов gap fill (tasks.context.wordBank) — общий список слов упражнения.
+    const wordBank = context?.wordBank ?? [];
 
     // Пустую секцию не рендерим вовсе, а не прячем только контент внутри.
-    if (!context || (!(context.title || context.text) && !hasTranscript)) {
+    if (!context || (!(context.title || context.text || wordBank.length) && !hasTranscript)) {
         return null;
     }
 
@@ -25,6 +27,11 @@ export function ReportTaskPreview({ report }: ReportTaskPreviewProps) {
             )}
             {context.text && (
                 <p className={styles.text}>{context.text}</p>
+            )}
+            {wordBank.length > 0 && (
+                <p className={styles.wordBank}>
+                    Слова: {wordBank.join(', ')}
+                </p>
             )}
             {hasTranscript && (
                 <TaskTranscript transcript={context.transcript} className={styles.transcript} />

@@ -2,6 +2,7 @@ package com.aitutor.backend.controllers;
 
 import com.aitutor.backend.dto.report.CompletedExamReportsResponse;
 import com.aitutor.backend.dto.report.CompletedReportsResponse;
+import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.security.CustomUserDetails;
 import com.aitutor.backend.services.report.CompletedReportsService;
 import lombok.RequiredArgsConstructor;
@@ -27,14 +28,17 @@ public class StudentReportController {
 
     /**
      * Сводка по выполненным заданиям ученика для вкладки «Завершено» → «Обычные задания».
-     * Фильтр по дате выполнения (completedAt) — из существующих чипов периода на фронте.
+     * Фильтр по дате выполнения (completedAt) — из существующих чипов периода на фронте,
+     * по варианту выполнения (executionVariant) — из дропдауна вариантов.
      */
     @GetMapping("/reports/completed")
     public CompletedReportsResponse getCompletedReports(
             @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestParam(required = false) ExecutionVariant executionVariant,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo) {
-        return completedReportsService.getStudentCompleted(userDetails.getId(), completedAtFrom, completedAtTo);
+        return completedReportsService.getStudentCompleted(userDetails.getId(), completedAtFrom, completedAtTo,
+                executionVariant);
     }
 
     /**
@@ -44,8 +48,10 @@ public class StudentReportController {
     @GetMapping("/reports/completed/exam")
     public CompletedExamReportsResponse getExamCompletedReports(
             @AuthenticationPrincipal CustomUserDetails userDetails,
+            @RequestParam(required = false) ExecutionVariant executionVariant,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo) {
-        return completedReportsService.getStudentExamCompleted(userDetails.getId(), completedAtFrom, completedAtTo);
+        return completedReportsService.getStudentExamCompleted(userDetails.getId(), completedAtFrom, completedAtTo,
+                executionVariant);
     }
 }

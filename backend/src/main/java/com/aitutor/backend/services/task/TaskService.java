@@ -123,7 +123,7 @@ public class TaskService {
     @Transactional(readOnly = true)
     public Page<TaskSummaryResponse> getAllPaged(Long taskTypeId, boolean includeMixed, String search,
                                                  TaskMechanic mechanic, java.util.List<CefrLevel> levels, ExamType examType,
-                                                 List<Long> courseIds, Long excludePerformedByStudentId,
+                                                 Long examMechanicId, List<Long> courseIds, Long excludePerformedByStudentId,
                                                  int page, int size, Long teacherId) {
         if (excludePerformedByStudentId != null) {
             assertTeacherOwnsStudent(teacherId, excludePerformedByStudentId);
@@ -132,6 +132,7 @@ public class TaskService {
                 .and(TaskSpecifications.byMechanic(mechanic))
                 .and(TaskSpecifications.byLevels(levels))
                 .and(TaskSpecifications.byExamType(examType))
+                .and(TaskSpecifications.byExamMechanicId(examMechanicId))
                 .and(TaskSpecifications.byCourses(courseIds))
                 .and(TaskSpecifications.notPerformedByStudent(excludePerformedByStudentId));
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");

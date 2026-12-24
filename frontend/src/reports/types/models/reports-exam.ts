@@ -1,7 +1,7 @@
 // DTO сводного отчёта по ЭКЗАМЕНАЦИОННЫМ заданиям — зеркалит
 // com.aitutor.backend.dto.report.{CompletedExamReportsResponse, ExamMonthReport, ExamTaskReportRow, ExamAttempt}.
 
-import {TaskMechanic} from "@/task/types";
+import { ExecutionVariant, TaskMechanic } from "@/task/types";
 
 export interface CompletedExamReportsResponse {
     /** Месяцы с данными, от новых к старым. */
@@ -44,4 +44,6 @@ export interface ExamAttempt {
     score: number;
     /** Максимальный балл за задание. */
     maxScore: number;
+    /** Вариант выполнения этой попытки (маркер контрольной в таблице). */
+    executionVariant?: ExecutionVariant | null;
 }

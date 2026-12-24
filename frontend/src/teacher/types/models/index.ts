@@ -1,3 +1,5 @@
+import { ExecutionVariant } from '@/task/types';
+
 // Краткая информация о привязанном учителе — вложенный DTO ответа
 // GET /api/user/me (com.aitutor.backend.dto.user.UserResponse.TeacherBriefDto).
 export interface TeacherBrief {
@@ -50,10 +52,12 @@ export interface CourseBulkAddRequestDto {
 }
 
 // POST /api/teacher/assignments -> AssignTasksRequest. deadline — ISO-8601 UTC или null.
+// executionVariant — вариант выполнения (тренировка/контрольная); отсутствует -> TRAINING на бэке.
 export interface AssignTasksRequestDto {
     studentIds: number[];
     taskIds: number[];
     deadline?: string | null;
+    executionVariant?: ExecutionVariant;
 }
 
 // POST /api/teacher/assignments -> AssignmentResultResponse.

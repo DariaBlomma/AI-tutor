@@ -16,6 +16,7 @@ export function ReportsCompletedTasks({
     completedAtFrom = null,
     completedAtTo = null,
     exam,
+    variantFilter,
 }: ReportsCompletedTasksProps) {
     const navigate = useNavigate();
     const isTeacher = AuthService.hasTeacherAccess();
@@ -23,12 +24,14 @@ export function ReportsCompletedTasks({
         studentId,
         completedAtFrom,
         completedAtTo,
+        executionVariant: variantFilter,
         enabled: !exam,
     });
     const examReport = useExamCompletedReports({
         studentId,
         completedAtFrom,
         completedAtTo,
+        executionVariant: variantFilter,
         enabled: exam,
     });
 

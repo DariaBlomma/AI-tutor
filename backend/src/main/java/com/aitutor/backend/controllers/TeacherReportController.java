@@ -4,6 +4,7 @@ import com.aitutor.backend.dto.report.CompletedExamReportsResponse;
 import com.aitutor.backend.dto.report.CompletedReportsResponse;
 import com.aitutor.backend.dto.report.WorkReportDetailDto;
 import com.aitutor.backend.dto.student.StudentWorkResponse;
+import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.security.CustomUserDetails;
 import com.aitutor.backend.services.report.CompletedReportsService;
@@ -31,7 +32,8 @@ public class TeacherReportController {
 
     /**
      * Пагинированный список назначений ученика для вкладки «Отчёты».
-     * Фильтрация по датам зависит от статуса: COMPLETED → completedAt, EXPIRED → deadline,
+     * Фильтрация: по статусу, варианту выполнения (executionVariant),
+     * по датам зависит от статуса: COMPLETED → completedAt, EXPIRED → deadline,
      * для остальных статусов параметры дат игнорируются.
      */
     @GetMapping("/reports/{studentId}/works")
@@ -42,6 +44,7 @@ public class TeacherReportController {
             @RequestParam(required = false) String sortBy,
             @RequestParam(required = false) String sortDirection,
             @RequestParam(required = false) TaskAssignmentStatus status,
+            @RequestParam(required = false) ExecutionVariant executionVariant,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant deadlineFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant deadlineTo,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant deadlineExcludeFrom,
@@ -50,22 +53,24 @@ public class TeacherReportController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         return teacherReportService.getStudentWorks(userDetails.getId(), studentId, page, size,
-                sortBy, sortDirection, status, deadlineFrom, deadlineTo, deadlineExcludeFrom,
+                sortBy, sortDirection, status, executionVariant, deadlineFrom, deadlineTo, deadlineExcludeFrom,
                 createdAtFrom, completedAtFrom, completedAtTo);
     }
 
     /**
      * Сводка по выполненным заданиям ученика (вкладка «Завершено» → «Обычные задания»).
-     * Проверка привязки ученика к учителю — в сервисе. Фильтр по дате выполнения (completedAt).
+     * Проверка привязки ученика к учителю — в сервисе. Фильтры: дата выполнения (completedAt),
+     * вариант выполнения (executionVariant).
      */
     @GetMapping("/reports/{studentId}/completed")
     public CompletedReportsResponse getCompletedReports(
             @PathVariable Long studentId,
+            @RequestParam(required = false) ExecutionVariant executionVariant,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         return completedReportsService.getTeacherCompleted(userDetails.getId(), studentId,
-                completedAtFrom, completedAtTo);
+                completedAtFrom, completedAtTo, executionVariant);
     }
 
     /**
@@ -76,11 +81,12 @@ public class TeacherReportController {
     @GetMapping("/reports/{studentId}/completed/exam")
     public CompletedExamReportsResponse getExamCompletedReports(
             @PathVariable Long studentId,
+            @RequestParam(required = false) ExecutionVariant executionVariant,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtFrom,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) Instant completedAtTo,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
         return completedReportsService.getTeacherExamCompleted(userDetails.getId(), studentId,
-                completedAtFrom, completedAtTo);
+                completedAtFrom, completedAtTo, executionVariant);
     }
 
     /** Детали выполненной работы: текст задания с эталонами + ответы ученика; 409 на невыполненные. */

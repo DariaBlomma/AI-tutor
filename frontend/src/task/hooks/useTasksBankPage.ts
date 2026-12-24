@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTasksBank, type UseTasksBankResult } from './useTasksBank.ts';
+import { useExamMechanics } from './useExamMechanics.ts';
 import { useTeacherStudents } from '@/teacher/hooks';
 import { TasksBankService } from '@/task/services/TasksBankService.ts';
 import { buildStudentFilterOptions, buildTasksQueryParams, getStudentSelectState } from '@/task/utils';
@@ -25,6 +26,9 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
     const [mechanic, setMechanic] = useState<TaskMechanic | null>(null);
     const [levels, setLevels] = useState<CefrLevel[]>([]);
     const [examType, setExamType] = useState<ExamType | null>(null);
+    // Конкретная экзамен-механика фильтра (id exam_mechanics): точный фильтр по выбранной
+    // механике экзамена; несколько экзамен-механик могут мапиться на один tasks.mechanic.
+    const [examMechanicId, setExamMechanicId] = useState<number | null>(null);
     const [topicId, setTopicId] = useState<number | null>(null);
     // Фильтр по курсам (мультиселект BaseSelectMulti — та же react-select, что сингл-селекты).
     // Значение храним строками (value селекта), в запрос конвертируем в number[].
@@ -43,11 +47,12 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
             mechanic,
             levels,
             examType,
+            examMechanicId,
             courseIdsFilter,
             includeMixed,
             excludeStudentId,
         }, page, size)),
-        [debouncedSearch, grammarTypeId, mechanic, levels, examType, courseIdsFilter, includeMixed, excludeStudentId],
+        [debouncedSearch, grammarTypeId, mechanic, levels, examType, examMechanicId, courseIdsFilter, includeMixed, excludeStudentId],
     );
 
     // Список перезагружается сам при монтировании и при каждой смене fetcher (см. useTasksBank),
@@ -65,7 +70,14 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
     const changeGrammarType = applyFilter(setGrammarTypeId);
     const changeMechanic = applyFilter(setMechanic);
     const changeLevels = applyFilter(setLevels);
-    const changeExamType = applyFilter(setExamType);
+    // Смена экзамена сбрасывает выбранную механику: иначе в запрос уйдёт механика от другого экзамена
+    // (как в форме создания — handleExamTypeChange).
+    const changeExamType = (value: ExamType | null) => {
+        setExamType(value);
+        setExamMechanicId(null);
+        setPage(0);
+    };
+    const changeExamMechanic = applyFilter(setExamMechanicId);
     const changeTopic = applyFilter(setTopicId);
     const changeIncludeMixed = applyFilter(setIncludeMixed);
     // Мультиселект курсов: тот же сброс на первую страницу, что у остальных фильтров.
@@ -92,12 +104,18 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
         setMechanic(null);
         setLevels([]);
         setExamType(null);
+        setExamMechanicId(null);
         setTopicId(null);
         setCourseIdsFilter([]);
         setIncludeMixed(DEFAULT_INCLUDE_MIXED);
         setExcludeStudentId(null);
         setPage(0);
     }, [setPage]);
+
+    // Экзамен-механики фильтра: как в форме создания — при выбранном ОГЭ/ЕГЭ грузим его
+    // ACTIVE-механики, для обычных заданий (null) список пуст и запрос не отправляется.
+    const { mechanics: examMechanics, isLoading: examMechanicsLoading, error: examMechanicsError } =
+        useExamMechanics(examType);
 
     // Ученики учителя для фильтра «Не выполнено учеником» (GET /api/teacher/students, кэш react-query).
     const { students, isLoading: studentsLoading, isError: studentsLoadError } = useTeacherStudents();
@@ -122,6 +140,11 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
         changeLevels,
         examType,
         changeExamType,
+        examMechanicId,
+        changeExamMechanic,
+        examMechanics,
+        examMechanicsLoading,
+        examMechanicsError,
         topicId,
         changeTopic,
         courseIdsFilter,

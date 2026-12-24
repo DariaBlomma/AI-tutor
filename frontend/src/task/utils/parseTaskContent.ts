@@ -20,14 +20,17 @@ export function parseTaskContext(json: string | null): TaskContextDto | null {
         return audio;
     }
 
-    // Текст: { type:"TEXT", text?, headings?, title? }.
+    // Текст: { type:"TEXT", text?, headings?, wordBank?, title? }.
     const context: TaskContextDto = { type: 'TEXT' };
     if (typeof parsed.text === 'string') context.text = parsed.text;
     if (Array.isArray(parsed.headings)) {
         context.headings = parsed.headings.filter((h): h is string => typeof h === 'string');
     }
+    if (Array.isArray(parsed.wordBank)) {
+        context.wordBank = parsed.wordBank.filter((w): w is string => typeof w === 'string');
+    }
     if (typeof parsed.title === 'string' && parsed.title.trim()) context.title = parsed.title;
-    return context.text != null || context.headings ? context : null;
+    return context.text != null || context.headings || context.wordBank ? context : null;
 }
 
 /** task_items.data для WORD_FORMATION: слово-база + пояснение. */

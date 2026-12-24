@@ -38,8 +38,26 @@ export const fakeTaskFormState: CreateTaskFormState = {
     matchingStatements: '',
     matchingAnswers: '',
     speakingQuestions: '',
+    gapFillMode: 'word_bank',
+    gapFillSentences: '',
+    gapFillAnswers: '',
+    gapFillWordBank: '',
+    gapFillExplanations: '',
     items: [fakeTaskItemDraft],
     courseIds: [7],
+};
+
+/** Полная форма gap fill (режим «банк слов»): предложения, ответы, банк и пояснения 1:1. */
+export const fakeGapFillFormState: CreateTaskFormState = {
+    ...fakeTaskFormState,
+    name: 'Past Simple — gap fill',
+    mechanic: 'GAP_FILL',
+    gapFillMode: 'word_bank',
+    gapFillSentences: '1. I ___ to school\n2. He ___ a dinner',
+    gapFillAnswers: '1. went\n2. had',
+    gapFillWordBank: 'go, went, have, had',
+    gapFillExplanations: '1. Past Simple\n2. Past Simple',
+    items: [],
 };
 
 /** Экзамен-механика «Задать вопросы» (сид миграции 021, EGE 2027). */
@@ -118,5 +136,23 @@ export const fakeSpeakingQuestionsTask: TaskResponseDto = {
         { id: 2, prompt: 'What are the opening hours?', correctAnswer: null, data: null, position: 1 },
         { id: 3, prompt: 'How much is the ticket?', correctAnswer: null, data: null, position: 2 },
         { id: 4, prompt: 'Are guided tours available?', correctAnswer: null, data: null, position: 3 },
+    ],
+};
+
+/** Полная карточка gap fill с банком слов и двумя пунктами (TaskResponseDto) для гидрации. */
+export const fakeGapFillTask: TaskResponseDto = {
+    ...fakeSpeakingInterviewTask,
+    id: 102,
+    publicId: 'TSK-102',
+    name: 'Past Simple — gap fill',
+    instruction: 'Впишите слово в пропуск.',
+    context: '{"type":"TEXT","wordBank":["go","went","have","had"]}',
+    examType: 'NONE',
+    examMechanicId: null,
+    examTaskNumber: null,
+    mechanic: 'GAP_FILL',
+    items: [
+        { id: 1, prompt: 'I ___ to school', correctAnswer: 'went', data: '{"explanation":"Past Simple"}', position: 0 },
+        { id: 2, prompt: 'He ___ a dinner', correctAnswer: 'had', data: '{"explanation":"Past Simple"}', position: 1 },
     ],
 };

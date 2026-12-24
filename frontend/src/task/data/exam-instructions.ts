@@ -52,6 +52,12 @@ export const EXAM_INSTRUCTIONS: ExamInstructionEntry[] = [
     },
     {
         examType: 'OGE',
+        examTaskNumber: '2',
+        instruction:
+            'You are going to take part in a telephone survey. You have to answer six questions. Give full answers to the questions. Remember that you have 40 seconds to answer each question.',
+    },
+    {
+        examType: 'OGE',
         examTaskNumber: '20-28',
         instruction:
             'Прочитайте текст. В заданиях 20–28 преобразуйте слова, данные заглавными буквами в начальной форме, в нужную грамматическую форму так, чтобы они соответствовали содержанию текста (времена, причастия, степени сравнения, пассив).',

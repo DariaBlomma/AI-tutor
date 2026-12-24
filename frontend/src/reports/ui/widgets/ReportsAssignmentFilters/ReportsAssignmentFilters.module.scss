@@ -11,6 +11,16 @@
     margin-bottom: 12px;
 }
 
+// Дропдаун варианта выполнения: не на всю ширину, под чипами статусов.
+.variantRow {
+    display: flex;
+    margin-bottom: 12px;
+}
+
+.variantSelect {
+    width: 240px;
+}
+
 .chip {
     padding: 8px 14px;
     background: rgba(157, 124, 242, 0.1);

@@ -47,4 +47,6 @@ public class StudentWorkDetailResponse {
     private TaskMechanic mechanic;
     /** Флаг смешанного задания. */
     private Boolean isMixed;
+    /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
+    private String examMechanicName;
 }

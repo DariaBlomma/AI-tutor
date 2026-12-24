@@ -1,4 +1,6 @@
 // Базовый однострочный селект (react-select) в стиле проекта.
+// Общие react-select-стили (контрол, плейсхолдер, меню, опции) — в BaseSelectShared,
+// здесь только уникальные классы (см. BaseSelectSingle.module.scss).
 // Стандартный подход для кликабельных элементов: hover/active меняют цвет, не размер
 // (см. правило в shared/styles/global.scss).
 import Select, {
@@ -9,6 +11,7 @@ import Select, {
 } from "react-select";
 import type { BaseSelectOption, BaseSelectSingleProps } from "./types";
 import { FormFieldLabel } from '@/shared/ui-kit/FormFieldLabel/FormFieldLabel';
+import shared from '@/shared/ui-kit/BaseSelectShared/BaseSelectShared.module.scss';
 import styles from "./BaseSelectSingle.module.scss";
 
 // Стили react-select минимальны: всё остальное — CSS-модуль через classNames,
@@ -52,8 +55,10 @@ export function BaseSelectSingle<TValue extends string = string>({
   label,
   isRequired,
 }: BaseSelectSingleProps<TValue>) {
+  // Пустая строка = ничего не выбрано (дефолтная опция фильтров) — как в мультиселекте,
+  // показываем серый плейсхолдер, а не белое «выбранное» значение.
   const selected =
-    value != null ? (options.find((o) => o.value === value) ?? null) : null;
+    value != null && value !== '' ? (options.find((o) => o.value === value) ?? null) : null;
 
   return (
     <div className={className} style={{ width: "100%" }}>
@@ -86,30 +91,30 @@ export function BaseSelectSingle<TValue extends string = string>({
         unstyled
         components={{
           DropdownIndicator: (props) => (
-            <div {...props.innerProps} className={styles.dropdownIndicator}>
-              <span className={styles.arrow} aria-hidden="true">
+            <div {...props.innerProps} className={shared.dropdownIndicator}>
+              <span className={shared.arrow} aria-hidden="true">
                 ▾
               </span>
             </div>
           ),
           IndicatorSeparator: () => null,
           ClearIndicator: (props: ClearIndicatorProps<BaseSelectOption<string>, false>) => (
-            <div {...props.innerProps} className={styles.clearIndicator}>
+            <div {...props.innerProps} className={shared.clearIndicator}>
               <span aria-hidden="true">×</span>
             </div>
           ),
         }}
         classNames={{
           control: ({ isFocused }) =>
-            `${styles.control} ${isFocused ? styles.controlFocused : ""}`,
-          valueContainer: () => styles.valueContainer,
+            `${shared.control} ${isFocused ? shared.controlFocused : ""}`,
+          valueContainer: () => shared.valueContainer,
           singleValue: () => styles.singleValue,
-          placeholder: () => styles.placeholder,
-          indicatorsContainer: () => styles.indicatorsContainer,
-          menu: () => styles.menu,
-          menuList: () => styles.menuList,
+          placeholder: () => shared.placeholder,
+          indicatorsContainer: () => shared.indicatorsContainer,
+          menu: () => shared.menu,
+          menuList: () => shared.menuList,
           option: ({ isSelected, isFocused }) =>
-            `${styles.option} ${isSelected ? styles.optionSelected : ""} ${isFocused ? styles.optionFocused : ""}`,
+            `${shared.option} ${isSelected ? shared.optionSelected : ""} ${isFocused ? shared.optionFocused : ""}`,
         }}
       />
     </div>

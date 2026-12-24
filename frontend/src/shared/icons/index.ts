@@ -9,4 +9,5 @@ export * from './IconTrianglesFrame';
 export * from './IconTrapezoidShape';
 export * from './IconAlert';
 export * from './IconCheck';
+export * from './IconClipboard';
 export * from './IconCross';

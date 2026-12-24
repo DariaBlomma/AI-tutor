@@ -11,6 +11,8 @@ export interface TaskPreviewChipsProps {
     topics: Topic[];
     /** Механика задания (TaskMechanic) — чип вверху карточки. */
     mechanic?: TaskMechanic | null;
+    /** Имя экзамен-механики из каталога — для подписи чипа MATCHING («1. Аудирование»). */
+    examMechanicName?: string | null;
     /** Смешанное ли задание (несколько грамматических типов) — жёлтый чип «Mixed». */
     isMixed: boolean;
     /** Названия курсов (до 3 штук) для отображения чипами. */

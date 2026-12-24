@@ -47,7 +47,7 @@ export function AuthSignUpForm({ isPending, onSubmit }: AuthSignUpFormProps) {
             onSubmit={(e: FormEvent) => void onFormSubmit(e)}
             button={
                 <BaseButtonTrapezoid
-                    label={isPending ? 'Отправка…' : 'Регистрация'}
+                    label={isPending ? 'Отправка…' : 'Зарегистрироваться'}
                     variant="filled"
                     disabled={isPending}
                     type="submit"

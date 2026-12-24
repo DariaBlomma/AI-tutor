@@ -1,5 +1,5 @@
 import type { ExamFormatLayout, ExamFormatRules, ExamMechanicDropdownItem, ExamType, TaskMechanic } from '@/task/types';
-import { EXAM_INSTRUCTIONS } from '@/task/data';
+import { EXAM_INSTRUCTIONS, TASK_MECHANICS_CHIP_LABELS } from '@/task/data';
 import { normalizeAudioUrl } from '@/shared/utils';
 
 // Чистые функции экзамен-форматов: разбор format_rules, подсказки, валидация ответа,
@@ -38,6 +38,18 @@ export function inferLayoutFromMechanic(mechanic: TaskMechanic): ExamFormatLayou
 /** Устные механики (Этап 1 устной части ЕГЭ): ответ записывается вне сайта, проверяет учитель. */
 export function isSpeakingMechanic(mechanic: TaskMechanic): boolean {
     return mechanic === 'SPEAKING_QUESTIONS' || mechanic === 'SPEAKING_INTERVIEW';
+}
+
+/**
+ * Подпись чипа механики. У MATCHING технический ключ неоднозначен (аудирование/чтение),
+ * поэтому при известной экзамен-механике показываем её имя из каталога («1. Аудирование») —
+ * то же, что видно в дропдауне механик. Остальным механикам — обычная подпись.
+ */
+export function mechanicChipLabel(mechanic: TaskMechanic, examMechanicName?: string | null): string {
+    if (mechanic === 'MATCHING' && examMechanicName?.trim()) {
+        return examMechanicName;
+    }
+    return TASK_MECHANICS_CHIP_LABELS[mechanic];
 }
 
 /** Номер задания как число для сортировки; нечисловой номер уходит в конец своей группы. */

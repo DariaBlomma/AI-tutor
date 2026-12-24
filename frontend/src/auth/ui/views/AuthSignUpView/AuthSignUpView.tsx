@@ -16,7 +16,7 @@ export function AuthSignUpView() {
     return (
         <AuthLayout
             title="TutorAI"
-            footer={
+            navLinks={
                 <Link to="/auth/login" className={`${layoutStyles.navLink} ${styles.loginBtn}`}>
                     Войти
                 </Link>

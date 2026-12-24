@@ -12,7 +12,7 @@ export function AuthLoginView() {
     return (
         <AuthLayout
             title="TutorAI"
-            footer={
+            navLinks={
                 <>
                     <Link to="/auth/sign-up" className={layoutStyles.navLink}>
                         Регистрация

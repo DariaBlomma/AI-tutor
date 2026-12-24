@@ -23,7 +23,7 @@ export function AuthForgotPasswordView() {
     return (
         <AuthLayout
             title="Восстановление пароля"
-            footer={
+            navLinks={
                 <Link to="/auth/login" className={`${layoutStyles.navLink} ${styles.loginBtn}`}>
                     Вернуться ко входу
                 </Link>

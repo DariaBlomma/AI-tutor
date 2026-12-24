@@ -75,7 +75,7 @@ class TaskServiceStudentFilterTest {
 
     private Page<TaskSummaryResponse> getAllPaged(Long excludePerformedByStudentId) {
         return service.getAllPaged(null, false, null, null, null, null, null,
-                excludePerformedByStudentId, 0, 10, TEACHER_ID);
+                null, excludePerformedByStudentId, 0, 10, TEACHER_ID);
     }
 
     private static StudentProfile profile(Long userId) {

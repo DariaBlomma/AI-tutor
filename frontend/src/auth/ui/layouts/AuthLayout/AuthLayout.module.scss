@@ -28,17 +28,18 @@
   width: 100%;
 }
 
-.footerLinks {
+// Ссылки-навигация над каркасом формы: пара ссылок по краям, одиночная — по центру (margin: 0 auto у вьюх)
+.navLinks {
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 300px;
-  margin-top: 11px;
+  margin-bottom: 11px;
 }
 
 .navLink {
   color: $p;
-  text-decoration: none;
+  text-decoration: underline;
   font-size: 14px;
   font-weight: 600;
   line-height: 22px;

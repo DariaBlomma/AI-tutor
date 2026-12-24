@@ -22,7 +22,7 @@ export function AuthResetPasswordView() {
                         Запросите восстановление пароля заново.
                     </p>
                 }
-                footer={
+                navLinks={
                     <Link to="/auth/forgot-password" className={layoutStyles.navLink}>
                         Восстановить пароль
                     </Link>
@@ -36,7 +36,7 @@ export function AuthResetPasswordView() {
     return (
         <AuthLayout
             title="Сброс пароля"
-            footer={
+            navLinks={
                 <Link to="/auth/login" className={layoutStyles.navLink}>
                     Вернуться ко входу
                 </Link>

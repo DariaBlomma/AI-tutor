@@ -2,6 +2,7 @@ import type { CreateTaskFormState, TaskExamContext, TaskFormErrors, TaskItemDraf
 import { isRichTextBlank } from '@/shared/utils';
 import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS, isTextRequiredMechanic } from '@/task/data';
 import { parseMatchingStatements, validateMatchingAnswersKey } from './examFormat.ts';
+import { parseGapFillLines, parseWordBank, validateGapFillPromptLine } from './gap-fill-utils.ts';
 
 const blank = (value: string): boolean => value.trim().length === 0;
 
@@ -18,7 +19,9 @@ function validateItem(mechanic: TaskMechanic, item: TaskItemDraft): string | nul
             if (!item.prompt.includes(GAP_MARK)) return `В предложении отсутствует маркер пропуска «${GAP_MARK}»`;
             if (blank(item.answer)) return 'Укажите ответ';
             if (item.answer.trim().length > ANSWER_MAX_LENGTH) return `Ответ длиннее ${ANSWER_MAX_LENGTH} символов`;
-            if (blank(item.base)) return 'Укажите слово-базу';
+            // Слово-база обязательна только у WORD_FORMATION (data.base на бэке); у GAP_FILL
+            // поля на форме нет, бэк его не требует — ValidateGapFill: только prompt+answer.
+            if (mechanic === 'WORD_FORMATION' && blank(item.base)) return 'Укажите слово-базу';
             return null;
         case 'TFNS':
             if (blank(item.prompt)) return 'Введите утверждение';
@@ -137,6 +140,42 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
         return errors;
     }
 
+    // Обычный gap fill: пункты редактируются textarea (предложения/ответы/пояснения + банк слов).
+    if (form.mechanic === 'GAP_FILL') {
+        const sentences = parseGapFillLines(form.gapFillSentences);
+        const answers = parseGapFillLines(form.gapFillAnswers);
+        const explanations = parseGapFillLines(form.gapFillExplanations);
+
+        if (!sentences.length) {
+            errors.gapFillSentences = 'Введите предложения — по одному на строку';
+        } else {
+            // Каждая строка: пропуск «___» обязателен; в режиме банка слов подсказок в скобках быть не должно.
+            const sentenceError = sentences
+                .map((line) => validateGapFillPromptLine(line, form.gapFillMode))
+                .find((message) => message !== null);
+            if (sentenceError) errors.gapFillSentences = sentenceError;
+        }
+
+        if (!answers.length) {
+            errors.gapFillAnswers = 'Введите ответы — по одному на строку';
+        } else if (answers.length !== sentences.length) {
+            errors.gapFillAnswers = `Ответов (${answers.length}) должно быть столько же, сколько предложений (${sentences.length})`;
+        } else if (answers.some((answer) => answer.trim().length > ANSWER_MAX_LENGTH)) {
+            errors.gapFillAnswers = `Ответ длиннее ${ANSWER_MAX_LENGTH} символов`;
+        }
+
+        if (explanations.length && explanations.length !== sentences.length) {
+            errors.gapFillExplanations = `Пояснений (${explanations.length}) должно быть столько же, сколько предложений (${sentences.length})`;
+        }
+
+        // Банк слов: только в режиме word_bank, непустой список через запятую.
+        if (form.gapFillMode === 'word_bank' && parseWordBank(form.gapFillWordBank).length === 0) {
+            errors.gapFillWordBank = 'Укажите слова банка — через запятую';
+        }
+
+        return errors;
+    }
+
     // Обычное задание (examType=NONE) — прежние правила по пунктам и тексту.
     form.items.forEach((item) => {
         const message = validateItem(form.mechanic, item);
@@ -165,6 +204,10 @@ export function isFormValid(errors: TaskFormErrors, grammarTypesSelected: boolea
         !errors.statements &&
         !errors.answers &&
         !errors.questions &&
+        !errors.gapFillSentences &&
+        !errors.gapFillAnswers &&
+        !errors.gapFillWordBank &&
+        !errors.gapFillExplanations &&
         Object.keys(errors.items).length === 0 &&
         grammarTypesSelected
     );

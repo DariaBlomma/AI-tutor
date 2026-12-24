@@ -4,7 +4,8 @@ import { ReportsStatusBadge } from '@/reports/ui/base/ReportsStatusBadge/Reports
 import { ReportsAssignmentDate } from '@/reports/ui/base/ReportsAssignmentDate/ReportsAssignmentDate';
 import { getReportsAssignmentBadgeType } from '@/reports/utils';
 import { formatDeadline, formatCompletedAt, formatAssignedAt } from '@/reports/utils';
-import { TASK_MECHANICS_CHIP_LABELS } from '@/task/data';
+import { isControlWork, mechanicChipLabel } from '@/task/utils';
+import { IconClipboard } from '@/shared/icons/IconClipboard.tsx';
 import styles from './ReportsAssignmentItem.module.scss';
 
 export function ReportsAssignmentItem({ card, showProgress, studentId = null }: ReportsAssignmentItemProps) {
@@ -57,8 +58,14 @@ export function ReportsAssignmentItem({ card, showProgress, studentId = null }: 
             </div>
             <div className={styles.hwMeta}>
                 <div className={styles.chips}>
+                    {isControlWork(card.executionVariant) && (
+                        <span className={`${styles.chip} ${styles.controlChip}`}>
+                            <IconClipboard className={styles.controlChipIcon} />
+                            Контрольная
+                        </span>
+                    )}
                     {card.mechanic && (
-                        <span className={styles.chip}>{TASK_MECHANICS_CHIP_LABELS[card.mechanic]}</span>
+                        <span className={styles.chip}>{mechanicChipLabel(card.mechanic, card.examMechanicName)}</span>
                     )}
                     {card.isMixed && <span className={styles.chip}>Mixed</span>}
                     {card.levels && card.levels.length > 0 && (

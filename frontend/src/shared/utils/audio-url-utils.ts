@@ -1,4 +1,5 @@
 import { API_BASE_URL } from '@/shared/types';
+import { AuthService } from '@/auth/services/AuthService';
 
 // Функции для аудио-URL: канонизация ссылок Google Диска и построение URL стриминга бэкенда.
 
@@ -8,8 +9,6 @@ const AUDIO_STREAM_PATH = '/audio/stream';
 const AUDIO_FILES_PATH = '/audio/files';
 const SERVER_AUDIO_PUBLIC_ID_PATTERN =
     /^\/audio\/files\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
-// Ключ совпадает с ACCESS_KEY в AuthService/AxiosInstance.
-const ACCESS_TOKEN_KEY = 'token:access';
 
 /**
  * publicId файла, загруженного на сервер, из канонического URL (/audio/files/{publicId})
@@ -70,7 +69,9 @@ export function normalizeAudioUrl(url: string): string {
 export function toAudioStreamUrl(url: string): string {
     const trimmed = url.trim();
     if (!trimmed) return url;
-    const token = encodeURIComponent(localStorage.getItem(ACCESS_TOKEN_KEY) ?? '');
+    // AuthService — единственный владелец токенов: после обновления через интерцептор
+    // вернётся свежий access, а не устаревшая копия.
+    const token = encodeURIComponent(AuthService.getAccessToken() ?? '');
     const publicId = getServerAudioPublicId(trimmed);
     if (publicId) {
         return `${API_BASE_URL}${AUDIO_FILES_PATH}/${encodeURIComponent(publicId)}?token=${token}`;

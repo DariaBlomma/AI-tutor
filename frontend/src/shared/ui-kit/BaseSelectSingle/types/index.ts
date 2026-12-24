@@ -5,6 +5,7 @@ export interface BaseSelectOption<TValue extends string = string> {
 
 export interface BaseSelectSingleProps<TValue extends string = string> {
     options: ReadonlyArray<BaseSelectOption<TValue>>;
+    /** Пустая строка = ничего не выбрано — показывается плейсхолдер (как дефолтная опция фильтров). */
     value: TValue | null | undefined;
     onChange: (value: TValue) => void;
     placeholder?: string;

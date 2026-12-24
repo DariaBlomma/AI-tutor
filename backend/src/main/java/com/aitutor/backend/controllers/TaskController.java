@@ -42,6 +42,9 @@ public class TaskController {
             @RequestParam(required = false) java.util.List<com.aitutor.backend.enums.CefrLevel> levels,
             // Тип экзамена (OGE / EGE) — nullable
             @RequestParam(required = false) com.aitutor.backend.enums.ExamType examType,
+            // Конкретная экзамен-механика (id exam_mechanics) — nullable; точный фильтр,
+            // несколько экзамен-механик могут мапиться на один tasks.mechanic
+            @RequestParam(required = false) Long examMechanicId,
             // Фильтр по курсам (мультиселект банка заданий): задания, входящие хотя бы в один выбранный курс.
             @RequestParam(required = false) java.util.List<Long> courseIds,
             // Фильтр «ещё не выполнялось учеником»: скрываются задания, назначенные этому ученику
@@ -53,8 +56,8 @@ public class TaskController {
         if (levels != null && levels.size() > 2) {
             throw new IllegalArgumentException("Максимум 2 уровня для фильтра");
         }
-        return taskService.getAllPaged(taskTypeId, includeMixed, search, mechanic, levels, examType, courseIds,
-                excludePerformedByStudentId, page, size, userDetails.getId());
+        return taskService.getAllPaged(taskTypeId, includeMixed, search, mechanic, levels, examType, examMechanicId,
+                courseIds, excludePerformedByStudentId, page, size, userDetails.getId());
     }
 
     /** Детальная карточка: полный контент (topics, taskTypes, items). */

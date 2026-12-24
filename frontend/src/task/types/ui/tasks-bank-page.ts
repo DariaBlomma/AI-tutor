@@ -1,5 +1,5 @@
 import type { BaseSelectOption } from '@/shared/ui-kit/BaseSelectSingle/types';
-import type { CefrLevel, ExamType, TaskMechanic } from '@/task/types/models';
+import type { CefrLevel, ExamMechanicDropdownItem, ExamType, TaskMechanic } from '@/task/types/models';
 
 /** Значения серверных фильтров банка заданий — из них собираются параметры GET /api/tasks. */
 export interface TasksBankQueryFilters {
@@ -11,6 +11,8 @@ export interface TasksBankQueryFilters {
     mechanic: TaskMechanic | null;
     levels: CefrLevel[];
     examType: ExamType | null;
+    /** Выбранная экзамен-механика (id exam_mechanics); null — фильтр не выбран. */
+    examMechanicId: number | null;
     /** Выбранные курсы — value селекта (строки id), в запрос уходят number[]. */
     courseIdsFilter: string[];
     /** Галочка «Включать смешанные задания»: по умолчанию включена (сброс фильтров тоже её включает). */
@@ -37,6 +39,15 @@ export interface TasksBankFiltersState {
     changeLevels: (value: CefrLevel[]) => void;
     examType: ExamType | null;
     changeExamType: (value: ExamType | null) => void;
+    /** Выбранная экзамен-механика (id exam_mechanics); null — не выбрана (обычные задания). */
+    examMechanicId: number | null;
+    /** Смена экзамен-механики: value селекта (строка с id), '' — сбросить. */
+    changeExamMechanic: (value: number | null) => void;
+    /** ACTIVE-механики выбранного экзамена; пусто для обычных заданий (examType null). */
+    examMechanics: ExamMechanicDropdownItem[];
+    /** Загрузка/ошибка списка экзамен-механик фильтра. */
+    examMechanicsLoading: boolean;
+    examMechanicsError: string | null;
     /** Тема — временный клиентский фильтр в пределах страницы (на бэке параметра topicId нет). */
     topicId: number | null;
     changeTopic: (value: number | null) => void;
@@ -49,7 +60,7 @@ export interface TasksBankFiltersState {
     excludeStudentId: number | null;
     /** Смена ученика: value селекта (строка с id), '' — сбросить фильтр. */
     changeStudent: (value: string) => void;
-    /** Опции селекта ученика: «Все задания» (фильтр выключен) + ученики учителя. */
+    /** Опции селекта ученика: «Все ученики» (фильтр выключен) + ученики учителя. */
     studentOptions: BaseSelectOption<string>[];
     /** Селект ученика выключен, пока список грузится, не загрузился или пуст. */
     studentFilterDisabled: boolean;
@@ -74,6 +85,13 @@ export interface TasksBankFiltersProps {
     mechanic: TaskMechanic | null;
     levels: CefrLevel[];
     examType: ExamType | null;
+    /** Выбранная экзамен-механика (id exam_mechanics); null — не выбрана (обычные задания). */
+    examMechanicId: number | null;
+    /** ACTIVE-механики выбранного экзамена; пусто для обычных заданий (examType null). */
+    examMechanics: ExamMechanicDropdownItem[];
+    /** Загрузка/ошибка списка экзамен-механик фильтра. */
+    examMechanicsLoading: boolean;
+    examMechanicsError: string | null;
     topicId: number | null;
     courseIdsFilter: string[];
     includeMixed: boolean;
@@ -84,10 +102,12 @@ export interface TasksBankFiltersProps {
     changeMechanic: (value: TaskMechanic | null) => void;
     changeLevels: (value: CefrLevel[]) => void;
     changeExamType: (value: ExamType | null) => void;
+    /** Смена экзамен-механики фильтра: id или null (сброс). */
+    changeExamMechanic: (value: number | null) => void;
     changeTopic: (value: number | null) => void;
     changeCourseIds: (value: string[]) => void;
     changeIncludeMixed: (value: boolean) => void;
-    /** Опции селекта ученика фильтра «Не выполнено учеником»: «Все задания» + ученики учителя. */
+    /** Опции селекта ученика фильтра «Не выполнено учеником»: «Все ученики» + ученики учителя. */
     studentOptions: BaseSelectOption<string>[];
     /** Выбранный ученик; null — фильтр выключен. */
     excludeStudentId: number | null;

@@ -8,7 +8,7 @@ export type UseStudentHomeworkDataResult = UseReportsWorksPageResult;
 /** Задания ученика для страницы «Домашние задания» (общий useReportsWorksPage). */
 export function useStudentHomeworkData(filters: ReportsAssignmentFilters): UseStudentHomeworkDataResult {
     return useReportsWorksPage(
-        ['student-homework', filters.page, filters.status, filters.deadlineFrom, filters.deadlineTo, filters.deadlineExcludeFrom, filters.createdAtFrom, filters.datePreset],
+        ['student-homework', filters.page, filters.status, filters.executionVariant, filters.deadlineFrom, filters.deadlineTo, filters.deadlineExcludeFrom, filters.createdAtFrom, filters.datePreset],
         () => StudentDashboardService.getWorks(filters),
     );
 }

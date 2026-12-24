@@ -4,8 +4,8 @@ import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSin
 import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti.tsx';
 import { TaskCourseSelectMulti } from '@/task/ui/widgets/TaskCourseSelectMulti/TaskCourseSelectMulti.tsx';
 import { CEFR_LEVEL_OPTIONS, EXAM_TYPE_OPTIONS } from '@/task/types';
-import { TASK_MECHANICS_FILTER_OPTIONS } from '@/task/data';
-import type { CefrLevel, TasksBankFiltersProps } from '@/task/types';
+import { buildMechanicFilterOptions } from '@/task/utils';
+import type { CefrLevel, TaskMechanic, TasksBankFiltersProps } from '@/task/types';
 // todo: refactor to use its own styles or a common layout
 import styles from './TasksBankFilters.module.scss';
 
@@ -18,6 +18,10 @@ export function TasksBankFilters({
     mechanic,
     levels,
     examType,
+    examMechanicId,
+    examMechanics,
+    examMechanicsLoading,
+    examMechanicsError,
     topicId,
     courseIdsFilter,
     includeMixed,
@@ -28,6 +32,7 @@ export function TasksBankFilters({
     changeMechanic,
     changeLevels,
     changeExamType,
+    changeExamMechanic,
     changeTopic,
     changeCourseIds,
     changeIncludeMixed,
@@ -56,6 +61,11 @@ export function TasksBankFilters({
         },
         [changeLevels],
     );
+
+    // Механика фильтра: при выбранном экзамене — его механики (как в форме создания),
+    // для обычных заданий — статический список механик задания.
+    const isExam = examType != null;
+    const mechanicOptions = buildMechanicFilterOptions(examType, examMechanics);
 
     return (
         <div className={styles.filtersContent}>
@@ -117,32 +127,7 @@ export function TasksBankFilters({
                 </div>
             </div>
 
-            <div className={styles.filterBlock}>
-                <div className={styles.filterLabel}>Механика задания</div>
-                <BaseSelectSingle
-                    options={[
-                        { value: '', label: 'Все' },
-                        ...TASK_MECHANICS_FILTER_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
-                    ]}
-                    value={mechanic ?? ''}
-                    onChange={(v) => changeMechanic(v || null)}
-                    placeholder="Все"
-                    isClearable
-                />
-            </div>
-
-            <div className={styles.filterBlock}>
-                <div className={styles.filterLabel}>Уровень языка</div>
-                <BaseSelectMulti
-                    options={CEFR_LEVEL_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-                    value={levels}
-                    onChange={handleLevelsChange}
-                    placeholder="Все уровни"
-                    isClearable
-                    error={levelError ?? undefined}
-                />
-            </div>
-
+            {/* Экзамен — выше механики: список механик фильтра зависит от выбранного экзамена. */}
             <div className={styles.filterBlock}>
                 <div className={styles.filterLabel}>Экзамен</div>
                 <BaseSelectSingle
@@ -154,6 +139,41 @@ export function TasksBankFilters({
                     onChange={(v) => changeExamType(v || null)}
                     placeholder="Все экзамены"
                     isClearable
+                />
+            </div>
+
+            <div className={styles.filterBlock}>
+                <div className={styles.filterLabel}>Механика задания</div>
+                <BaseSelectSingle
+                    options={[{ value: '', label: 'Все' }, ...mechanicOptions]}
+                    value={isExam && examMechanicId != null ? String(examMechanicId) : mechanic ?? ''}
+                    onChange={(v) => {
+                        if (isExam) {
+                            changeExamMechanic(v ? Number(v) : null);
+                        } else {
+                            changeMechanic((v || null) as TaskMechanic | null);
+                        }
+                    }}
+                    placeholder={isExam && examMechanicsLoading ? 'Загрузка…' : 'Все'}
+                    isDisabled={isExam && examMechanicsLoading}
+                    isClearable
+                    ariaLabel="Фильтр: механика задания"
+                />
+                {isExam && examMechanicsError && <div className={styles.filterError}>{examMechanicsError}</div>}
+                {isExam && !examMechanicsLoading && !examMechanicsError && !examMechanics.length && (
+                    <div className={styles.filterError}>Для выбранного экзамена нет активных механик.</div>
+                )}
+            </div>
+
+            <div className={styles.filterBlock}>
+                <div className={styles.filterLabel}>Уровень языка</div>
+                <BaseSelectMulti
+                    options={CEFR_LEVEL_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+                    value={levels}
+                    onChange={handleLevelsChange}
+                    placeholder="Все уровни"
+                    isClearable
+                    error={levelError ?? undefined}
                 />
             </div>
 

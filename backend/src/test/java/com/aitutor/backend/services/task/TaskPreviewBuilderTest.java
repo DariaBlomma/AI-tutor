@@ -82,6 +82,26 @@ class TaskPreviewBuilderTest {
         assertThat(builder.build(task, items, null)).isEqualTo("1. average price for one night\n2. location");
     }
 
+    @Test
+    void gapFill_wordBankAppendedAfterItems() {
+        Task task = Task.builder().mechanic(TaskMechanic.GAP_FILL).build();
+        List<TaskItem> items = List.of(
+                TaskItem.builder().prompt("I ___ to school").position(0).build());
+        String context = "{\"type\":\"TEXT\",\"wordBank\":[\"go\",\"went\",\"gone\"]}";
+        assertThat(builder.build(task, items, context))
+                .isEqualTo("1. I ___ to school\n2. Слова: go, went, gone");
+    }
+
+    @Test
+    void gapFill_withoutWordBank_previewFromItemsOnly() {
+        Task task = Task.builder().mechanic(TaskMechanic.GAP_FILL).build();
+        List<TaskItem> items = List.of(
+                TaskItem.builder().prompt("I ___ to school").position(0).build());
+        assertThat(builder.build(task, items, "{\"type\":\"TEXT\"}"))
+                .isEqualTo("1. I ___ to school");
+        assertThat(builder.build(task, items, null)).isEqualTo("1. I ___ to school");
+    }
+
     private static Task interviewTask() {
         return Task.builder().mechanic(TaskMechanic.SPEAKING_INTERVIEW).build();
     }

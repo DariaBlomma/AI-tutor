@@ -1,6 +1,7 @@
 import { validateTaskForm } from '@/task/utils';
 import {
     fakeTaskFormState,
+    fakeGapFillFormState,
     fakeSpeakingInterviewMechanic,
     fakeSpeakingQuestionsMechanic,
     speakingInterviewRules,
@@ -113,6 +114,66 @@ describe('validateTaskForm', () => {
                 items: {},
                 text: 'Добавьте хотя бы один пункт задания',
             });
+        });
+    });
+
+    describe('gap fill textareas', () => {
+        it('accepts a complete word bank form without per-item errors', () => {
+            const errors = validateTaskForm(fakeGapFillFormState, { mechanic: null, rules: null });
+            expect(errors).toStrictEqual({ items: {} });
+        });
+
+        it('requires sentences, answers and word bank in word bank mode', () => {
+            const errors = validateTaskForm(
+                {
+                    ...fakeGapFillFormState,
+                    gapFillSentences: '',
+                    gapFillAnswers: '',
+                    gapFillWordBank: '',
+                    gapFillExplanations: '',
+                },
+                { mechanic: null, rules: null },
+            );
+            expect(errors).toStrictEqual({
+                items: {},
+                gapFillSentences: 'Введите предложения — по одному на строку',
+                gapFillAnswers: 'Введите ответы — по одному на строку',
+                gapFillWordBank: 'Укажите слова банка — через запятую',
+            });
+        });
+
+        it('rejects a sentence without the gap mark', () => {
+            const errors = validateTaskForm(
+                { ...fakeGapFillFormState, gapFillSentences: '1. I go to school' },
+                { mechanic: null, rules: null },
+            );
+            expect(errors.gapFillSentences).toStrictEqual('В предложении нет пропуска «___»');
+        });
+
+        it('rejects hints in brackets in word bank mode but allows them in hints_in_text', () => {
+            const withHint = { ...fakeGapFillFormState, gapFillSentences: '1. I ___ to school (go)' };
+            expect(validateTaskForm(withHint, { mechanic: null, rules: null }).gapFillSentences)
+                .toStrictEqual('В режиме банка слов уберите подсказку из скобок');
+            expect(validateTaskForm(
+                { ...withHint, gapFillMode: 'hints_in_text', gapFillWordBank: '' },
+                { mechanic: null, rules: null },
+            ).gapFillSentences).toBeUndefined();
+        });
+
+        it('requires as many answers as sentences', () => {
+            const errors = validateTaskForm(
+                { ...fakeGapFillFormState, gapFillAnswers: '1. went' },
+                { mechanic: null, rules: null },
+            );
+            expect(errors.gapFillAnswers).toStrictEqual('Ответов (1) должно быть столько же, сколько предложений (2)');
+        });
+
+        it('requires as many explanations as sentences when provided', () => {
+            const errors = validateTaskForm(
+                { ...fakeGapFillFormState, gapFillExplanations: '1. Past Simple' },
+                { mechanic: null, rules: null },
+            );
+            expect(errors.gapFillExplanations).toStrictEqual('Пояснений (1) должно быть столько же, сколько предложений (2)');
         });
     });
 });

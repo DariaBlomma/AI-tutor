@@ -19,6 +19,7 @@ export function useTeacherStudentWorks(
             studentId,
             filters.page,
             filters.status,
+            filters.executionVariant,
             filters.deadlineFrom,
             filters.deadlineTo,
             filters.completedAtFrom,

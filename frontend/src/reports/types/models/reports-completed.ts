@@ -1,7 +1,7 @@
 // DTO сводного отчёта по ВЫПОЛНЕННЫМ заданиям — зеркалит
 // com.aitutor.backend.dto.report.{CompletedReportsResponse, MonthReport, TaskReportRow, TaskAttempt}.
 
-import {TaskMechanic} from "@/task/types";
+import { ExecutionVariant, TaskMechanic } from "@/task/types";
 
 export interface CompletedReportsResponse {
     /** Месяцы с данными, от новых к старым. */
@@ -42,10 +42,14 @@ export interface TaskAttempt {
     totalItems: number;
     /** (correctItems / totalItems) * 100, округлено. */
     percent: number;
+    /** Вариант выполнения этой попытки (маркер контрольной в таблице). */
+    executionVariant?: ExecutionVariant | null;
 }
 
 /** Query-параметры эндпоинтов выполненных заданий (общие для ученика и учителя). */
 export interface CompletedReportsQuery {
     completedAtFrom?: string | null;
     completedAtTo?: string | null;
+    /** Вариант выполнения (тренировка/контрольная); не задан — любые варианты. */
+    executionVariant?: ExecutionVariant | null;
 }

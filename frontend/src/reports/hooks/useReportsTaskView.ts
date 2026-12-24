@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react';
 import { useTaskFilters } from '@/task/hooks/useTaskFilters';
 import { useStudentHomeworkData } from '@/student/hooks/useStudentHomeworkData';
 import { useMappedHomework } from '@/student/hooks/useMappedHomework';
+import type { ExecutionVariant } from '@/task/types';
 import type { DatePreset, DateRange, FilterChipType } from '@/task/utils';
 import type { StudentWorkCard } from '@/student/types/models';
 
@@ -17,6 +18,8 @@ export interface UseReportsTaskViewResult {
     isError: boolean;
     /** Режим вкладки «Завершено»: false — обычные задания, true — экзамен. */
     exam: boolean;
+    /** Фильтр по варианту выполнения; null — любые варианты. */
+    variantFilter: ExecutionVariant | null;
     completedAtFrom: string | null;
     completedAtTo: string | null;
     handleStatusChange: (status: FilterChipType) => void;
@@ -25,6 +28,7 @@ export interface UseReportsTaskViewResult {
     handleDateRangeChange: (range: DateRange) => void;
     handlePageChange: (page: number) => void;
     handleExamChange: (exam: boolean) => void;
+    handleVariantFilterChange: (variant: ExecutionVariant | null) => void;
 }
 
 /**
@@ -45,10 +49,16 @@ export function useReportsTaskView(): UseReportsTaskViewResult {
     } = useTaskFilters();
 
     const [exam, setExam] = useState(false);
+    const [variantFilter, setVariantFilter] = useState<ExecutionVariant | null>(null);
 
     const handleExamChange = useCallback((next: boolean) => {
         setExam(next);
     }, []);
+
+    const handleVariantFilterChange = useCallback((variant: ExecutionVariant | null) => {
+        setVariantFilter(variant);
+        setPage(0);
+    }, [setPage]);
 
     const handleStatusChange = useCallback((status: FilterChipType) => {
         setStatusFilter(status);
@@ -77,6 +87,7 @@ export function useReportsTaskView(): UseReportsTaskViewResult {
     const { works, totalElements, totalPages, isLoading, isError } = useStudentHomeworkData({
         ...apiParams,
         page,
+        executionVariant: variantFilter,
     });
 
     const cards = useMappedHomework(works);
@@ -92,6 +103,7 @@ export function useReportsTaskView(): UseReportsTaskViewResult {
         isLoading,
         isError,
         exam,
+        variantFilter,
         completedAtFrom: apiParams.completedAtFrom ?? null,
         completedAtTo: apiParams.completedAtTo ?? null,
         handleStatusChange,
@@ -100,5 +112,6 @@ export function useReportsTaskView(): UseReportsTaskViewResult {
         handleDateRangeChange,
         handlePageChange,
         handleExamChange,
+        handleVariantFilterChange,
     };
 }

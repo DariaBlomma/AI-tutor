@@ -16,6 +16,7 @@ import java.util.List;
  * Зависит от содержимого:
  * - пропуски (WORD_FORMATION, GAP_FILL) — первые несколько prompt'ов с "___";
  *   если в data есть options (список-подсказка), они дописываются через " / " после prompt;
+ *   у GAP_FILL банк слов (tasks.context.wordBank) идёт дополнительной строкой «Слова: …»;
  * - форматы с материалом/вариантами (TFNS, MATCHING) — первые несколько утверждений/текстов пунктов;
  * - устный диалог-расспрос (SPEAKING_QUESTIONS) — первые несколько вопросов;
  * - устное интервью (SPEAKING_INTERVIEW) — пунктов нет, превью строится из расшифровки записи
@@ -52,6 +53,13 @@ public class TaskPreviewBuilder {
         List<String> lines = new ArrayList<>();
         for (TaskItem item : items) {
             lines.add(lineFor(item, mechanic));
+        }
+        // Банк слов gap fill (tasks.context.wordBank) — дополнительной строкой после пунктов.
+        if (mechanic == TaskMechanic.GAP_FILL) {
+            String bank = wordBankFrom(contextJson);
+            if (bank != null) {
+                lines.add(bank);
+            }
         }
         return numberedPreview(lines);
     }
@@ -127,6 +135,33 @@ public class TaskPreviewBuilder {
             JsonNode data = objectMapper.readTree(item.getData());
             String text = data.path("text").asText(null);
             return text != null ? truncate(text) : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    // ---------- банк слов gap fill ----------
+
+    /** Банк слов из tasks.context (type=TEXT, wordBank) одной строкой или null. */
+    private String wordBankFrom(String contextJson) {
+        if (contextJson == null || contextJson.isBlank()) {
+            return null;
+        }
+        try {
+            JsonNode bank = objectMapper.readTree(contextJson).path("wordBank");
+            if (!bank.isArray() || bank.isEmpty()) {
+                return null;
+            }
+            StringBuilder joined = new StringBuilder("Слова: ");
+            bank.forEach(w -> {
+                if (w.isTextual() && !w.asText().isBlank()) {
+                    if (joined.length() > 7) { // уже есть слова после префикса «Слова: »
+                        joined.append(", ");
+                    }
+                    joined.append(w.asText().strip());
+                }
+            });
+            return joined.length() > 7 ? truncate(joined.toString()) : null;
         } catch (Exception e) {
             return null;
         }

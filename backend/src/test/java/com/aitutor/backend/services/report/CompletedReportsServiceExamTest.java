@@ -70,7 +70,7 @@ class CompletedReportsServiceExamTest {
         stubAttempt(novGrammar, 2);
         stubAttempt(octListening, 0);
 
-        CompletedExamReportsResponse response = service.getStudentExamCompleted(STUDENT_ID, null, null);
+        CompletedExamReportsResponse response = service.getStudentExamCompleted(STUDENT_ID, null, null, null);
 
         assertThat(response.isAnyCompletedExamWorks()).isTrue();
         assertThat(response.getMonths()).hasSize(2);
@@ -111,7 +111,7 @@ class CompletedReportsServiceExamTest {
         when(studentWorkRepository.findAll(any(Specification.class))).thenReturn(List.of());
         when(studentWorkRepository.exists(any(Specification.class))).thenReturn(false);
 
-        CompletedExamReportsResponse response = service.getStudentExamCompleted(STUDENT_ID, null, null);
+        CompletedExamReportsResponse response = service.getStudentExamCompleted(STUDENT_ID, null, null, null);
 
         assertThat(response.getMonths()).isEmpty();
         assertThat(response.isAnyCompletedExamWorks()).isFalse();
@@ -123,7 +123,7 @@ class CompletedReportsServiceExamTest {
         when(studentWorkRepository.exists(any(Specification.class))).thenReturn(true);
 
         CompletedExamReportsResponse response = service.getStudentExamCompleted(STUDENT_ID,
-                Instant.parse("2026-12-01T00:00:00Z"), null);
+                Instant.parse("2026-12-01T00:00:00Z"), null, null);
 
         assertThat(response.getMonths()).isEmpty();
         assertThat(response.isAnyCompletedExamWorks()).isTrue();

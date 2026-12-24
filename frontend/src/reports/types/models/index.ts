@@ -37,6 +37,8 @@ export interface WorkReportDetailDto {
     speakingReview: WorkReviewDto | null;
     /** Вопросы устного «Диалог-расспроса» (null для остальных механик). */
     speakingQuestions: string[] | null;
+    /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
+    examMechanicName: string | null;
 }
 
 /** Одна позиция в WorkReportDetailDto */

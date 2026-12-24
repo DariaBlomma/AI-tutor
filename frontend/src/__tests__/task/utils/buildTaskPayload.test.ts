@@ -1,6 +1,7 @@
 import { buildTaskPayload } from '@/task/utils';
 import {
     fakeTaskFormState,
+    fakeGapFillFormState,
     fakeSpeakingInterviewMechanic,
     fakeSpeakingQuestionsMechanic,
     speakingInterviewRules,
@@ -129,5 +130,33 @@ describe('buildTaskPayload', () => {
         expect(payload.name).toStrictEqual(null);
         expect(payload.instruction).toStrictEqual(null);
         expect(payload.courseIds).toStrictEqual(undefined);
+    });
+
+    it('builds gap fill payload: items from textarea, word bank in context', () => {
+        const payload = buildTaskPayload(fakeGapFillFormState, { mechanic: null, rules: null });
+
+        expect(payload.mechanic).toStrictEqual('GAP_FILL');
+        expect(payload.context).toStrictEqual(JSON.stringify({ type: 'TEXT', wordBank: ['go', 'went', 'have', 'had'] }));
+        expect(payload.items).toStrictEqual([
+            { prompt: 'I ___ to school', correctAnswer: 'went', data: JSON.stringify({ explanation: 'Past Simple' }) },
+            { prompt: 'He ___ a dinner', correctAnswer: 'had', data: JSON.stringify({ explanation: 'Past Simple' }) },
+        ]);
+    });
+
+    it('builds gap fill payload without context in hints_in_text mode', () => {
+        const form = {
+            ...fakeGapFillFormState,
+            gapFillMode: 'hints_in_text' as const,
+            gapFillSentences: '1. I ___ to school (go)',
+            gapFillAnswers: '1. went',
+            gapFillWordBank: 'go, went',
+            gapFillExplanations: '',
+        };
+        const payload = buildTaskPayload(form, { mechanic: null, rules: null });
+
+        expect(payload.context).toBeNull();
+        expect(payload.items).toStrictEqual([
+            { prompt: 'I ___ to school (go)', correctAnswer: 'went', data: null },
+        ]);
     });
 });

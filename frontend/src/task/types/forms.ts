@@ -6,6 +6,9 @@ import type {
     TaskMechanic,
 } from '@/task/types/models';
 
+/** Режим подсказок gap fill: банк слов отдельным списком или подсказка в скобках в тексте. */
+export type GapFillHintsMode = 'word_bank' | 'hints_in_text';
+
 /** Локальное состояние одного пункта в конструкторе (до сборки payload). */
 export interface TaskItemDraft {
     id: number;
@@ -61,6 +64,19 @@ export interface CreateTaskFormState {
     matchingAnswers: string;
     /** Вопросы устного «Диалог-расспроса» — по одному на строку (становятся пунктами prompt). */
     speakingQuestions: string;
+    /**
+     * Gap fill (только обычные задания): режим подсказок — «банк слов» (отдельный список,
+     * tasks.context.wordBank) или «слово в скобках» (подсказка в тексте предложения).
+     */
+    gapFillMode: GapFillHintsMode;
+    /** Gap fill: предложения с пропуском ___ — по одному на строку (становятся пунктами prompt). */
+    gapFillSentences: string;
+    /** Gap fill: ответы — по одному на строку, строки 1:1 к предложениям (correctAnswer пунктов). */
+    gapFillAnswers: string;
+    /** Gap fill: банк слов через запятую (tasks.context.wordBank); только в режиме word_bank. */
+    gapFillWordBank: string;
+    /** Gap fill: пояснения — по одному на строку, 1:1 к предложениям (data.explanation); необязательно. */
+    gapFillExplanations: string;
     items: TaskItemDraft[];
     /** Курсы, в которые добавляется задание. */
     courseIds: number[];
@@ -96,6 +112,14 @@ export interface TaskFormErrors {
     questions?: string;
     /** Ошибка ответа одной строкой пар «1A 2B …» (matching). */
     answers?: string;
+    /** Ошибка списка предложений gap fill (по одному на строку, пропуск «___» обязателен). */
+    gapFillSentences?: string;
+    /** Ошибка списка ответов gap fill (строки 1:1 к предложениям). */
+    gapFillAnswers?: string;
+    /** Ошибка банка слов gap fill (через запятую, только в режиме word_bank). */
+    gapFillWordBank?: string;
+    /** Ошибка списка пояснений gap fill (строки 1:1 к предложениям, необязательное поле). */
+    gapFillExplanations?: string;
     /** id пункта -> текст ошибки (подсветка карточки). */
     items: Record<number, string>;
 }

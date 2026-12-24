@@ -1,6 +1,8 @@
 import { Fragment } from 'react';
 import type { ReportsCompletedTableProps, ResultTone } from '@/reports/types/ui';
 import { formatAttemptDate, formatMechanic, formatMonthLabel, getResultTone } from '@/reports/utils';
+import { IconClipboard } from '@/shared/icons/IconClipboard.tsx';
+import { isControlWork } from '@/task/utils';
 import styles from './ReportsCompletedTable.module.scss';
 
 /** Соответствие тона результата CSS-классу модуля. */
@@ -55,7 +57,7 @@ export function ReportsCompletedTable({ months, onDateClick }: ReportsCompletedT
                                     <td>
                                         <ul className={styles.attempts}>
                                             {row.attempts.map((attempt) => (
-                                                <li key={attempt.workId}>
+                                                <li key={attempt.workId} className={styles.attempt}>
                                                     <button
                                                         type="button"
                                                         className={styles.dateButton}
@@ -63,6 +65,12 @@ export function ReportsCompletedTable({ months, onDateClick }: ReportsCompletedT
                                                     >
                                                         {formatAttemptDate(attempt.completedAt)}
                                                     </button>
+                                                    {isControlWork(attempt.executionVariant) && (
+                                                        <IconClipboard
+                                                            className={styles.controlIcon}
+                                                            title="Контрольная работа"
+                                                        />
+                                                    )}
                                                 </li>
                                             ))}
                                         </ul>
