@@ -28,4 +28,6 @@ public class ExamMechanicDropdownItem {
     private String formatRules;
     /** JSON-модель скоринга (per_correct/deduction). */
     private String scoring;
+    /** Критерии оценки (HTML из rich-редактора); null у механик без критериев. */
+    private String criteria;
 }

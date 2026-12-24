@@ -31,9 +31,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     ) throws ServletException, IOException {
         String jwtToken = JwtHelper.extractTokenFromHeader(request);
 
-        // Медиа-запросы <audio> не умеют слать Authorization: для /api/audio/** токен
-        // принимается query-параметром ?token= — эндпоинт остаётся закрытым аутентификацией.
-        if (jwtToken == null && request.getRequestURI().startsWith("/api/audio/")) {
+        // Медиа-запросы <audio>/<img> не умеют слать Authorization: для /api/audio/** и
+        // /api/image/** токен принимается query-параметром ?token= — эндпоинт остаётся
+        // закрытым аутентификацией.
+        if (jwtToken == null && isMediaRequest(request.getRequestURI())) {
             jwtToken = request.getParameter("token");
         }
 
@@ -88,5 +89,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();
         return path.startsWith("/api/auth/");
+    }
+
+    /** Медиа-выдача (<audio>, <img>): токен доступа принимается query-параметром ?token=. */
+    private static boolean isMediaRequest(String path) {
+        return path.startsWith("/api/audio/") || path.startsWith("/api/image/");
     }
 }

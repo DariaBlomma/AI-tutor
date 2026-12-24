@@ -1,0 +1,18 @@
+.variant {
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.variantLabel {
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--c3);
+}
+
+.images {
+  margin-top: 12px;
+}

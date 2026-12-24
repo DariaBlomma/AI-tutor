@@ -11,7 +11,7 @@ import type {
     WordFormationContentDto,
 } from '@/task/types';
 import { isTextRequiredMechanic } from '@/task/data';
-import { buildAudioContext, parseMatchingStatements } from './examFormat.ts';
+import { buildAudioContext, buildEssayContext, buildManualTextContext, buildMonologueContext, parseMatchingStatements } from './examFormat.ts';
 import { parseGapFillLines, parseWordBank } from './gap-fill-utils.ts';
 
 const blank = (value: string): boolean => value.trim().length === 0;
@@ -114,6 +114,7 @@ function buildMatchingItems(statementsText: string, answersText: string): TaskIt
  * - аудирование (matching) — context { type:AUDIO, audioUrl (ссылка или файл на сервере), transcript }
  *   + пункты-утверждения;
  * - устное «Интервью» (speaking_interview) — context { type:AUDIO, audioUrl, transcript }, пунктов нет;
+ * - устный «Монолог» (speaking_monologue) — context { type:SPEAKING, description, imageUrls }, пунктов нет;
  * - чтение (per_item TFNS) — context { type:TEXT, text };
  * - обычный gap fill — пункты из textarea (предложения/ответы/пояснения), банк слов —
  *   context { type:TEXT, wordBank }; экзамен-GAP_FILL (per_item) остаётся на карточках;
@@ -138,6 +139,18 @@ export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContex
     } else if (mechanic && rules && rules.layout === 'speaking_interview') {
         // Устная часть, «Интервью»: аудио (ссылка или файл) + расшифровка записи.
         context = buildAudioContext(form.audioUrl, form.transcript);
+        items = [];
+    } else if (mechanic && rules && rules.layout === 'speaking_monologue') {
+        // Устная часть, «Монолог»: rich-описание задания + картинки (у ЕГЭ ровно 2, у ОГЭ нет).
+        context = buildMonologueContext(form.monologueDescription, form.monologueImageUrls);
+        items = [];
+    } else if (mechanic && rules && rules.layout === 'manual_text') {
+        // Чтение вслух и личное письмо: текст задания — обычный textarea.
+        context = buildManualTextContext(form.manualText);
+        items = [];
+    } else if (mechanic && rules && rules.layout === 'essay') {
+        // Эссе: два варианта (таблица/график) — описания + картинки [таблица, график].
+        context = buildEssayContext(form.essayTableDescription, form.essayChartDescription, form.essayImageUrls);
         items = [];
     } else if (mechanic && rules && rules.layout === 'matching') {
         context = buildAudioContext(form.audioUrl, form.transcript);

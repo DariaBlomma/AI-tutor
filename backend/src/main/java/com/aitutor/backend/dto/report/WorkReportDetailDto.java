@@ -70,4 +70,7 @@ public class WorkReportDetailDto {
     /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
     private String examMechanicName;
 
+    /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
+    private String examMechanicCriteria;
+
 }

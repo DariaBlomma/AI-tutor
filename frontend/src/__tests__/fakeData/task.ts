@@ -38,6 +38,12 @@ export const fakeTaskFormState: CreateTaskFormState = {
     matchingStatements: '',
     matchingAnswers: '',
     speakingQuestions: '',
+    monologueDescription: '',
+    monologueImageUrls: [],
+    manualText: '',
+    essayTableDescription: '',
+    essayChartDescription: '',
+    essayImageUrls: [],
     gapFillMode: 'word_bank',
     gapFillSentences: '',
     gapFillAnswers: '',
@@ -82,6 +88,33 @@ export const fakeSpeakingInterviewMechanic: ExamMechanicDropdownItem = {
     mechanic: 'SPEAKING_INTERVIEW',
     formatRules: '{"layout":"speaking_interview","audio":{"required":true}}',
     scoring: '{"model":"manual","maxScore":5}',
+    criteria: null,
+};
+
+/** Экзамен-механика «Монолог» ЕГЭ (сид миграции 025, 2027: ровно 2 картинки, maxScore 10). */
+export const fakeSpeakingMonologueMechanic: ExamMechanicDropdownItem = {
+    id: 24,
+    mechanicKey: 'EGE_SPEAKING_MONOLOGUE',
+    name: 'Устная часть: Задание 4 (Монолог)',
+    examTaskNumber: '4',
+    formatVersion: 1,
+    mechanic: 'SPEAKING_MONOLOGUE',
+    formatRules: '{"layout":"speaking_monologue","images":{"required":true,"count":2}}',
+    scoring: '{"model":"manual","maxScore":10}',
+    criteria: '<h2>К1. Решение коммуникативной задачи</h2>',
+};
+
+/** Экзамен-механика «Монолог» ОГЭ (сид миграции 025, 2027: без картинок, maxScore 7). */
+export const fakeOgeSpeakingMonologueMechanic: ExamMechanicDropdownItem = {
+    id: 25,
+    mechanicKey: 'OGE_SPEAKING_MONOLOGUE',
+    name: 'Устная часть: Задание 3 (Монолог)',
+    examTaskNumber: '3',
+    formatVersion: 1,
+    mechanic: 'SPEAKING_MONOLOGUE',
+    formatRules: '{"layout":"speaking_monologue","images":{"required":false}}',
+    scoring: '{"model":"manual","maxScore":7}',
+    criteria: null,
 };
 
 /** format_rules устного «Диалог-расспроса» (распарсенный сид). */
@@ -155,4 +188,113 @@ export const fakeGapFillTask: TaskResponseDto = {
         { id: 1, prompt: 'I ___ to school', correctAnswer: 'went', data: '{"explanation":"Past Simple"}', position: 0 },
         { id: 2, prompt: 'He ___ a dinner', correctAnswer: 'had', data: '{"explanation":"Past Simple"}', position: 1 },
     ],
+};
+
+/** Полная карточка устного «Монолога» ЕГЭ (описание + 2 картинки, TaskResponseDto) для гидрации. */
+export const fakeSpeakingMonologueTask: TaskResponseDto = {
+    ...fakeSpeakingInterviewTask,
+    id: 103,
+    publicId: 'TSK-103',
+    name: 'Устная часть: Задание 4 (Монолог)',
+    instruction: 'Опишите картинки.',
+    context:
+        '{"type":"SPEAKING","description":"<p>Imagine that you are doing a project.</p>",'
+        + '"imageUrls":["/image/files/aaa","/image/files/bbb"]}',
+    examMechanicId: 24,
+    examTaskNumber: '4',
+    mechanic: 'SPEAKING_MONOLOGUE',
+    items: [],
+};
+
+/** Форма устного «Монолога» ЕГЭ: описание + 2 картинки. */
+export const fakeSpeakingMonologueFormState: CreateTaskFormState = {
+    ...fakeTaskFormState,
+    name: 'Устная часть: Задание 4 (Монолог)',
+    mechanic: 'SPEAKING_MONOLOGUE',
+    examType: 'EGE',
+    examMechanicId: 24,
+    monologueDescription: '<p>Imagine that you are doing a project.</p>',
+    monologueImageUrls: ['/image/files/aaa', '/image/files/bbb'],
+    items: [],
+};
+
+/** Экзамен-механика «Чтение вслух» ЕГЭ (сид миграции 028, maxScore 1). */
+export const fakeReadingAloudMechanic: ExamMechanicDropdownItem = {
+    id: 26,
+    mechanicKey: 'EGE_READING_ALOUD',
+    name: 'Устная часть: Задание 1 (Чтение вслух)',
+    examTaskNumber: '1',
+    formatVersion: 1,
+    mechanic: 'READING_ALOUD',
+    formatRules: '{"layout":"manual_text"}',
+    scoring: '{"model":"manual","maxScore":1}',
+    criteria: '<h2>Фонетическая сторона речи</h2>',
+};
+
+/** Экзамен-механика «Личное письмо» ЕГЭ (сид миграции 028, maxScore 6). */
+export const fakePersonalLetterMechanic: ExamMechanicDropdownItem = {
+    id: 27,
+    mechanicKey: 'EGE_PERSONAL_LETTER',
+    name: 'Письмо: Задание 37 (Личное письмо)',
+    examTaskNumber: '37',
+    formatVersion: 1,
+    mechanic: 'PERSONAL_LETTER',
+    formatRules: '{"layout":"manual_text"}',
+    scoring: '{"model":"manual","maxScore":6}',
+    criteria: null,
+};
+
+/** Экзамен-механика «Эссе» ЕГЭ (сид миграции 028, maxScore 14). */
+export const fakeEssayMechanic: ExamMechanicDropdownItem = {
+    id: 28,
+    mechanicKey: 'EGE_ESSAY',
+    name: 'Письмо: Задание 38 (Эссе)',
+    examTaskNumber: '38',
+    formatVersion: 1,
+    mechanic: 'ESSAY',
+    formatRules: '{"layout":"essay","images":{"required":true,"count":2}}',
+    scoring: '{"model":"manual","maxScore":14}',
+    criteria: '<h2>К1. Решение коммуникативной задачи</h2>',
+};
+
+/** format_rules механик manual_text (чтение вслух, личное письмо). */
+export const manualTextRules: ExamFormatRules = {
+    layout: 'manual_text',
+};
+
+/** format_rules эссе (распарсенный сид миграции 028). */
+export const essayRules: ExamFormatRules = {
+    layout: 'essay',
+    images: { required: true, count: 2 },
+};
+
+/** Полная карточка чтения вслух (TaskResponseDto) для гидрации: текст задания в description. */
+export const fakeReadingAloudTask: TaskResponseDto = {
+    ...fakeSpeakingInterviewTask,
+    id: 104,
+    publicId: 'TSK-104',
+    name: 'Устная часть: Задание 1 (Чтение вслух)',
+    instruction: 'Прочитайте текст вслух.',
+    context: '{"type":"SPEAKING","description":"Imagine that you are preparing a project with your friend..."}',
+    examMechanicId: 26,
+    examTaskNumber: '1',
+    mechanic: 'READING_ALOUD',
+    items: [],
+};
+
+/** Полная карточка эссе (TaskResponseDto) для гидрации: два варианта + 2 картинки. */
+export const fakeEssayTask: TaskResponseDto = {
+    ...fakeSpeakingInterviewTask,
+    id: 105,
+    publicId: 'TSK-105',
+    name: 'Письмо: Задание 38 (Эссе)',
+    instruction: 'Comment on the data and give your opinion.',
+    context:
+        '{"type":"ESSAY","tableDescription":"Imagine that you are doing a project... (table)",'
+        + '"chartDescription":"Imagine that you are doing a project... (chart)",'
+        + '"imageUrls":["/image/files/ccc","/image/files/ddd"]}',
+    examMechanicId: 28,
+    examTaskNumber: '38',
+    mechanic: 'ESSAY',
+    items: [],
 };

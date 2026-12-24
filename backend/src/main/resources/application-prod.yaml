@@ -23,3 +23,6 @@ app:
   audio:
     # path for backend to store audio, inside docker
     storage-path: /data/audio
+  image:
+    # path for backend to store images, inside docker
+    storage-path: /data/images

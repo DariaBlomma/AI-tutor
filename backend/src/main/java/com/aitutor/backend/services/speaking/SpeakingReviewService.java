@@ -62,6 +62,7 @@ public class SpeakingReviewService {
                 .context(task.getContext())
                 .questions(task.getItems().stream().map(TaskItem::getPrompt).toList())
                 .maxScore(maxScore(task.getExamMechanic()))
+                .criteria(criteria(task.getExamMechanic()))
                 .review(workReviewRepository.findByStudentWorkId(work.getId()).map(this::toDto).orElse(null))
                 .studentName(displayName(work.getStudent()))
                 .build();
@@ -147,13 +148,22 @@ public class SpeakingReviewService {
         }
     }
 
+    /** Критерии оценки механики (HTML из rich-редактора); null — механики нет или критериев нет. */
+    public String criteria(ExamMechanic mechanic) {
+        if (mechanic == null) {
+            return null;
+        }
+        String criteria = mechanic.getCriteria();
+        return criteria != null && !criteria.isBlank() ? criteria : null;
+    }
+
     // ---------- helpers ----------
 
     private StudentWork loadOwnedSpeakingWork(Long teacherId, Long workId) {
         StudentWork work = studentWorkRepository.findByIdAndDeletedAtIsNull(workId)
                 .orElseThrow(() -> new ResourceNotFoundException("Назначение не найдено: id=" + workId));
         assertTeacherOwnsStudent(teacherId, work.getStudent().getId());
-        if (!work.getTask().getMechanic().isSpeaking()) {
+        if (!work.getTask().getMechanic().isManualReview()) {
             throw new InvalidRequestException("Проверка доступна только устным заданиям");
         }
         return work;

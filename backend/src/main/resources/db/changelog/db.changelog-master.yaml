@@ -47,3 +47,13 @@ databaseChangeLog:
       file: db/changelog/changes/022-add-student-work-execution-variant.sql
   - include:
       file: db/changelog/changes/023-seed-oge-speaking-interview.sql
+  - include:
+      file: db/changelog/changes/024-add-mechanic-criteria.sql
+  - include:
+      file: db/changelog/changes/025-seed-speaking-monologue-criteria.sql
+  - include:
+      file: db/changelog/changes/026-create-image-files-table.sql
+  - include:
+      file: db/changelog/changes/027-alter-manual-mechanics.sql
+  - include:
+      file: db/changelog/changes/028-seed-reading-letter-essay.sql

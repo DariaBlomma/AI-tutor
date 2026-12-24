@@ -32,12 +32,27 @@ export function inferLayoutFromMechanic(mechanic: TaskMechanic): ExamFormatLayou
     if (mechanic === 'MATCHING') return 'matching';
     if (mechanic === 'SPEAKING_QUESTIONS') return 'speaking_questions';
     if (mechanic === 'SPEAKING_INTERVIEW') return 'speaking_interview';
+    if (mechanic === 'SPEAKING_MONOLOGUE') return 'speaking_monologue';
+    if (mechanic === 'READING_ALOUD' || mechanic === 'PERSONAL_LETTER') return 'manual_text';
+    if (mechanic === 'ESSAY') return 'essay';
     return 'per_item';
 }
 
-/** Устные механики (Этап 1 устной части ЕГЭ): ответ записывается вне сайта, проверяет учитель. */
-export function isSpeakingMechanic(mechanic: TaskMechanic): boolean {
-    return mechanic === 'SPEAKING_QUESTIONS' || mechanic === 'SPEAKING_INTERVIEW';
+/** Задание ручной проверки (устная часть, письмо, эссе): сдаётся учителю, баллы — в проверке. */
+export function isManualReviewMechanic(mechanic: TaskMechanic): boolean {
+    return (
+        mechanic === 'SPEAKING_QUESTIONS'
+        || mechanic === 'SPEAKING_INTERVIEW'
+        || mechanic === 'SPEAKING_MONOLOGUE'
+        || mechanic === 'READING_ALOUD'
+        || mechanic === 'PERSONAL_LETTER'
+        || mechanic === 'ESSAY'
+    );
+}
+
+/** Задание ручной проверки с plain-text материалом из textarea (чтение вслух, личное письмо). */
+export function isManualTextMechanic(mechanic: TaskMechanic): boolean {
+    return mechanic === 'READING_ALOUD' || mechanic === 'PERSONAL_LETTER';
 }
 
 /**
@@ -60,14 +75,14 @@ function examTaskNumberOrder(examTaskNumber: string): number {
 
 /**
  * Порядок экзамен-механик в дропдаунах формы: обычные — в исходном порядке (как пришли с бэка),
- * устные — всегда последними и между собой по номеру задания («…Задание 2» выше «…Задания 3»).
+ * ручной проверки — всегда последними и между собой по номеру задания («…Задание 2» выше «…Задания 3»).
  */
 export function sortExamMechanicsForDropdown(mechanics: ExamMechanicDropdownItem[]): ExamMechanicDropdownItem[] {
-    const regular = mechanics.filter((m) => !isSpeakingMechanic(m.mechanic));
-    const speaking = mechanics
-        .filter((m) => isSpeakingMechanic(m.mechanic))
+    const regular = mechanics.filter((m) => !isManualReviewMechanic(m.mechanic));
+    const manual = mechanics
+        .filter((m) => isManualReviewMechanic(m.mechanic))
         .sort((a, b) => examTaskNumberOrder(a.examTaskNumber) - examTaskNumberOrder(b.examTaskNumber));
-    return [...regular, ...speaking];
+    return [...regular, ...manual];
 }
 
 /** Сколько пунктов ожидает формат (null — если не задано). */
@@ -197,6 +212,54 @@ export function buildAudioContext(url: string, transcript?: string): string {
 }
 
 /**
+ * Сборка tasks.context для устного монолога: { type:"SPEAKING", description (rich-текст),
+ * imageUrls?: ["/image/files/{publicId}", ...] }. Картинки только загруженные на сервер
+ * (внешние ссылки бэк отвергает), серверных URL передаём как есть.
+ */
+export function buildMonologueContext(description: string, imageUrls: string[]): string {
+    const dto: { type: 'SPEAKING'; description: string; imageUrls?: string[] } = {
+        type: 'SPEAKING',
+        description: description.trim(),
+    };
+    const urls = imageUrls.map((url) => url.trim()).filter(Boolean);
+    if (urls.length) dto.imageUrls = urls;
+    return JSON.stringify(dto);
+}
+
+/**
+ * Сборка tasks.context для чтения вслух и письма (manual_text): { type:"SPEAKING",
+ * description } — обычный текст из textarea (не rich). Картинок нет.
+ */
+export function buildManualTextContext(description: string): string {
+    return JSON.stringify({ type: 'SPEAKING', description: description.trim() });
+}
+
+/**
+ * Сборка tasks.context для эссе: { type:"ESSAY", tableDescription, chartDescription,
+ * imageUrls (ровно 2: [0] — таблица, [1] — график) }. Картинки — только загруженные на сервер.
+ */
+export function buildEssayContext(tableDescription: string, chartDescription: string, imageUrls: string[]): string {
+    const dto: { type: 'ESSAY'; tableDescription: string; chartDescription: string; imageUrls: string[] } = {
+        type: 'ESSAY',
+        tableDescription: tableDescription.trim(),
+        chartDescription: chartDescription.trim(),
+        imageUrls: imageUrls.map((url) => url.trim()).filter(Boolean),
+    };
+    return JSON.stringify(dto);
+}
+
+/** Картинки требуются механикой (format_rules.images.required, по умолчанию false). */
+export function monologueImagesRequired(rules: ExamFormatRules | null): boolean {
+    return rules?.images?.required ?? false;
+}
+
+/** Сколько картинок ровно требуется (format_rules.images.count; 0 — не задано). */
+export function monologueImagesCount(rules: ExamFormatRules | null): number {
+    const count = rules?.images?.count;
+    return typeof count === 'number' && count > 0 ? count : 0;
+}
+
+/**
  * Fallback-механика для режима редактирования, когда выбранная механика недоступна в дропдауне
  * (например, ARCHIVED): восстанавливаем минимальные правила по механике задания и их количеству,
  * чтобы форма могла отрендерить поля без обращения к бэку.
@@ -214,6 +277,12 @@ export function inferMechanicFallback(id: number, baseMechanic: TaskMechanic, it
         formatRules = { layout, items: { count: Math.max(1, itemCount) } };
     } else if (layout === 'speaking_interview') {
         formatRules = { layout, audio: { required: true } };
+    } else if (layout === 'speaking_monologue') {
+        formatRules = { layout };
+    } else if (layout === 'manual_text') {
+        formatRules = { layout };
+    } else if (layout === 'essay') {
+        formatRules = { layout, images: { required: true, count: 2 } };
     } else {
         formatRules = {
             layout,

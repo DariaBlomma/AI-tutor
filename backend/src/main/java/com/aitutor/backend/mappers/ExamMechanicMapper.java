@@ -25,6 +25,7 @@ public class ExamMechanicMapper {
                 .scoringModel(m.getScoringModel())
                 .formatRules(m.getFormatRules())
                 .scoring(m.getScoring())
+                .criteria(m.getCriteria())
                 .validFromYear(m.getValidFromYear())
                 .validToYear(m.getValidToYear())
                 .status(m.getStatus())
@@ -60,6 +61,7 @@ public class ExamMechanicMapper {
                 .mechanic(m.getMechanic())
                 .formatRules(m.getFormatRules())
                 .scoring(m.getScoring())
+                .criteria(m.getCriteria())
                 .build();
     }
 

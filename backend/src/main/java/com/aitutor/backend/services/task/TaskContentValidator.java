@@ -10,7 +10,8 @@ import tools.jackson.databind.ObjectMapper;
 
 /**
  * Валидирует JSONB-контент (task_items.data и tasks.context) по механике задания.
- * Форматы: WORD_FORMATION, GAP_FILL, TFNS, MATCHING, SPEAKING_QUESTIONS, SPEAKING_INTERVIEW.
+ * Форматы: WORD_FORMATION, GAP_FILL, TFNS, MATCHING, SPEAKING_QUESTIONS, SPEAKING_INTERVIEW,
+ * SPEAKING_MONOLOGUE, READING_ALOUD, PERSONAL_LETTER, ESSAY.
  * Экзамен-задания дополнительно проверяет формат-валидатор по layout (services/task/format).
  * Полное описание формата — в README (backend/README.md, раздел «Формат контента заданий»).
  */
@@ -24,13 +25,16 @@ public class TaskContentValidator {
     private final ObjectMapper objectMapper;
 
     /**
-     * Состав списка пунктов: у форматов с пунктами должен быть хотя бы один; без пунктов — только
-     * устное «Интервью» (материал — аудио в tasks.context). Сами пункты проверяет validateItem.
+     * Состав списка пунктов: у форматов с пунктами должен быть хотя бы один; без пунктов —
+     * только механики ручной проверки без карточек (интервью/монолог/чтение/письмо/эссе —
+     * материал в tasks.context). Сами пункты проверяет validateItem.
      */
     public void validateItems(TaskMechanic mechanic, java.util.List<TaskItemRequest> items) {
-        boolean noItems = mechanic == TaskMechanic.SPEAKING_INTERVIEW;
+        boolean noItems = mechanic == TaskMechanic.SPEAKING_INTERVIEW || mechanic == TaskMechanic.SPEAKING_MONOLOGUE
+                || mechanic == TaskMechanic.READING_ALOUD || mechanic == TaskMechanic.PERSONAL_LETTER
+                || mechanic == TaskMechanic.ESSAY;
         if (noItems && !items.isEmpty()) {
-            throw new InvalidRequestException("SPEAKING_INTERVIEW: задание без пунктов, материал — аудио в tasks.context");
+            throw new InvalidRequestException(mechanic + ": задание без пунктов, материал — в tasks.context");
         }
         if (!noItems && items.isEmpty()) {
             throw new InvalidRequestException("Добавьте хотя бы один пункт задания");
@@ -41,8 +45,11 @@ public class TaskContentValidator {
     public void validateContext(String contextJson, TaskMechanic mechanic, java.util.List<TaskItemRequest> items) {
         boolean needsMaterial = mechanic == TaskMechanic.MATCHING || mechanic == TaskMechanic.TFNS;
         boolean needsAudio = mechanic == TaskMechanic.SPEAKING_INTERVIEW;
+        boolean needsDescription = mechanic == TaskMechanic.SPEAKING_MONOLOGUE
+                || mechanic == TaskMechanic.READING_ALOUD || mechanic == TaskMechanic.PERSONAL_LETTER;
+        boolean needsEssay = mechanic == TaskMechanic.ESSAY;
         boolean optionalWordBank = mechanic == TaskMechanic.GAP_FILL;
-        if (!needsMaterial && !needsAudio && !optionalWordBank) {
+        if (!needsMaterial && !needsAudio && !needsDescription && !needsEssay && !optionalWordBank) {
             return; // контекст нужен только для форматов с материалом (у GAP_FILL — опциональный банк слов)
         }
         if (contextJson == null || contextJson.isBlank()) {
@@ -51,6 +58,10 @@ public class TaskContentValidator {
             }
             throw new InvalidRequestException(needsAudio
                     ? "SPEAKING_INTERVIEW: нужен tasks.context с аудио (type=AUDIO, url или audioUrl)"
+                    : needsEssay
+                    ? "ESSAY: нужен tasks.context с двумя вариантами задания (type=ESSAY)"
+                    : needsDescription
+                    ? mechanic + ": нужен tasks.context с текстом задания (type=SPEAKING, description)"
                     : "Для TFNS/MATCHING нужен tasks.context с материалом (текст/аудио)");
         }
         JsonNode ctx = parse(contextJson, "tasks.context");
@@ -75,7 +86,43 @@ public class TaskContentValidator {
 
         String type = textOrNull(ctx, "type");
         if (type == null) {
-            throw new InvalidRequestException("tasks.context.type обязателен: \"TEXT\" или \"AUDIO\"");
+            throw new InvalidRequestException("tasks.context.type обязателен: \"TEXT\", \"AUDIO\", \"SPEAKING\" или \"ESSAY\"");
+        }
+        // Эссе: { type:"ESSAY", tableDescription, chartDescription, imageUrls (ровно 2) }.
+        if (type.equals("ESSAY")) {
+            if (mechanic != TaskMechanic.ESSAY) {
+                throw new InvalidRequestException("tasks.context.type ESSAY допустим только для ESSAY");
+            }
+            requireNonEmptyString(ctx, "tableDescription", "tasks.context.tableDescription (описание варианта «Таблица»)");
+            requireNonEmptyString(ctx, "chartDescription", "tasks.context.chartDescription (описание варианта «График»)");
+            JsonNode urls = ctx.get("imageUrls");
+            if (urls == null || !urls.isArray() || urls.size() != 2) {
+                throw new InvalidRequestException("tasks.context.imageUrls — ровно 2 картинки (таблица и график)");
+            }
+            urls.forEach(u -> requireTextNode(u, "элемент tasks.context.imageUrls"));
+            return;
+        }
+        // Задание ручной проверки с текстом: { type:"SPEAKING", description (текст задания),
+        // imageUrls? } — монолог (rich), чтение вслух и письмо (обычный текст).
+        if (type.equals("SPEAKING")) {
+            if (mechanic != TaskMechanic.SPEAKING_MONOLOGUE && mechanic != TaskMechanic.READING_ALOUD
+                    && mechanic != TaskMechanic.PERSONAL_LETTER) {
+                throw new InvalidRequestException("tasks.context.type SPEAKING допустим только для монолога, чтения вслух и письма");
+            }
+            String description = textOrNull(ctx, "description");
+            if (description == null || description.isBlank()) {
+                throw new InvalidRequestException("tasks.context.description (текст задания) обязателен");
+            }
+            if (ctx.has("imageUrls")) {
+                JsonNode urls = ctx.get("imageUrls");
+                if (!urls.isArray()) {
+                    throw new InvalidRequestException("tasks.context.imageUrls должен быть массивом строк");
+                }
+                urls.forEach(u -> requireTextNode(u, "элемент tasks.context.imageUrls"));
+            }
+            // title — необязательная подпись материала
+            optionalNonEmptyString(ctx, "title", "tasks.context.title");
+            return;
         }
         switch (type) {
             case "TEXT" -> {
@@ -102,7 +149,7 @@ public class TaskContentValidator {
                 optionalNonEmptyString(ctx, "audioUrl", "tasks.context.audioUrl");
                 optionalNonEmptyString(ctx, "transcript", "tasks.context.transcript");
             }
-            default -> throw new InvalidRequestException("tasks.context.type должен быть TEXT или AUDIO, получено: " + type);
+            default -> throw new InvalidRequestException("tasks.context.type должен быть TEXT, AUDIO, SPEAKING или ESSAY, получено: " + type);
         }
         // title — необязательная подпись материала
         optionalNonEmptyString(ctx, "title", "tasks.context.title");
@@ -116,8 +163,8 @@ public class TaskContentValidator {
             case TFNS -> validateTfns(item, mechanic);
             case MATCHING -> validateMatching(item);
             case SPEAKING_QUESTIONS -> validateSpeakingQuestion(item);
-            case SPEAKING_INTERVIEW -> throw new InvalidRequestException(
-                    "SPEAKING_INTERVIEW: задание без пунктов, материал — аудио в tasks.context");
+            case SPEAKING_INTERVIEW, SPEAKING_MONOLOGUE, READING_ALOUD, PERSONAL_LETTER, ESSAY ->
+                    throw new InvalidRequestException(mechanic + ": задание без пунктов, материал — в tasks.context");
         }
     }
 

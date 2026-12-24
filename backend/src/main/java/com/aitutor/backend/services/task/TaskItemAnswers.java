@@ -58,6 +58,19 @@ public class TaskItemAnswers {
         return mechanic != TaskMechanic.MATCHING || matchingAnswer(item) != null;
     }
 
+    /**
+     * Ответ/эталон MATCHING для отчётов в виде пары «цифра+буква» (например, "1A"):
+     * цифра — номер утверждения, как его вводил ученик, буква — вариант.
+     * Единый формат для отчётов учителя и ученика, чтобы вывод не расходился.
+     * Пустой ответ → null.
+     */
+    public String formatMatchingPair(int position, String answer) {
+        if (answer == null || answer.isBlank()) {
+            return null;
+        }
+        return (position + 1) + answer.trim().toUpperCase();
+    }
+
     private String matchingAnswer(TaskItem item) {
         if (item.getData() == null || item.getData().isBlank()) {
             return null;

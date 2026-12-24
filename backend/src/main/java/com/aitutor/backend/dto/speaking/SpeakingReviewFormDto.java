@@ -40,6 +40,9 @@ public class SpeakingReviewFormDto {
     /** Максимум балла (exam_mechanics.scoring.maxScore); null — механика не задала максимум. */
     private Integer maxScore;
 
+    /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
+    private String criteria;
+
     /** Сохранённая проверка; null — работа ещё не проверена. */
     private WorkReviewDto review;
 

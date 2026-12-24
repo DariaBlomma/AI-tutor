@@ -1,6 +1,6 @@
 import type { CreateTaskFormState, ExamType, GapFillHintsMode, TaskItemDraft, TaskMechanic, TaskResponseDto } from '@/task/types';
 import { TFNS_ANSWERS } from '@/task/data';
-import { buildMatchingAnswers, buildMatchingStatements } from './examFormat.ts';
+import { buildMatchingAnswers, buildMatchingStatements, isManualTextMechanic } from './examFormat.ts';
 import { buildGapFillNumberedText } from './gap-fill-utils.ts';
 import { parseGapFillContent, parseMatchingData, parseTaskContext, parseWordFormationContent } from './parseTaskContent.ts';
 import { createEmptyItem } from './taskItem.ts';
@@ -65,6 +65,12 @@ export function createEmptyTaskForm(): CreateTaskFormState {
         matchingStatements: '',
         matchingAnswers: '',
         speakingQuestions: '',
+        monologueDescription: '',
+        monologueImageUrls: [],
+        manualText: '',
+        essayTableDescription: '',
+        essayChartDescription: '',
+        essayImageUrls: [],
         gapFillMode: 'word_bank',
         gapFillSentences: '',
         gapFillAnswers: '',
@@ -129,6 +135,15 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         // Тот же формат «нумерованные строки», что и у утверждений matching: сборка обратно в пункты
         // идёт тем же парсером строк (нумерация отбрасывается).
         speakingQuestions: isSpeakingQuestions ? buildMatchingStatements(speakingPrompts) : '',
+        // Устный «Монолог»: описание (rich-текст) + картинки (у ЕГЭ ровно 2, у ОГЭ нет).
+        monologueDescription: mechanic === 'SPEAKING_MONOLOGUE' ? (context?.description ?? '') : '',
+        monologueImageUrls: mechanic === 'SPEAKING_MONOLOGUE' ? (context?.imageUrls ?? []) : [],
+        // Чтение вслух и личное письмо: текст задания — обычный textarea (не rich).
+        manualText: isManualTextMechanic(mechanic) ? (context?.description ?? '') : '',
+        // Эссе: два варианта (таблица/график) — описания + картинки [таблица, график].
+        essayTableDescription: mechanic === 'ESSAY' ? (context?.tableDescription ?? '') : '',
+        essayChartDescription: mechanic === 'ESSAY' ? (context?.chartDescription ?? '') : '',
+        essayImageUrls: mechanic === 'ESSAY' ? (context?.imageUrls ?? []) : [],
         gapFillMode,
         gapFillSentences: isGapFill ? buildGapFillNumberedText(gapFillPrompts) : '',
         gapFillAnswers: isGapFill ? buildGapFillNumberedText(sortedItems.map((item) => item.correctAnswer ?? '')) : '',

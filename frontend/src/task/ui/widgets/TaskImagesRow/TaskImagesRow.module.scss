@@ -1,0 +1,16 @@
+.row {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: flex-start;
+}
+
+// Компактный размер: ~четверть ширины контейнера на картинку (половина от прежних 50%).
+.image {
+    flex: 1;
+    min-width: 0;
+    max-width: 25%;
+    border: 1px solid rgba(157, 124, 242, 0.35);
+    border-radius: var(--r, 10px);
+    object-fit: contain;
+}

@@ -53,6 +53,7 @@ public class ExamMechanicService {
                 .scoringModel(request.getScoringModel().trim())
                 .formatRules(writeJson(request.getFormatRules(), "formatRules"))
                 .scoring(writeJson(request.getScoring(), "scoring"))
+                .criteria(request.getCriteria())
                 .validFromYear(request.getValidFromYear())
                 .validToYear(request.getValidToYear())
                 .status(request.getStatus() != null ? request.getStatus() : ExamMechanicStatus.ACTIVE)

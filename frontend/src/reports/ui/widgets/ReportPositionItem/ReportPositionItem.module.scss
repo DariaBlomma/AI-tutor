@@ -25,6 +25,19 @@
     font-size: 18px;
 }
 
+/* Бейдж «Лишнее» у утверждений без эталона: нейтральный серо-фиолетовый, без вердикта. */
+.extraBadge {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    color: var(--c3);
+    background: rgba(157, 124, 242, 0.12);
+    border: 1px solid rgba(157, 124, 242, 0.25);
+}
+
 .correct {
     color: var(--ok);
 }

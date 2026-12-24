@@ -61,6 +61,9 @@ public class ExamMechanicRequest {
     @NotNull(message = "scoring обязателен")
     private JsonNode scoring;
 
+    /** Критерии оценки (HTML из rich-редактора); необязательное — у части механик критериев нет. */
+    private String criteria;
+
     @NotNull(message = "validFromYear обязателен")
     private Integer validFromYear;
 

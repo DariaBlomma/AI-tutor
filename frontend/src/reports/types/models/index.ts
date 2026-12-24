@@ -39,6 +39,8 @@ export interface WorkReportDetailDto {
     speakingQuestions: string[] | null;
     /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
     examMechanicName: string | null;
+    /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
+    examMechanicCriteria: string | null;
 }
 
 /** Одна позиция в WorkReportDetailDto */

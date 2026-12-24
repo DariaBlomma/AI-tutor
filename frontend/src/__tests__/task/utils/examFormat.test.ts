@@ -1,9 +1,15 @@
 import {
     buildAudioContext,
+    buildEssayContext,
+    buildManualTextContext,
+    buildMonologueContext,
     inferLayoutFromMechanic,
     inferMechanicFallback,
-    isSpeakingMechanic,
+    isManualReviewMechanic,
+    isManualTextMechanic,
     mechanicChipLabel,
+    monologueImagesCount,
+    monologueImagesRequired,
     parseExamFormatRules,
     sortExamMechanicsForDropdown,
 } from '@/task/utils';
@@ -12,7 +18,19 @@ import {
     fakeSpeakingQuestionsMechanic,
     speakingQuestionsRules,
 } from '@/__tests__/fakeData';
-import type { ExamMechanicDropdownItem } from '@/task/types';
+import type { ExamFormatRules, ExamMechanicDropdownItem } from '@/task/types';
+
+/** format_rules устного «Монолога» ЕГЭ (распарсенный сид миграции 025). */
+const speakingMonologueRules: ExamFormatRules = {
+    layout: 'speaking_monologue',
+    images: { required: true, count: 2 },
+};
+
+/** format_rules устного «Монолога» ОГЭ (картинок нет). */
+const ogeSpeakingMonologueRules: ExamFormatRules = {
+    layout: 'speaking_monologue',
+    images: { required: false },
+};
 
 describe('inferLayoutFromMechanic', () => {
     it('maps MATCHING to matching layout', () => {
@@ -24,6 +42,12 @@ describe('inferLayoutFromMechanic', () => {
         expect(inferLayoutFromMechanic('SPEAKING_INTERVIEW')).toStrictEqual('speaking_interview');
     });
 
+    it('maps manual-text and essay mechanics to their layouts', () => {
+        expect(inferLayoutFromMechanic('READING_ALOUD')).toStrictEqual('manual_text');
+        expect(inferLayoutFromMechanic('PERSONAL_LETTER')).toStrictEqual('manual_text');
+        expect(inferLayoutFromMechanic('ESSAY')).toStrictEqual('essay');
+    });
+
     it('maps all other mechanics to per_item layout', () => {
         expect(inferLayoutFromMechanic('WORD_FORMATION')).toStrictEqual('per_item');
         expect(inferLayoutFromMechanic('GAP_FILL')).toStrictEqual('per_item');
@@ -31,14 +55,18 @@ describe('inferLayoutFromMechanic', () => {
     });
 });
 
-describe('isSpeakingMechanic', () => {
-    it('returns true only for speaking mechanics', () => {
-        expect(isSpeakingMechanic('SPEAKING_QUESTIONS')).toStrictEqual(true);
-        expect(isSpeakingMechanic('SPEAKING_INTERVIEW')).toStrictEqual(true);
-        expect(isSpeakingMechanic('WORD_FORMATION')).toStrictEqual(false);
-        expect(isSpeakingMechanic('GAP_FILL')).toStrictEqual(false);
-        expect(isSpeakingMechanic('TFNS')).toStrictEqual(false);
-        expect(isSpeakingMechanic('MATCHING')).toStrictEqual(false);
+describe('isManualReviewMechanic', () => {
+    it('returns true only for manual-review mechanics', () => {
+        expect(isManualReviewMechanic('SPEAKING_QUESTIONS')).toStrictEqual(true);
+        expect(isManualReviewMechanic('SPEAKING_INTERVIEW')).toStrictEqual(true);
+        expect(isManualReviewMechanic('SPEAKING_MONOLOGUE')).toStrictEqual(true);
+        expect(isManualReviewMechanic('READING_ALOUD')).toStrictEqual(true);
+        expect(isManualReviewMechanic('PERSONAL_LETTER')).toStrictEqual(true);
+        expect(isManualReviewMechanic('ESSAY')).toStrictEqual(true);
+        expect(isManualReviewMechanic('WORD_FORMATION')).toStrictEqual(false);
+        expect(isManualReviewMechanic('GAP_FILL')).toStrictEqual(false);
+        expect(isManualReviewMechanic('TFNS')).toStrictEqual(false);
+        expect(isManualReviewMechanic('MATCHING')).toStrictEqual(false);
     });
 });
 
@@ -189,5 +217,86 @@ describe('buildAudioContext', () => {
             type: 'AUDIO',
             audioUrl: '/audio/files/abc',
         });
+    });
+});
+
+describe('buildMonologueContext', () => {
+    it('builds SPEAKING context with description and imageUrls', () => {
+        expect(
+            JSON.parse(buildMonologueContext('<p>описание</p>', ['/image/files/aaa', '/image/files/bbb'])),
+        ).toStrictEqual({
+            type: 'SPEAKING',
+            description: '<p>описание</p>',
+            imageUrls: ['/image/files/aaa', '/image/files/bbb'],
+        });
+    });
+
+    it('omits imageUrls when there are no images (ОГЭ-монолог)', () => {
+        expect(JSON.parse(buildMonologueContext('<p>описание</p>', []))).toStrictEqual({
+            type: 'SPEAKING',
+            description: '<p>описание</p>',
+        });
+    });
+
+    it('drops blank image URLs', () => {
+        expect(JSON.parse(buildMonologueContext('<p>описание</p>', ['  ', '/image/files/aaa', '']))).toStrictEqual({
+            type: 'SPEAKING',
+            description: '<p>описание</p>',
+            imageUrls: ['/image/files/aaa'],
+        });
+    });
+});
+
+describe('buildManualTextContext', () => {
+    it('builds SPEAKING context with plain description only', () => {
+        expect(JSON.parse(buildManualTextContext('  Imagine that you are preparing a project...  '))).toStrictEqual({
+            type: 'SPEAKING',
+            description: 'Imagine that you are preparing a project...',
+        });
+    });
+});
+
+describe('buildEssayContext', () => {
+    it('builds ESSAY context with two descriptions and ordered images', () => {
+        expect(
+            JSON.parse(buildEssayContext('описание таблицы', 'описание графика', ['/image/files/ccc', '/image/files/ddd'])),
+        ).toStrictEqual({
+            type: 'ESSAY',
+            tableDescription: 'описание таблицы',
+            chartDescription: 'описание графика',
+            imageUrls: ['/image/files/ccc', '/image/files/ddd'],
+        });
+    });
+
+    it('drops blank image URLs', () => {
+        expect(JSON.parse(buildEssayContext('т', 'г', ['', '  ', '/image/files/ccc']))).toStrictEqual({
+            type: 'ESSAY',
+            tableDescription: 'т',
+            chartDescription: 'г',
+            imageUrls: ['/image/files/ccc'],
+        });
+    });
+});
+
+describe('isManualTextMechanic', () => {
+    it('returns true only for reading aloud and personal letter', () => {
+        expect(isManualTextMechanic('READING_ALOUD')).toStrictEqual(true);
+        expect(isManualTextMechanic('PERSONAL_LETTER')).toStrictEqual(true);
+        expect(isManualTextMechanic('SPEAKING_MONOLOGUE')).toStrictEqual(false);
+        expect(isManualTextMechanic('ESSAY')).toStrictEqual(false);
+    });
+});
+
+describe('monologue images helpers', () => {
+    it('images required only when format_rules.images.required is true', () => {
+        expect(monologueImagesRequired(speakingMonologueRules)).toBe(true);
+        expect(monologueImagesRequired(ogeSpeakingMonologueRules)).toBe(false);
+        expect(monologueImagesRequired(null)).toBe(false);
+    });
+
+    it('images count comes from format_rules.images.count', () => {
+        expect(monologueImagesCount(speakingMonologueRules)).toBe(2);
+        expect(monologueImagesCount(ogeSpeakingMonologueRules)).toBe(0);
+        expect(monologueImagesCount(null)).toBe(0);
     });
 });

@@ -19,6 +19,7 @@ public interface TaskMapper {
     @Mapping(source = "parentTask.id", target = "parentTaskId")
     @Mapping(source = "examMechanic.id", target = "examMechanicId")
     @Mapping(source = "examMechanic.name", target = "examMechanicName")
+    @Mapping(source = "examMechanic.criteria", target = "examMechanicCriteria")
     TaskResponse toResponse(Task task);
 
     TaskItemResponse toResponse(TaskItem item);

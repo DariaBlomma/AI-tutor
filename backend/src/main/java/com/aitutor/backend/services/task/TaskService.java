@@ -74,6 +74,7 @@ public class TaskService {
     private final ExamMechanicRepository examMechanicRepository;
     private final FormatValidatorRegistry formatValidatorRegistry;
     private final AudioFileService audioFileService;
+    private final com.aitutor.backend.services.image.ImageFileService imageFileService;
 
     /**
      * Назначения, по которым работа ещё не завершена: ученик не начал / выполняет / сдал на проверку /
@@ -258,6 +259,9 @@ public class TaskService {
         ExamMechanic examMechanic = resolveMechanic(request.getExamMechanicId(), examType, true, null);
         validateExamOrGeneric(examMechanic, mechanic, request.getContext(), request.getItems());
         audioFileService.assertAvailable(request.getContext());
+        // Загруженные картинки (материал монолога): все должны существовать — их мог удалить
+        // cleanup, пока форма была открыта.
+        imageFileService.assertAvailable(imageFileService.extractUploadedPublicIds(request.getContext()));
 
         Boolean isPrimary = request.getIsPrimary() == null ? Boolean.TRUE : request.getIsPrimary();
         Task parentTask = resolveParentTask(isPrimary, request.getParentTaskId(), null);
@@ -327,6 +331,15 @@ public class TaskService {
             audioFileService.assertAvailable(request.getContext());
         }
 
+        // Загруженные картинки: новые должны существовать; переставшие использоваться —
+        // удаляются в конце, после записи нового context (как у аудио).
+        Set<UUID> replacedImagePublicIds = new LinkedHashSet<>(imageFileService.extractUploadedPublicIds(task.getContext()));
+        Set<UUID> newImagePublicIds = new LinkedHashSet<>(imageFileService.extractUploadedPublicIds(request.getContext()));
+        boolean imagesReplaced = !replacedImagePublicIds.equals(newImagePublicIds);
+        if (imagesReplaced) {
+            imageFileService.assertAvailable(List.copyOf(newImagePublicIds));
+        }
+
         Set<Topic> topics = resolveTopics(request.getTopicIds());
         Set<TaskType> taskTypes = resolveTaskTypes(request.getTaskTypeIds());
 
@@ -385,6 +398,16 @@ public class TaskService {
             audioFileService.deleteIfUnreferenced(replacedAudioPublicId);
         }
 
+        // Картинки, исчезнувшие из нового context: удаляются, если на них больше нет ссылок.
+        if (imagesReplaced) {
+            taskRepository.flush();
+            for (UUID replacedImagePublicId : replacedImagePublicIds) {
+                if (!newImagePublicIds.contains(replacedImagePublicId)) {
+                    imageFileService.deleteIfUnreferenced(replacedImagePublicId);
+                }
+            }
+        }
+
         return taskMapper.toResponse(task);
     }
 
@@ -400,6 +423,15 @@ public class TaskService {
         if (audioPublicId != null) {
             taskRepository.flush();
             audioFileService.deleteIfUnreferenced(audioPublicId);
+        }
+        // Картинки: удаляются, если задание больше никому не нужно (по работам учеников
+        // материал продолжает показываться — проверка ссылок в deleteIfUnreferenced).
+        List<UUID> imagePublicIds = imageFileService.extractUploadedPublicIds(task.getContext());
+        if (!imagePublicIds.isEmpty()) {
+            taskRepository.flush();
+            for (UUID imagePublicId : imagePublicIds) {
+                imageFileService.deleteIfUnreferenced(imagePublicId);
+            }
         }
     }
 

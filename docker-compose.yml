@@ -29,6 +29,7 @@ services:
     volumes:
       - backend-logs:${LOG_PATH}
       - ${AUDIO_HOST_DIR}:/data/audio
+      - ${IMAGE_HOST_DIR}:/data/images
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/api/actuator/health"]
       interval: 30s

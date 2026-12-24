@@ -5,8 +5,9 @@ import { ReportSummary } from '@/reports/ui/widgets/ReportSummary/ReportSummary'
 import { ReportTaskPreview } from '@/reports/ui/widgets/ReportTaskPreview/ReportTaskPreview';
 import { ReportPositionItem } from '@/reports/ui/widgets/ReportPositionItem/ReportPositionItem';
 import { ReportAiComment } from '@/reports/ui/widgets/ReportAiComment/ReportAiComment';
+import { attributeExtraAnswerToBlankPairs } from '@/reports/utils';
 import { SpeakingResultSection } from '@/speaking/ui/widgets/SpeakingResultSection/SpeakingResultSection.tsx';
-import { isSpeakingMechanic } from '@/task/utils/examFormat';
+import { isManualReviewMechanic } from '@/task/utils/examFormat';
 import type { WorkReportDetailDto } from '@/reports/types';
 import styles from './ReportDetailView.module.scss';
 
@@ -49,7 +50,7 @@ export function ReportDetailView({
 
     // Устная работа: вместо разбора по позициям — проверка учителя (расшифровка, ошибки,
     // комментарий в цветной разметке); у работ нет пунктов-прогрессов.
-    const isSpeakingWork = isSpeakingMechanic(report.mechanic);
+    const isSpeakingWork = isManualReviewMechanic(report.mechanic);
 
     return (
         <div className={styles.page}>
@@ -62,6 +63,7 @@ export function ReportDetailView({
                     taskInstruction={report.taskInstruction}
                     context={report.context}
                     questions={report.speakingQuestions}
+                    criteria={report.examMechanicCriteria}
                     review={report.speakingReview}
                 />
             ) : (
@@ -71,8 +73,10 @@ export function ReportDetailView({
                     <section className={styles.section}>
                         <h2 className={styles.sectionTitle}>Разбор по позициям</h2>
                         <div className={styles.positionsList}>
-                            {report.items.map((item, index) => (
-                                <ReportPositionItem key={item.taskItemId} item={item} index={index} />
+                            {/* Атрибуция показа: пара без ответа получает токен, введённый
+                                для «лишнего» утверждения (опечатка «6E» вместо «7E»). */}
+                            {attributeExtraAnswerToBlankPairs(report.items).map((item) => (
+                                <ReportPositionItem key={item.taskItemId} item={item} />
                             ))}
                         </div>
                     </section>

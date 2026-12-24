@@ -28,6 +28,8 @@ export interface SpeakingReviewFormDto {
     questions: string[];
     /** Максимум балла (exam_mechanics.scoring.maxScore); null — механика не задала максимум. */
     maxScore: number | null;
+    /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
+    criteria: string | null;
     /** Сохранённая проверка; null — работа ещё не проверена. */
     review: WorkReviewDto | null;
     studentName: string;

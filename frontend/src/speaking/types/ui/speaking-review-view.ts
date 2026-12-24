@@ -23,6 +23,8 @@ export interface SpeakingResultSectionProps {
     context: string | null;
     /** Вопросы «Диалог-расспроса»; null для остальных механик. */
     questions: string[] | null;
+    /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
+    criteria: string | null;
     /** Проверка учителя; null — сохранённой проверки нет. */
     review: WorkReviewForSection | null;
 }

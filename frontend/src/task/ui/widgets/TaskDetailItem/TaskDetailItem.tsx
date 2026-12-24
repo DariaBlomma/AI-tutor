@@ -1,4 +1,5 @@
 import type { TaskItemResponseDto, TaskMechanic } from '@/task/types';
+import { isManualReviewMechanic } from '@/task/utils';
 import {
     parseWordFormationContent,
     parseGapFillContent,
@@ -39,8 +40,8 @@ export function TaskDetailItem({ item, mechanic, showAnswers }: TaskDetailItemPr
                 <p className={styles.itemMeta}>{matching.text}</p>
             )}
 
-            {/* У устных механик эталона нет (ученик отвечает устно) — строку «Ответ» не показываем. */}
-            {showAnswers && mechanic !== 'SPEAKING_QUESTIONS' && mechanic !== 'SPEAKING_INTERVIEW' && (
+            {/* У механик ручной проверки эталона нет (ученик отвечает вне сайта) — строку «Ответ» не показываем. */}
+            {showAnswers && !isManualReviewMechanic(mechanic) && (
                 <p className={styles.itemAnswer}>
                     Ответ: <strong>{formatCorrectAnswer(mechanic, item)}</strong>
                 </p>

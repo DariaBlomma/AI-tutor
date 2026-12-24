@@ -4,7 +4,7 @@ import type { GapFillContentDto, MatchingDataDto, TaskContextDto, WordFormationC
 // Бэк хранит их как JSONB — на фронте приводим к типизированным DTO; битый JSON
 // (или не-объект) молча превращаем в null, чтобы просмотр задания не падал из-за данных.
 
-/** tasks.context -> TaskContextDto | null (пусто/битый JSON -> null). Поддерживает TEXT и AUDIO. */
+/** tasks.context -> TaskContextDto | null (пусто/битый JSON -> null). Поддерживает TEXT, AUDIO и SPEAKING. */
 export function parseTaskContext(json: string | null): TaskContextDto | null {
     const parsed = parseJsonObject(json);
     if (!parsed) return null;
@@ -18,6 +18,34 @@ export function parseTaskContext(json: string | null): TaskContextDto | null {
         if (typeof parsed.title === 'string' && parsed.title.trim()) audio.title = parsed.title;
         if (typeof parsed.transcript === 'string' && parsed.transcript.trim()) audio.transcript = parsed.transcript;
         return audio;
+    }
+
+    // Устный монолог / чтение вслух / письмо: { type:"SPEAKING", description (rich или обычный
+    // текст), imageUrls? }.
+    if (parsed.type === 'SPEAKING') {
+        const speaking: TaskContextDto = { type: 'SPEAKING' };
+        if (typeof parsed.description === 'string' && parsed.description.trim()) {
+            speaking.description = parsed.description;
+        }
+        if (Array.isArray(parsed.imageUrls)) {
+            speaking.imageUrls = parsed.imageUrls.filter((u): u is string => typeof u === 'string' && u.trim() !== '');
+        }
+        return speaking.description ? speaking : null;
+    }
+
+    // Эссе: { type:"ESSAY", tableDescription, chartDescription, imageUrls (2: таблица, график) }.
+    if (parsed.type === 'ESSAY') {
+        const essay: TaskContextDto = { type: 'ESSAY' };
+        if (typeof parsed.tableDescription === 'string' && parsed.tableDescription.trim()) {
+            essay.tableDescription = parsed.tableDescription;
+        }
+        if (typeof parsed.chartDescription === 'string' && parsed.chartDescription.trim()) {
+            essay.chartDescription = parsed.chartDescription;
+        }
+        if (Array.isArray(parsed.imageUrls)) {
+            essay.imageUrls = parsed.imageUrls.filter((u): u is string => typeof u === 'string' && u.trim() !== '');
+        }
+        return essay.tableDescription || essay.chartDescription ? essay : null;
     }
 
     // Текст: { type:"TEXT", text?, headings?, wordBank?, title? }.

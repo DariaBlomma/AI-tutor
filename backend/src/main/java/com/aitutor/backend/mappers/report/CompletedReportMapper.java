@@ -60,7 +60,7 @@ public class CompletedReportMapper {
      * manual), авто-подсчёта нет; без проверки попытка получает 0.
      */
     public ExamAttempt toExamAttempt(StudentWork work, ExamMechanic mechanic) {
-        if (mechanic.getMechanic() != null && mechanic.getMechanic().isSpeaking()) {
+        if (mechanic.getMechanic() != null && mechanic.getMechanic().isManualReview()) {
             Integer maxScore = scoreCalculator.maxScore(mechanic);
             int score = workReviewRepository.findByStudentWorkId(work.getId())
                     .map(WorkReview::getScore)

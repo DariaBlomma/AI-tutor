@@ -34,4 +34,15 @@ public class AppConfig {
     }
 
     private final Audio audio = new Audio();
+
+    /** Загруженные картинки (материал заданий) — app.image.*, по аналогии с аудио. */
+    @Data
+    public static class Image {
+        /** Каталог хранения; прод-контейнер: bind-mount ${IMAGE_HOST_DIR}:/data/images. */
+        private String storagePath = "./image-data";
+        /** Сколько живёт файл, на который никто не ссылается (загружен, но задание не сохранено). */
+        private Duration orphanTtl = Duration.ofHours(2);
+    }
+
+    private final Image image = new Image();
 }

@@ -54,3 +54,59 @@ export interface TaskSpeakingInterviewFieldsProps {
     onAudioRemove: () => void;
     onTranscriptChange: (transcript: string) => void;
 }
+
+/** Пропсы блока материала устного «Монолога» (speaking_monologue): rich-описание + картинки (по format_rules). */
+export interface TaskSpeakingMonologueFieldsProps {
+    /** Описание задания (tasks.context.description, HTML из rich-text редактора) — обязательное поле. */
+    description: string;
+    /** Картинки (tasks.context.imageUrls) — канонические URL загруженных файлов; у ЕГЭ ровно 2. */
+    imageUrls: string[];
+    /** Сколько картинок ровно требуется (format_rules.images.count); 0 — количество не задано. */
+    imagesCount: number;
+    /** Картинки требуются механикой (format_rules.images.required). */
+    imagesRequired: boolean;
+    descriptionError?: string;
+    imagesError?: string;
+    disabled?: boolean;
+    onDescriptionChange: (html: string) => void;
+    /** Картинка по слоту загружена/заменена (url = /image/files/{publicId}). */
+    onImageUploaded: (slot: number, url: string) => void;
+    /** Картинка по слоту убрана из поля. */
+    onImageRemoved: (slot: number) => void;
+    /** Пока грузится хоть одна картинка, форму нельзя отправлять. */
+    onUploadingChange: (uploading: boolean) => void;
+}
+
+/** Пропсы блока текста задания механик manual_text (чтение вслух, личное письмо): обычная textarea. */
+export interface TaskManualTextFieldsProps {
+    /** Текст задания (tasks.context.description) — обычный текст, обязательное поле. */
+    value: string;
+    error?: string;
+    /** Вопросы/материал заблокированы (задание уже назначено или решено). */
+    disabled?: boolean;
+    /** Лейбл поля («Текст задания» / «Письмо друга»). */
+    label?: string;
+    placeholder?: string;
+    onChange: (value: string) => void;
+}
+
+/** Пропсы блока материала эссе (essay): два варианта — таблица и график. */
+export interface TaskEssayFieldsProps {
+    /** Описание варианта «Таблица» (tasks.context.tableDescription) — обычный текст. */
+    tableDescription: string;
+    /** Описание варианта «График» (tasks.context.chartDescription) — обычный текст. */
+    chartDescription: string;
+    /** Картинки [таблица, график] (tasks.context.imageUrls) — канонические URL загруженных файлов. */
+    imageUrls: string[];
+    descriptionsError?: string;
+    imagesError?: string;
+    disabled?: boolean;
+    onTableDescriptionChange: (value: string) => void;
+    onChartDescriptionChange: (value: string) => void;
+    /** Картинка по слоту загружена/заменена (0 — таблица, 1 — график). */
+    onImageUploaded: (slot: number, url: string) => void;
+    /** Картинка по слоту убрана из поля. */
+    onImageRemoved: (slot: number) => void;
+    /** Пока грузится хоть одна картинка, форму нельзя отправлять. */
+    onUploadingChange: (uploading: boolean) => void;
+}

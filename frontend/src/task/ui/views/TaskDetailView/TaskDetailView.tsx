@@ -12,6 +12,10 @@ import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
 import { TaskDetailItem } from '@/task/ui/widgets/TaskDetailItem/TaskDetailItem';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
 import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.tsx';
+import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
+import { TaskCriteriaBlock } from '@/task/ui/widgets/TaskCriteriaBlock/TaskCriteriaBlock.tsx';
+import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
+import { TaskEssayVariants } from '@/task/ui/widgets/TaskEssayVariants/TaskEssayVariants.tsx';
 import { StudentAssignmentBadgeContainer } from '@/student/ui/widgets/StudentAssignmentBadgeContainer/StudentAssignmentBadgeContainer.tsx';
 import { parseTaskContext } from '@/task/utils/parseTaskContent';
 import styles from './TaskDetailView.module.scss';
@@ -133,6 +137,22 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                             <TaskListeningMaterial audioUrl={context.url} title={context.title} />
                             <TaskTranscript transcript={context.transcript} className={styles.transcript} />
                         </>
+                    ) : context.type === 'SPEAKING' ? (
+                        <>
+                            {/* Задание ручной проверки с текстом (монолог/чтение вслух/письмо):
+                                описание + картинки рядом (у ЕГЭ ровно 2) */}
+                            <TaskDescriptionView description={context.description} className={styles.transcript} />
+                            <TaskImagesRow imageUrls={context.imageUrls} className={styles.transcript} />
+                        </>
+                    ) : context.type === 'ESSAY' ? (
+                        <>
+                            {/* Эссе: два варианта задания (таблица и график) */}
+                            <TaskEssayVariants
+                                tableDescription={context.tableDescription}
+                                chartDescription={context.chartDescription}
+                                imageUrls={context.imageUrls}
+                            />
+                        </>
                     ) : (
                         <>
                             {context.title && <p className={styles.materialTitle}>{context.title}</p>}
@@ -147,6 +167,9 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                     )}
                 </section>
             )}
+
+            {/* Критерии оценки экзамен-механики (HTML из каталога) — учителю при просмотре задания. */}
+            {isTeacher && <TaskCriteriaBlock criteria={task.examMechanicCriteria} className={styles.transcript} />}
 
             {/* Только учитель: правильные ответы задания (ученик их не видит) — под каждым пунктом.
                 У устного «Интервью» пунктов нет — секция не рисуется вовсе. */}

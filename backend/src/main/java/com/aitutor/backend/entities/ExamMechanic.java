@@ -89,6 +89,14 @@ public class ExamMechanic {
     @Column(nullable = false, columnDefinition = "jsonb")
     private String scoring;
 
+    /**
+     * Критерии оценки (HTML из rich-редактора, миграция 024): заранее заведённые тексты
+     * оценивания, показываются учителю при просмотре задания/на проверке и ученику в отчёте.
+     * Nullable: у механик без критериев (грамматика, аудирование) — NULL.
+     */
+    @Column(columnDefinition = "text")
+    private String criteria;
+
     @Column(name = "valid_from_year", nullable = false)
     private Integer validFromYear;
 
