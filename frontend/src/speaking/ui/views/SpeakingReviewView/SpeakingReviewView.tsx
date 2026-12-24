@@ -3,6 +3,9 @@ import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
 import { Loader } from '@/shared/ui-kit/Loader/Loader';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial.tsx';
 import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.tsx';
+import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
+import { TaskCriteriaBlock } from '@/task/ui/widgets/TaskCriteriaBlock/TaskCriteriaBlock.tsx';
+import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
 import { parseTaskContext } from '@/task/utils/parseTaskContent.ts';
 import { SpeakingReviewForm } from '@/speaking/ui/widgets/SpeakingReviewForm/SpeakingReviewForm.tsx';
 import { useSpeakingReview } from '@/speaking/hooks';
@@ -65,6 +68,17 @@ export function SpeakingReviewView({ workId }: SpeakingReviewViewProps) {
                     <TaskTranscript transcript={context.transcript} />
                 </section>
             )}
+
+            {/* Устный «Монолог»: rich-описание задания + картинки рядом (у ЕГЭ ровно 2) */}
+            {context?.type === 'SPEAKING' && context.description && (
+                <section className={styles.section}>
+                    <TaskDescriptionView description={context.description} />
+                    <TaskImagesRow imageUrls={context.imageUrls} className={styles.imagesRow} />
+                </section>
+            )}
+
+            {/* Критерии оценки механики (HTML из каталога) — до формы проверки */}
+            <TaskCriteriaBlock criteria={form.criteria} className={styles.section} />
 
             {form.questions.length > 0 && (
                 <section className={styles.section}>

@@ -34,6 +34,12 @@ export const EXAM_INSTRUCTIONS: ExamInstructionEntry[] = [
     },
     {
         examType: 'EGE',
+        examTaskNumber: '4',
+        instruction:
+            'Imagine that you are doing a project with your friend. You have found two photos to illustrate the project but for some reason your friend cannot see them. Explain to your friend why you think these photos are suitable for the project.\n\nSpeak for not more than 2 minutes (12–15 sentences). You have to talk continuously.',
+    },
+    {
+        examType: 'EGE',
         examTaskNumber: '19-24',
         instruction:
             'Прочитайте текст. В заданиях 19–24 из слов в скобках образуйте грамматическую форму так, чтобы она соответствовала содержанию текста (времена, причастия, степени сравнения, формы глагола и т.п.).',
@@ -55,6 +61,12 @@ export const EXAM_INSTRUCTIONS: ExamInstructionEntry[] = [
         examTaskNumber: '2',
         instruction:
             'You are going to take part in a telephone survey. You have to answer six questions. Give full answers to the questions. Remember that you have 40 seconds to answer each question.',
+    },
+    {
+        examType: 'OGE',
+        examTaskNumber: '3',
+        instruction:
+            'You are going to give a talk about a certain topic. You will have to start in 1.5 minutes and speak for not more than 2 minutes (10–12 sentences).\n\nRemember that you have to talk continuously.',
     },
     {
         examType: 'OGE',

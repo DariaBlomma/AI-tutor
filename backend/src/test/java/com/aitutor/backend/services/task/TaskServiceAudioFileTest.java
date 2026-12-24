@@ -82,6 +82,8 @@ class TaskServiceAudioFileTest {
     private FormatValidatorRegistry formatValidatorRegistry;
     @Mock
     private AudioFileService audioFileService;
+    @Mock
+    private com.aitutor.backend.services.image.ImageFileService imageFileService;
 
     @InjectMocks
     private TaskService service;

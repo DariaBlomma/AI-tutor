@@ -4,9 +4,24 @@ import {
     fakeGapFillFormState,
     fakeSpeakingInterviewMechanic,
     fakeSpeakingQuestionsMechanic,
+    fakeSpeakingMonologueMechanic,
+    fakeOgeSpeakingMonologueMechanic,
     speakingInterviewRules,
     speakingQuestionsRules,
 } from '@/__tests__/fakeData';
+import type { ExamFormatRules } from '@/task/types';
+
+/** format_rules устного «Монолога» ЕГЭ (распарсенный сид миграции 025). */
+const speakingMonologueRules: ExamFormatRules = {
+    layout: 'speaking_monologue',
+    images: { required: true, count: 2 },
+};
+
+/** format_rules устного «Монолога» ОГЭ (картинок нет). */
+const ogeSpeakingMonologueRules: ExamFormatRules = {
+    layout: 'speaking_monologue',
+    images: { required: false },
+};
 
 const FOUR_QUESTIONS =
     '1. Where is the museum located?\n2. What are the opening hours?\n3. How much is the ticket?\n4. Are guided tours available?';
@@ -110,8 +125,52 @@ describe('buildTaskPayload', () => {
         });
     });
 
-    it('drops empty optional fields to null for speaking payloads', () => {
-        const form = {
+    it('builds speaking_monologue payload (ЕГЭ): SPEAKING context with description and 2 images, no items', () => {
+        const payload = buildTaskPayload(
+            {
+                ...fakeTaskFormState,
+                name: 'Устная часть: Задание 4 (Монолог)',
+                mechanic: 'SPEAKING_MONOLOGUE' as const,
+                examType: 'EGE' as const,
+                examMechanicId: 24,
+                monologueDescription: '<p>Imagine that you are doing a project.</p>',
+                monologueImageUrls: ['/image/files/aaa', '/image/files/bbb'],
+                items: [],
+            },
+            { mechanic: fakeSpeakingMonologueMechanic, rules: speakingMonologueRules },
+        );
+
+        expect(JSON.parse(payload.context ?? '{}')).toStrictEqual({
+            type: 'SPEAKING',
+            description: '<p>Imagine that you are doing a project.</p>',
+            imageUrls: ['/image/files/aaa', '/image/files/bbb'],
+        });
+        expect(payload.items).toStrictEqual([]);
+        expect(payload.mechanic).toStrictEqual('SPEAKING_MONOLOGUE');
+    });
+
+    it('builds speaking_monologue payload (ОГЭ): description only, no imageUrls in context', () => {
+        const payload = buildTaskPayload(
+            {
+                ...fakeTaskFormState,
+                mechanic: 'SPEAKING_MONOLOGUE' as const,
+                examType: 'OGE' as const,
+                examMechanicId: 25,
+                monologueDescription: '<p>You are going to give a talk.</p>',
+                monologueImageUrls: [],
+                items: [],
+            },
+            { mechanic: fakeOgeSpeakingMonologueMechanic, rules: ogeSpeakingMonologueRules },
+        );
+
+        expect(JSON.parse(payload.context ?? '{}')).toStrictEqual({
+            type: 'SPEAKING',
+            description: '<p>You are going to give a talk.</p>',
+        });
+        expect(payload.items).toStrictEqual([]);
+    });
+
+    it('drops empty optional fields to null for speaking payloads', () => {        const form = {
             ...fakeTaskFormState,
             name: '',
             instruction: '',

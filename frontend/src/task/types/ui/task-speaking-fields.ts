@@ -54,3 +54,25 @@ export interface TaskSpeakingInterviewFieldsProps {
     onAudioRemove: () => void;
     onTranscriptChange: (transcript: string) => void;
 }
+
+/** Пропсы блока материала устного «Монолога» (speaking_monologue): rich-описание + картинки (по format_rules). */
+export interface TaskSpeakingMonologueFieldsProps {
+    /** Описание задания (tasks.context.description, HTML из rich-text редактора) — обязательное поле. */
+    description: string;
+    /** Картинки (tasks.context.imageUrls) — канонические URL загруженных файлов; у ЕГЭ ровно 2. */
+    imageUrls: string[];
+    /** Сколько картинок ровно требуется (format_rules.images.count); 0 — количество не задано. */
+    imagesCount: number;
+    /** Картинки требуются механикой (format_rules.images.required). */
+    imagesRequired: boolean;
+    descriptionError?: string;
+    imagesError?: string;
+    disabled?: boolean;
+    onDescriptionChange: (html: string) => void;
+    /** Картинка по слоту загружена/заменена (url = /image/files/{publicId}). */
+    onImageUploaded: (slot: number, url: string) => void;
+    /** Картинка по слоту убрана из поля. */
+    onImageRemoved: (slot: number) => void;
+    /** Пока грузится хоть одна картинка, форму нельзя отправлять. */
+    onUploadingChange: (uploading: boolean) => void;
+}

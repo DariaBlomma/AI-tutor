@@ -47,6 +47,14 @@ public class TaskPreviewBuilder {
                     .map(this::truncate)
                     .toList());
         }
+        // Устный «Монолог»: пунктов нет — превью строим из описания задания (rich-текст,
+        // tasks.context.description): первые строки — как у интервью из расшифровки.
+        if (mechanic == TaskMechanic.SPEAKING_MONOLOGUE) {
+            return numberedPreview(transcriptLines(descriptionFrom(contextJson))
+                    .stream()
+                    .map(this::truncate)
+                    .toList());
+        }
         if (items == null || items.isEmpty()) {
             return null;
         }
@@ -94,8 +102,8 @@ public class TaskPreviewBuilder {
             case GAP_FILL -> truncate(withOptions(item.getPrompt(), item.getData()));
             case WORD_FORMATION -> truncate(item.getPrompt());
             // TFNS: показываем утверждение из prompt.
-            // SPEAKING_*: текст вопроса из prompt (у «Интервью» пунктов нет — до сюда не доходит).
-            case TFNS, SPEAKING_QUESTIONS, SPEAKING_INTERVIEW -> truncate(item.getPrompt());
+            // SPEAKING_*: текст вопроса из prompt (у «Интервью»/«Монолога» пунктов нет — до сюда не доходит).
+            case TFNS, SPEAKING_QUESTIONS, SPEAKING_INTERVIEW, SPEAKING_MONOLOGUE -> truncate(item.getPrompt());
             // MATCHING: prompt = NULL — показываем текст пункта из data.text.
             case MATCHING -> matchingLine(item);
         };
@@ -177,6 +185,19 @@ public class TaskPreviewBuilder {
         try {
             String transcript = objectMapper.readTree(contextJson).path("transcript").asText(null);
             return transcript != null && !transcript.isBlank() ? transcript : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Описание задания (rich-текст) из tasks.context (type=SPEAKING) или null. */
+    private String descriptionFrom(String contextJson) {
+        if (contextJson == null || contextJson.isBlank()) {
+            return null;
+        }
+        try {
+            String description = objectMapper.readTree(contextJson).path("description").asText(null);
+            return description != null && !description.isBlank() ? description : null;
         } catch (Exception e) {
             return null;
         }

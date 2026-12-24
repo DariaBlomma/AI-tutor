@@ -1,0 +1,103 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.input {
+  display: none;
+}
+
+.pickBtn {
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  border: 1px dashed var(--p);
+  border-radius: var(--r, 6px);
+  color: var(--p);
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  &:disabled {
+    border-color: rgba(157, 124, 242, 0.2);
+    color: rgba(157, 124, 242, 0.5);
+    cursor: not-allowed;
+  }
+}
+
+.hint {
+  font-size: 11px;
+  color: var(--c3);
+}
+
+.file {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(157, 124, 242, 0.3);
+  border-radius: var(--r, 6px);
+}
+
+.fileName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  color: var(--c1);
+}
+
+.fileSize {
+  flex-shrink: 0;
+  font-size: 11px;
+  color: var(--c3);
+}
+
+.progress {
+  height: 6px;
+  overflow: hidden;
+  background: rgba(157, 124, 242, 0.15);
+  border-radius: 3px;
+}
+
+.progressFill {
+  height: 100%;
+  background: linear-gradient(135deg, var(--p), var(--pd));
+  transition: width 0.2s;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.actionBtn {
+  padding: 4px 0;
+  background: transparent;
+  border: none;
+  color: var(--p);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+
+  &:active {
+    opacity: 0.7;
+  }
+}
+
+.removeBtn {
+  color: var(--err);
+}
+
+.error {
+  font-size: 11px;
+  color: var(--err);
+}

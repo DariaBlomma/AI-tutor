@@ -86,6 +86,11 @@ public class SecurityConfig {
                         .requestMatchers("/audio/files/upload", "/audio/files/*/meta").hasRole("TEACHER")
                         .requestMatchers(HttpMethod.DELETE, "/audio/files/*").hasRole("TEACHER")
                         .requestMatchers("/audio/**").authenticated()
+
+                        // Загруженные картинки: те же правила, что и у аудио (ImageFileService).
+                        .requestMatchers("/image/files/upload", "/image/files/*/meta").hasRole("TEACHER")
+                        .requestMatchers(HttpMethod.DELETE, "/image/files/*").hasRole("TEACHER")
+                        .requestMatchers("/image/**").authenticated()
                         .anyRequest().authenticated()
                 )
                 .exceptionHandling(ex -> ex

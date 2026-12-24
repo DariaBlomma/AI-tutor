@@ -1,7 +1,7 @@
 import type { CreateTaskFormState, TaskExamContext, TaskFormErrors, TaskItemDraft, TaskMechanic } from '@/task/types';
 import { isRichTextBlank } from '@/shared/utils';
 import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS, isTextRequiredMechanic } from '@/task/data';
-import { parseMatchingStatements, validateMatchingAnswersKey } from './examFormat.ts';
+import { parseMatchingStatements, monologueImagesCount, monologueImagesRequired, validateMatchingAnswersKey } from './examFormat.ts';
 import { parseGapFillLines, parseWordBank, validateGapFillPromptLine } from './gap-fill-utils.ts';
 
 const blank = (value: string): boolean => value.trim().length === 0;
@@ -89,6 +89,24 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
         if (rules.layout === 'speaking_interview') {
             if (blank(form.audioUrl)) errors.audio = 'Добавьте аудио: ссылку или файл';
             if (isRichTextBlank(form.transcript)) errors.transcript = 'Укажите расшифровку записи';
+            return errors;
+        }
+
+        // Устная часть, «Монолог»: rich-описание задания (+ картинки по format_rules.images —
+        // у ЕГЭ ровно count, у ОГЭ поле картинок не запрашивается вовсе).
+        if (rules.layout === 'speaking_monologue') {
+            if (isRichTextBlank(form.monologueDescription)) {
+                errors.monologueDescription = 'Заполните описание задания';
+            }
+            const imagesRequired = monologueImagesRequired(rules);
+            const imagesCount = monologueImagesCount(rules);
+            if (imagesRequired || form.monologueImageUrls.length > 0) {
+                if (form.monologueImageUrls.length === 0) {
+                    errors.monologueImages = `Загрузите ${imagesCount > 1 ? `${imagesCount} картинки` : 'картинку'}`;
+                } else if (imagesCount > 0 && form.monologueImageUrls.length !== imagesCount) {
+                    errors.monologueImages = `Картинок должно быть ровно ${imagesCount}, сейчас ${form.monologueImageUrls.length}`;
+                }
+            }
             return errors;
         }
 
@@ -204,6 +222,8 @@ export function isFormValid(errors: TaskFormErrors, grammarTypesSelected: boolea
         !errors.statements &&
         !errors.answers &&
         !errors.questions &&
+        !errors.monologueDescription &&
+        !errors.monologueImages &&
         !errors.gapFillSentences &&
         !errors.gapFillAnswers &&
         !errors.gapFillWordBank &&

@@ -63,6 +63,7 @@ export function ReportDetailView({
                     taskInstruction={report.taskInstruction}
                     context={report.context}
                     questions={report.speakingQuestions}
+                    criteria={report.examMechanicCriteria}
                     review={report.speakingReview}
                 />
             ) : (

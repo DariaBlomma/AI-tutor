@@ -1,17 +1,21 @@
 import { BaseRichTextViewer } from '@/shared/ui-kit/BaseRichTextViewer/BaseRichTextViewer.tsx';
 import { parseTaskContext } from '@/task/utils/parseTaskContent.ts';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial.tsx';
+import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
+import { TaskCriteriaBlock } from '@/task/ui/widgets/TaskCriteriaBlock/TaskCriteriaBlock.tsx';
+import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
 import { SpeakingMarkupLegend } from '@/speaking/ui/base/SpeakingMarkupLegend/SpeakingMarkupLegend.tsx';
 import type { SpeakingResultSectionProps } from '@/speaking/types';
 import styles from './SpeakingResultSection.module.scss';
 
 // Результат устной работы в отчёте (общий экран учителю и ученику): инструкция, свои данные
-// (вопросы или аудио) и проверка учителя — расшифровка, ошибки, комментарий в цветной разметке.
-// Цветной HTML показывается через BaseRichTextViewer (без innerHTML).
+// (вопросы или аудио), критерии оценки и проверка учителя — расшифровка, ошибки, комментарий
+// в цветной разметке. Цветной HTML показывается через BaseRichTextViewer (без innerHTML).
 export function SpeakingResultSection({
     taskInstruction,
     context,
     questions,
+    criteria,
     review,
 }: SpeakingResultSectionProps) {
     const parsedContext = parseTaskContext(context);
@@ -39,6 +43,18 @@ export function SpeakingResultSection({
                     <BaseRichTextViewer value={parsedContext.transcript} />
                 </section>
             )}
+
+            {/* Устный «Монолог»: rich-описание задания + картинки рядом (у ЕГЭ ровно 2) */}
+            {parsedContext?.type === 'SPEAKING' && parsedContext.description && (
+                <section className={styles.block}>
+                    <h2 className={styles.blockTitle}>Задание</h2>
+                    <TaskDescriptionView description={parsedContext.description} />
+                    <TaskImagesRow imageUrls={parsedContext.imageUrls} className={styles.imagesRow} />
+                </section>
+            )}
+
+            {/* Критерии оценки механики — ученику только в отчёте (решение пользователя) */}
+            <TaskCriteriaBlock criteria={criteria} />
 
             {questions && questions.length > 0 && (
                 <section className={styles.block}>

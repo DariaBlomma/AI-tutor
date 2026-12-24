@@ -103,4 +103,41 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
                 WHERE t.context->>'audioUrl' = :url AND sw.student_id = :studentId)
             """, nativeQuery = true)
     boolean existsStudentWorkByAudioUrl(@Param("url") String url, @Param("studentId") Long studentId);
+
+    /**
+     * «Живая» ли ссылка на картинку из массива tasks.context.imageUrls: действующее задание
+     * либо мягко удалённое, по которому остались работы учеников. Проверка вхождения элемента
+     * в JSONB-массив идёт по GIN-индексу (jsonb_path_ops), миграция 026. Оператор `?` здесь
+     * нельзя: Spring Data парсит его как позиционный параметр — используем функцию jsonb_exists.
+     */
+    @Query(value = """
+            SELECT EXISTS(
+                SELECT 1 FROM tasks t
+                WHERE jsonb_exists(t.context->'imageUrls', :url)
+                  AND (t.deleted_at IS NULL
+                       OR EXISTS (SELECT 1 FROM student_work sw WHERE sw.task_id = t.id)))
+            """, nativeQuery = true)
+    boolean existsLiveReferenceByImageUrl(@Param("url") String url);
+
+    /** Все URL картинок с живыми ссылками (элементы массива imageUrls живых заданий) — один запрос для cleanup. */
+    @Query(value = """
+            SELECT DISTINCT url
+            FROM tasks t, jsonb_array_elements_text(t.context->'imageUrls') AS url
+            WHERE t.deleted_at IS NULL
+               OR EXISTS (SELECT 1 FROM student_work sw WHERE sw.task_id = t.id)
+            """, nativeQuery = true)
+    List<String> findLiveReferencedImageUrls();
+
+    /**
+     * Есть ли у ученика назначение (не удалённое) на задание с этой картинкой — доступ ученика
+     * к загруженному файлу. Удалённое задание не исключаем: свои работы по нему ученик открывает и дальше.
+     * Функция jsonb_exists вместо оператора `?` — Spring Data парсит `?` как позиционный параметр.
+     */
+    @Query(value = """
+            SELECT EXISTS(
+                SELECT 1 FROM tasks t
+                JOIN student_work sw ON sw.task_id = t.id AND sw.deleted_at IS NULL
+                WHERE jsonb_exists(t.context->'imageUrls', :url) AND sw.student_id = :studentId)
+            """, nativeQuery = true)
+    boolean existsStudentWorkByImageUrl(@Param("url") String url, @Param("studentId") Long studentId);
 }

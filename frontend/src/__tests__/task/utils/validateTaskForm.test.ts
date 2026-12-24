@@ -4,9 +4,24 @@ import {
     fakeGapFillFormState,
     fakeSpeakingInterviewMechanic,
     fakeSpeakingQuestionsMechanic,
+    fakeSpeakingMonologueMechanic,
+    fakeOgeSpeakingMonologueMechanic,
     speakingInterviewRules,
     speakingQuestionsRules,
 } from '@/__tests__/fakeData';
+import type { ExamFormatRules } from '@/task/types';
+
+/** format_rules устного «Монолога» ЕГЭ (распарсенный сид миграции 025). */
+const speakingMonologueRules: ExamFormatRules = {
+    layout: 'speaking_monologue',
+    images: { required: true, count: 2 },
+};
+
+/** format_rules устного «Монолога» ОГЭ (картинок нет). */
+const ogeSpeakingMonologueRules: ExamFormatRules = {
+    layout: 'speaking_monologue',
+    images: { required: false },
+};
 
 const FOUR_QUESTIONS =
     '1. Where is the museum located?\n2. What are the opening hours?\n3. How much is the ticket?\n4. Are guided tours available?';
@@ -50,6 +65,30 @@ const interviewExam = {
     rules: speakingInterviewRules,
 };
 
+/** Форма устного «Монолога»: rich-описание + картинки по слотам, пунктов нет. */
+function speakingMonologueForm(description: string, imageUrls: string[]) {
+    return {
+        ...fakeTaskFormState,
+        name: 'Устная часть: Задание 4 (Монолог)',
+        mechanic: 'SPEAKING_MONOLOGUE' as const,
+        examType: 'EGE' as const,
+        examMechanicId: 24,
+        monologueDescription: description,
+        monologueImageUrls: imageUrls,
+        items: [],
+    };
+}
+
+const monologueExam = {
+    mechanic: fakeSpeakingMonologueMechanic,
+    rules: speakingMonologueRules,
+};
+
+const ogeMonologueExam = {
+    mechanic: fakeOgeSpeakingMonologueMechanic,
+    rules: ogeSpeakingMonologueRules,
+};
+
 describe('validateTaskForm', () => {
     describe('speaking_questions layout', () => {
         it('accepts a form with exactly four questions, one per line', () => {
@@ -89,6 +128,38 @@ describe('validateTaskForm', () => {
 
         it('accepts a form with audio and transcript filled', () => {
             const errors = validateTaskForm(speakingInterviewForm('/audio/files/abc'), interviewExam);
+            expect(errors).toStrictEqual({ items: {} });
+        });
+    });
+
+    describe('speaking_monologue layout', () => {
+        it('requires description and both images for ЕГЭ', () => {
+            const errors = validateTaskForm(speakingMonologueForm('', []), monologueExam);
+            expect(errors).toStrictEqual({
+                items: {},
+                monologueDescription: 'Заполните описание задания',
+                monologueImages: 'Загрузите 2 картинки',
+            });
+        });
+
+        it('requires the exact image count for ЕГЭ', () => {
+            const errors = validateTaskForm(speakingMonologueForm('<p>описание</p>', ['/image/files/aaa']), monologueExam);
+            expect(errors).toStrictEqual({
+                items: {},
+                monologueImages: 'Картинок должно быть ровно 2, сейчас 1',
+            });
+        });
+
+        it('accepts a complete ЕГЭ monologue form', () => {
+            const errors = validateTaskForm(
+                speakingMonologueForm('<p>описание</p>', ['/image/files/aaa', '/image/files/bbb']),
+                monologueExam,
+            );
+            expect(errors).toStrictEqual({ items: {} });
+        });
+
+        it('accepts an ОГЭ monologue form without images', () => {
+            const errors = validateTaskForm(speakingMonologueForm('<p>описание</p>', []), ogeMonologueExam);
             expect(errors).toStrictEqual({ items: {} });
         });
     });

@@ -28,6 +28,8 @@ public class ExamMechanicResponse {
     private String scoringModel;
     private String formatRules;
     private String scoring;
+    /** Критерии оценки (HTML из rich-редактора); null у механик без критериев. */
+    private String criteria;
     private Integer validFromYear;
     private Integer validToYear;
     private ExamMechanicStatus status;

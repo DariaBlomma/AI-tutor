@@ -38,6 +38,11 @@
     margin-bottom: 16px;
 }
 
+// Картинки монолога — отступ от описания, размер задаёт сам TaskImagesRow.
+.imagesRow {
+    margin-top: 12px;
+}
+
 .sectionTitle {
     font-size: 15px;
     font-weight: 600;

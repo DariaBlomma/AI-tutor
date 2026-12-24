@@ -30,14 +30,16 @@ export type TaskMechanic =
     | 'TFNS'
     | 'MATCHING'
     | 'SPEAKING_QUESTIONS'
-    | 'SPEAKING_INTERVIEW';
+    | 'SPEAKING_INTERVIEW'
+    | 'SPEAKING_MONOLOGUE';
 
 /**
  * Формат материала задания (tasks.context.type).
  * TEXT — чтение/грамматика (tasks.context.text), AUDIO — аудирование (tasks.context.audioUrl:
- * внешняя ссылка или файл, загруженный на сервер, /audio/files/{publicId}).
+ * внешняя ссылка или файл, загруженный на сервер, /audio/files/{publicId}),
+ * SPEAKING — монолог (description — rich-текст, imageUrls — картинки на сервере /image/files/{publicId}).
  */
-export type MaterialFormat = 'TEXT' | 'AUDIO';
+export type MaterialFormat = 'TEXT' | 'AUDIO' | 'SPEAKING';
 
 /** GET /api/topics -> TopicResponse. */
 export interface Topic {
@@ -118,8 +120,8 @@ export const EXAM_TYPE_OPTIONS: Array<{ value: ExamType; label: string }> = [
 ];
 
 /** Layout экзамен-формата (exam_mechanics.format_rules.layout).
- * speaking_questions / speaking_interview — устная часть ЕГЭ (задания 2 и 3). */
-export type ExamFormatLayout = 'matching' | 'per_item' | 'speaking_questions' | 'speaking_interview';
+ * speaking_questions / speaking_interview / speaking_monologue — устная часть. */
+export type ExamFormatLayout = 'matching' | 'per_item' | 'speaking_questions' | 'speaking_interview' | 'speaking_monologue';
 
 /**
  * Правила ответа экзамен-формата (format_rules.answer). Параметры — по layout:
@@ -147,6 +149,8 @@ export interface ExamFormatRules {
     answer?: ExamFormatAnswerRules;
     /** speaking_interview: требуется ли аудио в tasks.context (по умолчанию true). */
     audio?: { required?: boolean };
+    /** speaking_monologue: картинки tasks.context.imageUrls (required=false по умолчанию, count — ровно столько). */
+    images?: { required?: boolean; count?: number };
 }
 
 /**
@@ -164,6 +168,8 @@ export interface ExamMechanicDropdownItem {
     mechanic: TaskMechanic;
     formatRules: string;
     scoring: string;
+    /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
+    criteria?: string | null;
 }
 
 /** GET /api/tasks -> TaskSummaryResponse (лёгкая карточка банка, без контента). */
@@ -204,7 +210,8 @@ export interface TaskSummary {
 /**
  * tasks.context — JSON-материал задания (см. backend README «Формат контента заданий»):
  * TEXT — text (чтение/грамматика) или headings (заголовки для matching-чтения);
- * AUDIO — audioUrl (или url у старых данных) + transcript (расшифровка записи).
+ * AUDIO — audioUrl (или url у старых данных) + transcript (расшифровка записи);
+ * SPEAKING — description (rich-текст описания задания монолога) + imageUrls (картинки).
  */
 export interface TaskContextDto {
     type: MaterialFormat;
@@ -223,6 +230,10 @@ export interface TaskContextDto {
     headings?: string[];
     /** Банк слов (tasks.context.wordBank) — материал gap fill: общий список слов упражнения. */
     wordBank?: string[];
+    /** Описание задания (rich-текст, tasks.context.description) — материал монолога. */
+    description?: string;
+    /** Картинки задания (tasks.context.imageUrls) — материал монолога ЕГЭ: /image/files/{publicId}. */
+    imageUrls?: string[];
 }
 
 /** task_items.data для WORD_FORMATION: base + explanation. */
@@ -348,6 +359,8 @@ export interface TaskResponseDto {
     examTaskNumber?: string | null;
     /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
     examMechanicName?: string | null;
+    /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
+    examMechanicCriteria?: string | null;
     /** Признак primary-задания. */
     isPrimary?: boolean;
     parentTaskId?: number | null;

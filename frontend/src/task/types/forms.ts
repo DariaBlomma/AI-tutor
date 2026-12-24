@@ -65,6 +65,16 @@ export interface CreateTaskFormState {
     /** Вопросы устного «Диалог-расспроса» — по одному на строку (становятся пунктами prompt). */
     speakingQuestions: string;
     /**
+     * Описание задания устного монолога (tasks.context.description) — HTML из rich-text
+     * редактора (BaseRichTextEditor), обязательное поле монолога.
+     */
+    monologueDescription: string;
+    /**
+     * Картинки устного монолога (tasks.context.imageUrls) — канонические URL загруженных на
+     * сервер файлов (/image/files/{publicId}); у ЕГЭ ровно 2, у ОГЭ картинки не запрашиваются.
+     */
+    monologueImageUrls: string[];
+    /**
      * Gap fill (только обычные задания): режим подсказок — «банк слов» (отдельный список,
      * tasks.context.wordBank) или «слово в скобках» (подсказка в тексте предложения).
      */
@@ -110,6 +120,10 @@ export interface TaskFormErrors {
     statements?: string;
     /** Ошибка списка вопросов устного «Диалог-расспроса» (по одному вопросу на строку). */
     questions?: string;
+    /** Ошибка описания задания устного монолога (обязательное rich-текст поле). */
+    monologueDescription?: string;
+    /** Ошибка картинок устного монолога (недостаёт / лишние / файл не загружен). */
+    monologueImages?: string;
     /** Ошибка ответа одной строкой пар «1A 2B …» (matching). */
     answers?: string;
     /** Ошибка списка предложений gap fill (по одному на строку, пропуск «___» обязателен). */

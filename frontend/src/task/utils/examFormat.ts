@@ -32,12 +32,13 @@ export function inferLayoutFromMechanic(mechanic: TaskMechanic): ExamFormatLayou
     if (mechanic === 'MATCHING') return 'matching';
     if (mechanic === 'SPEAKING_QUESTIONS') return 'speaking_questions';
     if (mechanic === 'SPEAKING_INTERVIEW') return 'speaking_interview';
+    if (mechanic === 'SPEAKING_MONOLOGUE') return 'speaking_monologue';
     return 'per_item';
 }
 
-/** Устные механики (Этап 1 устной части ЕГЭ): ответ записывается вне сайта, проверяет учитель. */
+/** Устные механики (устная часть ЕГЭ/ОГЭ): ответ записывается вне сайта, проверяет учитель. */
 export function isSpeakingMechanic(mechanic: TaskMechanic): boolean {
-    return mechanic === 'SPEAKING_QUESTIONS' || mechanic === 'SPEAKING_INTERVIEW';
+    return mechanic === 'SPEAKING_QUESTIONS' || mechanic === 'SPEAKING_INTERVIEW' || mechanic === 'SPEAKING_MONOLOGUE';
 }
 
 /**
@@ -197,6 +198,32 @@ export function buildAudioContext(url: string, transcript?: string): string {
 }
 
 /**
+ * Сборка tasks.context для устного монолога: { type:"SPEAKING", description (rich-текст),
+ * imageUrls?: ["/image/files/{publicId}", ...] }. Картинки только загруженные на сервер
+ * (внешние ссылки бэк отвергает), серверных URL передаём как есть.
+ */
+export function buildMonologueContext(description: string, imageUrls: string[]): string {
+    const dto: { type: 'SPEAKING'; description: string; imageUrls?: string[] } = {
+        type: 'SPEAKING',
+        description: description.trim(),
+    };
+    const urls = imageUrls.map((url) => url.trim()).filter(Boolean);
+    if (urls.length) dto.imageUrls = urls;
+    return JSON.stringify(dto);
+}
+
+/** Картинки требуются механикой (format_rules.images.required, по умолчанию false). */
+export function monologueImagesRequired(rules: ExamFormatRules | null): boolean {
+    return rules?.images?.required ?? false;
+}
+
+/** Сколько картинок ровно требуется (format_rules.images.count; 0 — не задано). */
+export function monologueImagesCount(rules: ExamFormatRules | null): number {
+    const count = rules?.images?.count;
+    return typeof count === 'number' && count > 0 ? count : 0;
+}
+
+/**
  * Fallback-механика для режима редактирования, когда выбранная механика недоступна в дропдауне
  * (например, ARCHIVED): восстанавливаем минимальные правила по механике задания и их количеству,
  * чтобы форма могла отрендерить поля без обращения к бэку.
@@ -214,6 +241,8 @@ export function inferMechanicFallback(id: number, baseMechanic: TaskMechanic, it
         formatRules = { layout, items: { count: Math.max(1, itemCount) } };
     } else if (layout === 'speaking_interview') {
         formatRules = { layout, audio: { required: true } };
+    } else if (layout === 'speaking_monologue') {
+        formatRules = { layout };
     } else {
         formatRules = {
             layout,

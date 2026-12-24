@@ -38,6 +38,8 @@ export const fakeTaskFormState: CreateTaskFormState = {
     matchingStatements: '',
     matchingAnswers: '',
     speakingQuestions: '',
+    monologueDescription: '',
+    monologueImageUrls: [],
     gapFillMode: 'word_bank',
     gapFillSentences: '',
     gapFillAnswers: '',
@@ -82,6 +84,33 @@ export const fakeSpeakingInterviewMechanic: ExamMechanicDropdownItem = {
     mechanic: 'SPEAKING_INTERVIEW',
     formatRules: '{"layout":"speaking_interview","audio":{"required":true}}',
     scoring: '{"model":"manual","maxScore":5}',
+    criteria: null,
+};
+
+/** Экзамен-механика «Монолог» ЕГЭ (сид миграции 025, 2027: ровно 2 картинки, maxScore 10). */
+export const fakeSpeakingMonologueMechanic: ExamMechanicDropdownItem = {
+    id: 24,
+    mechanicKey: 'EGE_SPEAKING_MONOLOGUE',
+    name: 'Устная часть: Задание 4 (Монолог)',
+    examTaskNumber: '4',
+    formatVersion: 1,
+    mechanic: 'SPEAKING_MONOLOGUE',
+    formatRules: '{"layout":"speaking_monologue","images":{"required":true,"count":2}}',
+    scoring: '{"model":"manual","maxScore":10}',
+    criteria: '<h2>К1. Решение коммуникативной задачи</h2>',
+};
+
+/** Экзамен-механика «Монолог» ОГЭ (сид миграции 025, 2027: без картинок, maxScore 7). */
+export const fakeOgeSpeakingMonologueMechanic: ExamMechanicDropdownItem = {
+    id: 25,
+    mechanicKey: 'OGE_SPEAKING_MONOLOGUE',
+    name: 'Устная часть: Задание 3 (Монолог)',
+    examTaskNumber: '3',
+    formatVersion: 1,
+    mechanic: 'SPEAKING_MONOLOGUE',
+    formatRules: '{"layout":"speaking_monologue","images":{"required":false}}',
+    scoring: '{"model":"manual","maxScore":7}',
+    criteria: null,
 };
 
 /** format_rules устного «Диалог-расспроса» (распарсенный сид). */
@@ -155,4 +184,32 @@ export const fakeGapFillTask: TaskResponseDto = {
         { id: 1, prompt: 'I ___ to school', correctAnswer: 'went', data: '{"explanation":"Past Simple"}', position: 0 },
         { id: 2, prompt: 'He ___ a dinner', correctAnswer: 'had', data: '{"explanation":"Past Simple"}', position: 1 },
     ],
+};
+
+/** Полная карточка устного «Монолога» ЕГЭ (описание + 2 картинки, TaskResponseDto) для гидрации. */
+export const fakeSpeakingMonologueTask: TaskResponseDto = {
+    ...fakeSpeakingInterviewTask,
+    id: 103,
+    publicId: 'TSK-103',
+    name: 'Устная часть: Задание 4 (Монолог)',
+    instruction: 'Опишите картинки.',
+    context:
+        '{"type":"SPEAKING","description":"<p>Imagine that you are doing a project.</p>",'
+        + '"imageUrls":["/image/files/aaa","/image/files/bbb"]}',
+    examMechanicId: 24,
+    examTaskNumber: '4',
+    mechanic: 'SPEAKING_MONOLOGUE',
+    items: [],
+};
+
+/** Форма устного «Монолога» ЕГЭ: описание + 2 картинки. */
+export const fakeSpeakingMonologueFormState: CreateTaskFormState = {
+    ...fakeTaskFormState,
+    name: 'Устная часть: Задание 4 (Монолог)',
+    mechanic: 'SPEAKING_MONOLOGUE',
+    examType: 'EGE',
+    examMechanicId: 24,
+    monologueDescription: '<p>Imagine that you are doing a project.</p>',
+    monologueImageUrls: ['/image/files/aaa', '/image/files/bbb'],
+    items: [],
 };

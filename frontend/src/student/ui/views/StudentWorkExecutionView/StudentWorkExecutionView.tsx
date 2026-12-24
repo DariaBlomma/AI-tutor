@@ -9,6 +9,8 @@ import { parseWordFormationContent, parseGapFillContent, parseMatchingData, pars
 import { validateMatchingAnswer, isSpeakingMechanic } from '@/task/utils/examFormat';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
 import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.tsx';
+import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
+import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
 import type { CefrLevel, TaskMechanic } from '@/task/types';
 import type { WorkExecutionViewProps } from '@/student/types/ui';
 import styles from './StudentWorkExecutionView.module.scss';
@@ -159,6 +161,14 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                     <div className={styles.speakingInstruction}>
                         <p>{workDetail.instruction}</p>
                     </div>
+                )}
+
+                {/* Устный «Монолог»: rich-описание задания + картинки рядом (у ЕГЭ ровно 2) */}
+                {speakingContext?.type === 'SPEAKING' && speakingContext.description && (
+                    <>
+                        <TaskDescriptionView description={speakingContext.description} className={styles.listening} />
+                        <TaskImagesRow imageUrls={speakingContext.imageUrls} className={styles.listening} />
+                    </>
                 )}
 
                 {speakingContext?.type === 'AUDIO' && speakingContext.url && (

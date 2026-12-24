@@ -62,6 +62,7 @@ public class SpeakingReviewService {
                 .context(task.getContext())
                 .questions(task.getItems().stream().map(TaskItem::getPrompt).toList())
                 .maxScore(maxScore(task.getExamMechanic()))
+                .criteria(criteria(task.getExamMechanic()))
                 .review(workReviewRepository.findByStudentWorkId(work.getId()).map(this::toDto).orElse(null))
                 .studentName(displayName(work.getStudent()))
                 .build();
@@ -145,6 +146,15 @@ public class SpeakingReviewService {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    /** Критерии оценки механики (HTML из rich-редактора); null — механики нет или критериев нет. */
+    public String criteria(ExamMechanic mechanic) {
+        if (mechanic == null) {
+            return null;
+        }
+        String criteria = mechanic.getCriteria();
+        return criteria != null && !criteria.isBlank() ? criteria : null;
     }
 
     // ---------- helpers ----------

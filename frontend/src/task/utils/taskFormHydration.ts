@@ -65,6 +65,8 @@ export function createEmptyTaskForm(): CreateTaskFormState {
         matchingStatements: '',
         matchingAnswers: '',
         speakingQuestions: '',
+        monologueDescription: '',
+        monologueImageUrls: [],
         gapFillMode: 'word_bank',
         gapFillSentences: '',
         gapFillAnswers: '',
@@ -129,6 +131,9 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         // Тот же формат «нумерованные строки», что и у утверждений matching: сборка обратно в пункты
         // идёт тем же парсером строк (нумерация отбрасывается).
         speakingQuestions: isSpeakingQuestions ? buildMatchingStatements(speakingPrompts) : '',
+        // Устный «Монолог»: описание (rich-текст) + картинки (у ЕГЭ ровно 2, у ОГЭ нет).
+        monologueDescription: context?.type === 'SPEAKING' ? (context.description ?? '') : '',
+        monologueImageUrls: context?.type === 'SPEAKING' ? (context.imageUrls ?? []) : [],
         gapFillMode,
         gapFillSentences: isGapFill ? buildGapFillNumberedText(gapFillPrompts) : '',
         gapFillAnswers: isGapFill ? buildGapFillNumberedText(sortedItems.map((item) => item.correctAnswer ?? '')) : '',

@@ -24,3 +24,6 @@ app:
   audio:
     # path for backend to store audio
     storage-path: ./audio-data
+  image:
+    # path for backend to store images
+    storage-path: ./image-data

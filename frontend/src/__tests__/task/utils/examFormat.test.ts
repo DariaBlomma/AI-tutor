@@ -1,9 +1,12 @@
 import {
     buildAudioContext,
+    buildMonologueContext,
     inferLayoutFromMechanic,
     inferMechanicFallback,
     isSpeakingMechanic,
     mechanicChipLabel,
+    monologueImagesCount,
+    monologueImagesRequired,
     parseExamFormatRules,
     sortExamMechanicsForDropdown,
 } from '@/task/utils';
@@ -12,7 +15,19 @@ import {
     fakeSpeakingQuestionsMechanic,
     speakingQuestionsRules,
 } from '@/__tests__/fakeData';
-import type { ExamMechanicDropdownItem } from '@/task/types';
+import type { ExamFormatRules, ExamMechanicDropdownItem } from '@/task/types';
+
+/** format_rules устного «Монолога» ЕГЭ (распарсенный сид миграции 025). */
+const speakingMonologueRules: ExamFormatRules = {
+    layout: 'speaking_monologue',
+    images: { required: true, count: 2 },
+};
+
+/** format_rules устного «Монолога» ОГЭ (картинок нет). */
+const ogeSpeakingMonologueRules: ExamFormatRules = {
+    layout: 'speaking_monologue',
+    images: { required: false },
+};
 
 describe('inferLayoutFromMechanic', () => {
     it('maps MATCHING to matching layout', () => {
@@ -189,5 +204,46 @@ describe('buildAudioContext', () => {
             type: 'AUDIO',
             audioUrl: '/audio/files/abc',
         });
+    });
+});
+
+describe('buildMonologueContext', () => {
+    it('builds SPEAKING context with description and imageUrls', () => {
+        expect(
+            JSON.parse(buildMonologueContext('<p>описание</p>', ['/image/files/aaa', '/image/files/bbb'])),
+        ).toStrictEqual({
+            type: 'SPEAKING',
+            description: '<p>описание</p>',
+            imageUrls: ['/image/files/aaa', '/image/files/bbb'],
+        });
+    });
+
+    it('omits imageUrls when there are no images (ОГЭ-монолог)', () => {
+        expect(JSON.parse(buildMonologueContext('<p>описание</p>', []))).toStrictEqual({
+            type: 'SPEAKING',
+            description: '<p>описание</p>',
+        });
+    });
+
+    it('drops blank image URLs', () => {
+        expect(JSON.parse(buildMonologueContext('<p>описание</p>', ['  ', '/image/files/aaa', '']))).toStrictEqual({
+            type: 'SPEAKING',
+            description: '<p>описание</p>',
+            imageUrls: ['/image/files/aaa'],
+        });
+    });
+});
+
+describe('monologue images helpers', () => {
+    it('images required only when format_rules.images.required is true', () => {
+        expect(monologueImagesRequired(speakingMonologueRules)).toBe(true);
+        expect(monologueImagesRequired(ogeSpeakingMonologueRules)).toBe(false);
+        expect(monologueImagesRequired(null)).toBe(false);
+    });
+
+    it('images count comes from format_rules.images.count', () => {
+        expect(monologueImagesCount(speakingMonologueRules)).toBe(2);
+        expect(monologueImagesCount(ogeSpeakingMonologueRules)).toBe(0);
+        expect(monologueImagesCount(null)).toBe(0);
     });
 });

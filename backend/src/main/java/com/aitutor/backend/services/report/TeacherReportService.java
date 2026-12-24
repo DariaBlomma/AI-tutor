@@ -171,6 +171,7 @@ public class TeacherReportService {
                 .speakingReview(speakingReview)
                 .speakingQuestions(speakingQuestions)
                 .examMechanicName(task.getExamMechanic() == null ? null : task.getExamMechanic().getName())
+                .examMechanicCriteria(speakingReviewService.criteria(task.getExamMechanic()))
                 .build();
     }
 
