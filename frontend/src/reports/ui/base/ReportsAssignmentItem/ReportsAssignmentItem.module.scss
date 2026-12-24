@@ -69,6 +69,22 @@
     color: $c3;
 }
 
+// Маркер контрольной работы: акцентным цветом, чтобы отличать от обычных чипов задания.
+.controlChip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: rgba(255, 166, 60, 0.12);
+    border-color: rgba(255, 166, 60, 0.45);
+    color: var(--c1);
+}
+
+.controlChipIcon {
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+}
+
 .progress {
     margin-top: 10px;
 }

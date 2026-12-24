@@ -1,5 +1,6 @@
 package com.aitutor.backend.dto.report;
 
+import com.aitutor.backend.enums.ExecutionVariant;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,4 +32,7 @@ public class TaskAttempt {
 
     /** (correctItems / totalItems) * 100, округлено до целого. */
     private int percent;
+
+    /** Вариант выполнения этой попытки (маркер контрольной в таблице отчётов). */
+    private ExecutionVariant executionVariant;
 }

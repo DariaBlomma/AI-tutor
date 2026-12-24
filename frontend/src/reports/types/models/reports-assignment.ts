@@ -1,3 +1,4 @@
+import { ExecutionVariant } from '@/task/types';
 import type { TaskAssignmentStatus, TaskMechanic } from '@/task/types';
 
 // Карточка назначения задания ученику для страницы отчётов.
@@ -8,6 +9,8 @@ export interface ReportsAssignmentResponse {
     taskPublicId: string;
     taskName: string;
     status: TaskAssignmentStatus;
+    /** Вариант выполнения: тренировка или контрольная (задаётся при назначении). */
+    executionVariant?: ExecutionVariant | null;
     deadline: string | null;
     createdAt: string;
     startedAt: string | null;

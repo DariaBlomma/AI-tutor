@@ -4,4 +4,6 @@ export interface IconProps {
     /** Высота иконки, px (по умолчанию 24) — размер задаётся извне. */
     height?: number;
     className?: string;
+    /** Всплывающая подсказка (svg <title>); опционально. */
+    title?: string;
 }

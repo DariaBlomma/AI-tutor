@@ -22,6 +22,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
+import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 
 import java.time.Instant;
@@ -59,7 +60,8 @@ public class StudentWorkController {
     /**
      * «Мои задания» ученика: статусы ASSIGNED / IN_PROGRESS / COMPLETED / CANCELLED / EXPIRED.
      * Пагинация и сортировка (deadline | status | createdAt, direction asc|desc).
-     * Фильтрация по статусу (status), дедлайну (deadlineFrom / deadlineTo / deadlineExcludeFrom)
+     * Фильтрация по статусу (status), варианту выполнения (executionVariant),
+     * дедлайну (deadlineFrom / deadlineTo / deadlineExcludeFrom)
      * и createdAt (createdAtFrom) — для UI-пресетов.
      * Для COMPLETED: completedAtFrom / completedAtTo — фильтрация по дате выполнения.
      * Без параметров — поведение как раньше: все работы, свежие сверху (createdAt desc).
@@ -71,6 +73,7 @@ public class StudentWorkController {
                                                @RequestParam(required = false) String sort,
                                                @RequestParam(required = false) String direction,
                                                @RequestParam(required = false) TaskAssignmentStatus status,
+                                               @RequestParam(required = false) ExecutionVariant executionVariant,
                                                @RequestParam(required = false) Instant deadlineFrom,
                                                @RequestParam(required = false) Instant deadlineTo,
                                                @RequestParam(required = false) Instant deadlineExcludeFrom,
@@ -78,7 +81,8 @@ public class StudentWorkController {
                                                @RequestParam(required = false) Instant completedAtFrom,
                                                @RequestParam(required = false) Instant completedAtTo) {
         return studentWorkService.getMyWorkPage(userDetails.getId(), page, size, sort, direction, status,
-                deadlineFrom, deadlineTo, deadlineExcludeFrom, createdAtFrom, completedAtFrom, completedAtTo);
+                executionVariant, deadlineFrom, deadlineTo, deadlineExcludeFrom, createdAtFrom,
+                completedAtFrom, completedAtTo);
     }
 
     /**

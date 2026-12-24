@@ -1,6 +1,14 @@
 import { useMemo, useCallback } from 'react';
 import { PRESET_LABELS } from '@/student/utils/datePresets.ts';
-import { UITaskStatus, FILTER_CHIP_LABELS, type FilterChipType } from '@/task/utils';
+import {
+    EXECUTION_VARIANT_FILTER_LABELS,
+    EXECUTION_VARIANT_VALUES,
+    FILTER_CHIP_LABELS,
+    UITaskStatus,
+    type FilterChipType,
+} from '@/task/utils';
+import { ExecutionVariant } from '@/task/types';
+import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle';
 import { DateTimePicker } from '@/shared/ui-kit/DateTimePicker/DateTimePicker';
 import type { DatePreset } from '@/task/utils';
 import type { ReportsAssignmentFiltersProps } from '@/reports/types/ui';
@@ -23,6 +31,12 @@ const STATUS_ORDER: FilterChipType[] = [
 
 const STATUS_OPTIONS = STATUS_ORDER.map((value) => ({ value, label: FILTER_CHIP_LABELS[value] }));
 
+/** Опции дропдауна вариантов выполнения. Пустое значение (сброс) = любые варианты. */
+const VARIANT_FILTER_OPTIONS = EXECUTION_VARIANT_VALUES.map((value) => ({
+    value,
+    label: EXECUTION_VARIANT_FILTER_LABELS[value],
+}));
+
 export function ReportsAssignmentFilters({
     statusFilter,
     onStatusChange,
@@ -33,6 +47,8 @@ export function ReportsAssignmentFilters({
     onDateRangeChange,
     examMode,
     onExamModeChange,
+    variantFilter,
+    onVariantFilterChange,
 }: ReportsAssignmentFiltersProps) {
     const isCustom = datePreset === 'custom';
     const showPresets = PRESET_STATUSES.includes(statusFilter);
@@ -62,6 +78,20 @@ export function ReportsAssignmentFilters({
                         {option.label}
                     </button>
                 ))}
+            </div>
+
+            {/* Вариант выполнения — виден всегда; сброс/пустое значение = любые варианты. */}
+            <div className={styles.variantRow}>
+                <div className={styles.variantSelect}>
+                    <BaseSelectSingle<ExecutionVariant>
+                        options={VARIANT_FILTER_OPTIONS}
+                        value={variantFilter}
+                        onChange={(v) => onVariantFilterChange(v || null)}
+                        placeholder="Все варианты выполнения"
+                        ariaLabel="Вариант выполнения"
+                        isClearable
+                    />
+                </div>
             </div>
 
             {showPresets && (

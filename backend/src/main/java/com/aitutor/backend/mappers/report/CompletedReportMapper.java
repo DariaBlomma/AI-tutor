@@ -47,6 +47,7 @@ public class CompletedReportMapper {
                 .correctItems(correctItems)
                 .totalItems(totalItems)
                 .percent(percent(correctItems, totalItems))
+                .executionVariant(work.getExecutionVariant())
                 .build();
     }
 
@@ -69,6 +70,7 @@ public class CompletedReportMapper {
                     .completedAt(work.getCompletedAt())
                     .score(score)
                     .maxScore(maxScore != null ? maxScore : 0)
+                    .executionVariant(work.getExecutionVariant())
                     .build();
         }
         List<StudentWorkItemProgress> progresses = progressRepository.findByWorkIdWithItem(work.getId());

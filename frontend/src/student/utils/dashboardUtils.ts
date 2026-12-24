@@ -9,6 +9,7 @@ export function mapToStudentWorkCard(work: ReportsAssignmentResponse): StudentWo
         taskName: work.taskName,
         status: work.status,
         rawStatus: work.status,
+        executionVariant: work.executionVariant ?? null,
         deadline: work.deadline,
         createdAt: work.createdAt,
         completedAt: work.completedAt ?? null,

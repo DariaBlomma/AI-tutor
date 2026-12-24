@@ -12,6 +12,7 @@ import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.StudentWork;
 import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.enums.ExamType;
+import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.mappers.report.CompletedReportMapper;
 import com.aitutor.backend.repositories.StudentProfileRepository;
@@ -52,36 +53,41 @@ public class CompletedReportsService {
     /** Сводка по собственным выполненным работам ученика (обычные задания). */
     @Transactional(readOnly = true)
     public CompletedReportsResponse getStudentCompleted(Long studentId,
-                                                        Instant completedAtFrom, Instant completedAtTo) {
-        return build(loadCompletedWorks(studentId, completedAtFrom, completedAtTo));
+                                                        Instant completedAtFrom, Instant completedAtTo,
+                                                        ExecutionVariant executionVariant) {
+        return build(loadCompletedWorks(studentId, completedAtFrom, completedAtTo, executionVariant));
     }
 
     /** Сводка по выполненным работам выбранного ученика (с проверкой привязки к учителю). */
     @Transactional(readOnly = true)
     public CompletedReportsResponse getTeacherCompleted(Long teacherId, Long studentId,
-                                                        Instant completedAtFrom, Instant completedAtTo) {
+                                                        Instant completedAtFrom, Instant completedAtTo,
+                                                        ExecutionVariant executionVariant) {
         assertTeacherOwnsStudent(teacherId, studentId);
-        return build(loadCompletedWorks(studentId, completedAtFrom, completedAtTo));
+        return build(loadCompletedWorks(studentId, completedAtFrom, completedAtTo, executionVariant));
     }
 
     /** Сводка по собственным экзаменационным работам ученика (вкладка «Экзамен»). */
     @Transactional(readOnly = true)
     public CompletedExamReportsResponse getStudentExamCompleted(Long studentId,
-                                                                Instant completedAtFrom, Instant completedAtTo) {
-        return buildExam(studentId, completedAtFrom, completedAtTo);
+                                                                Instant completedAtFrom, Instant completedAtTo,
+                                                                ExecutionVariant executionVariant) {
+        return buildExam(studentId, completedAtFrom, completedAtTo, executionVariant);
     }
 
     /** Сводка по экзаменационным работам выбранного ученика (с проверкой привязки к учителю). */
     @Transactional(readOnly = true)
     public CompletedExamReportsResponse getTeacherExamCompleted(Long teacherId, Long studentId,
-                                                                Instant completedAtFrom, Instant completedAtTo) {
+                                                                Instant completedAtFrom, Instant completedAtTo,
+                                                                ExecutionVariant executionVariant) {
         assertTeacherOwnsStudent(teacherId, studentId);
-        return buildExam(studentId, completedAtFrom, completedAtTo);
+        return buildExam(studentId, completedAtFrom, completedAtTo, executionVariant);
     }
 
     // ---------- загрузка и агрегация ----------
 
-    private List<StudentWork> loadCompletedWorks(Long studentId, Instant from, Instant to) {
+    private List<StudentWork> loadCompletedWorks(Long studentId, Instant from, Instant to,
+                                                 ExecutionVariant executionVariant) {
         // Обычные задания — только работы с examType = NONE (обычное задание, не экзамен).
         Specification<StudentWork> spec = Specification.<StudentWork>where((root, query, cb) ->
                 cb.and(
@@ -91,6 +97,10 @@ public class CompletedReportsService {
                         cb.equal(root.get("task").get("examType"), ExamType.NONE)
                 )
         );
+        if (executionVariant != null) {
+            final ExecutionVariant ev = executionVariant;
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("executionVariant"), ev));
+        }
         if (from != null) {
             spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("completedAt"), from));
         }
@@ -174,12 +184,13 @@ public class CompletedReportsService {
 
     // ---------- экзаменационные задания ----------
 
-    private CompletedExamReportsResponse buildExam(Long studentId, Instant from, Instant to) {
+    private CompletedExamReportsResponse buildExam(Long studentId, Instant from, Instant to,
+                                                   ExecutionVariant executionVariant) {
         ZoneId zone = ZoneId.systemDefault();
 
         // Месяц -> (examMechanicId -> попытки одного задания в этом месяце).
         Map<YearMonth, Map<Long, List<StudentWork>>> byMonth = new LinkedHashMap<>();
-        for (StudentWork work : loadCompletedExamWorks(studentId, from, to)) {
+        for (StudentWork work : loadCompletedExamWorks(studentId, from, to, executionVariant)) {
             if (work.getCompletedAt() == null || work.getTask() == null
                     || work.getTask().getExamMechanic() == null) {
                 continue;
@@ -245,9 +256,14 @@ public class CompletedReportsService {
                 .build();
     }
 
-    private List<StudentWork> loadCompletedExamWorks(Long studentId, Instant from, Instant to) {
+    private List<StudentWork> loadCompletedExamWorks(Long studentId, Instant from, Instant to,
+                                                     ExecutionVariant executionVariant) {
         // Экзаменационные задания — работы с examType != NONE (EGE/OGE).
         Specification<StudentWork> spec = completedExamSpec(studentId);
+        if (executionVariant != null) {
+            final ExecutionVariant ev = executionVariant;
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("executionVariant"), ev));
+        }
         if (from != null) {
             spec = spec.and((root, query, cb) -> cb.greaterThanOrEqualTo(root.get("completedAt"), from));
         }

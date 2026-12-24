@@ -9,6 +9,7 @@ import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.entities.TaskItem;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.enums.ExamMechanicStatus;
+import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.enums.ItemProgressStatus;
 import com.aitutor.backend.enums.UserRole;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
@@ -120,6 +121,9 @@ public class StudentWorkService {
                         .task(task)
                         .status(TaskAssignmentStatus.ASSIGNED)
                         .deadline(request.getDeadline())
+                        .executionVariant(request.getExecutionVariant() == null
+                                ? ExecutionVariant.TRAINING
+                                : request.getExecutionVariant())
                         .build());
                 created++;
             }
@@ -165,6 +169,7 @@ public class StudentWorkService {
     public Page<StudentWorkResponse> getMyWorkPage(Long studentId, int page, int size,
                                                    String sort, String direction,
                                                    TaskAssignmentStatus status,
+                                                   ExecutionVariant executionVariant,
                                                    Instant deadlineFrom, Instant deadlineTo,
                                                    Instant deadlineExcludeFrom,
                                                    Instant createdAtFrom,
@@ -192,6 +197,10 @@ public class StudentWorkService {
         if (status != null) {
             final TaskAssignmentStatus s = status;
             spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), s));
+        }
+        if (executionVariant != null) {
+            final ExecutionVariant ev = executionVariant;
+            spec = spec.and((root, query, cb) -> cb.equal(root.get("executionVariant"), ev));
         }
         if (deadlineFrom != null) {
             final Instant df = deadlineFrom;
@@ -342,6 +351,7 @@ public class StudentWorkService {
                 .taskPublicId(task.getPublicId())
                 .taskName(task.getName())
                 .status(work.getStatus())
+                .executionVariant(work.getExecutionVariant())
                 .deadline(work.getDeadline())
                 .assignedAt(work.getCreatedAt())
                 .createdAt(work.getCreatedAt())

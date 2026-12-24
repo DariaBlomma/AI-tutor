@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { AuthService } from '@/auth/services/AuthService';
 import { ReportsStudentService, ReportsTeacherService } from '@/reports/services';
+import type { ExecutionVariant } from '@/task/types';
 import type { CompletedReportsQuery, ExamMonthReport } from '@/reports/types';
 
 export interface UseExamCompletedReportsParams {
@@ -8,6 +9,8 @@ export interface UseExamCompletedReportsParams {
     studentId?: number | null;
     completedAtFrom?: string | null;
     completedAtTo?: string | null;
+    /** Фильтр по варианту выполнения; не задан — любые варианты. */
+    executionVariant?: ExecutionVariant | null;
     /** false — не запрашивать данные (активна другая вкладка). */
     enabled?: boolean;
 }
@@ -32,12 +35,12 @@ export function useExamCompletedReports(
 ): UseExamCompletedReportsResult {
     const role = AuthService.getUserRole();
     const isTeacher = AuthService.hasTeacherAccess();
-    const { studentId = null, completedAtFrom = null, completedAtTo = null, enabled = true } = params;
+    const { studentId = null, completedAtFrom = null, completedAtTo = null, executionVariant = null, enabled = true } = params;
 
     const query = useQuery({
-        queryKey: ['completed-exam-reports', role, studentId, completedAtFrom, completedAtTo],
+        queryKey: ['completed-exam-reports', role, studentId, completedAtFrom, completedAtTo, executionVariant],
         queryFn: () => {
-            const queryDto: CompletedReportsQuery = { completedAtFrom, completedAtTo };
+            const queryDto: CompletedReportsQuery = { completedAtFrom, completedAtTo, executionVariant };
             return isTeacher
                 ? ReportsTeacherService.getExamCompletedReports(studentId as number, queryDto)
                 : ReportsStudentService.getExamCompletedReports(queryDto);

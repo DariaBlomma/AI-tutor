@@ -1,3 +1,4 @@
+import type { ExecutionVariant } from '@/task/types';
 import type { ExamMonthReport, MonthReport } from '@/reports/types/models';
 
 /** Тоновка результата выполнения по проценту (цветовая градация). */
@@ -11,6 +12,8 @@ export interface ReportsCompletedTasksProps {
     completedAtTo?: string | null;
     /** true — экзаменационные задания (таблица ЕГЭ), false — обычные. */
     exam: boolean;
+    /** Фильтр по варианту выполнения; null — любые варианты. */
+    variantFilter: ExecutionVariant | null;
 }
 
 /** Props презентационной таблицы выполненных заданий (обычные задания). */

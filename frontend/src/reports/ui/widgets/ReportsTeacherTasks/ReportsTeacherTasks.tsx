@@ -27,12 +27,14 @@ export function ReportsTeacherTasks() {
         exam,
         completedAtFrom,
         completedAtTo,
+        variantFilter,
         handleStatusChange,
         handleDatePresetChange,
         handleDatePresetClear,
         handleDateRangeChange,
         handlePageChange,
         handleExamChange,
+        handleVariantFilterChange,
     } = useTeacherReportsTaskView();
 
     const isCompleted = statusFilter === UITaskStatus.COMPLETED;
@@ -64,6 +66,8 @@ export function ReportsTeacherTasks() {
                         onDateRangeChange={handleDateRangeChange}
                         examMode={exam}
                         onExamModeChange={handleExamChange}
+                        variantFilter={variantFilter}
+                        onVariantFilterChange={handleVariantFilterChange}
                     />
 
                     {isCompleted ? (
@@ -72,6 +76,7 @@ export function ReportsTeacherTasks() {
                             exam={exam}
                             completedAtFrom={completedAtFrom}
                             completedAtTo={completedAtTo}
+                            variantFilter={variantFilter}
                         />
                     ) : isError ? (
                         <div className={styles.error}>Ошибка загрузки данных</div>

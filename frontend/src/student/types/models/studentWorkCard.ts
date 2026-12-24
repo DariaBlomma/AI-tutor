@@ -1,3 +1,4 @@
+import { ExecutionVariant } from '@/task/types';
 import type { TaskAssignmentStatus, TaskMechanic } from '@/task/types';
 
 // Модель для отображения карточки работы студента в UI.
@@ -8,6 +9,8 @@ export interface StudentWorkCard {
     taskName: string;
     status: TaskAssignmentStatus;
     rawStatus: TaskAssignmentStatus;
+    /** Вариант выполнения: тренировка или контрольная (задаётся при назначении). */
+    executionVariant?: ExecutionVariant | null;
     deadline: string | null; // ISO-8601
     createdAt: string; // ISO-8601, date when assignment was created
     completedAt: string | null; // ISO-8601, date when assignment was completed

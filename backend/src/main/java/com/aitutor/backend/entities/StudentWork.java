@@ -1,5 +1,6 @@
 package com.aitutor.backend.entities;
 
+import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.enums.SpeakingDifficulty;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import jakarta.persistence.*;
@@ -57,6 +58,12 @@ public class StudentWork {
     @Enumerated(EnumType.STRING)
     @Column(name = "difficulty_name", length = 20)
     private SpeakingDifficulty difficultyName;
+
+    /** Вариант выполнения: тренировка или контрольная; задаётся при назначении и не меняется (миграция 022). */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "execution_variant", nullable = false, length = 20)
+    @Builder.Default
+    private ExecutionVariant executionVariant = ExecutionVariant.TRAINING;
 
     // Статистика для отчётов: заполняется фичей «Выполнение задания» (пишется при сдаче работы).
     @Column(name = "first_try_correct")

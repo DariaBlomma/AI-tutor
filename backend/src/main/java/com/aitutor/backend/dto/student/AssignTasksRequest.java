@@ -1,5 +1,6 @@
 package com.aitutor.backend.dto.student;
 
+import com.aitutor.backend.enums.ExecutionVariant;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -26,6 +27,9 @@ public class AssignTasksRequest {
 
     /** Опциональный дедлайн (ISO-8601 UTC); по истечении назначение станет EXPIRED. */
     private Instant deadline;
+
+    /** Вариант выполнения: тренировка или контрольная; null = TRAINING (значение по умолчанию). */
+    private ExecutionVariant executionVariant;
 
     /** Страховка от «назначить в прошлое» при задержке часов клиента (проверяется в сервисе). */
     public boolean isDeadlineInPast() {

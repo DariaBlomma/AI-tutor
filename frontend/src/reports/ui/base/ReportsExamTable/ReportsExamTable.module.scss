@@ -54,6 +54,21 @@
     gap: 4px;
 }
 
+// Строка попытки: маркер контрольной + кликабельная дата.
+.attempt {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+// Маркер контрольной работы у даты попытки (иконка 12px, акцентный цвет).
+.controlIcon {
+    flex-shrink: 0;
+    width: 12px;
+    height: 12px;
+    color: #ffa63c;
+}
+
 .dateButton {
     padding: 0;
     background: none;

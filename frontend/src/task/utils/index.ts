@@ -1,6 +1,7 @@
 export * from './audio-source';
 export * from './buildTaskPayload';
 export * from './examFormat';
+export * from './execution-variant';
 export * from './formatCorrectAnswer';
 export * from './gap-fill-utils';
 export * from './parseTaskContent';

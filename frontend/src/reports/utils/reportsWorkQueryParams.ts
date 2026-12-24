@@ -11,6 +11,7 @@ export function buildReportsWorkQueryParams(filters?: ReportsAssignmentFilters):
     if (filters?.sortBy) params.append('sort', filters.sortBy);
     if (filters?.sortDirection) params.append('direction', filters.sortDirection);
     if (filters?.status) params.append('status', filters.status);
+    if (filters?.executionVariant) params.append('executionVariant', filters.executionVariant);
     if (filters?.deadlineFrom) params.append('deadlineFrom', filters.deadlineFrom);
     if (filters?.deadlineTo) params.append('deadlineTo', filters.deadlineTo);
     if (filters?.deadlineExcludeFrom) params.append('deadlineExcludeFrom', filters.deadlineExcludeFrom);

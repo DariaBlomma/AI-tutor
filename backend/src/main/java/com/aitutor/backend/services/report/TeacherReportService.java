@@ -13,6 +13,7 @@ import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.entities.WorkReview;
 import com.aitutor.backend.enums.ExamType;
+import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.enums.TaskMechanic;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.ConflictException;
@@ -65,13 +66,14 @@ public class TeacherReportService {
     public Page<StudentWorkResponse> getStudentWorks(Long teacherId, Long studentId, int page, int size,
                                                      String sortBy, String sortDirection,
                                                      TaskAssignmentStatus status,
+                                                     ExecutionVariant executionVariant,
                                                      Instant deadlineFrom, Instant deadlineTo,
                                                      Instant deadlineExcludeFrom, Instant createdAtFrom,
                                                      Instant completedAtFrom, Instant completedAtTo) {
         assertTeacherOwnsStudent(teacherId, studentId);
 
         return studentWorkService.getMyWorkPage(studentId, page, size, sortBy, sortDirection, status,
-                deadlineFrom, deadlineTo, deadlineExcludeFrom, createdAtFrom,
+                executionVariant, deadlineFrom, deadlineTo, deadlineExcludeFrom, createdAtFrom,
                 completedAtFrom, completedAtTo);
     }
 

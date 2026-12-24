@@ -14,6 +14,13 @@ export type TaskAssignmentStatus =
     | 'PENDING_REVIEW' // Ожидает проверки учителем
     | 'NEEDS_REVISION'; // Требует доработки (возвращено ученику)
 
+/** Зеркалит com.aitutor.backend.enums.ExecutionVariant — вариант выполнения назначения
+ * (student_work.execution_variant). Задаётся при назначении, после не меняется. */
+export enum ExecutionVariant {
+    TRAINING = 'TRAINING',
+    TEST = 'TEST',
+}
+
 /** com.aitutor.backend.enums.TaskMechanic — механика задания (на уровне Task, а не TaskItem).
  * Ранее — ItemType на уровне TaskItem. Устные механики (SPEAKING_*) — только через экзамен-механики,
  * в прямом дропдауне их нет (как и у MATCHING). */

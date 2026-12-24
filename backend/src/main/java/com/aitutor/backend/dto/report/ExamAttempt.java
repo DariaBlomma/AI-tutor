@@ -1,5 +1,6 @@
 package com.aitutor.backend.dto.report;
 
+import com.aitutor.backend.enums.ExecutionVariant;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,4 +21,6 @@ public class ExamAttempt {
     private int score;
     /** Максимальный балл за задание. */
     private int maxScore;
+    /** Вариант выполнения этой попытки (маркер контрольной в таблице отчётов). */
+    private ExecutionVariant executionVariant;
 }

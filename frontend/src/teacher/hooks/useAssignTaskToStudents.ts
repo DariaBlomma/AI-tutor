@@ -3,6 +3,7 @@ import { extractErrorMessage } from '@/core/api/utils/errors';
 import { TeacherStudentsService } from '@/teacher/services/TeacherStudentsService';
 import type { AssignmentResult } from '@/teacher/types';
 import type { StudentBrief } from '@/student/types/models';
+import type { ExecutionVariant } from '@/task/types';
 
 export interface UseAssignTaskToStudentsResult {
     students: StudentBrief[];
@@ -13,7 +14,12 @@ export interface UseAssignTaskToStudentsResult {
     /** Итог последнего успешного назначения (для сообщения «создано N, пропущено дублей M»). */
     lastResult: AssignmentResult | null;
     /** Отправить POST /api/teacher/assignments; возвращает текст ошибки или null при успехе. */
-    assign: (taskIds: number[], studentIds: number[], deadline: string | null) => Promise<string | null>;
+    assign: (
+        taskIds: number[],
+        studentIds: number[],
+        deadline: string | null,
+        variant: ExecutionVariant,
+    ) => Promise<string | null>;
 }
 
 // Минимальная валидация формы назначения (зеркалит @NotEmpty бэка + страховку от дедлайна в прошлом).
@@ -61,7 +67,12 @@ export function useAssignTaskToStudents(enabled: boolean): UseAssignTaskToStuden
         };
     }, [enabled]);
 
-    const assign = useCallback(async (taskIds: number[], studentIds: number[], deadline: string | null) => {
+    const assign = useCallback(async (
+        taskIds: number[],
+        studentIds: number[],
+        deadline: string | null,
+        variant: ExecutionVariant,
+    ) => {
         const validationError = validateAssignment(studentIds, deadline ?? '');
         if (validationError) {
             setError(validationError);
@@ -74,6 +85,7 @@ export function useAssignTaskToStudents(enabled: boolean): UseAssignTaskToStuden
                 taskIds,
                 // datetime-local -> Instant (бэк принимает ISO-8601 UTC).
                 deadline: deadline ? new Date(deadline).toISOString() : null,
+                executionVariant: variant,
             });
             setLastResult(result);
             setError(null);

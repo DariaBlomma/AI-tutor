@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { DatePreset, DateRange, FilterChipType, UITaskStatus } from '@/task/utils';
+import type { ExecutionVariant } from '@/task/types';
 import type { StudentBrief, StudentWorkCard } from '@/student/types/models';
 
 /** Props общего компонента фильтров-чипов списка назначений. */
@@ -14,6 +15,9 @@ export interface ReportsAssignmentFiltersProps {
     /** Режим вкладки «Завершено»: false — обычные задания, true — экзамен. */
     examMode: boolean;
     onExamModeChange: (exam: boolean) => void;
+    /** Фильтр по варианту выполнения; null — любые варианты. */
+    variantFilter: ExecutionVariant | null;
+    onVariantFilterChange: (variant: ExecutionVariant | null) => void;
 }
 
 /** Props шаблона страницы списка назначений (заголовок + контент). */

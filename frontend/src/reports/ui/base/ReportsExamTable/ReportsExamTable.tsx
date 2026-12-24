@@ -9,6 +9,8 @@ import {
     formatMonthLabel,
     getResultTone,
 } from '@/reports/utils';
+import { IconClipboard } from '@/shared/icons/IconClipboard.tsx';
+import { isControlWork } from '@/task/utils';
 import styles from './ReportsExamTable.module.scss';
 
 /** Соответствие тона результата CSS-классу модуля. */
@@ -65,7 +67,7 @@ export function ReportsExamTable({ months, onDateClick }: ReportsExamTableProps)
                                     <td>
                                         <ul className={styles.attempts}>
                                             {row.attempts.map((attempt) => (
-                                                <li key={attempt.workId}>
+                                                <li key={attempt.workId} className={styles.attempt}>
                                                     <button
                                                         type="button"
                                                         className={styles.dateButton}
@@ -73,6 +75,12 @@ export function ReportsExamTable({ months, onDateClick }: ReportsExamTableProps)
                                                     >
                                                         {formatAttemptDate(attempt.completedAt)}
                                                     </button>
+                                                    {isControlWork(attempt.executionVariant) && (
+                                                        <IconClipboard
+                                                            className={styles.controlIcon}
+                                                            title="Контрольная работа"
+                                                        />
+                                                    )}
                                                 </li>
                                             ))}
                                         </ul>
