@@ -354,6 +354,7 @@ public class StudentWorkService {
                 .isMixed(task.getIsMixed())
                 .completedItems(completedItems)
                 .totalItems(totalItems)
+                .examMechanicName(task.getExamMechanic() == null ? null : task.getExamMechanic().getName())
                 .build();
     }
 

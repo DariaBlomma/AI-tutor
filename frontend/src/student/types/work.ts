@@ -31,6 +31,8 @@ export interface StudentWorkDetailResponse {
     mechanic?: TaskMechanic | null;
     /** Флаг смешанного задания. */
     isMixed?: boolean | null;
+    /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
+    examMechanicName?: string | null;
 }
 
 /** Прогресс по одному пункту — зеркалит com.aitutor.backend.dto.student.StudentItemProgressDto. */

@@ -40,6 +40,12 @@
   }
 }
 
+// Пассивный чип «+N»: скрывает выбранные значения сверх maxVisibleChips,
+// имена скрытых — в нативном тултипе (title).
+.multiValueMore {
+  cursor: default;
+}
+
 .errorText {
   color: #ff6b6b;
   font-size: 12px;

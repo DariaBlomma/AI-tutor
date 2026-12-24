@@ -16,6 +16,8 @@ export interface BaseSelectMultiProps<TValue extends string = string> {
     components?: Record<string, any>;
     /** Показывать крестик очистки. По умолчанию — true. */
     isClearable?: boolean;
+    /** Сколько выбранных значений показывать чипами; остальные сворачиваются в пассивный чип «+N» с тултипом имён. По умолчанию — 3. */
+    maxVisibleChips?: number;
     /** Видимый лейбл над полем. */
     label?: string;
     /** Показывать красную звёздочку перед лейблом. */

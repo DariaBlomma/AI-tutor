@@ -67,4 +67,7 @@ public class WorkReportDetailDto {
     /** Вопросы устного «Диалог-расспроса» (task_items.prompt); null для остальных форматов. */
     private List<String> speakingQuestions;
 
+    /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
+    private String examMechanicName;
+
 }

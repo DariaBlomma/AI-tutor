@@ -19,6 +19,8 @@ export interface StudentWorkCard {
     /** Механика задания (tasks.mechanic, на уровне Task). */
     mechanic?: TaskMechanic | null;
     isMixed?: boolean | null;
+    /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
+    examMechanicName?: string | null;
     completedItems: number;
     totalItems: number;
 }

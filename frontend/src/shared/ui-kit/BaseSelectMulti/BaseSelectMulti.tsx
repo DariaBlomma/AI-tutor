@@ -1,8 +1,11 @@
 // Базовый мультивыбор (react-select isMulti) в стиле проекта — пара к BaseSelectSingle:
 // та же библиотека; общие react-select-стили — в BaseSelectShared, здесь только чипы и ошибка.
+// Чипы сверх maxVisibleChips сворачиваются в пассивный чип «+N» (имена скрытых — в нативном тултипе).
 // Стандартный подход для кликабельных элементов: hover/active меняют цвет, не размер.
 import Select, {
+    components as selectComponents,
     type ClearIndicatorProps,
+    type MultiValueProps,
     type StylesConfig,
 } from 'react-select';
 import type { BaseSelectMultiProps } from './types';
@@ -32,6 +35,7 @@ export function BaseSelectMulti<TValue extends string = string>({
     error,
     components: externalComponents,
     isClearable = true,
+    maxVisibleChips = 3,
     label,
     isRequired,
 }: BaseSelectMultiProps<TValue>) {
@@ -73,6 +77,24 @@ export function BaseSelectMulti<TValue extends string = string>({
                             <span aria-hidden="true">×</span>
                         </div>
                     ),
+                    // Видим только первые maxVisibleChips чипов, остальные прячем за «+N».
+                    MultiValue: (props: MultiValueProps<RSType, true>) => {
+                        if (props.index < maxVisibleChips) {
+                            return <selectComponents.MultiValue {...props} />;
+                        }
+                        if (props.index > maxVisibleChips) {
+                            return null;
+                        }
+                        const hidden = selected.slice(maxVisibleChips);
+                        return (
+                            <div
+                                className={`${styles.multiValue} ${styles.multiValueMore}`}
+                                title={hidden.map((option) => option.label).join(', ')}
+                            >
+                                <span className={styles.multiValueLabel}>+{hidden.length}</span>
+                            </div>
+                        );
+                    },
                     ...externalComponents,
                 }}
                 classNames={{

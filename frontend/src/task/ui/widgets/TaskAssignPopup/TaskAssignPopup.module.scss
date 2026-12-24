@@ -42,56 +42,12 @@
   color: var(--c3);
 }
 
-.list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  max-height: 40vh;
-  overflow-y: auto;
-}
-
-.item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  border: 1px solid rgba(157, 124, 242, 0.25);
-  border-radius: 8px;
-  padding: 8px 10px;
-}
-
-.studentLabel {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  cursor: pointer;
-}
-
-.email {
-  font-size: 12px;
-  color: var(--c3);
-  word-break: break-all;
-}
-
+// Без z-index: на flex-элементах z-index создаёт stacking context, и поле «Актуально до»
+// рисовалось бы поверх открытого меню селекта выше по колонке.
 .field {
-  z-index: 5;
   display: flex;
   flex-direction: column;
   gap: 6px;
-}
-
-.datetimeRow {
-  display: flex;
-  gap: 8px;
-  align-items: flex-start;
-
-  > * {
-    flex: 1;
-  }
 }
 
 .fieldLabel {

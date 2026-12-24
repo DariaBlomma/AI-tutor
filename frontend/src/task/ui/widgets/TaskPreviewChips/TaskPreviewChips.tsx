@@ -1,5 +1,5 @@
 import { EXAM_TYPE_OPTIONS } from '@/task/types';
-import { TASK_MECHANICS_CHIP_LABELS } from '@/task/data';
+import { mechanicChipLabel } from '@/task/utils';
 import type { TaskPreviewChipsProps } from './types';
 import styles from './TaskPreviewChips.module.scss';
 
@@ -9,7 +9,7 @@ import styles from './TaskPreviewChips.module.scss';
 // в пунктах её не дублируем.
 const EXAM_LABEL: Record<string, string> = Object.fromEntries(EXAM_TYPE_OPTIONS.map((o) => [o.value, o.label]));
 
-export function TaskPreviewChips({ grammarTypes, topics, mechanic, isMixed, levels, examType, courseNames }: TaskPreviewChipsProps) {
+export function TaskPreviewChips({ grammarTypes, topics, mechanic, examMechanicName, isMixed, levels, examType, courseNames }: TaskPreviewChipsProps) {
 
     return (
         <div className={styles.tags}>
@@ -31,7 +31,7 @@ export function TaskPreviewChips({ grammarTypes, topics, mechanic, isMixed, leve
             ))}
             {mechanic && (
                 <span className={styles.tag}>
-                    {TASK_MECHANICS_CHIP_LABELS[mechanic]}
+                    {mechanicChipLabel(mechanic, examMechanicName)}
                 </span>
             )}
             {isMixed && <span className={`${styles.tag} ${styles.mixedTag}`}>Mixed</span>}

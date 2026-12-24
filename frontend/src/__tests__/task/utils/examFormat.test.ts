@@ -3,6 +3,7 @@ import {
     inferLayoutFromMechanic,
     inferMechanicFallback,
     isSpeakingMechanic,
+    mechanicChipLabel,
     parseExamFormatRules,
     sortExamMechanicsForDropdown,
 } from '@/task/utils';
@@ -57,6 +58,25 @@ describe('parseExamFormatRules', () => {
     it('returns null for empty value', () => {
         expect(parseExamFormatRules(null)).toStrictEqual(null);
         expect(parseExamFormatRules('')).toStrictEqual(null);
+    });
+});
+
+describe('mechanicChipLabel', () => {
+    it('returns exam mechanic catalog name for MATCHING', () => {
+        expect(mechanicChipLabel('MATCHING', '1. Аудирование')).toStrictEqual('1. Аудирование');
+    });
+
+    it('falls back to regular label for MATCHING without exam mechanic name', () => {
+        expect(mechanicChipLabel('MATCHING', null)).toStrictEqual('Matching');
+        expect(mechanicChipLabel('MATCHING', undefined)).toStrictEqual('Matching');
+        expect(mechanicChipLabel('MATCHING', '')).toStrictEqual('Matching');
+        expect(mechanicChipLabel('MATCHING', '   ')).toStrictEqual('Matching');
+    });
+
+    it('keeps regular label for other mechanics even with exam mechanic name', () => {
+        expect(mechanicChipLabel('GAP_FILL', '19-24. Грамматика')).toStrictEqual('Gap fill');
+        expect(mechanicChipLabel('SPEAKING_INTERVIEW', 'Устная часть: Задание 3 (Интервью)')).toStrictEqual('Интервью');
+        expect(mechanicChipLabel('TFNS', null)).toStrictEqual('True / False / Not stated');
     });
 });
 

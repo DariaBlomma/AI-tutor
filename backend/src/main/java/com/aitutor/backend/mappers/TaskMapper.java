@@ -18,6 +18,7 @@ public interface TaskMapper {
 
     @Mapping(source = "parentTask.id", target = "parentTaskId")
     @Mapping(source = "examMechanic.id", target = "examMechanicId")
+    @Mapping(source = "examMechanic.name", target = "examMechanicName")
     TaskResponse toResponse(Task task);
 
     TaskItemResponse toResponse(TaskItem item);
@@ -46,6 +47,7 @@ public interface TaskMapper {
                 .parentTaskId(task.getParentTask() == null ? null : task.getParentTask().getId())
                 .examMechanicId(task.getExamMechanic() == null ? null : task.getExamMechanic().getId())
                 .examTaskNumber(task.getExamTaskNumber())
+                .examMechanicName(task.getExamMechanic() == null ? null : task.getExamMechanic().getName())
                 .build();
     }
 

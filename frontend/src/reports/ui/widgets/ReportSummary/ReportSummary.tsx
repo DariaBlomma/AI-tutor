@@ -63,6 +63,7 @@ export function ReportSummary({ report, showStudentName = false }: ReportSummary
                 grammarTypes={report.taskTypes.map((t, i) => ({ id: i, name: t, description: null, isActive: true }))}
                 topics={report.topics.map((t, i) => ({ id: i, name: t }))}
                 mechanic={mechanic}
+                examMechanicName={report.examMechanicName}
                 isMixed={report.isMixed ?? false}
             />
 

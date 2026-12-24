@@ -174,6 +174,8 @@ export interface TaskSummary {
     /** Экзамен-механика и снимок номера задания (для экзамен-заданий). */
     examMechanicId?: number | null;
     examTaskNumber?: string | null;
+    /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
+    examMechanicName?: string | null;
     /** Признак primary-задания (обычное создание — всегда true). */
     isPrimary?: boolean;
     parentTaskId?: number | null;
@@ -337,6 +339,8 @@ export interface TaskResponseDto {
     /** Экзамен-механика и снимок номера задания (для экзамен-заданий). */
     examMechanicId?: number | null;
     examTaskNumber?: string | null;
+    /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
+    examMechanicName?: string | null;
     /** Признак primary-задания. */
     isPrimary?: boolean;
     parentTaskId?: number | null;

@@ -86,7 +86,7 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                 <h1>{task.name?.trim() || 'Без названия'}</h1>
                 <p className={styles.publicIdText}>{task.publicId}</p>
                 <div className={styles.chips}>
-                    <TaskPreviewChips levels={task.levels} examType={task.examType} grammarTypes={task.taskTypes} topics={task.topics} mechanic={task.mechanic} isMixed={task.isMixed} courseNames={courseNames} />
+                    <TaskPreviewChips levels={task.levels} examType={task.examType} grammarTypes={task.taskTypes} topics={task.topics} mechanic={task.mechanic} examMechanicName={task.examMechanicName} isMixed={task.isMixed} courseNames={courseNames} />
                 </div>
             </div>
 

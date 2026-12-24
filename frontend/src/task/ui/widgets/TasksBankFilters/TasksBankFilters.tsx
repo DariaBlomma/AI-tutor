@@ -127,6 +127,21 @@ export function TasksBankFilters({
                 </div>
             </div>
 
+            {/* Экзамен — выше механики: список механик фильтра зависит от выбранного экзамена. */}
+            <div className={styles.filterBlock}>
+                <div className={styles.filterLabel}>Экзамен</div>
+                <BaseSelectSingle
+                    options={[
+                        { value: '', label: 'Все экзамены' },
+                        ...EXAM_TYPE_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+                    ]}
+                    value={examType ?? ''}
+                    onChange={(v) => changeExamType(v || null)}
+                    placeholder="Все экзамены"
+                    isClearable
+                />
+            </div>
+
             <div className={styles.filterBlock}>
                 <div className={styles.filterLabel}>Механика задания</div>
                 <BaseSelectSingle
@@ -159,20 +174,6 @@ export function TasksBankFilters({
                     placeholder="Все уровни"
                     isClearable
                     error={levelError ?? undefined}
-                />
-            </div>
-
-            <div className={styles.filterBlock}>
-                <div className={styles.filterLabel}>Экзамен</div>
-                <BaseSelectSingle
-                    options={[
-                        { value: '', label: 'Все экзамены' },
-                        ...EXAM_TYPE_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
-                    ]}
-                    value={examType ?? ''}
-                    onChange={(v) => changeExamType(v || null)}
-                    placeholder="Все экзамены"
-                    isClearable
                 />
             </div>
 

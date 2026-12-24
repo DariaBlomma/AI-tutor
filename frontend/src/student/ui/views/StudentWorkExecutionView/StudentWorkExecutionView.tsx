@@ -150,6 +150,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                     grammarTypes={workDetail.taskTypes ?? []}
                     topics={workDetail.topics ?? []}
                     mechanic={workDetail.mechanic as TaskMechanic | null}
+                    examMechanicName={workDetail.examMechanicName}
                     isMixed={workDetail.isMixed ?? false}
                     levels={(workDetail.levels ?? []) as CefrLevel[]}
                 />
@@ -278,6 +279,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 grammarTypes={workDetail.taskTypes ?? []}
                 topics={workDetail.topics ?? []}
                 mechanic={workDetail.mechanic as TaskMechanic | null}
+                examMechanicName={workDetail.examMechanicName}
                 isMixed={workDetail.isMixed ?? false}
                 levels={(workDetail.levels ?? []) as CefrLevel[]}
             />
