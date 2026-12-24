@@ -1,5 +1,12 @@
 import { createEmptyTaskForm, taskToFormState } from '@/task/utils';
-import { fakeSpeakingInterviewTask, fakeSpeakingQuestionsTask, fakeGapFillTask, fakeSpeakingMonologueTask } from '@/__tests__/fakeData';
+import {
+    fakeSpeakingInterviewTask,
+    fakeSpeakingQuestionsTask,
+    fakeGapFillTask,
+    fakeSpeakingMonologueTask,
+    fakeReadingAloudTask,
+    fakeEssayTask,
+} from '@/__tests__/fakeData';
 
 describe('createEmptyTaskForm', () => {
     it('returns an empty generic WORD_FORMATION form with one blank item', () => {
@@ -23,6 +30,10 @@ describe('createEmptyTaskForm', () => {
             speakingQuestions: '',
             monologueDescription: '',
             monologueImageUrls: [],
+            manualText: '',
+            essayTableDescription: '',
+            essayChartDescription: '',
+            essayImageUrls: [],
             gapFillMode: 'word_bank',
             gapFillSentences: '',
             gapFillAnswers: '',
@@ -56,6 +67,10 @@ describe('taskToFormState', () => {
             speakingQuestions: '',
             monologueDescription: '',
             monologueImageUrls: [],
+            manualText: '',
+            essayTableDescription: '',
+            essayChartDescription: '',
+            essayImageUrls: [],
             gapFillMode: 'hints_in_text',
             gapFillSentences: '',
             gapFillAnswers: '',
@@ -91,6 +106,32 @@ describe('taskToFormState', () => {
         expect(form.items).toStrictEqual([]);
         expect(form.audioUrl).toStrictEqual('');
         expect(form.transcript).toStrictEqual('');
+    });
+
+    it('hydrates a reading_aloud task: plain text from SPEAKING context, no items', () => {
+        const form = taskToFormState(fakeReadingAloudTask);
+        expect(form.mechanic).toStrictEqual('READING_ALOUD');
+        expect(form.examType).toStrictEqual('EGE');
+        expect(form.examMechanicId).toStrictEqual(26);
+        expect(form.manualText).toStrictEqual('Imagine that you are preparing a project with your friend...');
+        expect(form.monologueDescription).toStrictEqual('');
+        expect(form.essayTableDescription).toStrictEqual('');
+        expect(form.essayImageUrls).toStrictEqual([]);
+        expect(form.items).toStrictEqual([]);
+        expect(form.audioUrl).toStrictEqual('');
+    });
+
+    it('hydrates an essay task: two variants and 2 images from ESSAY context, no items', () => {
+        const form = taskToFormState(fakeEssayTask);
+        expect(form.mechanic).toStrictEqual('ESSAY');
+        expect(form.examType).toStrictEqual('EGE');
+        expect(form.examMechanicId).toStrictEqual(28);
+        expect(form.essayTableDescription).toStrictEqual('Imagine that you are doing a project... (table)');
+        expect(form.essayChartDescription).toStrictEqual('Imagine that you are doing a project... (chart)');
+        expect(form.essayImageUrls).toStrictEqual(['/image/files/ccc', '/image/files/ddd']);
+        expect(form.manualText).toStrictEqual('');
+        expect(form.monologueDescription).toStrictEqual('');
+        expect(form.items).toStrictEqual([]);
     });
 
     it('hydrates a gap fill task: numbered textareas and word bank mode from context', () => {

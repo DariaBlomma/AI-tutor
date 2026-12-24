@@ -10,6 +10,8 @@ import { TaskExamFormatFields } from '@/task/ui/widgets/TaskExamFormatFields/Tas
 import { TaskSpeakingQuestionsFields } from '@/task/ui/widgets/TaskSpeakingQuestionsFields/TaskSpeakingQuestionsFields.tsx';
 import { TaskSpeakingInterviewFields } from '@/task/ui/widgets/TaskSpeakingInterviewFields/TaskSpeakingInterviewFields.tsx';
 import { TaskSpeakingMonologueFields } from '@/task/ui/widgets/TaskSpeakingMonologueFields/TaskSpeakingMonologueFields.tsx';
+import { TaskManualTextFields } from '@/task/ui/widgets/TaskManualTextFields/TaskManualTextFields.tsx';
+import { TaskEssayFields } from '@/task/ui/widgets/TaskEssayFields/TaskEssayFields.tsx';
 import { TaskGapFillFields } from '@/task/ui/widgets/TaskGapFillFields/TaskGapFillFields.tsx';
 import { TextSection } from '@/shared/widgets/TextSection/TextSection.tsx';
 import { TaskItemCard } from '@/task/ui/widgets/TaskItemCard/TaskItemCard.tsx';
@@ -79,6 +81,13 @@ export function TaskForm({
     const [monologueDescription, setMonologueDescription] = useState(initial.monologueDescription);
     const [monologueImageUrls, setMonologueImageUrls] = useState<string[]>(initial.monologueImageUrls);
     const [monologueImagesUploading, setMonologueImagesUploading] = useState(false);
+    // Чтение вслух / личное письмо: текст задания — обычная textarea.
+    const [manualText, setManualText] = useState(initial.manualText);
+    // Эссе: два варианта (таблица/график) — описания + картинки.
+    const [essayTableDescription, setEssayTableDescription] = useState(initial.essayTableDescription);
+    const [essayChartDescription, setEssayChartDescription] = useState(initial.essayChartDescription);
+    const [essayImageUrls, setEssayImageUrls] = useState<string[]>(initial.essayImageUrls);
+    const [essayImagesUploading, setEssayImagesUploading] = useState(false);
     // Gap fill (обычное задание): режим подсказок + textarea предложений/ответов/банка/пояснений.
     const [gapFillMode, setGapFillMode] = useState<GapFillHintsMode>(initial.gapFillMode);
     const [gapFillSentences, setGapFillSentences] = useState(initial.gapFillSentences);
@@ -124,9 +133,12 @@ export function TaskForm({
     const isMatchingExam = isExam && layout === 'matching';
     const isPerItemExam = isExam && layout === 'per_item';
     // Устная часть ЕГЭ: «Диалог-расспрос» (вопросы), «Интервью» (аудио) и «Монолог» (описание + картинки).
+    // Чтение вслух и письмо — manual_text (textarea), эссе — два варианта с картинками.
     const isSpeakingQuestions = isExam && layout === 'speaking_questions';
     const isSpeakingInterview = isExam && layout === 'speaking_interview';
     const isSpeakingMonologue = isExam && layout === 'speaking_monologue';
+    const isManualText = isExam && layout === 'manual_text';
+    const isEssay = isExam && layout === 'essay';
 
     // Проба аудио (аудирование и устное «Интервью»): неработающая ссылка или невоспроизводимый
     // файл видны сразу и блокируют сохранение.
@@ -158,6 +170,10 @@ export function TaskForm({
             speakingQuestions,
             monologueDescription,
             monologueImageUrls,
+            manualText,
+            essayTableDescription,
+            essayChartDescription,
+            essayImageUrls,
             gapFillMode,
             gapFillSentences,
             gapFillAnswers,
@@ -166,7 +182,7 @@ export function TaskForm({
             items,
             courseIds: selectedCourseIds.map(Number),
         }),
-        [name, instruction, topicIds, grammarTypeIds, effectiveMechanic, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, speakingQuestions, monologueDescription, monologueImageUrls, gapFillMode, gapFillSentences, gapFillAnswers, gapFillWordBank, gapFillExplanations, items, selectedCourseIds],
+        [name, instruction, topicIds, grammarTypeIds, effectiveMechanic, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, speakingQuestions, monologueDescription, monologueImageUrls, manualText, essayTableDescription, essayChartDescription, essayImageUrls, gapFillMode, gapFillSentences, gapFillAnswers, gapFillWordBank, gapFillExplanations, items, selectedCourseIds],
     );
 
     const examContext = useMemo<TaskExamContext>(() => ({ mechanic: selectedMechanic, rules }), [selectedMechanic, rules]);
@@ -186,6 +202,11 @@ export function TaskForm({
         setMonologueDescription('');
         setMonologueImageUrls([]);
         setMonologueImagesUploading(false);
+        setManualText('');
+        setEssayTableDescription('');
+        setEssayChartDescription('');
+        setEssayImageUrls([]);
+        setEssayImagesUploading(false);
         setGapFillMode('word_bank');
         setGapFillSentences('');
         setGapFillAnswers('');
@@ -268,6 +289,24 @@ export function TaskForm({
         });
     };
 
+    // Эссе: слоты фиксированные (0 — таблица, 1 — график), как у монолога.
+    const handleEssayImageUploaded = (slot: number, url: string) => {
+        setEssayImageUrls((prev) => {
+            const next = [...prev];
+            while (next.length <= slot) next.push('');
+            next[slot] = url;
+            return next;
+        });
+    };
+
+    const handleEssayImageRemoved = (slot: number) => {
+        setEssayImageUrls((prev) => {
+            const next = [...prev];
+            next[slot] = '';
+            return next;
+        });
+    };
+
     const handleItemChange = (id: number, patch: Partial<TaskItemDraft>) => {
         setItems((prev) => prev.map((item) => (item.id === id ? { ...item, ...patch } : item)));
     };
@@ -311,8 +350,14 @@ export function TaskForm({
     const handleSubmit = () => {
         setShowErrors(true);
         // Аудио ещё не готово (грузится или проверяется) или не воспроизводится — не сохраняем:
-        // причина видна под полем аудио и рядом с кнопками. Картинки монолога — то же правило.
-        if (audioUploading || monologueImagesUploading || audioCheckStatus === 'checking' || audioCheckStatus === 'error') {
+        // причина видна под полем аудио и рядом с кнопками. Картинки монолога/эссе — то же правило.
+        if (
+            audioUploading
+            || monologueImagesUploading
+            || essayImagesUploading
+            || audioCheckStatus === 'checking'
+            || audioCheckStatus === 'error'
+        ) {
             setSubmitBlocked(true);
             return;
         }
@@ -557,6 +602,33 @@ export function TaskForm({
                 />
             )}
 
+            {/* ЧТЕНИЕ ВСЛУХ И ЛИЧНОЕ ПИСЬМО: текст задания — обычная textarea */}
+            {isManualText && (
+                <TaskManualTextFields
+                    value={manualText}
+                    error={showErrors ? errors.manualText : undefined}
+                    disabled={itemsLocked}
+                    onChange={setManualText}
+                />
+            )}
+
+            {/* ЭССЕ: два варианта (таблица/график) — textarea + картинка каждый */}
+            {isEssay && (
+                <TaskEssayFields
+                    tableDescription={essayTableDescription}
+                    chartDescription={essayChartDescription}
+                    imageUrls={essayImageUrls}
+                    descriptionsError={showErrors ? errors.essayDescriptions : undefined}
+                    imagesError={showErrors ? errors.essayImages : undefined}
+                    disabled={itemsLocked}
+                    onTableDescriptionChange={setEssayTableDescription}
+                    onChartDescriptionChange={setEssayChartDescription}
+                    onImageUploaded={handleEssayImageUploaded}
+                    onImageRemoved={handleEssayImageRemoved}
+                    onUploadingChange={setEssayImagesUploading}
+                />
+            )}
+
             {/* GAP_FILL (обычное задание) — предложения/ответы/пояснения textarea + банк слов */}
             {isGapFill && (
                 <TaskGapFillFields
@@ -618,6 +690,9 @@ export function TaskForm({
                 <div className={styles.warning}>{audioSubmitBlockedMessage(audioSource, 'uploading')}</div>
             )}
             {submitBlocked && monologueImagesUploading && (
+                <div className={styles.warning}>Картинка ещё загружается — подождите немного и сохраните снова.</div>
+            )}
+            {submitBlocked && essayImagesUploading && (
                 <div className={styles.warning}>Картинка ещё загружается — подождите немного и сохраните снова.</div>
             )}
             {submitBlocked && audioCheckStatus === 'checking' && (

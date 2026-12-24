@@ -1,6 +1,6 @@
 import { getInitials } from '@/shared/utils/getInitials';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
-import { isSpeakingMechanic } from '@/task/utils/examFormat';
+import { isManualReviewMechanic } from '@/task/utils/examFormat';
 import type { TaskMechanic } from '@/task/types';
 import type { WorkReportDetailDto } from '@/reports/types';
 import styles from './ReportSummary.module.scss';
@@ -31,7 +31,7 @@ export function ReportSummary({ report, showStudentName = false }: ReportSummary
     // Механика задания — на уровне Task, не нужно извлекать из пунктов.
     const mechanic: TaskMechanic | null = report.mechanic ?? null;
     // Устная работа: у неё нет пунктов-прогрессов — вместо времени/ошибок/позиций только баллы.
-    const isSpeakingWork = mechanic != null && isSpeakingMechanic(mechanic);
+    const isSpeakingWork = mechanic != null && isManualReviewMechanic(mechanic);
     // «Позиций» — верные единицы из учитываемых: для matching это пары (утверждения
     // с эталоном, «лишние» не считаются), для остальных форматов — все пункты.
     const countedItems = report.items.filter(

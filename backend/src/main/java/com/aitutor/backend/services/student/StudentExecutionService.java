@@ -292,7 +292,7 @@ public class StudentExecutionService {
     public StudentWorkDetailResponse submitForReview(Long studentId, Long workId) {
         StudentWork work = loadOwnedWork(studentId, workId);
         assertNotTerminal(work);
-        if (!work.getTask().getMechanic().isSpeaking()) {
+        if (!work.getTask().getMechanic().isManualReview()) {
             throw new InvalidRequestException("Сдать на проверку можно только устное задание");
         }
         if (work.getStatus() != TaskAssignmentStatus.ASSIGNED
@@ -323,7 +323,7 @@ public class StudentExecutionService {
         }
         // Устные задания завершаются проверкой учителя (SpeakingReviewService.saveReview),
         // пунктов-прогрессов у них нет — обычное «Завершить» проходило бы мимо проверки.
-        if (work.getTask().getMechanic().isSpeaking()) {
+        if (work.getTask().getMechanic().isManualReview()) {
             throw new ConflictException("Устная работа завершается проверкой учителя");
         }
 
@@ -454,7 +454,7 @@ public class StudentExecutionService {
         Integer score = null;
         Integer maxScore = null;
         WorkReviewDto speakingReview = null;
-        if (task.getMechanic().isSpeaking()) {
+        if (task.getMechanic().isManualReview()) {
             java.util.Optional<WorkReview> review = speakingReviewService.findReview(workId);
             if (review.isPresent()) {
                 speakingReview = speakingReviewService.toDto(review.get());
@@ -462,7 +462,7 @@ public class StudentExecutionService {
                 maxScore = speakingReviewService.maxScore(task.getExamMechanic());
             }
         }
-        List<String> speakingQuestions = task.getMechanic().isSpeaking()
+        List<String> speakingQuestions = task.getMechanic().isManualReview()
                 ? task.getItems().stream().map(TaskItem::getPrompt).toList()
                 : null;
 

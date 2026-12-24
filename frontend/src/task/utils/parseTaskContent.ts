@@ -20,7 +20,8 @@ export function parseTaskContext(json: string | null): TaskContextDto | null {
         return audio;
     }
 
-    // Устный монолог: { type:"SPEAKING", description (rich-текст), imageUrls? }.
+    // Устный монолог / чтение вслух / письмо: { type:"SPEAKING", description (rich или обычный
+    // текст), imageUrls? }.
     if (parsed.type === 'SPEAKING') {
         const speaking: TaskContextDto = { type: 'SPEAKING' };
         if (typeof parsed.description === 'string' && parsed.description.trim()) {
@@ -30,6 +31,21 @@ export function parseTaskContext(json: string | null): TaskContextDto | null {
             speaking.imageUrls = parsed.imageUrls.filter((u): u is string => typeof u === 'string' && u.trim() !== '');
         }
         return speaking.description ? speaking : null;
+    }
+
+    // Эссе: { type:"ESSAY", tableDescription, chartDescription, imageUrls (2: таблица, график) }.
+    if (parsed.type === 'ESSAY') {
+        const essay: TaskContextDto = { type: 'ESSAY' };
+        if (typeof parsed.tableDescription === 'string' && parsed.tableDescription.trim()) {
+            essay.tableDescription = parsed.tableDescription;
+        }
+        if (typeof parsed.chartDescription === 'string' && parsed.chartDescription.trim()) {
+            essay.chartDescription = parsed.chartDescription;
+        }
+        if (Array.isArray(parsed.imageUrls)) {
+            essay.imageUrls = parsed.imageUrls.filter((u): u is string => typeof u === 'string' && u.trim() !== '');
+        }
+        return essay.tableDescription || essay.chartDescription ? essay : null;
     }
 
     // Текст: { type:"TEXT", text?, headings?, wordBank?, title? }.

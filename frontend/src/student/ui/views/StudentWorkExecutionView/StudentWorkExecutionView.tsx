@@ -6,11 +6,12 @@ import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreview
 import { Loader } from '@/shared/ui-kit/Loader/Loader';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
 import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils/parseTaskContent';
-import { validateMatchingAnswer, isSpeakingMechanic } from '@/task/utils/examFormat';
+import { validateMatchingAnswer, isManualReviewMechanic } from '@/task/utils/examFormat';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
 import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.tsx';
 import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
 import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
+import { TaskEssayVariants } from '@/task/ui/widgets/TaskEssayVariants/TaskEssayVariants.tsx';
 import type { CefrLevel, TaskMechanic } from '@/task/types';
 import type { WorkExecutionViewProps } from '@/student/types/ui';
 import styles from './StudentWorkExecutionView.module.scss';
@@ -139,7 +140,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
     const speakingContext = parseTaskContext(workDetail.context ?? null);
     const isPendingReview = workDetail.status === 'PENDING_REVIEW';
 
-    if (workDetail.mechanic && isSpeakingMechanic(workDetail.mechanic)) {
+    if (workDetail.mechanic && isManualReviewMechanic(workDetail.mechanic)) {
         return (
             <div className={styles.page}>
                 <BackLink to="/" label="К заданиям" ariaLabel="Назад к заданиям" />
@@ -169,6 +170,16 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                         <TaskDescriptionView description={speakingContext.description} className={styles.listening} />
                         <TaskImagesRow imageUrls={speakingContext.imageUrls} className={styles.listening} />
                     </>
+                )}
+
+                {/* Эссе: два варианта задания (таблица и график) */}
+                {speakingContext?.type === 'ESSAY' && (
+                    <TaskEssayVariants
+                        tableDescription={speakingContext.tableDescription}
+                        chartDescription={speakingContext.chartDescription}
+                        imageUrls={speakingContext.imageUrls}
+                        className={styles.listening}
+                    />
                 )}
 
                 {speakingContext?.type === 'AUDIO' && speakingContext.url && (

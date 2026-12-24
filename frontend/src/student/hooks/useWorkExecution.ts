@@ -2,7 +2,7 @@ import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { StudentWorkService } from '@/student/services/StudentWorkService';
 import { extractErrorMessage } from '@/core/api/utils/errors';
-import { isSpeakingMechanic } from '@/task/utils/examFormat';
+import { isManualReviewMechanic } from '@/task/utils/examFormat';
 import type { StudentWorkDetailResponse } from '@/student/types/work';
 
 export interface FeedbackState {
@@ -247,7 +247,7 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
     // Определяем ДО useEffect завершения: matching — один шаг, завершаем по закрытию всех пар.
     // Устная работа завершается проверкой учителя (SpeakingReviewService), а не кнопкой «Завершить»:
     // авто-комплит для неё не запускаем (у интервью пунктов нет — иначе сработал бы сразу).
-    const isSpeakingWork = workDetail?.mechanic ? isSpeakingMechanic(workDetail.mechanic) : false;
+    const isSpeakingWork = workDetail?.mechanic ? isManualReviewMechanic(workDetail.mechanic) : false;
     const allItemsSolved = isSpeakingWork
         ? false
         : isMatching

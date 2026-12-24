@@ -163,7 +163,7 @@ public class SpeakingReviewService {
         StudentWork work = studentWorkRepository.findByIdAndDeletedAtIsNull(workId)
                 .orElseThrow(() -> new ResourceNotFoundException("Назначение не найдено: id=" + workId));
         assertTeacherOwnsStudent(teacherId, work.getStudent().getId());
-        if (!work.getTask().getMechanic().isSpeaking()) {
+        if (!work.getTask().getMechanic().isManualReview()) {
             throw new InvalidRequestException("Проверка доступна только устным заданиям");
         }
         return work;

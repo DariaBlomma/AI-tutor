@@ -22,8 +22,8 @@ export enum ExecutionVariant {
 }
 
 /** com.aitutor.backend.enums.TaskMechanic — механика задания (на уровне Task, а не TaskItem).
- * Ранее — ItemType на уровне TaskItem. Устные механики (SPEAKING_*) — только через экзамен-механики,
- * в прямом дропдауне их нет (как и у MATCHING). */
+ * Механики ручной проверки (READING_ALOUD/PERSONAL_LETTER/ESSAY/SPEAKING_*) — только через
+ * экзамен-механики, в прямом дропдауне их нет (как и у MATCHING). */
 export type TaskMechanic =
     | 'WORD_FORMATION'
     | 'GAP_FILL'
@@ -31,15 +31,20 @@ export type TaskMechanic =
     | 'MATCHING'
     | 'SPEAKING_QUESTIONS'
     | 'SPEAKING_INTERVIEW'
-    | 'SPEAKING_MONOLOGUE';
+    | 'SPEAKING_MONOLOGUE'
+    | 'READING_ALOUD'
+    | 'PERSONAL_LETTER'
+    | 'ESSAY';
 
 /**
  * Формат материала задания (tasks.context.type).
  * TEXT — чтение/грамматика (tasks.context.text), AUDIO — аудирование (tasks.context.audioUrl:
  * внешняя ссылка или файл, загруженный на сервер, /audio/files/{publicId}),
- * SPEAKING — монолог (description — rich-текст, imageUrls — картинки на сервере /image/files/{publicId}).
+ * SPEAKING — материал задания ручной проверки (description: rich-текст монолога или обычный
+ * текст чтения вслух/письма; imageUrls — картинки монолога ЕГЭ),
+ * ESSAY — эссе (tableDescription/chartDescription + imageUrls [таблица, график]).
  */
-export type MaterialFormat = 'TEXT' | 'AUDIO' | 'SPEAKING';
+export type MaterialFormat = 'TEXT' | 'AUDIO' | 'SPEAKING' | 'ESSAY';
 
 /** GET /api/topics -> TopicResponse. */
 export interface Topic {
@@ -120,8 +125,16 @@ export const EXAM_TYPE_OPTIONS: Array<{ value: ExamType; label: string }> = [
 ];
 
 /** Layout экзамен-формата (exam_mechanics.format_rules.layout).
- * speaking_questions / speaking_interview / speaking_monologue — устная часть. */
-export type ExamFormatLayout = 'matching' | 'per_item' | 'speaking_questions' | 'speaking_interview' | 'speaking_monologue';
+ * speaking_questions / speaking_interview / speaking_monologue / manual_text / essay —
+ * механики ручной проверки. */
+export type ExamFormatLayout =
+    | 'matching'
+    | 'per_item'
+    | 'speaking_questions'
+    | 'speaking_interview'
+    | 'speaking_monologue'
+    | 'manual_text'
+    | 'essay';
 
 /**
  * Правила ответа экзамен-формата (format_rules.answer). Параметры — по layout:
@@ -234,6 +247,10 @@ export interface TaskContextDto {
     description?: string;
     /** Картинки задания (tasks.context.imageUrls) — материал монолога ЕГЭ: /image/files/{publicId}. */
     imageUrls?: string[];
+    /** Описание варианта «Таблица» (tasks.context.tableDescription) — материал эссе. */
+    tableDescription?: string;
+    /** Описание варианта «График» (tasks.context.chartDescription) — материал эссе. */
+    chartDescription?: string;
 }
 
 /** task_items.data для WORD_FORMATION: base + explanation. */

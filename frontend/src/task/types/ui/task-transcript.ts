@@ -31,3 +31,15 @@ export interface TaskImagesRowProps {
     /** Дополнительный класс к контейнеру (отступ от соседних блоков задаёт страница). */
     className?: string;
 }
+
+/** Пропсы TaskEssayVariants: материал эссе (tasks.context, type=ESSAY). */
+export interface TaskEssayVariantsProps {
+    /** Описание варианта «Таблица» (tasks.context.tableDescription); пустое не рендерится. */
+    tableDescription?: string | null;
+    /** Описание варианта «График» (tasks.context.chartDescription); пустое не рендерится. */
+    chartDescription?: string | null;
+    /** Картинки [таблица, график] (tasks.context.imageUrls). */
+    imageUrls?: string[] | null;
+    /** Дополнительный класс к контейнеру (отступ от соседних блоков задаёт страница). */
+    className?: string;
+}

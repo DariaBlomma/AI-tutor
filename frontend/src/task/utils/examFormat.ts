@@ -33,12 +33,26 @@ export function inferLayoutFromMechanic(mechanic: TaskMechanic): ExamFormatLayou
     if (mechanic === 'SPEAKING_QUESTIONS') return 'speaking_questions';
     if (mechanic === 'SPEAKING_INTERVIEW') return 'speaking_interview';
     if (mechanic === 'SPEAKING_MONOLOGUE') return 'speaking_monologue';
+    if (mechanic === 'READING_ALOUD' || mechanic === 'PERSONAL_LETTER') return 'manual_text';
+    if (mechanic === 'ESSAY') return 'essay';
     return 'per_item';
 }
 
-/** Устные механики (устная часть ЕГЭ/ОГЭ): ответ записывается вне сайта, проверяет учитель. */
-export function isSpeakingMechanic(mechanic: TaskMechanic): boolean {
-    return mechanic === 'SPEAKING_QUESTIONS' || mechanic === 'SPEAKING_INTERVIEW' || mechanic === 'SPEAKING_MONOLOGUE';
+/** Задание ручной проверки (устная часть, письмо, эссе): сдаётся учителю, баллы — в проверке. */
+export function isManualReviewMechanic(mechanic: TaskMechanic): boolean {
+    return (
+        mechanic === 'SPEAKING_QUESTIONS'
+        || mechanic === 'SPEAKING_INTERVIEW'
+        || mechanic === 'SPEAKING_MONOLOGUE'
+        || mechanic === 'READING_ALOUD'
+        || mechanic === 'PERSONAL_LETTER'
+        || mechanic === 'ESSAY'
+    );
+}
+
+/** Задание ручной проверки с plain-text материалом из textarea (чтение вслух, личное письмо). */
+export function isManualTextMechanic(mechanic: TaskMechanic): boolean {
+    return mechanic === 'READING_ALOUD' || mechanic === 'PERSONAL_LETTER';
 }
 
 /**
@@ -61,14 +75,14 @@ function examTaskNumberOrder(examTaskNumber: string): number {
 
 /**
  * Порядок экзамен-механик в дропдаунах формы: обычные — в исходном порядке (как пришли с бэка),
- * устные — всегда последними и между собой по номеру задания («…Задание 2» выше «…Задания 3»).
+ * ручной проверки — всегда последними и между собой по номеру задания («…Задание 2» выше «…Задания 3»).
  */
 export function sortExamMechanicsForDropdown(mechanics: ExamMechanicDropdownItem[]): ExamMechanicDropdownItem[] {
-    const regular = mechanics.filter((m) => !isSpeakingMechanic(m.mechanic));
-    const speaking = mechanics
-        .filter((m) => isSpeakingMechanic(m.mechanic))
+    const regular = mechanics.filter((m) => !isManualReviewMechanic(m.mechanic));
+    const manual = mechanics
+        .filter((m) => isManualReviewMechanic(m.mechanic))
         .sort((a, b) => examTaskNumberOrder(a.examTaskNumber) - examTaskNumberOrder(b.examTaskNumber));
-    return [...regular, ...speaking];
+    return [...regular, ...manual];
 }
 
 /** Сколько пунктов ожидает формат (null — если не задано). */
@@ -212,6 +226,28 @@ export function buildMonologueContext(description: string, imageUrls: string[]):
     return JSON.stringify(dto);
 }
 
+/**
+ * Сборка tasks.context для чтения вслух и письма (manual_text): { type:"SPEAKING",
+ * description } — обычный текст из textarea (не rich). Картинок нет.
+ */
+export function buildManualTextContext(description: string): string {
+    return JSON.stringify({ type: 'SPEAKING', description: description.trim() });
+}
+
+/**
+ * Сборка tasks.context для эссе: { type:"ESSAY", tableDescription, chartDescription,
+ * imageUrls (ровно 2: [0] — таблица, [1] — график) }. Картинки — только загруженные на сервер.
+ */
+export function buildEssayContext(tableDescription: string, chartDescription: string, imageUrls: string[]): string {
+    const dto: { type: 'ESSAY'; tableDescription: string; chartDescription: string; imageUrls: string[] } = {
+        type: 'ESSAY',
+        tableDescription: tableDescription.trim(),
+        chartDescription: chartDescription.trim(),
+        imageUrls: imageUrls.map((url) => url.trim()).filter(Boolean),
+    };
+    return JSON.stringify(dto);
+}
+
 /** Картинки требуются механикой (format_rules.images.required, по умолчанию false). */
 export function monologueImagesRequired(rules: ExamFormatRules | null): boolean {
     return rules?.images?.required ?? false;
@@ -243,6 +279,10 @@ export function inferMechanicFallback(id: number, baseMechanic: TaskMechanic, it
         formatRules = { layout, audio: { required: true } };
     } else if (layout === 'speaking_monologue') {
         formatRules = { layout };
+    } else if (layout === 'manual_text') {
+        formatRules = { layout };
+    } else if (layout === 'essay') {
+        formatRules = { layout, images: { required: true, count: 2 } };
     } else {
         formatRules = {
             layout,

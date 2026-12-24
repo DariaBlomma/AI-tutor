@@ -15,6 +15,7 @@ import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.
 import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
 import { TaskCriteriaBlock } from '@/task/ui/widgets/TaskCriteriaBlock/TaskCriteriaBlock.tsx';
 import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
+import { TaskEssayVariants } from '@/task/ui/widgets/TaskEssayVariants/TaskEssayVariants.tsx';
 import { StudentAssignmentBadgeContainer } from '@/student/ui/widgets/StudentAssignmentBadgeContainer/StudentAssignmentBadgeContainer.tsx';
 import { parseTaskContext } from '@/task/utils/parseTaskContent';
 import styles from './TaskDetailView.module.scss';
@@ -138,9 +139,19 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                         </>
                     ) : context.type === 'SPEAKING' ? (
                         <>
-                            {/* Устный «Монолог»: rich-описание задания + картинки рядом (у ЕГЭ ровно 2) */}
+                            {/* Задание ручной проверки с текстом (монолог/чтение вслух/письмо):
+                                описание + картинки рядом (у ЕГЭ ровно 2) */}
                             <TaskDescriptionView description={context.description} className={styles.transcript} />
                             <TaskImagesRow imageUrls={context.imageUrls} className={styles.transcript} />
+                        </>
+                    ) : context.type === 'ESSAY' ? (
+                        <>
+                            {/* Эссе: два варианта задания (таблица и график) */}
+                            <TaskEssayVariants
+                                tableDescription={context.tableDescription}
+                                chartDescription={context.chartDescription}
+                                imageUrls={context.imageUrls}
+                            />
                         </>
                     ) : (
                         <>

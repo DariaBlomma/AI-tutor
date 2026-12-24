@@ -22,6 +22,9 @@ export const TASK_MECHANICS_LABELS: Record<TaskMechanic, string> = {
     SPEAKING_QUESTIONS: 'Задать вопросы',
     SPEAKING_INTERVIEW: 'Интервью',
     SPEAKING_MONOLOGUE: 'Монолог',
+    READING_ALOUD: 'Чтение вслух',
+    PERSONAL_LETTER: 'Личное письмо',
+    ESSAY: 'Эссе',
 };
 
 // Обычные MATCHING и устные механики (SPEAKING_*) не реализованы вне экзамена —

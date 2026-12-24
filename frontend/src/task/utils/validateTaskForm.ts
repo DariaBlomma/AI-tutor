@@ -110,6 +110,28 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
             return errors;
         }
 
+        // Чтение вслух и личное письмо: текст задания — обычный textarea, обязательное поле.
+        if (rules.layout === 'manual_text') {
+            if (blank(form.manualText)) errors.manualText = 'Заполните текст задания';
+            return errors;
+        }
+
+        // Эссе: два описания (таблица/график) + ровно 2 картинки.
+        if (rules.layout === 'essay') {
+            const missing: string[] = [];
+            if (blank(form.essayTableDescription)) missing.push('таблицы');
+            if (blank(form.essayChartDescription)) missing.push('графика');
+            if (missing.length === 2) {
+                errors.essayDescriptions = 'Заполните описания обоих вариантов задания';
+            } else if (missing.length === 1) {
+                errors.essayDescriptions = `Заполните описание ${missing[0]}`;
+            }
+            if (form.essayImageUrls.length !== 2) {
+                errors.essayImages = `Картинок должно быть ровно 2 (таблица и график), сейчас ${form.essayImageUrls.length}`;
+            }
+            return errors;
+        }
+
         if (rules.layout === 'matching') {
             // Аудирование matching: аудио (ссылка или файл на сервере) + расшифровка
             // + утверждения (построчно) + ответы «1A 2B …».
@@ -224,6 +246,9 @@ export function isFormValid(errors: TaskFormErrors, grammarTypesSelected: boolea
         !errors.questions &&
         !errors.monologueDescription &&
         !errors.monologueImages &&
+        !errors.manualText &&
+        !errors.essayDescriptions &&
+        !errors.essayImages &&
         !errors.gapFillSentences &&
         !errors.gapFillAnswers &&
         !errors.gapFillWordBank &&

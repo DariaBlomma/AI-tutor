@@ -75,6 +75,20 @@ export interface CreateTaskFormState {
      */
     monologueImageUrls: string[];
     /**
+     * Текст задания чтения вслух и личного письма (tasks.context.description) — обычный текст
+     * из textarea (не rich), обязательное поле.
+     */
+    manualText: string;
+    /** Эссе: описание варианта «Таблица» (tasks.context.tableDescription) — обычный текст. */
+    essayTableDescription: string;
+    /** Эссе: описание варианта «График» (tasks.context.chartDescription) — обычный текст. */
+    essayChartDescription: string;
+    /**
+     * Эссе: картинки (tasks.context.imageUrls) — [таблица, график], канонические URL
+     * загруженных на сервер файлов (/image/files/{publicId}).
+     */
+    essayImageUrls: string[];
+    /**
      * Gap fill (только обычные задания): режим подсказок — «банк слов» (отдельный список,
      * tasks.context.wordBank) или «слово в скобках» (подсказка в тексте предложения).
      */
@@ -124,6 +138,12 @@ export interface TaskFormErrors {
     monologueDescription?: string;
     /** Ошибка картинок устного монолога (недостаёт / лишние / файл не загружен). */
     monologueImages?: string;
+    /** Ошибка текста задания чтения вслух / личного письма (обязательное поле). */
+    manualText?: string;
+    /** Ошибка описаний вариантов эссе (таблица/график, обязательные поля). */
+    essayDescriptions?: string;
+    /** Ошибка картинок эссе (ровно 2: таблица и график). */
+    essayImages?: string;
     /** Ошибка ответа одной строкой пар «1A 2B …» (matching). */
     answers?: string;
     /** Ошибка списка предложений gap fill (по одному на строку, пропуск «___» обязателен). */

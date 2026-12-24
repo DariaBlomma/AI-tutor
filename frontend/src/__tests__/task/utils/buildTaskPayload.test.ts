@@ -6,6 +6,8 @@ import {
     fakeSpeakingQuestionsMechanic,
     fakeSpeakingMonologueMechanic,
     fakeOgeSpeakingMonologueMechanic,
+    fakeReadingAloudMechanic,
+    fakeEssayMechanic,
     speakingInterviewRules,
     speakingQuestionsRules,
 } from '@/__tests__/fakeData';
@@ -21,6 +23,15 @@ const speakingMonologueRules: ExamFormatRules = {
 const ogeSpeakingMonologueRules: ExamFormatRules = {
     layout: 'speaking_monologue',
     images: { required: false },
+};
+
+/** format_rules механик manual_text (чтение вслух, письмо). */
+const manualTextRules: ExamFormatRules = { layout: 'manual_text' };
+
+/** format_rules эссе (распарсенный сид миграции 028). */
+const essayRules: ExamFormatRules = {
+    layout: 'essay',
+    images: { required: true, count: 2 },
 };
 
 const FOUR_QUESTIONS =
@@ -168,6 +179,54 @@ describe('buildTaskPayload', () => {
             description: '<p>You are going to give a talk.</p>',
         });
         expect(payload.items).toStrictEqual([]);
+    });
+
+    it('builds manual_text payload (чтение вслух): SPEAKING context with plain text, no items', () => {
+        const payload = buildTaskPayload(
+            {
+                ...fakeTaskFormState,
+                name: 'Устная часть: Задание 1 (Чтение вслух)',
+                mechanic: 'READING_ALOUD' as const,
+                examType: 'EGE' as const,
+                examMechanicId: 26,
+                manualText: 'Imagine that you are preparing a project...',
+                items: [],
+            },
+            { mechanic: fakeReadingAloudMechanic, rules: manualTextRules },
+        );
+
+        expect(JSON.parse(payload.context ?? '{}')).toStrictEqual({
+            type: 'SPEAKING',
+            description: 'Imagine that you are preparing a project...',
+        });
+        expect(payload.items).toStrictEqual([]);
+        expect(payload.mechanic).toStrictEqual('READING_ALOUD');
+    });
+
+    it('builds essay payload: ESSAY context with two variants and 2 images, no items', () => {
+        const payload = buildTaskPayload(
+            {
+                ...fakeTaskFormState,
+                name: 'Письмо: Задание 38 (Эссе)',
+                mechanic: 'ESSAY' as const,
+                examType: 'EGE' as const,
+                examMechanicId: 28,
+                essayTableDescription: 'описание таблицы',
+                essayChartDescription: 'описание графика',
+                essayImageUrls: ['/image/files/ccc', '/image/files/ddd'],
+                items: [],
+            },
+            { mechanic: fakeEssayMechanic, rules: essayRules },
+        );
+
+        expect(JSON.parse(payload.context ?? '{}')).toStrictEqual({
+            type: 'ESSAY',
+            tableDescription: 'описание таблицы',
+            chartDescription: 'описание графика',
+            imageUrls: ['/image/files/ccc', '/image/files/ddd'],
+        });
+        expect(payload.items).toStrictEqual([]);
+        expect(payload.mechanic).toStrictEqual('ESSAY');
     });
 
     it('drops empty optional fields to null for speaking payloads', () => {        const form = {

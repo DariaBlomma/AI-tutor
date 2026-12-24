@@ -6,6 +6,9 @@ import {
     fakeSpeakingQuestionsMechanic,
     fakeSpeakingMonologueMechanic,
     fakeOgeSpeakingMonologueMechanic,
+    fakeReadingAloudMechanic,
+    fakePersonalLetterMechanic,
+    fakeEssayMechanic,
     speakingInterviewRules,
     speakingQuestionsRules,
 } from '@/__tests__/fakeData';
@@ -21,6 +24,15 @@ const speakingMonologueRules: ExamFormatRules = {
 const ogeSpeakingMonologueRules: ExamFormatRules = {
     layout: 'speaking_monologue',
     images: { required: false },
+};
+
+/** format_rules механик manual_text (чтение вслух, письмо). */
+const manualTextRules: ExamFormatRules = { layout: 'manual_text' };
+
+/** format_rules эссе (распарсенный сид миграции 028). */
+const essayRules: ExamFormatRules = {
+    layout: 'essay',
+    images: { required: true, count: 2 },
 };
 
 const FOUR_QUESTIONS =
@@ -87,6 +99,44 @@ const monologueExam = {
 const ogeMonologueExam = {
     mechanic: fakeOgeSpeakingMonologueMechanic,
     rules: ogeSpeakingMonologueRules,
+};
+
+/** Форма чтения вслух / письма: текст задания из textarea, пунктов нет. */
+function manualTextForm(text: string) {
+    return {
+        ...fakeTaskFormState,
+        name: 'Устная часть: Задание 1 (Чтение вслух)',
+        mechanic: 'READING_ALOUD' as const,
+        examType: 'EGE' as const,
+        examMechanicId: 26,
+        manualText: text,
+        items: [],
+    };
+}
+
+const readingAloudExam = {
+    mechanic: fakeReadingAloudMechanic,
+    rules: manualTextRules,
+};
+
+/** Форма эссе: два описания + картинки [таблица, график], пунктов нет. */
+function essayForm(tableDescription: string, chartDescription: string, imageUrls: string[]) {
+    return {
+        ...fakeTaskFormState,
+        name: 'Письмо: Задание 38 (Эссе)',
+        mechanic: 'ESSAY' as const,
+        examType: 'EGE' as const,
+        examMechanicId: 28,
+        essayTableDescription: tableDescription,
+        essayChartDescription: chartDescription,
+        essayImageUrls: imageUrls,
+        items: [],
+    };
+}
+
+const essayExam = {
+    mechanic: fakeEssayMechanic,
+    rules: essayRules,
 };
 
 describe('validateTaskForm', () => {
@@ -160,6 +210,53 @@ describe('validateTaskForm', () => {
 
         it('accepts an ОГЭ monologue form without images', () => {
             const errors = validateTaskForm(speakingMonologueForm('<p>описание</p>', []), ogeMonologueExam);
+            expect(errors).toStrictEqual({ items: {} });
+        });
+    });
+
+    describe('manual_text layout (чтение вслух, письмо)', () => {
+        it('requires the task text', () => {
+            const errors = validateTaskForm(manualTextForm(''), readingAloudExam);
+            expect(errors).toStrictEqual({
+                items: {},
+                manualText: 'Заполните текст задания',
+            });
+        });
+
+        it('accepts a form with the task text', () => {
+            const errors = validateTaskForm(manualTextForm('Imagine that you are preparing a project...'), readingAloudExam);
+            expect(errors).toStrictEqual({ items: {} });
+        });
+
+        it('accepts a personal letter form (same layout, other mechanic)', () => {
+            const errors = validateTaskForm(
+                { ...manualTextForm('You have received an email message...'), mechanic: 'PERSONAL_LETTER' as const, examMechanicId: 27 },
+                { mechanic: fakePersonalLetterMechanic, rules: manualTextRules },
+            );
+            expect(errors).toStrictEqual({ items: {} });
+        });
+    });
+
+    describe('essay layout', () => {
+        it('requires both descriptions and both images', () => {
+            const errors = validateTaskForm(essayForm('', '', []), essayExam);
+            expect(errors).toStrictEqual({
+                items: {},
+                essayDescriptions: 'Заполните описания обоих вариантов задания',
+                essayImages: 'Картинок должно быть ровно 2 (таблица и график), сейчас 0',
+            });
+        });
+
+        it('reports the single missing description', () => {
+            const errors = validateTaskForm(essayForm('таблица', '', ['/image/files/ccc', '/image/files/ddd']), essayExam);
+            expect(errors).toStrictEqual({
+                items: {},
+                essayDescriptions: 'Заполните описание графика',
+            });
+        });
+
+        it('accepts a complete essay form', () => {
+            const errors = validateTaskForm(essayForm('т', 'г', ['/image/files/ccc', '/image/files/ddd']), essayExam);
             expect(errors).toStrictEqual({ items: {} });
         });
     });

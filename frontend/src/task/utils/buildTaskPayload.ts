@@ -11,7 +11,7 @@ import type {
     WordFormationContentDto,
 } from '@/task/types';
 import { isTextRequiredMechanic } from '@/task/data';
-import { buildAudioContext, buildMonologueContext, parseMatchingStatements } from './examFormat.ts';
+import { buildAudioContext, buildEssayContext, buildManualTextContext, buildMonologueContext, parseMatchingStatements } from './examFormat.ts';
 import { parseGapFillLines, parseWordBank } from './gap-fill-utils.ts';
 
 const blank = (value: string): boolean => value.trim().length === 0;
@@ -143,6 +143,14 @@ export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContex
     } else if (mechanic && rules && rules.layout === 'speaking_monologue') {
         // Устная часть, «Монолог»: rich-описание задания + картинки (у ЕГЭ ровно 2, у ОГЭ нет).
         context = buildMonologueContext(form.monologueDescription, form.monologueImageUrls);
+        items = [];
+    } else if (mechanic && rules && rules.layout === 'manual_text') {
+        // Чтение вслух и личное письмо: текст задания — обычный textarea.
+        context = buildManualTextContext(form.manualText);
+        items = [];
+    } else if (mechanic && rules && rules.layout === 'essay') {
+        // Эссе: два варианта (таблица/график) — описания + картинки [таблица, график].
+        context = buildEssayContext(form.essayTableDescription, form.essayChartDescription, form.essayImageUrls);
         items = [];
     } else if (mechanic && rules && rules.layout === 'matching') {
         context = buildAudioContext(form.audioUrl, form.transcript);

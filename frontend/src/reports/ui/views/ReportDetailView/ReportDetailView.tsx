@@ -7,7 +7,7 @@ import { ReportPositionItem } from '@/reports/ui/widgets/ReportPositionItem/Repo
 import { ReportAiComment } from '@/reports/ui/widgets/ReportAiComment/ReportAiComment';
 import { attributeExtraAnswerToBlankPairs } from '@/reports/utils';
 import { SpeakingResultSection } from '@/speaking/ui/widgets/SpeakingResultSection/SpeakingResultSection.tsx';
-import { isSpeakingMechanic } from '@/task/utils/examFormat';
+import { isManualReviewMechanic } from '@/task/utils/examFormat';
 import type { WorkReportDetailDto } from '@/reports/types';
 import styles from './ReportDetailView.module.scss';
 
@@ -50,7 +50,7 @@ export function ReportDetailView({
 
     // Устная работа: вместо разбора по позициям — проверка учителя (расшифровка, ошибки,
     // комментарий в цветной разметке); у работ нет пунктов-прогрессов.
-    const isSpeakingWork = isSpeakingMechanic(report.mechanic);
+    const isSpeakingWork = isManualReviewMechanic(report.mechanic);
 
     return (
         <div className={styles.page}>

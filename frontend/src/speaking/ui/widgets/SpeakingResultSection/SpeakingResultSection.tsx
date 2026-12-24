@@ -4,6 +4,7 @@ import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/T
 import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
 import { TaskCriteriaBlock } from '@/task/ui/widgets/TaskCriteriaBlock/TaskCriteriaBlock.tsx';
 import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
+import { TaskEssayVariants } from '@/task/ui/widgets/TaskEssayVariants/TaskEssayVariants.tsx';
 import { SpeakingMarkupLegend } from '@/speaking/ui/base/SpeakingMarkupLegend/SpeakingMarkupLegend.tsx';
 import type { SpeakingResultSectionProps } from '@/speaking/types';
 import styles from './SpeakingResultSection.module.scss';
@@ -50,6 +51,18 @@ export function SpeakingResultSection({
                     <h2 className={styles.blockTitle}>Задание</h2>
                     <TaskDescriptionView description={parsedContext.description} />
                     <TaskImagesRow imageUrls={parsedContext.imageUrls} className={styles.imagesRow} />
+                </section>
+            )}
+
+            {/* Эссе: два варианта задания (таблица и график) */}
+            {parsedContext?.type === 'ESSAY' && (
+                <section className={styles.block}>
+                    <h2 className={styles.blockTitle}>Задание</h2>
+                    <TaskEssayVariants
+                        tableDescription={parsedContext.tableDescription}
+                        chartDescription={parsedContext.chartDescription}
+                        imageUrls={parsedContext.imageUrls}
+                    />
                 </section>
             )}
 

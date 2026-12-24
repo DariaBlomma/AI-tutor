@@ -127,7 +127,7 @@ public class TeacherReportService {
         Integer score = null;
         Integer maxScore = null;
         WorkReviewDto speakingReview = null;
-        if (task.getMechanic().isSpeaking()) {
+        if (task.getMechanic().isManualReview()) {
             java.util.Optional<WorkReview> review = speakingReviewService.findReview(workId);
             if (review.isPresent()) {
                 speakingReview = speakingReviewService.toDto(review.get());
@@ -142,7 +142,7 @@ public class TeacherReportService {
             score = examScore.score();
             maxScore = examScore.maxScore();
         }
-        List<String> speakingQuestions = task.getMechanic().isSpeaking()
+        List<String> speakingQuestions = task.getMechanic().isManualReview()
                 ? task.getItems().stream().map(TaskItem::getPrompt).toList()
                 : null;
 

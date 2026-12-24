@@ -6,6 +6,7 @@ import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.
 import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
 import { TaskCriteriaBlock } from '@/task/ui/widgets/TaskCriteriaBlock/TaskCriteriaBlock.tsx';
 import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
+import { TaskEssayVariants } from '@/task/ui/widgets/TaskEssayVariants/TaskEssayVariants.tsx';
 import { parseTaskContext } from '@/task/utils/parseTaskContent.ts';
 import { SpeakingReviewForm } from '@/speaking/ui/widgets/SpeakingReviewForm/SpeakingReviewForm.tsx';
 import { useSpeakingReview } from '@/speaking/hooks';
@@ -74,6 +75,17 @@ export function SpeakingReviewView({ workId }: SpeakingReviewViewProps) {
                 <section className={styles.section}>
                     <TaskDescriptionView description={context.description} />
                     <TaskImagesRow imageUrls={context.imageUrls} className={styles.imagesRow} />
+                </section>
+            )}
+
+            {/* Эссе: два варианта задания (таблица и график) */}
+            {context?.type === 'ESSAY' && (
+                <section className={styles.section}>
+                    <TaskEssayVariants
+                        tableDescription={context.tableDescription}
+                        chartDescription={context.chartDescription}
+                        imageUrls={context.imageUrls}
+                    />
                 </section>
             )}
 
