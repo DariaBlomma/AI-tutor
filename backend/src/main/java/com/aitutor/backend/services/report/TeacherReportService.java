@@ -34,7 +34,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * Отчёты учителя (только чтение, без оценок):
@@ -98,32 +101,26 @@ public class TeacherReportService {
         Task task = work.getTask();
         List<StudentWorkItemProgress> progresses = progressRepository.findByWorkIdWithItem(workId);
 
-        // Определяем тип задания
-        boolean isMatching = isMatchingTask(progresses);
+        // Разбор по позициям — из пунктов задания (а не из строк прогресса): полная нумерация
+        // 1..N гарантирована даже для «лишних» утверждений, у которых строки прогресса могло
+        // не быть (старые сдачи). Прогресс подмешивается по карте; для matching у «лишних»
+        // correctAnswer = null — фронт помечает их бейджем «Лишнее».
+        Map<Long, StudentWorkItemProgress> progressByItemId = progresses.stream()
+                .collect(Collectors.toMap(p -> p.getTaskItem().getId(), Function.identity()));
+        List<WorkItemAnswerDto> items = task.getItems().stream()
+                .sorted(Comparator.comparing(TaskItem::getPosition,
+                        Comparator.nullsLast(Comparator.naturalOrder())))
+                .map(item -> toItemAnswer(progressByItemId.get(item.getId()), item))
+                .toList();
 
-        // Для matching - только пары (с эталоном), для остальных - все items
-        List<WorkItemAnswerDto> items;
-        int errors;
-
-        if (isMatching) {
-            // Для matching: только пары (утверждения с эталоном), без "лишних"
-            List<StudentWorkItemProgress> pairsProgresses = progresses.stream()
-                    .filter(p -> taskItemAnswers.countsTowardsProgress(p.getTaskItem()))
-                    .sorted(Comparator.comparing(p -> p.getTaskItem().getPosition()))
-                    .toList();
-            items = pairsProgresses.stream()
-                    .map(p -> toItemAnswer(p, p.getTaskItem()))
-                    .toList();
-            errors = (int) pairsProgresses.stream()
-                    .filter(p -> !isAnswerCorrect(p.getTaskItem(), p.getStudentAnswer()))
-                    .count();
-        } else {
-            items = progresses.stream()
-                    .sorted(Comparator.comparing(p -> p.getTaskItem().getPosition()))
-                    .map(p -> toItemAnswer(p, p.getTaskItem()))
-                    .toList();
-            errors = countFinalErrors(progresses);
-        }
+        // Ошибки считаются по единицам прогресса: для matching — пары («лишние» мимо),
+        // для остальных — все пункты.
+        List<StudentWorkItemProgress> counted = progresses.stream()
+                .filter(p -> taskItemAnswers.countsTowardsProgress(p.getTaskItem()))
+                .toList();
+        int errors = (int) counted.stream()
+                .filter(p -> !isAnswerCorrect(p.getTaskItem(), p.getStudentAnswer()))
+                .count();
 
         // Подсчет баллов: экзамены — по модели scoring механики; устные — баллы из проверки
         // учителя (work_reviews, scoring_model = manual), авто-подсчёта для них нет.
@@ -180,34 +177,36 @@ public class TeacherReportService {
     // ---------- helpers ----------
 
     private WorkItemAnswerDto toItemAnswer(StudentWorkItemProgress progress, TaskItem item) {
+        // progress == null — пункт без строки прогресса (например, «лишнее» утверждение
+        // matching из старой сдачи): без ответа, попыток и подсказок.
         String correct = taskItemAnswers.expectedAnswer(item);
-        String answer = progress.getStudentAnswer();
+        String answer = progress == null ? null : progress.getStudentAnswer();
         boolean isCorrect;
         TaskMechanic mechanic = item.getTask().getMechanic();
 
-        // Для MATCHING форматируем ответы как пары (1-A)
+        // Для MATCHING форматируем ответы как пары «цифра+буква» (например, "1A").
         if (mechanic == TaskMechanic.MATCHING) {
-            String pairAnswer = formatMatchingPair(item.getPosition(), answer);
-            String pairCorrect = formatMatchingPair(item.getPosition(), correct);
-            isCorrect = (correct == null || correct.isBlank())
-                    ? (answer == null || answer.isBlank())
-                    : answer != null && correct.trim().equalsIgnoreCase(answer.trim());
+            String pairAnswer = taskItemAnswers.formatMatchingPair(item.getPosition(), answer);
+            String pairCorrect = taskItemAnswers.formatMatchingPair(item.getPosition(), correct);
+            // «Лишнее» утверждение (эталона нет) ошибкой не считается — вне проверки;
+            // сохранённая для него буква — это ввод ученика для отчёта, не вердикт.
+            isCorrect = correct == null || correct.isBlank()
+                    || (answer != null && correct.trim().equalsIgnoreCase(answer.trim()));
             return WorkItemAnswerDto.builder()
                     .taskItemId(item.getId())
                     .position(item.getPosition())
-                    .mechanic(mechanic != null ? mechanic.name() : null)
+                    .mechanic(mechanic.name())
                     .prompt(item.getPrompt())
                     .data(item.getData())
                     .correctAnswer(pairCorrect)
                     .studentAnswer(pairAnswer)
                     .correct(isCorrect)
-                    .attemptsCount(progress.getAnswerAttempts())
-                    .hintsGiven(progress.getHintsGiven())
+                    .attemptsCount(progress == null ? 0 : progress.getAnswerAttempts())
+                    .hintsGiven(progress == null ? 0 : progress.getHintsGiven())
                     .build();
         }
 
         isCorrect = (correct == null || correct.isBlank())
-                // Пустой эталон («лишнее» утверждение matching): верно только отсутствие ответа.
                 ? (answer == null || answer.isBlank())
                 : answer != null && correct.trim().equalsIgnoreCase(answer.trim());
         return WorkItemAnswerDto.builder()
@@ -219,31 +218,9 @@ public class TeacherReportService {
                 .correctAnswer(correct)
                 .studentAnswer(answer)
                 .correct(isCorrect)
-                .attemptsCount(progress.getAnswerAttempts())
-                .hintsGiven(progress.getHintsGiven())
+                .attemptsCount(progress == null ? 0 : progress.getAnswerAttempts())
+                .hintsGiven(progress == null ? 0 : progress.getHintsGiven())
                 .build();
-    }
-
-    /** Форматирование ответа в виде пары для MATCHING (например, "1-A"). */
-    private String formatMatchingPair(int position, String answer) {
-        if (answer == null || answer.isBlank()) {
-            return null;
-        }
-        return (position + 1) + answer.trim().toUpperCase();
-    }
-
-    /** Ошибки для превью: позиции, где ФИНАЛЬНЫЙ ответ ученика не совпал с эталоном. */
-    private int countFinalErrors(List<StudentWorkItemProgress> progresses) {
-        return (int) progresses.stream()
-                .filter(p -> !isAnswerCorrect(p.getTaskItem(), p.getStudentAnswer()))
-                .count();
-    }
-
-    /** Проверка, является ли задание MATCHING. */
-    private boolean isMatchingTask(List<StudentWorkItemProgress> progresses) {
-        return progresses.stream()
-                .map(p -> p.getTaskItem().getTask().getMechanic())
-                .anyMatch(m -> m == TaskMechanic.MATCHING);
     }
 
     /** Проверка правильности ответа. */
