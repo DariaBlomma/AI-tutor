@@ -45,3 +45,5 @@ databaseChangeLog:
       file: db/changelog/changes/021-seed-speaking-mechanics-2027.sql
   - include:
       file: db/changelog/changes/022-add-student-work-execution-variant.sql
+  - include:
+      file: db/changelog/changes/023-seed-oge-speaking-interview.sql
