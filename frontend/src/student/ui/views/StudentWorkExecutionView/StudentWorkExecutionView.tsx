@@ -7,6 +7,7 @@ import { Loader } from '@/shared/ui-kit/Loader/Loader';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
 import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils/parseTaskContent';
 import { validateMatchingAnswer, isManualReviewMechanic } from '@/task/utils/examFormat';
+import { TFNS_CHIP_OPTIONS } from '@/task/data';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
 import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.tsx';
 import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
@@ -63,6 +64,8 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
     const isMatching = workDetail?.mechanic === 'MATCHING';
     // Gap fill: банк слов (если есть) показывается над пунктами — общий список слов упражнения.
     const isGapFill = workDetail?.mechanic === 'GAP_FILL';
+    // TFNS: ответ выбирается чипами «1 — True / 2 — False / 3 — Not stated» вместо свободного ввода.
+    const isTfns = workDetail?.mechanic === 'TFNS';
     const [formatError, setFormatError] = useState<string | null>(null);
 
     // Автостарт при монтировании
@@ -415,19 +418,36 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                     </p>
                 )}
 
-                <BaseInputText
-                    id="answer-input"
-                    placeholder={isMatching ? '1A 2B 3C 4D 5E 6F' : 'Введите ответ'}
-                    value={answer}
-                    onChange={(e) => setAnswer(e.target.value)}
-                    disabled={
-                        isSubmitting ||
-                        Boolean(feedback?.correct) ||
-                        Boolean(attemptsExhausted)
-                    }
-                    error={formatError ?? (feedback && !feedback.correct ? 'Неверный ответ' : undefined)}
-                    variant="full"
-                />
+                {/* TFNS: чипы с каноническими ответами — те же, что в форме учителя (TFNS_CHIP_OPTIONS). */}
+                {isTfns ? (
+                    <div className={styles.chips}>
+                        {TFNS_CHIP_OPTIONS.map((option) => (
+                            <button
+                                key={option.value}
+                                type="button"
+                                className={`${styles.chip} ${answer === option.value ? styles.chipSelected : ''}`}
+                                disabled={isSubmitting || Boolean(feedback?.correct) || Boolean(attemptsExhausted)}
+                                onClick={() => setAnswer(option.value)}
+                            >
+                                {option.label}
+                            </button>
+                        ))}
+                    </div>
+                ) : (
+                    <BaseInputText
+                        id="answer-input"
+                        placeholder={isMatching ? '1A 2B 3C 4D 5E 6F' : 'Введите ответ'}
+                        value={answer}
+                        onChange={(e) => setAnswer(e.target.value)}
+                        disabled={
+                            isSubmitting ||
+                            Boolean(feedback?.correct) ||
+                            Boolean(attemptsExhausted)
+                        }
+                        error={formatError ?? (feedback && !feedback.correct ? 'Неверный ответ' : undefined)}
+                        variant="full"
+                    />
+                )}
             </div>
 
             {/* Feedback — неверный ответ (подсказка от ИИ, если есть) */}

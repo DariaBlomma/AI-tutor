@@ -57,3 +57,5 @@ databaseChangeLog:
       file: db/changelog/changes/027-alter-manual-mechanics.sql
   - include:
       file: db/changelog/changes/028-seed-reading-letter-essay.sql
+  - include:
+      file: db/changelog/changes/029-tfns-string-enum.sql

@@ -92,23 +92,6 @@ export function perItemCount(rules: ExamFormatRules | null): number | null {
 }
 
 /**
- * Опции чипов для экзамен-TFNS (answer.type=enum): 1/2/3 -> «1 — True» и т.д.
- * Если values нет — дефолт 1/2/3. Прочие значения показываем как есть.
- */
-export function tfnsChipOptions(rules: ExamFormatRules | null): Array<{ value: string; label: string }> {
-    const raw = rules?.answer?.values?.length ? rules.answer.values : [1, 2, 3];
-    const labels: Record<string, string> = {
-        '1': '1 — True',
-        '2': '2 — False',
-        '3': '3 — Not stated',
-    };
-    return raw.map((v) => {
-        const value = String(v);
-        return { value, label: labels[value] ?? value };
-    });
-}
-
-/**
  * Валидация ответа matching одной строкой пар «цифра+буква» (например 1A 2B 3C) на экране
  * ученика: формат пар, номера утверждений без повторов в 1..itemCount. Число пар и буквы
  * строго сверяет бэкенд по ключу задания — здесь только формат, как договорились.
@@ -287,7 +270,7 @@ export function inferMechanicFallback(id: number, baseMechanic: TaskMechanic, it
         formatRules = {
             layout,
             items: { count: Math.max(1, itemCount) },
-            answer: baseMechanic === 'TFNS' ? { type: 'enum', values: ['1', '2', '3'] } : { type: 'text' },
+            answer: baseMechanic === 'TFNS' ? { type: 'enum', values: ['TRUE', 'FALSE', 'NOT STATED'] } : { type: 'text' },
         };
     }
     return {

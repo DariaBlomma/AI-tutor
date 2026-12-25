@@ -33,7 +33,6 @@ import {
     needsText,
     parseExamFormatRules,
     sortExamMechanicsForDropdown,
-    tfnsChipOptions,
     validateTaskForm,
 } from '@/task/utils';
 import { INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH } from '@/task/data';
@@ -368,7 +367,6 @@ export function TaskForm({
     };
 
     const examMechanicOptions = sortExamMechanicsForDropdown(examMechanics).map((m) => ({ value: String(m.id), label: m.name }));
-    const tfnsChips = isPerItemExam && effectiveMechanic === 'TFNS' ? tfnsChipOptions(rules) : undefined;
 
     return (
         <>
@@ -672,7 +670,6 @@ export function TaskForm({
                             onRemove={(i) => setItems((prev) => prev.filter((_, idx) => idx !== i))}
                             disabled={itemsLocked}
                             removable={!isPerItemExam}
-                            tfnsOptions={tfnsChips}
                         />
                     ))}
 

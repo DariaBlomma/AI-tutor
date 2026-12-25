@@ -1,6 +1,6 @@
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
 import { BaseInputTextarea } from '@/shared/ui-kit/BaseInputTextarea/BaseInputTextarea';
-import { ANSWER_MAX_LENGTH, GAP_MARK, TFNS_ANSWERS } from '@/task/data';
+import { ANSWER_MAX_LENGTH, GAP_MARK, TFNS_CHIP_OPTIONS } from '@/task/data';
 import type { TaskItemDraft } from '@/task/types';
 import type { TaskItemCardProps } from './types';
 import styles from './TaskItemCard.module.scss';
@@ -8,10 +8,8 @@ import styles from './TaskItemCard.module.scss';
 // Карточка одного пункта задания. Механика выбирается на уровне всего задания
 // (TaskMechanicSelect в TaskForm), поэтому здесь только поля под неё —
 // без лишних для типа полей (у WORD_FORMATION/GAP_FILL нет материала, у MATCHING нет ответа).
-export function TaskItemCard({ item, index, isFirst, isLast, mechanic, error, onChange, onMoveUp, onMoveDown, onRemove, disabled = false, removable = true, reorderable = true, tfnsOptions }: TaskItemCardProps) {
+export function TaskItemCard({ item, index, isFirst, isLast, mechanic, error, onChange, onMoveUp, onMoveDown, onRemove, disabled = false, removable = true, reorderable = true }: TaskItemCardProps) {
     const patch = (changes: Partial<TaskItemDraft>) => onChange(item.id, changes);
-    // Варианты чипов TFNS: по умолчанию TRUE/FALSE/NOT STATED; для экзамена — 1/2/3 (enum).
-    const tfnsChips: ReadonlyArray<{ value: string; label: string }> = tfnsOptions ?? TFNS_ANSWERS.map((a) => ({ value: a, label: a }));
 
     return (
         <div className={`${styles.card} ${error ? styles.cardError : ''} ${disabled ? styles.locked : ''}`}>
@@ -103,7 +101,7 @@ export function TaskItemCard({ item, index, isFirst, isLast, mechanic, error, on
                         />
                         <div className={styles.field}>
                             <div className={styles.chips}>
-                                {tfnsChips.map((option) => (
+                                {TFNS_CHIP_OPTIONS.map((option) => (
                                     <button
                                         key={option.value}
                                         type="button"

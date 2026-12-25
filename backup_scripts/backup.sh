@@ -8,6 +8,11 @@ TEMP_ARCHIVE="/tmp/$BACKUP_NAME"
 REMOTE_NAME="yandex"
 REMOTE_PATH="${REMOTE_NAME}:/${YANDEX_DISK_BACKUP_PATH}"
 
+# RCLONE_CONFIG_*_PASS ждёт пароль в формате rclone obscure, а не открытым текстом.
+# Шифруем значение из переменной окружения на месте, перед первым вызовом rclone.
+RCLONE_CONFIG_YANDEX_PASS="$(rclone obscure "$RCLONE_CONFIG_YANDEX_PASS")"
+export RCLONE_CONFIG_YANDEX_PASS
+
 echo "=== Начало процесса бэкапа данных (аудио + картинки) ==="
 
 # 1. Создаем архив ВСЕГО содержимого папки /source (включая подпапки audio и images)

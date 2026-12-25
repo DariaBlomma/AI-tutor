@@ -42,7 +42,8 @@ services:
     restart: unless-stopped
   backup-data:
     image: rclone/rclone:latest
-    container_name: ai-tutor-backup-audio
+    container_name: ai-tutor-backup-data
+    entrypoint: ["/bin/sh", "-x", "/backup.sh"]
     environment:
       - RCLONE_CONFIG_YANDEX_TYPE=webdav
       - RCLONE_CONFIG_YANDEX_URL=https://webdav.yandex.ru
@@ -53,8 +54,8 @@ services:
     volumes:
       - ${AUDIO_HOST_DIR}:/source/audio:ro
       - ${IMAGE_HOST_DIR}:/source/images:ro
-      - ./backup-scripts/backup.sh:/backup.sh:ro
-    command: sh /backup.sh
+      - ./backup_scripts/backup.sh:/backup.sh:ro
+    command: []
     restart: "no"
 
 #  loki:
