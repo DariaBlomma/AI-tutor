@@ -40,6 +40,22 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+  backup-data:
+    image: rclone/rclone:latest
+    container_name: ai-tutor-backup-audio
+    environment:
+      - RCLONE_CONFIG_YANDEX_TYPE=webdav
+      - RCLONE_CONFIG_YANDEX_URL=https://webdav.yandex.ru
+      - RCLONE_CONFIG_YANDEX_VENDOR=yandex
+      - RCLONE_CONFIG_YANDEX_USER=${YANDEX_DISK_LOGIN}
+      - RCLONE_CONFIG_YANDEX_PASS=${YANDEX_DISK_APP_PASSWORD}
+      - YANDEX_DISK_BACKUP_PATH=${YANDEX_DISK_BACKUP_PATH}
+    volumes:
+      - ${AUDIO_HOST_DIR}:/source/audio:ro
+      - ${IMAGE_HOST_DIR}:/source/images:ro
+      - ./backup-scripts/backup.sh:/backup.sh:ro
+    command: sh /backup.sh
+    restart: "no"
 
 #  loki:
 #    image: grafana/loki:3.0.0
