@@ -318,6 +318,14 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 </div>
             )}
 
+            {/* Текст задания (TFNS — обычный и экзамен-формат): материал из tasks.context.text */}
+            {context?.type === 'TEXT' && (context.title || context.text) && (
+                <div className={styles.readingMaterial}>
+                    {context.title && <p className={styles.readingTitle}>{context.title}</p>}
+                    {context.text && <p className={styles.readingText}>{context.text}</p>}
+                </div>
+            )}
+
             {/* Progress (для matching всё задание — один шаг, по-пунктной навигации нет) */}
             {!isMatching && (
             <div className={styles.progress}>

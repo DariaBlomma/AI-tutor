@@ -36,6 +36,28 @@
     font-weight: 600;
 }
 
+// Текст задания (TFNS): материал из tasks.context — заголовок + текст для чтения.
+.readingMaterial {
+    margin: 16px 0;
+    padding: 12px 14px;
+    border: 1px solid rgba(157, 124, 242, 0.35);
+    border-radius: var(--r, 10px);
+    background: rgba(157, 124, 242, 0.08);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.readingTitle {
+    margin: 0 0 6px;
+    font-weight: 600;
+    color: var(--c3);
+}
+
+.readingText {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
 .progress {
     margin-bottom: 20px;
 }
