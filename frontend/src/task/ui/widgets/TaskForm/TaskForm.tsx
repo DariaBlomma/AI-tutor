@@ -66,7 +66,9 @@ export function TaskForm({
     const [levels, setLevels] = useState<CefrLevel[]>(initial.levels);
     const [examType, setExamType] = useState<ExamType>(initial.examType);
     const [examMechanicId, setExamMechanicId] = useState<number | null>(initial.examMechanicId);
-    const [materialTitle, setMaterialTitle] = useState(initial.materialTitle);
+    // materialTitle без сеттера: поле «Заголовок текста» из формы убрано (достаточно названия задания),
+    // но сохранённое значение держим и переносим в пейлоад при сохранении, чтобы не терять данные старых заданий.
+    const [materialTitle] = useState(initial.materialTitle);
     const [materialText, setMaterialText] = useState(initial.materialText);
     const [audioUrl, setAudioUrl] = useState(initial.audioUrl);
     // Режим поля аудио (ссылка или файл на сервере): для сохранённого задания распознаётся по URL.
@@ -516,12 +518,12 @@ export function TaskForm({
                 </div>
             </div>
 
-            {/* ТЕКСТ — обычные TFNS/MATCHING и экзамен-чтение (TFNS); для аудирования вместо него — поля аудио */}
+            {/* ТЕКСТ — обычные TFNS/MATCHING и экзамен-чтение (TFNS); для аудирования вместо него — поля аудио.
+                Сохранённый materialTitle в поле не показывается (решение: достаточно названия задания),
+                но при сохранении бесшумно переносится в пейлоад, чтобы не терять данные старых заданий. */}
             {textRequired && (
                 <TextSection
-                    title={materialTitle}
                     text={materialText}
-                    onTitleChange={setMaterialTitle}
                     onTextChange={setMaterialText}
                     required
                     error={showErrors ? errors.text : undefined}

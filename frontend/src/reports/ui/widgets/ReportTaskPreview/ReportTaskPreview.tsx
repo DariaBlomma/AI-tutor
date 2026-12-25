@@ -16,15 +16,13 @@ export function ReportTaskPreview({ report }: ReportTaskPreviewProps) {
     const wordBank = context?.wordBank ?? [];
 
     // Пустую секцию не рендерим вовсе, а не прячем только контент внутри.
-    if (!context || (!(context.title || context.text || wordBank.length) && !hasTranscript)) {
+    if (!context || (!(context.text || wordBank.length) && !hasTranscript)) {
         return null;
     }
 
     return (
         <section className={styles.section}>
-            {context.title && (
-                <h2 className={styles.sectionTitle}>{context.title}</h2>
-            )}
+            {/* Заголовок текста (context.title) не показываем — достаточно названия задания. */}
             {context.text && (
                 <p className={styles.text}>{context.text}</p>
             )}

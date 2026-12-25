@@ -155,7 +155,7 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                         </>
                     ) : (
                         <>
-                            {context.title && <p className={styles.materialTitle}>{context.title}</p>}
+                            {/* Заголовок текста (context.title) не показываем — достаточно названия задания. */}
                             {context.text && <p className={styles.materialText}>{context.text}</p>}
                             {/* Банк слов gap fill (tasks.context.wordBank) — общий список слов упражнения */}
                             {context.wordBank?.length ? (

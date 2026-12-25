@@ -318,11 +318,11 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 </div>
             )}
 
-            {/* Текст задания (TFNS — обычный и экзамен-формат): материал из tasks.context.text */}
-            {context?.type === 'TEXT' && (context.title || context.text) && (
+            {/* Текст задания (TFNS — обычный и экзамен-формат): материал из tasks.context.text.
+                Заголовок текста (context.title) не показываем — достаточно названия задания. */}
+            {context?.type === 'TEXT' && context.text && (
                 <div className={styles.readingMaterial}>
-                    {context.title && <p className={styles.readingTitle}>{context.title}</p>}
-                    {context.text && <p className={styles.readingText}>{context.text}</p>}
+                    <p className={styles.readingText}>{context.text}</p>
                 </div>
             )}
 
