@@ -288,7 +288,8 @@
 }
 
 .actionBtn {
-  padding: 5px 10px;
+  // Иконочная кнопка-квадрат (стиль применяется и к <button>, и к <Link> — «карандаш» это ссылка роутера).
+  padding: 6px;
   background: rgba(157, 124, 242, 0.12);
   border: 1px solid rgba(157, 124, 242, 0.35);
   border-radius: var(--r, 6px);
@@ -297,11 +298,10 @@
   font-family: inherit;
   cursor: pointer;
   transition: all 0.15s;
-  // Стиль применяется и к <button>, и к <Link> (кнопка «Редактировать» — ссылка роутера).
-  display: inline-block;
-  text-decoration: none;
-  line-height: 1.4;
-  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
 
   &:disabled {
     opacity: 0.45;
