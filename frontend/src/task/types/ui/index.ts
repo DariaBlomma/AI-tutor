@@ -5,6 +5,7 @@ export * from './task-edit-view';
 export * from './task-form';
 export * from './task-filters';
 export * from './task-instruction-section';
+export * from './task-item-explanation';
 export * from './task-listening-material';
 export * from './task-mechanic-select';
 export * from './task-ref-crud-panel';

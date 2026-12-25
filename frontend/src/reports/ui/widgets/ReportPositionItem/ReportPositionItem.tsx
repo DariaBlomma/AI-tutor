@@ -1,5 +1,6 @@
 import type { WorkItemAnswerDto } from '@/reports/types';
 import { parseMatchingData } from '@/task/utils/parseTaskContent';
+import { TaskItemExplanation } from '@/task/ui/base/TaskItemExplanation/TaskItemExplanation.tsx';
 import { IconCheck, IconCross } from '@/shared/icons';
 import styles from './ReportPositionItem.module.scss';
 
@@ -32,6 +33,7 @@ export function ReportPositionItem({ item }: ReportPositionItemProps) {
                 </div>
 
                 {statementText && <div className={styles.prompt}>{statementText}</div>}
+                <TaskItemExplanation data={item.data} />
 
                 {(!isExtra || item.studentAnswer != null) && (
                     <div className={styles.answers}>
@@ -65,6 +67,7 @@ export function ReportPositionItem({ item }: ReportPositionItemProps) {
             {item.prompt && (
                 <div className={styles.prompt}>{item.prompt}</div>
             )}
+            <TaskItemExplanation data={item.data} />
 
             <div className={styles.answers}>
                 <div className={`${styles.answerRow} ${item.correct ? styles.correctAnswer : styles.wrongAnswer}`}>
