@@ -2,8 +2,7 @@ import { useNavigate } from '@tanstack/react-router';
 import type { ReportsAssignmentItemProps } from '@/reports/types/ui';
 import { ReportsStatusBadge } from '@/reports/ui/base/ReportsStatusBadge/ReportsStatusBadge';
 import { ReportsAssignmentDate } from '@/reports/ui/base/ReportsAssignmentDate/ReportsAssignmentDate';
-import { getReportsAssignmentBadgeType } from '@/reports/utils';
-import { formatDeadline, formatCompletedAt, formatAssignedAt } from '@/reports/utils';
+import { getReportsAssignmentBadgeType, resolveAssignmentDate } from '@/reports/utils';
 import { isControlWork, mechanicChipLabel } from '@/task/utils';
 import { IconClipboard } from '@/shared/icons/IconClipboard.tsx';
 import styles from './ReportsAssignmentItem.module.scss';
@@ -11,9 +10,7 @@ import styles from './ReportsAssignmentItem.module.scss';
 export function ReportsAssignmentItem({ card, showProgress, studentId = null }: ReportsAssignmentItemProps) {
     const navigate = useNavigate();
     const statusType = getReportsAssignmentBadgeType(card);
-    const deadlineFormatted = formatDeadline(card.deadline);
-    const completedAtFormatted = formatCompletedAt(card.completedAt ?? undefined);
-    const assignedAtFormatted = formatAssignedAt(card.createdAt);
+    const assignmentDate = resolveAssignmentDate(statusType, card);
 
     // Учительский контекст: отчёт доступен только для завершённых работ (иначе бэк отдаёт 409),
     // поэтому незавершённые карточки не кликабельны — кроме «На проверке»: открытие формы проверки
@@ -78,13 +75,7 @@ export function ReportsAssignmentItem({ card, showProgress, studentId = null }: 
                         <span className={styles.chip}>{card.topics[0].name}</span>
                     )}
                 </div>
-                <ReportsAssignmentDate
-                    deadline={deadlineFormatted}
-                    statusType={statusType}
-                    completedAt={completedAtFormatted}
-                    assignedAt={assignedAtFormatted}
-                    workStatus={card.status}
-                />
+                <ReportsAssignmentDate date={assignmentDate} />
             </div>
             {showProgress && <div className={styles.progress}>{showProgress}</div>}
         </div>
