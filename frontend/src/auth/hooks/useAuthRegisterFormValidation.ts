@@ -7,7 +7,6 @@ export function useAuthRegisterFormValidation() {
             initialValues: {
                 pass: '',
                 confirm: '',
-                user: '',
                 first: '',
                 last: '',
                 email: '',
@@ -24,11 +23,6 @@ export function useAuthRegisterFormValidation() {
                     required: 'Обязательное поле',
                     validate: (value, values) =>
                         value === values.pass || 'Пароли не совпадают',
-                },
-                user: {
-                    required: 'Обязательное поле',
-                    minLength: { value: 3, message: 'Минимум 3 символа' },
-                    maxLength: { value: 20, message: 'Максимум 20 символов' },
                 },
                 first: {
                     required: 'Обязательное поле',

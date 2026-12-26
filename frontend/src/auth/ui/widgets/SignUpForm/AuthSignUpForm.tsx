@@ -31,7 +31,7 @@ export function AuthSignUpForm({ isPending, onSubmit }: AuthSignUpFormProps) {
 
     const mapToModel = (data: RegisterFormData): SignUpModel => ({
         // Маппинг полей формы -> контракт бэкенда (SignUpRequest).
-        userName: data.user.trim(),
+        // Логин не передаётся: бэк генерирует его из email.
         email: data.email.trim(),
         password: data.pass,
         firstName: data.first.trim(),
@@ -65,11 +65,6 @@ export function AuthSignUpForm({ isPending, onSubmit }: AuthSignUpFormProps) {
                     placeholder="Подтверждение пароля"
                     autoComplete="new-password"
                     {...fields.confirm.props}
-                />
-                <BaseInputText
-                    placeholder="Логин"
-                    autoComplete="username"
-                    {...fields.user.props}
                 />
                 <BaseInputText
                     placeholder="Имя"

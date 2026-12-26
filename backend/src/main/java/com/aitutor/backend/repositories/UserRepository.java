@@ -17,6 +17,13 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Optional<User> findActiveByUserName(@Param("userName") String userName);
 
     /**
+     * Вход по логину ИЛИ email (см. changeset входа по email): один запрос покрывает оба идентификатора,
+     * чтобы не ветвить логику по наличию '@'. Case-insensitive для обоих полей, только неудалённые.
+     */
+    @Query("SELECT u FROM User u WHERE (LOWER(u.userName) = LOWER(:identifier) OR LOWER(u.email) = LOWER(:identifier)) AND u.deletedAt IS NULL")
+    Optional<User> findActiveByUserNameOrEmail(@Param("identifier") String identifier);
+
+    /**
      * Email хранится в нижнем регистре (нормализация при регистрации); сравнение через LOWER —
      * на всякий случай для legacy-строк. Частичный индекс uq_users_email_active — только среди неудалённых.
      */

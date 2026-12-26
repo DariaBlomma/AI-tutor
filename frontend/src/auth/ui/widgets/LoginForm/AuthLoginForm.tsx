@@ -32,10 +32,10 @@ export function AuthLoginForm({ isPending, onSubmit }: AuthLoginFormProps) {
                 />
             }
         >
-            {/* Поле логина */}
+            {/* Поле логина (вход допускает и email) */}
             <BaseInputText
                 className={`${layoutFieldClass} ${styles.inputUser}`}
-                placeholder="Логин"
+                placeholder="Логин или email"
                 autoComplete="username"
                 {...fields.userName.props}
             />

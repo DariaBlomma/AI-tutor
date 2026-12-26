@@ -9,13 +9,14 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 
+/**
+ * Логин в запросе регистрации больше не передаётся: бэк генерирует его из email
+ * (UserService.generateUserNameFromEmail). Вход работает и по логину, и по email.
+ */
 @Data
 @AllArgsConstructor
 @Builder
 public class SignUpRequest {
-    @NotBlank(message = "Имя пользователя обязательно")
-    private String userName;
-
     @NotBlank(message = "Email обязателен")
     @Email(message = "Некорректный формат email")
     private String email;

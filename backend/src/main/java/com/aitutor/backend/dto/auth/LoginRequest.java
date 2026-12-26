@@ -9,7 +9,8 @@ import lombok.Data;
 @AllArgsConstructor
 @Builder
 public class LoginRequest {
-    @NotBlank(message = "Имя пользователя обязательно")
+    /** Идентификатор входа: логин или email (см. findActiveByUserNameOrEmail). */
+    @NotBlank(message = "Логин или email обязательны")
     private String userName;
 
     @NotBlank(message = "Пароль обязателен")
