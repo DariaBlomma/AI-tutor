@@ -11,6 +11,16 @@
     margin-bottom: 24px;
 }
 
+.loading {
+    display: flex;
+    justify-content: center;
+    margin-top: 40px;
+}
+
+.loadingText {
+    margin-left: 10px;
+}
+
 .sectionTitle {
     font-size: 16px;
     font-weight: 600;

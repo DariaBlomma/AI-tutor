@@ -1,29 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { useWorkExecution } from '@/student/hooks/useWorkExecution';
+import { useWorkExecution } from '@/student/hooks';
+import { MAX_ATTEMPTS } from '@/student/data';
+import { formatElapsed } from '@/student/utils';
+import { ItemProgressStatus, ItemResult } from '@/student/types';
+import { StudentRecordingPanel } from '@/student/ui/widgets/StudentRecordingPanel/StudentRecordingPanel.tsx';
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
-import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
-import { Loader } from '@/shared/ui-kit/Loader/Loader';
-import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
-import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils/parseTaskContent';
-import { validateMatchingAnswer, isManualReviewMechanic } from '@/task/utils/examFormat';
+import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips.tsx';
+import { Loader } from '@/shared/ui-kit/Loader/Loader.tsx';
+import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
+import { isControlWork, isManualReviewMechanic, recordingFlow, validateMatchingAnswer } from '@/task/utils';
+import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils';
 import { TFNS_CHIP_OPTIONS } from '@/task/data';
-import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
-import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.tsx';
+import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial.tsx';
 import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
 import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
 import { TaskEssayVariants } from '@/task/ui/widgets/TaskEssayVariants/TaskEssayVariants.tsx';
 import type { CefrLevel, TaskMechanic } from '@/task/types';
-import type { WorkExecutionViewProps } from '@/student/types/ui';
+import type { WorkExecutionViewProps } from '@/student/types';
 import styles from './StudentWorkExecutionView.module.scss';
-
-const MAX_ATTEMPTS = 3;
-
-function formatElapsed(seconds: number): string {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m} мин ${s} с`;
-}
 
 export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
     const navigate = useNavigate();
@@ -92,6 +87,9 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
         nextItem();
     };
 
+    // Аудио материала задания в контрольной работе: без управления, звучит вместе с записью ответа.
+    const taskAudioRef = useRef<HTMLAudioElement>(null);
+
     // === ЭКРАН: СРОК ИСТЁК ===
     if (isExpired) {
         return (
@@ -137,11 +135,16 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
         );
     }
 
-    // === ЭКРАН: УСТНАЯ ЧАСТЬ ЕГЭ (Диалог-расспрос / Интервью) ===
-    // Ответ ученик записывает вне сайта: на экране вопросы (или аудио интервью) и кнопка
-    // «Сдать на проверку». После сдачи — статус «На проверке», результат появится в отчётах.
+    // === ЭКРАН: УСТНАЯ ЧАСТЬ ЕГЭ (Монолог / Диалог-расспрос / Интервью / Чтение вслух / Письмо / Эссе) ===
+    // Ответ ученик записывает на сайте; письмо и эссе сдаются без записи. После сдачи —
+    // статус «На проверке», результат появится в отчётах.
     const speakingContext = parseTaskContext(workDetail.context ?? null);
     const isPendingReview = workDetail.status === 'PENDING_REVIEW';
+    const isExam = isControlWork(workDetail.executionVariant);
+    // Как проходит запись по механике (лимит, подготовка в контрольной); null — работа сдаётся без записи.
+    const flow = workDetail.mechanic ? recordingFlow(workDetail.mechanic, isExam) : null;
+    // В контрольной работе материал задания (аудио интервьюера) слушают один раз — вместе с записью ответа.
+    const isTaskAudioLocked = flow !== null;
 
     if (workDetail.mechanic && isManualReviewMechanic(workDetail.mechanic)) {
         return (
@@ -187,14 +190,17 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
 
                 {speakingContext?.type === 'AUDIO' && speakingContext.url && (
                     <div className={styles.listening}>
-                        <TaskListeningMaterial audioUrl={speakingContext.url} title={speakingContext.title} />
-                    </div>
-                )}
-
-                {/* Расшифровка записи (вопросы интервьюера) — с цветами и форматированием */}
-                {speakingContext?.type === 'AUDIO' && speakingContext.transcript && (
-                    <div className={styles.listening}>
-                        <TaskTranscript transcript={speakingContext.transcript} />
+                        {isTaskAudioLocked && (
+                            <p className={styles.lockedAudioHint}>
+                                Аудио включится автоматически вместе с началом записи. Прослушать повторно нельзя.
+                            </p>
+                        )}
+                        <TaskListeningMaterial
+                            audioUrl={speakingContext.url}
+                            title={speakingContext.title}
+                            audioRef={isTaskAudioLocked ? taskAudioRef : undefined}
+                            controls={!isTaskAudioLocked}
+                        />
                     </div>
                 )}
 
@@ -213,6 +219,16 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                     <div className={styles.pendingReview}>
                         <div className={styles.pendingReviewTitle}>Работа сдана на проверку</div>
                         <p>Учитель проверит работу и выставит баллы — результат появится в отчётах.</p>
+                    </div>
+                ) : flow !== null ? (
+                    <div className={styles.listening}>
+                        <StudentRecordingPanel
+                            flow={flow}
+                            taskAudioRef={isTaskAudioLocked ? taskAudioRef : undefined}
+                            isSubmitting={isSubmittingForReview}
+                            submitError={submitForReviewError}
+                            onSubmit={(recording) => void submitForReview(recording)}
+                        />
                     </div>
                 ) : (
                     <div className={styles.actions}>
@@ -352,16 +368,16 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 <div className={styles.positionNav}>
                     {Array.from({ length: totalItems }, (_, i) => {
                         const progressItem = workDetail?.progress[i];
-                        const isSolved = progressItem?.status === 'SOLVED';
-                        const isFailed = progressItem?.status === 'FAILED';
+                        const isSolved = progressItem?.status === ItemProgressStatus.SOLVED;
+                        const isFailed = progressItem?.status === ItemProgressStatus.FAILED;
                         const isCurrent = i === currentItemIndex;
-                        const isCorrect = itemResults[i] === 'correct';
-                        const isIncorrect = itemResults[i] === 'incorrect';
+                        const isCorrect = itemResults[i] === ItemResult.CORRECT;
+                        const isIncorrect = itemResults[i] === ItemResult.INCORRECT;
                         const failedByAttempts =
                             isCurrent &&
                             feedback &&
                             !feedback.correct &&
-                            feedback.attemptsCount >= 3;
+                            feedback.attemptsCount >= MAX_ATTEMPTS;
                         const showFailed = isFailed || failedByAttempts;
                         return (
                             <div

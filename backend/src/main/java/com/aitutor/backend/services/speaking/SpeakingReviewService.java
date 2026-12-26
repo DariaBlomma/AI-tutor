@@ -1,5 +1,6 @@
 package com.aitutor.backend.services.speaking;
 
+import com.aitutor.backend.dto.speaking.AudioTranscriptionDto;
 import com.aitutor.backend.dto.speaking.SpeakingReviewFormDto;
 import com.aitutor.backend.dto.speaking.SpeakingReviewSaveRequest;
 import com.aitutor.backend.dto.speaking.WorkReviewDto;
@@ -17,6 +18,7 @@ import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.WorkReviewRepository;
+import com.aitutor.backend.services.audio.WorkRecordingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -33,6 +35,8 @@ import java.util.Optional;
  * нет — максимум берётся из exam_mechanics.scoring.maxScore. Сохранение проверки переводит
  * работу из «На проверке» (PENDING_REVIEW) в «Выполнено» (COMPLETED); правка сохранённой
  * проверки разрешена. Источник баллов для отчётов — reviewOf (см. SpeakingReviewService).
+ * Запись ответа ученика и её автоматическая расшифровка (черновик для поля «Расшифровка ответа»)
+ * приходят из WorkRecordingService.
  */
 @Service
 @RequiredArgsConstructor
@@ -43,15 +47,18 @@ public class SpeakingReviewService {
     private final StudentProfileRepository studentProfileRepository;
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
+    private final WorkRecordingService workRecordingService;
 
     /**
      * Данные формы проверки: задание (название/инструкция/материал), вопросы «Диалог-расспроса»,
-     * максимум балла и сохранённая проверка (если уже есть — правка допустима).
+     * максимум балла, запись ответа ученика с расшифровкой и сохранённая проверка (если уже есть —
+     * правка допустима).
      */
     @Transactional(readOnly = true)
     public SpeakingReviewFormDto getReviewForm(Long teacherId, Long workId) {
         StudentWork work = loadOwnedSpeakingWork(teacherId, workId);
         Task task = work.getTask();
+        WorkRecordingService.WorkRecordingView recording = workRecordingService.viewOf(work);
         return SpeakingReviewFormDto.builder()
                 .workId(work.getId())
                 .taskId(task.getId())
@@ -65,7 +72,17 @@ public class SpeakingReviewService {
                 .criteria(criteria(task.getExamMechanic()))
                 .review(workReviewRepository.findByStudentWorkId(work.getId()).map(this::toDto).orElse(null))
                 .studentName(displayName(work.getStudent()))
+                .recording(recording.recording())
+                .recordingPurged(recording.purged())
+                .transcription(recording.transcription())
                 .build();
+    }
+
+    /** Ручной повтор автоматической расшифровки записи (после исчерпания попыток); права те же, что у проверки. */
+    @Transactional
+    public AudioTranscriptionDto retryTranscription(Long teacherId, Long workId) {
+        StudentWork work = loadOwnedSpeakingWork(teacherId, workId);
+        return workRecordingService.retryTranscription(work);
     }
 
     /**

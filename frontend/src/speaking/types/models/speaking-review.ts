@@ -1,6 +1,7 @@
 // Зеркалит DTO бэкенда из пакета com.aitutor.backend.dto.speaking.
 
 import type { TaskMechanic } from '@/task/types';
+import type { AudioTranscriptionDto, WorkRecordingDto } from './work-recording.ts';
 
 /** Проверка учителя устной работы (work_reviews, 1:1 к student_work). */
 export interface WorkReviewDto {
@@ -32,6 +33,12 @@ export interface SpeakingReviewFormDto {
     criteria: string | null;
     /** Сохранённая проверка; null — работа ещё не проверена. */
     review: WorkReviewDto | null;
+    /** Запись устного ответа ученика; null — записи нет или её удалила очистка. */
+    recording: WorkRecordingDto | null;
+    /** true — запись была, но её удалила ежемесячная очистка (иначе аудио сдано вне сайта). */
+    recordingPurged: boolean;
+    /** Автоматическая расшифровка записи; null — записи нет или расшифровка выключена. */
+    transcription: AudioTranscriptionDto | null;
     studentName: string;
 }
 

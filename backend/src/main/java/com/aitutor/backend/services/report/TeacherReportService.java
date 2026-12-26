@@ -21,6 +21,7 @@ import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
+import com.aitutor.backend.services.audio.WorkRecordingService;
 import com.aitutor.backend.services.speaking.SpeakingReviewService;
 import com.aitutor.backend.services.student.StudentWorkService;
 import com.aitutor.backend.services.task.TaskItemAnswers;
@@ -57,6 +58,7 @@ public class TeacherReportService {
     private final TaskItemAnswers taskItemAnswers;
     private final SpeakingReviewService speakingReviewService;
     private final ExamScoreCalculator examScoreCalculator;
+    private final WorkRecordingService workRecordingService;
 
     /**
      * Пагинированный список назначений ученика (вкладка «Отчёты»).
@@ -145,6 +147,8 @@ public class TeacherReportService {
         List<String> speakingQuestions = task.getMechanic().isManualReview()
                 ? task.getItems().stream().map(TaskItem::getPrompt).toList()
                 : null;
+        // Запись устного ответа и отметка её удаления очисткой; для остальных работ — null/false.
+        WorkRecordingService.WorkRecordingView recording = workRecordingService.viewOf(work);
 
         return WorkReportDetailDto.builder()
                 .workId(work.getId())
@@ -170,6 +174,8 @@ public class TeacherReportService {
                 .aiComment(null)
                 .speakingReview(speakingReview)
                 .speakingQuestions(speakingQuestions)
+                .recording(recording.recording())
+                .recordingPurged(recording.purged())
                 .examMechanicName(task.getExamMechanic() == null ? null : task.getExamMechanic().getName())
                 .examMechanicCriteria(speakingReviewService.criteria(task.getExamMechanic()))
                 .build();

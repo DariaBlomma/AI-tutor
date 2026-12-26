@@ -3,6 +3,8 @@
 
 import type { DatePreset } from '@/task/utils';
 
+export * from './recording';
+
 // Зеркалит com.aitutor.backend.enums.WorkStatus.
 // Общий тип статуса назначения задания (student_work.status) для модулей task/student/teacher.
 export type TaskAssignmentStatus =

@@ -1,20 +1,3 @@
-import type { StudentWorkCard } from '@/student/types/models/studentWorkCard.ts';
-import type { ReactNode } from 'react';
-
-export interface StudentSectionProps {
-    title: string;
-    count: number;
-    children: ReactNode;
-}
-
-export interface StudentAssignmentListProps {
-    block1: StudentWorkCard[]; // «Нужно сделать»
-    block2: StudentWorkCard[]; // «Новые задания»
-    isLoading: boolean;
-}
-
-export interface WorkExecutionViewProps {
-    workId: string;
-}
-
-export type { DatePreset, DateRange } from '@/student/utils/datePresets.ts';
+export * from './student-assignment-badge-base';
+export * from './student-home-view';
+export * from './student-work-execution-view';

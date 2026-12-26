@@ -1,8 +1,9 @@
 import type { CreateTaskFormState, TaskExamContext, TaskFormErrors, TaskItemDraft, TaskMechanic } from '@/task/types';
 import { isRichTextBlank } from '@/shared/utils';
-import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS, isTextRequiredMechanic } from '@/task/data';
+import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS } from '@/task/data';
 import { parseMatchingStatements, monologueImagesCount, monologueImagesRequired, validateMatchingAnswersKey } from './examFormat.ts';
 import { parseGapFillLines, parseWordBank, validateGapFillPromptLine } from './gap-fill-utils.ts';
+import { isTextRequiredMechanic } from './task-constraints.ts';
 
 const blank = (value: string): boolean => value.trim().length === 0;
 

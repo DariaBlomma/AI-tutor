@@ -2,6 +2,7 @@ package com.aitutor.backend.dto.student;
 
 import com.aitutor.backend.dto.tasktype.TaskTypeResponse;
 import com.aitutor.backend.dto.topic.TopicResponse;
+import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.enums.TaskMechanic;
 import lombok.AllArgsConstructor;
@@ -29,7 +30,10 @@ public class StudentWorkDetailResponse {
     private String taskName;
     /** Инструкция задания («что нужно сделать») — есть у любого типа заданий. */
     private String instruction;
-    /** JSON-контекст задания (tasks.context): материал (TEXT/AUDIO) и, для аудирования, утверждения. */
+    /**
+     * JSON-контекст задания (tasks.context): материал (TEXT/AUDIO) и, для аудирования, утверждения.
+     * Без transcript — расшифровку записи диктора ученик получает только в отчёте по выполненной работе.
+     */
     private String context;
     private TaskAssignmentStatus status;
     private Instant deadline;
@@ -49,4 +53,6 @@ public class StudentWorkDetailResponse {
     private Boolean isMixed;
     /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
     private String examMechanicName;
+    /** Вариант выполнения (тренировка или контрольная) — от него зависит режим записи устного ответа. */
+    private ExecutionVariant executionVariant;
 }

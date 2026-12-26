@@ -1,0 +1,74 @@
+.title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(157, 124, 242, 0.2);
+}
+
+.meta {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--c3);
+}
+
+// Вместо плеера, когда записи у работы нет: сдано вне сайта или удалено очисткой.
+.missing {
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--c3);
+    background: rgba(157, 124, 242, 0.05);
+    border: 1px solid rgba(157, 124, 242, 0.2);
+    border-radius: var(--r, 6px);
+}
+
+.transcription {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.transcriptionStatus {
+    color: var(--c3);
+}
+
+.transcriptionStatusFailed {
+    color: var(--err);
+}
+
+.transcriptionError {
+    color: var(--err);
+}
+
+.retryBtn {
+    padding: 6px 14px;
+    border: 1px solid var(--p);
+    border-radius: var(--r, 6px);
+    background: transparent;
+    color: var(--p);
+    font-size: 13px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+
+    &:hover:not(:disabled) {
+        border-color: var(--pl);
+        color: var(--pl);
+    }
+
+    &:active:not(:disabled) {
+        border-color: var(--pd);
+        color: var(--pd);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}

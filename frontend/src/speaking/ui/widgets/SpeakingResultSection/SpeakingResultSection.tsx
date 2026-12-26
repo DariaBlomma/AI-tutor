@@ -1,22 +1,27 @@
 import { BaseRichTextViewer } from '@/shared/ui-kit/BaseRichTextViewer/BaseRichTextViewer.tsx';
-import { parseTaskContext } from '@/task/utils/parseTaskContent.ts';
+import { parseTaskContext } from '@/task/utils';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial.tsx';
 import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
 import { TaskCriteriaBlock } from '@/task/ui/widgets/TaskCriteriaBlock/TaskCriteriaBlock.tsx';
 import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
 import { TaskEssayVariants } from '@/task/ui/widgets/TaskEssayVariants/TaskEssayVariants.tsx';
 import { SpeakingMarkupLegend } from '@/speaking/ui/base/SpeakingMarkupLegend/SpeakingMarkupLegend.tsx';
+import { SpeakingAnswerBlock } from '@/speaking/ui/widgets/SpeakingAnswerBlock/SpeakingAnswerBlock.tsx';
 import type { SpeakingResultSectionProps } from '@/speaking/types';
 import styles from './SpeakingResultSection.module.scss';
 
 // Результат устной работы в отчёте (общий экран учителю и ученику): инструкция, свои данные
-// (вопросы или аудио), критерии оценки и проверка учителя — расшифровка, ошибки, комментарий
-// в цветной разметке. Цветной HTML показывается через BaseRichTextViewer (без innerHTML).
+// (вопросы или аудио), ответ ученика (запись), критерии оценки и проверка учителя — расшифровка,
+// ошибки, комментарий в цветной разметке. Цветной HTML показывается через BaseRichTextViewer
+// (без innerHTML).
 export function SpeakingResultSection({
+    mechanic,
     taskInstruction,
     context,
     questions,
     criteria,
+    recording,
+    recordingPurged,
     review,
 }: SpeakingResultSectionProps) {
     const parsedContext = parseTaskContext(context);
@@ -65,6 +70,14 @@ export function SpeakingResultSection({
                     />
                 </section>
             )}
+
+            {/* Ответ ученика: запись устного ответа (для механик без записи не показывается) */}
+            <SpeakingAnswerBlock
+                className={styles.block}
+                mechanic={mechanic}
+                recording={recording}
+                recordingPurged={recordingPurged}
+            />
 
             {/* Критерии оценки механики — ученику только в отчёте (решение пользователя) */}
             <TaskCriteriaBlock criteria={criteria} />

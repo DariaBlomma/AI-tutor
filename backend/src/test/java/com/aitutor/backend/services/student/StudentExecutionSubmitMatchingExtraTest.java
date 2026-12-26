@@ -11,6 +11,7 @@ import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.enums.TaskMechanic;
 import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
+import com.aitutor.backend.services.audio.WorkRecordingService;
 import com.aitutor.backend.services.speaking.SpeakingReviewService;
 import com.aitutor.backend.services.student.checking.ExactMatchChecker;
 import com.aitutor.backend.services.task.TaskItemAnswers;
@@ -48,6 +49,8 @@ class StudentExecutionSubmitMatchingExtraTest {
     private StudentWorkItemProgressRepository progressRepository;
     @Mock
     private SpeakingReviewService speakingReviewService;
+    @Mock
+    private WorkRecordingService workRecordingService;
 
     private StudentExecutionService service;
     private Task task;
@@ -57,7 +60,7 @@ class StudentExecutionSubmitMatchingExtraTest {
         TaskItemAnswers taskItemAnswers = new TaskItemAnswers(JsonMapper.builder().build());
         service = new StudentExecutionService(studentWorkRepository, progressRepository,
                 List.of(new ExactMatchChecker(taskItemAnswers)), taskItemAnswers,
-                speakingReviewService, JsonMapper.builder().build());
+                speakingReviewService, JsonMapper.builder().build(), workRecordingService);
 
         // 7 утверждений, №6 — «лишнее» (без эталона): ключ 1A 2B 3C 4D 5E 7E
         task = Task.builder()

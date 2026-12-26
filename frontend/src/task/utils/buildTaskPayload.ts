@@ -10,9 +10,9 @@ import type {
     TfnsContentDto,
     WordFormationContentDto,
 } from '@/task/types';
-import { isTextRequiredMechanic } from '@/task/data';
 import { buildAudioContext, buildEssayContext, buildManualTextContext, buildMonologueContext, parseMatchingStatements } from './examFormat.ts';
 import { parseGapFillLines, parseWordBank } from './gap-fill-utils.ts';
+import { isTextRequiredMechanic } from './task-constraints.ts';
 
 const blank = (value: string): boolean => value.trim().length === 0;
 const orNull = (value: string): string | null => (blank(value) ? null : value.trim());

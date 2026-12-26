@@ -59,3 +59,5 @@ databaseChangeLog:
       file: db/changelog/changes/028-seed-reading-letter-essay.sql
   - include:
       file: db/changelog/changes/029-tfns-string-enum.sql
+  - include:
+      file: db/changelog/changes/030-student-recordings-transcriptions.sql

@@ -1,60 +1,12 @@
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { StudentWorkService } from '@/student/services/StudentWorkService';
-import { extractErrorMessage } from '@/core/api/utils/errors';
-import { isManualReviewMechanic } from '@/task/utils/examFormat';
-import type { StudentWorkDetailResponse } from '@/student/types/work';
-
-export interface FeedbackState {
-    correct: boolean;
-    attemptsCount: number;
-    hint: string | null;
-    allItemsSolved: boolean;
-}
-
-export interface PreviousAnswer {
-    attempt: number;
-    value: string;
-    correct: boolean;
-}
-
-export type ItemResult = 'correct' | 'incorrect' | null;
-
-export interface UseWorkExecutionResult {
-    workDetail: StudentWorkDetailResponse | null;
-    isLoading: boolean;
-    isError: boolean;
-    error: string | null;
-    currentItemIndex: number;
-    currentItem: StudentWorkDetailResponse['items'][number] | null;
-    totalItems: number;
-    solvedItems: number;
-    elapsedSeconds: number;
-    previousAnswers: PreviousAnswer[];
-    itemResults: ItemResult[];
-    remainingAttempts: number;
-    answer: string;
-    setAnswer: (value: string) => void;
-    feedback: FeedbackState | null;
-    startWork: () => Promise<void>;
-    submitAnswer: () => Promise<void>;
-    /** Сдача ответа по всему matching-заданию одной строкой пар «1A 2B …» (один шаг). */
-    submitMatchingAnswer: () => Promise<void>;
-    nextItem: () => void;
-    completeWork: () => Promise<void>;
-    /** Сдача устной работы на проверку (→ PENDING_REVIEW); только устные механики. */
-    submitForReview: () => Promise<void>;
-    isSubmitting: boolean;
-    /** Идёт сдача устной работы на проверку. */
-    isSubmittingForReview: boolean;
-    /** Ошибка последней сдачи устной работы на проверку (например 409 «уже сдана»). */
-    submitForReviewError: string | null;
-    isCompleting: boolean;
-    isExpired: boolean;
-    retryComplete: () => void;
-}
-
-const MAX_ATTEMPTS = 3;
+import { extractErrorMessage } from '@/core/api/utils/errors.ts';
+import { isManualReviewMechanic } from '@/task/utils';
+import { StudentWorkService } from '@/student/services';
+import { MAX_ATTEMPTS } from '@/student/data';
+import { ItemProgressStatus, ItemResult } from '@/student/types';
+import type { FeedbackState, PreviousAnswer, UseWorkExecutionResult } from '@/student/types';
+import type { RecorderOutput } from '@/shared/types';
 
 /** Проверяет, является ли ошибка признаком истечения срока (EXPIRED). */
 function isExpiredError(error: unknown): boolean {
@@ -89,7 +41,7 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
     const currentItemIndex = useMemo(() => {
         if (!workDetail) return 0;
         const index = workDetail.progress.findIndex(
-            (p) => p.status !== 'SOLVED' && p.status !== 'FAILED',
+            (p) => p.status !== ItemProgressStatus.SOLVED && p.status !== ItemProgressStatus.FAILED,
         );
         return index === -1 ? workDetail.progress.length : index;
     }, [workDetail]);
@@ -99,7 +51,9 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
 
     // «Выполнено» = закрытые единицы (SOLVED + FAILED): пусть и с ошибками, но сделано.
     const solvedItems = useMemo(() => {
-        return progressUnits.filter((p) => p.status === 'SOLVED' || p.status === 'FAILED').length;
+        return progressUnits.filter(
+            (p) => p.status === ItemProgressStatus.SOLVED || p.status === ItemProgressStatus.FAILED,
+        ).length;
     }, [progressUnits]);
 
     const [sessionAttempts, setSessionAttempts] = useState<PreviousAnswer[]>([]);
@@ -125,11 +79,11 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
         return Math.max(0, MAX_ATTEMPTS - currentProgress.answerAttempts);
     }, [currentProgress]);
 
-    const itemResults = useMemo<ItemResult[]>(() => {
+    const itemResults = useMemo<Array<ItemResult | null>>(() => {
         if (!workDetail) return [];
         return workDetail.progress.map((p) => {
-            if (p.status === 'SOLVED') return 'correct';
-            if (p.status === 'FAILED') return 'incorrect';
+            if (p.status === ItemProgressStatus.SOLVED) return ItemResult.CORRECT;
+            if (p.status === ItemProgressStatus.FAILED) return ItemResult.INCORRECT;
             return null;
         });
     }, [workDetail]);
@@ -281,15 +235,17 @@ export function useWorkExecution(workId: number): UseWorkExecutionResult {
         completionStartedRef.current = false;
     }, []);
 
-    // Сдача устной работы на проверку (аудио ученик записывает вне сайта): статус PENDING_REVIEW.
-    // Ошибка (например 409 «уже сдана») показывается на экране устной работы, без авто-повтора.
+    // Сдача устной работы на проверку (→ PENDING_REVIEW): с записью ответа ученика или без неё.
+    // Ошибка (например 409 «уже сдана») показывается на экране устной работы, без авто-повтора;
+    // вызывающему отказ промиса не нужен, поэтому ошибка гасится здесь.
     const submitForReviewMutation = useMutation({
-        mutationFn: () => StudentWorkService.submitForReview(workId),
+        mutationFn: (recording: RecorderOutput | null | undefined) =>
+            StudentWorkService.submitForReview(workId, recording),
         onSuccess: () => queryClient.invalidateQueries({ queryKey }),
     });
 
-    const submitForReview = useCallback(async () => {
-        await submitForReviewMutation.mutateAsync();
+    const submitForReview = useCallback(async (recording?: RecorderOutput | null) => {
+        await submitForReviewMutation.mutateAsync(recording).catch(() => undefined);
     }, [submitForReviewMutation]);
 
     // Автоматическое завершение: только вызываем мутацию, навигация — в компоненте

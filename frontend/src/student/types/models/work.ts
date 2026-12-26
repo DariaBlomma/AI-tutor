@@ -1,7 +1,12 @@
-import type { TaskAssignmentStatus, TaskMechanic } from '@/task/types';
+import type { ExecutionVariant, TaskAssignmentStatus, TaskMechanic } from '@/task/types';
 
 /** Зеркалит com.aitutor.backend.enums.ItemProgressStatus. */
-export type ItemProgressStatus = 'NOT_STARTED' | 'IN_PROGRESS' | 'SOLVED' | 'FAILED';
+export enum ItemProgressStatus {
+    NOT_STARTED = 'NOT_STARTED',
+    IN_PROGRESS = 'IN_PROGRESS',
+    SOLVED = 'SOLVED',
+    FAILED = 'FAILED',
+}
 
 /** Детальная информация о работе — ответ GET /student/work/{workId}.
  * Зеркалит com.aitutor.backend.dto.student.StudentWorkDetailResponse. */
@@ -33,6 +38,8 @@ export interface StudentWorkDetailResponse {
     isMixed?: boolean | null;
     /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
     examMechanicName?: string | null;
+    /** Вариант выполнения (тренировка или контрольная) — от него зависит режим записи устного ответа. */
+    executionVariant: ExecutionVariant;
 }
 
 /** Прогресс по одному пункту — зеркалит com.aitutor.backend.dto.student.StudentItemProgressDto. */
@@ -49,7 +56,7 @@ export interface StudentItemProgressDto {
 export interface StudentTaskItemDto {
     id: number;
     prompt: string | null;
-    /** JSON-специфика пункта (task_items.data) без эталона (correctAnswer вырезан на бэке). */
+    /** JSON-спецификация пункта (task_items.data) без эталона (correctAnswer вырезан на бэке). */
     data: string | null;
     /** Есть ключ ответа: для matching — пара; false у «лишнего» утверждения (не единица прогресса). */
     hasAnswerKey: boolean;

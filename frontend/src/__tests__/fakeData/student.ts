@@ -1,5 +1,6 @@
 import { ExecutionVariant } from '@/task/types';
 import type { ReportsAssignmentResponse } from '@/reports/types';
+import type { RecordingFlow } from '@/task/types';
 
 /** Полный fake ReportsAssignmentResponse (зеркало StudentWorkResponse) для тестов карточек. */
 export const fakeReportsAssignment: ReportsAssignmentResponse = {
@@ -30,4 +31,13 @@ export const fakeStudentBrief = {
     firstName: 'Анна',
     lastName: 'Петрова',
     email: 'anna@example.com',
+};
+
+/** Полный fake RecordingFlow — монолог в тренировке: запись сразу по кнопке, лимит 2:05. */
+export const fakeRecordingFlow: RecordingFlow = {
+    isExam: false,
+    maxSeconds: 125,
+    prepareSeconds: 0,
+    canFinishEarly: true,
+    endsWithTaskAudio: false,
 };

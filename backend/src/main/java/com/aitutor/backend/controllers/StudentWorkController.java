@@ -21,6 +21,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
@@ -134,13 +135,18 @@ public class StudentWorkController {
     }
 
     /**
-     * Сдача устной работы на проверку (аудио ученик записывает вне сайта): статус «На проверке».
-     * Доступно только устным форматам; повторная сдача — 409, завершит работу проверка учителя.
+     * Сдача работы ручной проверки: статус «На проверке». Устный ответ ученик записывает в браузере —
+     * тогда запрос multipart (file — запись webm/ogg, durationSeconds — её длительность), и расшифровка
+     * ставится в очередь сразу после сдачи. Без записи (аудио сдано вне сайта либо запись недоступна) —
+     * пустой запрос. Повторная сдача — 409, завершит работу проверка учителя.
      */
     @PostMapping("/student/work/{workId}/submit-for-review")
-    public StudentWorkDetailResponse submitForReview(@PathVariable Long workId,
-                                                     @AuthenticationPrincipal CustomUserDetails userDetails) {
-        return studentExecutionService.submitForReview(userDetails.getId(), workId);
+    public StudentWorkDetailResponse submitForReview(
+            @PathVariable Long workId,
+            @RequestParam(value = "file", required = false) MultipartFile recording,
+            @RequestParam(value = "durationSeconds", required = false) Integer durationSeconds,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return studentExecutionService.submitForReview(userDetails.getId(), workId, recording, durationSeconds);
     }
 
     /** Завершение работы: COMPLETED + итоговая статистика. Только когда все пункты SOLVED (force нет). */

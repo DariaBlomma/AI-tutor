@@ -25,11 +25,11 @@ function escapeHtml(text: string): string {
 }
 
 /**
- * Значение для редактора: HTML остаётся как есть, чистый текст (старые данные) превращается
- * в HTML с сохранением переносов: пустая строка -> новый абзац, одиночный перенос -> <br>.
+ * Чистый текст -> HTML с сохранением переносов: пустая строка -> новый абзац, одиночный
+ * перенос -> <br>. Текст всегда экранируется — в отличие от toRichTextHtml, разметки в нём не ищут.
  */
-export function toRichTextHtml(value: string): string {
-    if (!value || LOOKS_LIKE_HTML.test(value)) return value;
+export function plainTextToRichTextHtml(value: string): string {
+    if (!value) return '';
 
     return value
         .replace(/\r\n?/g, '\n')
@@ -37,6 +37,16 @@ export function toRichTextHtml(value: string): string {
         .split(/\n{2,}/)
         .map((paragraph) => `<p>${escapeHtml(paragraph.trim()).replace(/\n/g, '<br>')}</p>`)
         .join('');
+}
+
+/**
+ * Значение для редактора: HTML остаётся как есть, чистый текст (старые данные) превращается
+ * в HTML с сохранением переносов.
+ */
+export function toRichTextHtml(value: string): string {
+    if (!value || LOOKS_LIKE_HTML.test(value)) return value;
+
+    return plainTextToRichTextHtml(value);
 }
 
 // Теги, которые показывает BaseRichTextViewer, — ровно набор rich-text редактора.

@@ -3,11 +3,14 @@ package com.aitutor.backend.services.audio;
 import com.aitutor.backend.configs.AppConfig;
 import com.aitutor.backend.dto.audio.AudioFileUploadResponse;
 import com.aitutor.backend.entities.AudioFile;
+import com.aitutor.backend.entities.StudentWork;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.InvalidRequestException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.exceptions.StorageUnavailableException;
 import com.aitutor.backend.helpers.AudioFileUrls;
 import com.aitutor.backend.helpers.AudioMimeDetector;
+import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.audio.AudioFileRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
@@ -34,19 +37,24 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
 /**
- * Аудиофайлы, загруженные на сервер (альтернатива ссылкам Google Диска в tasks.context).
- * Файл хранится на диске как {audio.storage-path}/{publicId}.{ext}; в tasks.context.audioUrl
- * пишется канонический URL /audio/files/{publicId}. На диск всё пишется и читается стримом:
+ * Аудиофайлы на сервере: материал заданий (альтернатива ссылкам Google Диска в tasks.context)
+ * и записи устных ответов учеников. Файл хранится на диске как {audio.storage-path}/{publicId}.{ext};
+ * для заданий в tasks.context.audioUrl пишется канонический URL /audio/files/{publicId}, записи
+ * привязаны к работе напрямую (entity_type = 'student_work'). На диск всё пишется и читается стримом:
  * у контейнера -Xmx350m, файл целиком в память не грузится.
  */
 @Service
 @Slf4j
 public class AudioFileService {
+
+    /** audio_files.entity_type для записи устного ответа ученика (entity_id = id работы). */
+    public static final String STUDENT_WORK_ENTITY_TYPE = "student_work";
 
     static final long MAX_SIZE_BYTES = 25L * 1024 * 1024;
     static final String TOO_LARGE_MESSAGE = "Файл больше 25 МБ — уменьшите размер или сожмите аудио.";
@@ -68,6 +76,7 @@ public class AudioFileService {
     private final Path storagePath;
     private final AudioFileRepository audioFileRepository;
     private final TaskRepository taskRepository;
+    private final StudentWorkRepository studentWorkRepository;
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
     private final List<AudioReferenceChecker> referenceCheckers;
@@ -75,12 +84,14 @@ public class AudioFileService {
     public AudioFileService(AppConfig appConfig,
                             AudioFileRepository audioFileRepository,
                             TaskRepository taskRepository,
+                            StudentWorkRepository studentWorkRepository,
                             UserRepository userRepository,
                             ObjectMapper objectMapper,
                             List<AudioReferenceChecker> referenceCheckers) {
         this.storagePath = Path.of(appConfig.getAudio().getStoragePath()).toAbsolutePath().normalize();
         this.audioFileRepository = audioFileRepository;
         this.taskRepository = taskRepository;
+        this.studentWorkRepository = studentWorkRepository;
         this.userRepository = userRepository;
         this.objectMapper = objectMapper;
         this.referenceCheckers = referenceCheckers;
@@ -113,6 +124,21 @@ public class AudioFileService {
      */
     @Transactional
     public AudioFileUploadResponse upload(MultipartFile file, CustomUserDetails uploader) {
+        return toResponse(store(file, uploader.getId(), null, null, null));
+    }
+
+    /**
+     * Запись устного ответа ученика: тот же приём файла, что и у загрузки учителя, но файл сразу
+     * привязан к работе (entity_type = 'student_work'). Вызывается в транзакции сдачи: откат сдачи
+     * убирает и файл, и строку. Права на работу проверяет вызывающий сервис.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public AudioFile storeStudentRecording(MultipartFile file, Long workId, Integer durationSeconds, Long studentId) {
+        return store(file, studentId, STUDENT_WORK_ENTITY_TYPE, workId, durationSeconds);
+    }
+
+    private AudioFile store(MultipartFile file, Long uploaderId, String entityType, Long entityId,
+                            Integer durationSeconds) {
         if (file == null || file.isEmpty()) {
             throw new InvalidRequestException("Файл не выбран");
         }
@@ -135,24 +161,18 @@ public class AudioFileService {
                 .mimeType(mimeType)
                 .sizeBytes(file.getSize())
                 .storageFilename(target.getFileName().toString())
-                .createdBy(userRepository.getReferenceById(uploader.getId()))
+                .entityType(entityType)
+                .entityId(entityId)
+                .durationSeconds(durationSeconds)
+                .createdBy(userRepository.getReferenceById(uploaderId))
                 .build();
         try {
-            AudioFileUploadResponse response = toResponse(audioFileRepository.saveAndFlush(audioFile));
+            AudioFile saved = audioFileRepository.saveAndFlush(audioFile);
             // Файл на диске живёт только вместе со строкой в БД, откат транзакции (в т.ч. на commit) убирает и его.
-            if (TransactionSynchronizationManager.isSynchronizationActive()) {
-                TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                    @Override
-                    public void afterCompletion(int status) {
-                        if (status != STATUS_COMMITTED) {
-                            deleteFromDiskQuietly(target);
-                        }
-                    }
-                });
-            }
-            log.info("Аудиофайл загружен: publicId={}, size={}, mime={}, userId={}",
-                    publicId, file.getSize(), mimeType, uploader.getId());
-            return response;
+            registerRollbackCleanup(target);
+            log.info("Аудиофайл сохранён: publicId={}, size={}, mime={}, userId={}, owner={}",
+                    publicId, file.getSize(), mimeType, uploaderId, describeOwner(entityType, entityId));
+            return saved;
         } catch (RuntimeException e) {
             // INSERT не прошёл — файл без строки в БД стал бы orphan'ом, который cleanup не найдёт.
             deleteFromDiskQuietly(target);
@@ -161,9 +181,37 @@ public class AudioFileService {
     }
 
     /**
+     * Удаление записи ученика ежемесячной очисткой — без проверки ссылок: решение принято самим
+     * критерием очистки (работа проверена раньше срока хранения). Критерий перепроверяется здесь,
+     * чтобы не удалить запись работы, проверенной уже после выборки кандидатов. Строка расшифровки
+     * уходит каскадом (ON DELETE CASCADE), проверка учителя не затрагивается.
+     */
+    @Transactional
+    public boolean purgeStudentRecording(AudioFile recording, Instant cutoff) {
+        if (!STUDENT_WORK_ENTITY_TYPE.equals(recording.getEntityType()) || recording.getEntityId() == null) {
+            return false;
+        }
+        StudentWork work = studentWorkRepository.findById(recording.getEntityId()).orElse(null);
+        if (work == null || work.getStatus() != TaskAssignmentStatus.COMPLETED || work.getCompletedAt() == null
+                || work.getCompletedAt().isAfter(cutoff) || work.getRecordingPurgedAt() != null) {
+            return false;
+        }
+        Path path = resolvePath(recording);
+        audioFileRepository.delete(recording);
+        audioFileRepository.flush();
+        work.setRecordingPurgedAt(Instant.now());
+        studentWorkRepository.save(work);
+        deleteFileAfterCommit(path);
+        log.info("Запись ответа ученика удалена очисткой: publicId={}, workId={}",
+                recording.getPublicId(), work.getId());
+        return true;
+    }
+
+    /**
      * Выдача файла плееру: inline, с поддержкой Range (перемотка), без кэширования.
      * Тело пишется стримом из файла. Права: учитель/админ — любой файл, ученик — только аудио
-     * задания, назначенного ему (иначе 404 — не раскрываем существование чужих файлов).
+     * задания, назначенного ему, и записи своих работ (иначе 404 — не раскрываем существование
+     * чужих файлов).
      */
     public void stream(UUID publicId, CustomUserDetails listener, String rangeHeader, HttpServletResponse response)
             throws IOException {
@@ -231,17 +279,7 @@ public class AudioFileService {
         }
         audioFileRepository.delete(audioFile);
         audioFileRepository.flush();
-        // С диска файл убираем после commit: при откате задание-владелец остаётся с целым файлом.
-        if (TransactionSynchronizationManager.isSynchronizationActive()) {
-            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
-                @Override
-                public void afterCommit() {
-                    deleteFromDiskQuietly(path);
-                }
-            });
-        } else {
-            deleteFromDiskQuietly(path);
-        }
+        deleteFileAfterCommit(path);
         log.info("Аудиофайл удалён: publicId={}", publicId);
         return true;
     }
@@ -291,7 +329,10 @@ public class AudioFileService {
 
     // ---------- права и поиск ----------
 
-    /** Учитель/админ слушает любой файл; ученик — только аудио задания, назначенного ему. */
+    /**
+     * Учитель/админ слушает любой файл; ученик — аудио задания, назначенного ему, и записи своих
+     * работ. Чужой файл не раскрываем: вместо 403 — 404.
+     */
     private void assertCanListen(AudioFile audioFile, CustomUserDetails listener) {
         if (listener == null) {
             throw new AccessDeniedException("Требуется аутентификация");
@@ -300,6 +341,13 @@ public class AudioFileService {
                 .anyMatch(authority -> TEACHER_AUTHORITY.equals(authority.getAuthority()));
         if (teacher) {
             return;
+        }
+        if (STUDENT_WORK_ENTITY_TYPE.equals(audioFile.getEntityType())) {
+            if (audioFile.getEntityId() != null && studentWorkRepository.existsByIdAndStudentIdAndDeletedAtIsNull(
+                    audioFile.getEntityId(), listener.getId())) {
+                return;
+            }
+            throw new ResourceNotFoundException("Аудиофайл не найден");
         }
         if (!taskRepository.existsStudentWorkByAudioUrl(AudioFileUrls.url(audioFile.getPublicId()), listener.getId())) {
             throw new ResourceNotFoundException("Аудиофайл не найден");
@@ -327,8 +375,8 @@ public class AudioFileService {
         return path;
     }
 
-    /** Путь существующего файла; «строка в БД есть, файла нет» — 404 с WARN. */
-    private Path existingPath(AudioFile audioFile) {
+    /** Путь существующего файла (в т.ч. для отправки записи провайдеру); «строка в БД есть, файла нет» — 404 с WARN. */
+    public Path existingPath(AudioFile audioFile) {
         Path path = resolvePath(audioFile);
         if (!Files.isRegularFile(path)) {
             log.warn("Аудиофайл есть в БД, но нет на диске: publicId={}, path={}", audioFile.getPublicId(), path);
@@ -375,6 +423,38 @@ public class AudioFileService {
         } catch (IOException e) {
             log.error("Не удалось удалить аудиофайл с диска: {}", path, e);
         }
+    }
+
+    /** Файл на диске живёт только вместе со строкой в БД: откат транзакции убирает и его. */
+    private static void registerRollbackCleanup(Path target) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCompletion(int status) {
+                    if (status != STATUS_COMMITTED) {
+                        deleteFromDiskQuietly(target);
+                    }
+                }
+            });
+        }
+    }
+
+    /** С диска файл убираем после commit: при откате владелец остаётся с целым файлом. */
+    private static void deleteFileAfterCommit(Path path) {
+        if (TransactionSynchronizationManager.isSynchronizationActive()) {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override
+                public void afterCommit() {
+                    deleteFromDiskQuietly(path);
+                }
+            });
+        } else {
+            deleteFromDiskQuietly(path);
+        }
+    }
+
+    private static String describeOwner(String entityType, Long entityId) {
+        return entityType == null ? "задание (tasks.context)" : entityType + "#" + entityId;
     }
 
     /** Первый диапазон из Range (плееры шлют один); битый заголовок -> null (отдаём файл целиком). */

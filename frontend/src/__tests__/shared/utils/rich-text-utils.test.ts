@@ -1,5 +1,31 @@
 // @vitest-environment jsdom
-import { isRichTextBlank, normalizeRichText, parseRichText, parseRichTextColor } from '@/shared/utils';
+import {
+    isRichTextBlank,
+    normalizeRichText,
+    parseRichText,
+    parseRichTextColor,
+    plainTextToRichTextHtml,
+    toRichTextHtml,
+} from '@/shared/utils';
+
+describe('plainTextToRichTextHtml', () => {
+    it('converts paragraphs and line breaks, always escaping the text', () => {
+        expect(plainTextToRichTextHtml('первый абзац\nвторая строка\r\n\r\n  <b>не жирный</b> &amp;  '))
+            .toStrictEqual('<p>первый абзац<br>вторая строка</p><p>&lt;b&gt;не жирный&lt;/b&gt; &amp;amp;</p>');
+    });
+
+    it('returns an empty string for empty input', () => {
+        expect(plainTextToRichTextHtml('')).toStrictEqual('');
+    });
+});
+
+describe('toRichTextHtml', () => {
+    it('keeps HTML as is and converts plain text with the shared conversion', () => {
+        expect(toRichTextHtml('<p>уже html</p>')).toStrictEqual('<p>уже html</p>');
+        expect(toRichTextHtml('строка\nещё строка')).toStrictEqual(plainTextToRichTextHtml('строка\nещё строка'));
+        expect(toRichTextHtml('')).toStrictEqual('');
+    });
+});
 
 describe('isRichTextBlank', () => {
     it('treats empty markup as blank', () => {

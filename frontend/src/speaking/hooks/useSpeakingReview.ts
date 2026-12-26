@@ -1,10 +1,14 @@
 import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { SpeakingReviewService } from '@/speaking/services';
-import { extractErrorMessage } from '@/core/api/utils/errors';
+import { isTranscriptionInProgress } from '@/speaking/utils';
+import { extractErrorMessage } from '@/core/api/utils/errors.ts';
 import type { SpeakingReviewFormDto, SpeakingReviewSaveRequest } from '@/speaking/types';
 
-/** Форма проверки устной работы: загрузка данных (GET) и сохранение (PUT). */
+// Пока расшифровка идёт, форма проверки опрашивается — черновик появится без перезагрузки страницы.
+const TRANSCRIPTION_POLL_MS = 3000;
+
+/** Форма проверки устной работы: загрузка данных (GET), сохранение (PUT) и повтор расшифровки (POST). */
 export function useSpeakingReview(workId: number) {
     const queryClient = useQueryClient();
     const queryKey = useMemo(() => ['speaking-review', String(workId)], [workId]);
@@ -15,6 +19,8 @@ export function useSpeakingReview(workId: number) {
         enabled: !!workId,
         staleTime: 0,
         retry: false,
+        refetchInterval: (activeQuery) =>
+            isTranscriptionInProgress(activeQuery.state.data?.transcription) ? TRANSCRIPTION_POLL_MS : false,
     });
 
     const saveMutation = useMutation({
@@ -29,6 +35,16 @@ export function useSpeakingReview(workId: number) {
         },
     });
 
+    // Повтор после сбоя: бэк ставит задачу заново, её ход приходит с опросом формы.
+    const retryTranscriptionMutation = useMutation({
+        mutationFn: () => SpeakingReviewService.retryTranscription(workId),
+        onSuccess: (transcription) => {
+            queryClient.setQueryData<SpeakingReviewFormDto>(queryKey, (form) =>
+                form ? { ...form, transcription } : form,
+            );
+        },
+    });
+
     return {
         form: query.data ?? null,
         isLoading: query.isLoading,
@@ -38,5 +54,10 @@ export function useSpeakingReview(workId: number) {
         isSaving: saveMutation.isPending,
         saveError: saveMutation.error ? extractErrorMessage(saveMutation.error) : null,
         isSaved: saveMutation.isSuccess,
+        retryTranscription: retryTranscriptionMutation.mutateAsync,
+        isRetryingTranscription: retryTranscriptionMutation.isPending,
+        retryTranscriptionError: retryTranscriptionMutation.error
+            ? extractErrorMessage(retryTranscriptionMutation.error)
+            : null,
     };
 }

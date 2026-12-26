@@ -5,6 +5,8 @@ export * from './execution-variant';
 export * from './formatCorrectAnswer';
 export * from './gap-fill-utils';
 export * from './parseTaskContent';
+export * from './recording-answer';
+export * from './task-constraints';
 export * from './task-status';
 export * from './taskFormHydration';
 export * from './taskItem';

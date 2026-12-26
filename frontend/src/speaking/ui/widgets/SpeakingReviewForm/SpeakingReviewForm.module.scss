@@ -20,6 +20,14 @@
     margin-bottom: 14px;
 }
 
+// Подсказка к расшифровке, когда в поле стоит черновик авторасшифровки записи.
+.draftHint {
+    margin-bottom: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--c3);
+}
+
 .serverError {
     font-size: 13px;
     color: #ff6b6b;
@@ -48,6 +56,10 @@
 
     &:hover:not(:disabled) {
         opacity: 0.9;
+    }
+
+    &:active:not(:disabled) {
+        opacity: 0.8;
     }
 
     &:disabled {

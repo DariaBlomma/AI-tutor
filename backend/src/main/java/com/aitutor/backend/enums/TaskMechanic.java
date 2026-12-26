@@ -24,4 +24,13 @@ public enum TaskMechanic {
         return this == SPEAKING_QUESTIONS || this == SPEAKING_INTERVIEW || this == SPEAKING_MONOLOGUE
                 || this == READING_ALOUD || this == PERSONAL_LETTER || this == ESSAY;
     }
+
+    /**
+     * Устный ответ записывается учеником в браузере и сдаётся с работой (миграция 030).
+     * Подмножество ручной проверки: письмо и эссе сдаются без записи.
+     */
+    public boolean isRecordedAnswer() {
+        return this == SPEAKING_QUESTIONS || this == SPEAKING_INTERVIEW || this == SPEAKING_MONOLOGUE
+                || this == READING_ALOUD;
+    }
 }

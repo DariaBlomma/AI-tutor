@@ -1,5 +1,6 @@
 import { api } from '@/core/api/AxiosInstance';
 import type {
+    AudioTranscriptionDto,
     SpeakingReviewFormDto,
     SpeakingReviewSaveRequest,
     WorkReviewDto,
@@ -23,6 +24,14 @@ export class SpeakingReviewService {
         const response = await api.put<WorkReviewDto>(
             `${TEACHER_WORKS_PATH}/${workId}/speaking-review`,
             payload,
+        );
+        return response.data;
+    }
+
+    /** POST /api/teacher/works/{workId}/transcription/retry — повторить расшифровку записи после сбоя. */
+    static async retryTranscription(workId: number): Promise<AudioTranscriptionDto> {
+        const response = await api.post<AudioTranscriptionDto>(
+            `${TEACHER_WORKS_PATH}/${workId}/transcription/retry`,
         );
         return response.data;
     }

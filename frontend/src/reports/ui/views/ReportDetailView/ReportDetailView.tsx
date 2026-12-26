@@ -1,44 +1,38 @@
-import { useReportDetail } from '@/reports/hooks/useReportDetail'; // Укажите ваш путь
-import { Loader } from '@/shared/ui-kit/Loader/Loader';
-import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx'; // Или ваш компонент ссылки
-import { ReportSummary } from '@/reports/ui/widgets/ReportSummary/ReportSummary';
-import { ReportTaskPreview } from '@/reports/ui/widgets/ReportTaskPreview/ReportTaskPreview';
-import { ReportPositionItem } from '@/reports/ui/widgets/ReportPositionItem/ReportPositionItem';
-import { ReportAiComment } from '@/reports/ui/widgets/ReportAiComment/ReportAiComment';
+import { useReportDetail } from '@/reports/hooks';
+import { Loader } from '@/shared/ui-kit/Loader/Loader.tsx';
+import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
+import { ReportSummary } from '@/reports/ui/widgets/ReportSummary/ReportSummary.tsx';
+import { ReportTaskPreview } from '@/reports/ui/widgets/ReportTaskPreview/ReportTaskPreview.tsx';
+import { ReportPositionItem } from '@/reports/ui/widgets/ReportPositionItem/ReportPositionItem.tsx';
+import { ReportAiComment } from '@/reports/ui/widgets/ReportAiComment/ReportAiComment.tsx';
 import { attributeExtraAnswerToBlankPairs } from '@/reports/utils';
 import { SpeakingResultSection } from '@/speaking/ui/widgets/SpeakingResultSection/SpeakingResultSection.tsx';
-import { isManualReviewMechanic } from '@/task/utils/examFormat';
-import type { WorkReportDetailDto } from '@/reports/types';
+import { isManualReviewMechanic } from '@/task/utils';
+import type { ReportDetailViewProps } from '@/reports/types';
 import styles from './ReportDetailView.module.scss';
 
-interface ReportDetailViewProps {
-    workId: number;
-    fetcher: () => Promise<WorkReportDetailDto>;
-    backLinkProps?: { to: string; label: string };
-    showStudentName?: boolean;
-}
-
+// Страница-отчёт по работе (общая учителю и ученику): устная работа — блок результата с проверкой
+// учителя; остальные — сводка, задание, разбор по позициям и комментарий ИИ.
 export function ReportDetailView({
     workId,
     fetcher,
     backLinkProps,
-    showStudentName = true
+    showStudentName = true,
 }: ReportDetailViewProps) {
-    // Передаем workId и fetcher в наш умный хук
     const { data: report, isLoading, isError, error } = useReportDetail(workId, fetcher);
 
     if (isLoading) {
         return (
-            <div style={{ display: 'flex', justifyContent: 'center', marginTop: '40px' }}>
+            <div className={styles.loading}>
                 <Loader />
-                <p style={{ marginLeft: '10px' }}>Загрузка отчета...</p>
+                <p className={styles.loadingText}>Загрузка отчета...</p>
             </div>
         );
     }
 
     if (isError) {
         return (
-            <div style={{ padding: '20px', color: 'red' }}>
+            <div className={styles.error}>
                 {backLinkProps && <BackLink {...backLinkProps} />}
                 <h3>Не удалось загрузить отчет</h3>
                 <p>Ошибка: {error?.message || 'Неизвестная ошибка'}</p>
@@ -48,8 +42,8 @@ export function ReportDetailView({
 
     if (!report) return null;
 
-    // Устная работа: вместо разбора по позициям — проверка учителя (расшифровка, ошибки,
-    // комментарий в цветной разметке); у работ нет пунктов-прогрессов.
+    // Устная работа: вместо разбора по позициям — ответ ученика (запись) и проверка учителя
+    // (расшифровка, ошибки, комментарий в цветной разметке); у работ нет пунктов-прогрессов.
     const isSpeakingWork = isManualReviewMechanic(report.mechanic);
 
     return (
@@ -60,10 +54,13 @@ export function ReportDetailView({
 
             {isSpeakingWork ? (
                 <SpeakingResultSection
+                    mechanic={report.mechanic}
                     taskInstruction={report.taskInstruction}
                     context={report.context}
                     questions={report.speakingQuestions}
                     criteria={report.examMechanicCriteria}
+                    recording={report.recording}
+                    recordingPurged={report.recordingPurged}
                     review={report.speakingReview}
                 />
             ) : (
