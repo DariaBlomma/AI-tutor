@@ -1,9 +1,9 @@
-import { BaseInputTextarea } from '@/shared/ui-kit/BaseInputTextarea/BaseInputTextarea.tsx';
+import { BaseRichTextEditor } from '@/shared/ui-kit/BaseRichTextEditor/BaseRichTextEditor.tsx';
 import type { TaskManualTextFieldsProps } from '@/task/types';
 import styles from './TaskManualTextFields.module.scss';
 
-// Блок текста задания для механик manual_text (чтение вслух, личное письмо): обычная textarea
-// (не rich — по решению пользователя), содержимое без преобразований уходит в
+// Блок текста задания для механик manual_text (чтение вслух, личное письмо): rich-текст
+// (HTML из BaseRichTextEditor — абзацы сохраняются), содержимое без преобразований уходит в
 // tasks.context.description. Пунктов у задания нет: ученик выполняет его вне сайта
 // и сдаёт на проверку учителю.
 export function TaskManualTextFields({
@@ -18,7 +18,7 @@ export function TaskManualTextFields({
         <div className={styles.section}>
             <div className={styles.sectionTitle}>Задание</div>
             <div className={styles.field}>
-                <BaseInputTextarea
+                <BaseRichTextEditor
                     label={label}
                     isRequired
                     value={value}
@@ -26,7 +26,7 @@ export function TaskManualTextFields({
                     placeholder={placeholder ?? 'Текст задания целиком'}
                     disabled={disabled}
                     readOnly={disabled}
-                    onChange={(e) => onChange(e.target.value)}
+                    onChange={onChange}
                 />
             </div>
         </div>

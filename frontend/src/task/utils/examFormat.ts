@@ -211,7 +211,7 @@ export function buildMonologueContext(description: string, imageUrls: string[]):
 
 /**
  * Сборка tasks.context для чтения вслух и письма (manual_text): { type:"SPEAKING",
- * description } — обычный текст из textarea (не rich). Картинок нет.
+ * description (rich-текст, HTML из BaseRichTextEditor) }. Картинок нет.
  */
 export function buildManualTextContext(description: string): string {
     return JSON.stringify({ type: 'SPEAKING', description: description.trim() });

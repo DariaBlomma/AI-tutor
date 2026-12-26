@@ -45,9 +45,9 @@
     line-height: 1.6;
 }
 
+// Rich-текст материала: абзацы даёт сам viewer (BaseRichTextViewer).
 .readingText {
     margin: 0;
-    white-space: pre-wrap;
 }
 
 .progress {

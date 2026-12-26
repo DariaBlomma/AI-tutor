@@ -13,7 +13,7 @@ import { TaskSpeakingMonologueFields } from '@/task/ui/widgets/TaskSpeakingMonol
 import { TaskManualTextFields } from '@/task/ui/widgets/TaskManualTextFields/TaskManualTextFields.tsx';
 import { TaskEssayFields } from '@/task/ui/widgets/TaskEssayFields/TaskEssayFields.tsx';
 import { TaskGapFillFields } from '@/task/ui/widgets/TaskGapFillFields/TaskGapFillFields.tsx';
-import { TextSection } from '@/shared/widgets/TextSection/TextSection.tsx';
+import { TaskTextSection } from '@/task/ui/widgets/TaskTextSection/TaskTextSection.tsx';
 import { TaskItemCard } from '@/task/ui/widgets/TaskItemCard/TaskItemCard.tsx';
 import type { CreateTaskFormState, TaskAudioSource, TaskExamContext, TaskFormProps } from '@/task/types';
 import { useExamMechanics, useTaskRefs } from '@/task/hooks';
@@ -82,7 +82,7 @@ export function TaskForm({
     const [monologueDescription, setMonologueDescription] = useState(initial.monologueDescription);
     const [monologueImageUrls, setMonologueImageUrls] = useState<string[]>(initial.monologueImageUrls);
     const [monologueImagesUploading, setMonologueImagesUploading] = useState(false);
-    // Чтение вслух / личное письмо: текст задания — обычная textarea.
+    // Чтение вслух / личное письмо: rich-текст задания (HTML из BaseRichTextEditor).
     const [manualText, setManualText] = useState(initial.manualText);
     // Эссе: два варианта (таблица/график) — описания + картинки.
     const [essayTableDescription, setEssayTableDescription] = useState(initial.essayTableDescription);
@@ -134,7 +134,7 @@ export function TaskForm({
     const isMatchingExam = isExam && layout === 'matching';
     const isPerItemExam = isExam && layout === 'per_item';
     // Устная часть ЕГЭ: «Диалог-расспрос» (вопросы), «Интервью» (аудио) и «Монолог» (описание + картинки).
-    // Чтение вслух и письмо — manual_text (textarea), эссе — два варианта с картинками.
+    // Чтение вслух и письмо — manual_text (rich-текст), эссе — два варианта с картинками.
     const isSpeakingQuestions = isExam && layout === 'speaking_questions';
     const isSpeakingInterview = isExam && layout === 'speaking_interview';
     const isSpeakingMonologue = isExam && layout === 'speaking_monologue';
@@ -520,10 +520,9 @@ export function TaskForm({
                 Сохранённый materialTitle в поле не показывается (решение: достаточно названия задания),
                 но при сохранении бесшумно переносится в пейлоад, чтобы не терять данные старых заданий. */}
             {textRequired && (
-                <TextSection
+                <TaskTextSection
                     text={materialText}
                     onTextChange={setMaterialText}
-                    required
                     error={showErrors ? errors.text : undefined}
                     disabled={itemsLocked}
                 />
@@ -602,7 +601,7 @@ export function TaskForm({
                 />
             )}
 
-            {/* ЧТЕНИЕ ВСЛУХ И ЛИЧНОЕ ПИСЬМО: текст задания — обычная textarea */}
+            {/* ЧТЕНИЕ ВСЛУХ И ЛИЧНОЕ ПИСЬМО: rich-текст задания */}
             {isManualText && (
                 <TaskManualTextFields
                     value={manualText}
@@ -612,7 +611,7 @@ export function TaskForm({
                 />
             )}
 
-            {/* ЭССЕ: два варианта (таблица/график) — textarea + картинка каждый */}
+            {/* ЭССЕ: два варианта (таблица/график) — rich-описание + картинка каждый */}
             {isEssay && (
                 <TaskEssayFields
                     tableDescription={essayTableDescription}

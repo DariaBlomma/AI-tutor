@@ -9,6 +9,8 @@ import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips.tsx';
 import { Loader } from '@/shared/ui-kit/Loader/Loader.tsx';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
+import { BaseRichTextViewer } from '@/shared/ui-kit/BaseRichTextViewer/BaseRichTextViewer.tsx';
+import { isRichTextBlank } from '@/shared/utils';
 import { isControlWork, isManualReviewMechanic, recordingFlow, validateMatchingAnswer } from '@/task/utils';
 import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils';
 import { TFNS_CHIP_OPTIONS } from '@/task/data';
@@ -339,9 +341,11 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
 
             {/* Текст задания (TFNS — обычный и экзамен-формат): материал из tasks.context.text.
                 Заголовок текста (context.title) не показываем — достаточно названия задания. */}
-            {context?.type === 'TEXT' && context.text && (
+            {context?.type === 'TEXT' && context.text && !isRichTextBlank(context.text) && (
                 <div className={styles.readingMaterial}>
-                    <p className={styles.readingText}>{context.text}</p>
+                    <div className={styles.readingText}>
+                        <BaseRichTextViewer value={context.text} />
+                    </div>
                 </div>
             )}
 

@@ -101,7 +101,7 @@ const ogeMonologueExam = {
     rules: ogeSpeakingMonologueRules,
 };
 
-/** Форма чтения вслух / письма: текст задания из textarea, пунктов нет. */
+/** Форма чтения вслух / письма: rich-текст задания, пунктов нет. */
 function manualTextForm(text: string) {
     return {
         ...fakeTaskFormState,
@@ -223,8 +223,19 @@ describe('validateTaskForm', () => {
             });
         });
 
-        it('accepts a form with the task text', () => {
-            const errors = validateTaskForm(manualTextForm('Imagine that you are preparing a project...'), readingAloudExam);
+        it('rejects a rich text that has no visible characters', () => {
+            const errors = validateTaskForm(manualTextForm('<p><br></p>'), readingAloudExam);
+            expect(errors).toStrictEqual({
+                items: {},
+                manualText: 'Заполните текст задания',
+            });
+        });
+
+        it('accepts a form with the task text as rich HTML', () => {
+            const errors = validateTaskForm(
+                manualTextForm('<p>Imagine that you are preparing a project...</p><p>Second paragraph.</p>'),
+                readingAloudExam,
+            );
             expect(errors).toStrictEqual({ items: {} });
         });
 
@@ -255,6 +266,17 @@ describe('validateTaskForm', () => {
             });
         });
 
+        it('treats rich descriptions without visible characters as missing', () => {
+            const errors = validateTaskForm(
+                essayForm('<p></p>', '<p><br></p>', ['/image/files/ccc', '/image/files/ddd']),
+                essayExam,
+            );
+            expect(errors).toStrictEqual({
+                items: {},
+                essayDescriptions: 'Заполните описания обоих вариантов задания',
+            });
+        });
+
         it('accepts a complete essay form', () => {
             const errors = validateTaskForm(essayForm('т', 'г', ['/image/files/ccc', '/image/files/ddd']), essayExam);
             expect(errors).toStrictEqual({ items: {} });
@@ -281,6 +303,22 @@ describe('validateTaskForm', () => {
             expect(errors).toStrictEqual({
                 items: {},
                 text: 'Добавьте хотя бы один пункт задания',
+            });
+        });
+
+        it('requires the material text for TFNS even when it is blank rich HTML', () => {
+            const errors = validateTaskForm(
+                {
+                    ...fakeTaskFormState,
+                    mechanic: 'TFNS' as const,
+                    materialText: '<p><br></p>',
+                    items: [{ ...fakeTaskFormState.items[0], answer: 'TRUE' }],
+                },
+                { mechanic: null, rules: null },
+            );
+            expect(errors).toStrictEqual({
+                items: {},
+                text: 'Текст обязателен для TFNS / MATCHING',
             });
         });
     });

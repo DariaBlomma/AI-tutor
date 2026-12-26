@@ -248,10 +248,18 @@ describe('buildMonologueContext', () => {
 });
 
 describe('buildManualTextContext', () => {
-    it('builds SPEAKING context with plain description only', () => {
+    it('builds SPEAKING context with plain description only (legacy data)', () => {
         expect(JSON.parse(buildManualTextContext('  Imagine that you are preparing a project...  '))).toStrictEqual({
             type: 'SPEAKING',
             description: 'Imagine that you are preparing a project...',
+        });
+    });
+
+    it('keeps rich HTML description as is', () => {
+        const html = '<p>Imagine that you are preparing a project...</p><p>Second paragraph.</p>';
+        expect(JSON.parse(buildManualTextContext(html))).toStrictEqual({
+            type: 'SPEAKING',
+            description: html,
         });
     });
 });

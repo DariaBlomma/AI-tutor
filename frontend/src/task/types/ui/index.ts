@@ -10,5 +10,6 @@ export * from './task-listening-material';
 export * from './task-mechanic-select';
 export * from './task-ref-crud-panel';
 export * from './task-speaking-fields';
+export * from './task-text-section';
 export * from './task-transcript';
 export * from './tasks-bank-page';

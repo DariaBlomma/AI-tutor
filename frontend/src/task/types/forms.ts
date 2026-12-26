@@ -45,6 +45,10 @@ export interface CreateTaskFormState {
     /** Родитель дочернего задания; в обычном создании null. */
     parentTaskId: number | null;
     materialTitle: string;
+    /**
+     * Rich-текст материала (tasks.context.text) — HTML из rich-text редактора (BaseRichTextEditor);
+     * у старых данных — чистый текст с \n, он превращается в HTML на лету при показе и правке.
+     */
     materialText: string;
     /**
      * Аудио (tasks.context.audioUrl) — для аудирования (matching): либо внешняя ссылка,
@@ -75,13 +79,13 @@ export interface CreateTaskFormState {
      */
     monologueImageUrls: string[];
     /**
-     * Текст задания чтения вслух и личного письма (tasks.context.description) — обычный текст
-     * из textarea (не rich), обязательное поле.
+     * Текст задания чтения вслух и личного письма (tasks.context.description) — HTML из
+     * rich-text редактора (BaseRichTextEditor), обязательное поле.
      */
     manualText: string;
-    /** Эссе: описание варианта «Таблица» (tasks.context.tableDescription) — обычный текст. */
+    /** Эссе: rich-описание варианта «Таблица» (tasks.context.tableDescription). */
     essayTableDescription: string;
-    /** Эссе: описание варианта «График» (tasks.context.chartDescription) — обычный текст. */
+    /** Эссе: rich-описание варианта «График» (tasks.context.chartDescription). */
     essayChartDescription: string;
     /**
      * Эссе: картинки (tasks.context.imageUrls) — [таблица, график], канонические URL
