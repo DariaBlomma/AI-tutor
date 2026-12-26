@@ -3,9 +3,12 @@ package com.aitutor.backend.services.audio;
 import com.aitutor.backend.configs.AppConfig;
 import com.aitutor.backend.dto.audio.AudioFileUploadResponse;
 import com.aitutor.backend.entities.AudioFile;
+import com.aitutor.backend.entities.StudentWork;
+import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.enums.UserRole;
 import com.aitutor.backend.exceptions.InvalidRequestException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
+import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.audio.AudioFileRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
@@ -27,6 +30,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -57,6 +62,8 @@ class AudioFileServiceTest {
     @Mock
     private TaskRepository taskRepository;
     @Mock
+    private StudentWorkRepository studentWorkRepository;
+    @Mock
     private UserRepository userRepository;
     @Mock
     private AudioReferenceChecker referenceChecker;
@@ -67,8 +74,8 @@ class AudioFileServiceTest {
     void setUp() {
         AppConfig appConfig = new AppConfig();
         appConfig.getAudio().setStoragePath(storage.toString());
-        service = new AudioFileService(appConfig, audioFileRepository, taskRepository, userRepository,
-                new ObjectMapper(), List.of(referenceChecker));
+        service = new AudioFileService(appConfig, audioFileRepository, taskRepository, studentWorkRepository,
+                userRepository, new ObjectMapper(), List.of(referenceChecker));
         service.initStorage();
     }
 
@@ -337,9 +344,152 @@ class AudioFileServiceTest {
         verifyNoInteractions(referenceChecker);
     }
 
+    // ---------- записи ответов учеников ----------
+
+    @Test
+    void storeStudentRecording_savesFileBoundToWork() throws IOException {
+        byte[] webm = hex("1A 45 DF A3 9F 42 86 81 01 42 F7 81 01 00 00 08 85");
+        when(audioFileRepository.saveAndFlush(any(AudioFile.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        AudioFile saved = service.storeStudentRecording(
+                new MockMultipartFile("file", "recording.webm", "audio/webm", webm), WORK_ID, 95, STUDENT_ID);
+
+        assertThat(saved.getEntityType()).isEqualTo(AudioFileService.STUDENT_WORK_ENTITY_TYPE);
+        assertThat(saved.getEntityId()).isEqualTo(WORK_ID);
+        assertThat(saved.getDurationSeconds()).isEqualTo(95);
+        assertThat(saved.getMimeType()).isEqualTo("audio/webm");
+        // Файл учителя остаётся без привязки: общий store не трогает его поля.
+        assertThat(storageFiles()).containsExactly(saved.getPublicId() + ".webm");
+    }
+
+    @Test
+    void upload_teacherFile_hasNoOwnerBinding() {
+        when(audioFileRepository.saveAndFlush(any(AudioFile.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.upload(audio("a.mp3", mp3()), teacher());
+
+        ArgumentCaptor<AudioFile> saved = ArgumentCaptor.forClass(AudioFile.class);
+        verify(audioFileRepository).saveAndFlush(saved.capture());
+        assertThat(saved.getValue().getEntityType()).isNull();
+        assertThat(saved.getValue().getEntityId()).isNull();
+        assertThat(saved.getValue().getDurationSeconds()).isNull();
+    }
+
+    @Test
+    void stream_studentOwnRecording_getsFile() throws IOException {
+        stubRecordingFile("0123456789".getBytes(StandardCharsets.ISO_8859_1));
+        when(studentWorkRepository.existsByIdAndStudentIdAndDeletedAtIsNull(WORK_ID, STUDENT_ID)).thenReturn(true);
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        service.stream(PUBLIC_ID, student(), null, response);
+
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK.value());
+        assertThat(response.getContentAsString(StandardCharsets.ISO_8859_1)).isEqualTo("0123456789");
+        // Запись — не аудио задания: проверка назначения не нужна.
+        verifyNoInteractions(taskRepository);
+    }
+
+    @Test
+    void stream_studentForeignRecording_gets404() throws IOException {
+        stubRecordingFile("0123456789".getBytes(StandardCharsets.ISO_8859_1));
+        when(studentWorkRepository.existsByIdAndStudentIdAndDeletedAtIsNull(WORK_ID, STUDENT_ID)).thenReturn(false);
+
+        assertThatThrownBy(() -> service.stream(PUBLIC_ID, student(), null, new MockHttpServletResponse()))
+                .isInstanceOf(ResourceNotFoundException.class);
+        verifyNoInteractions(taskRepository);
+    }
+
+    @Test
+    void stream_teacher_getsStudentRecordingWithoutOwnerCheck() throws IOException {
+        stubRecordingFile("0123456789".getBytes(StandardCharsets.ISO_8859_1));
+        MockHttpServletResponse response = new MockHttpServletResponse();
+
+        service.stream(PUBLIC_ID, teacher(), null, response);
+
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK.value());
+        verifyNoInteractions(taskRepository, studentWorkRepository);
+    }
+
+    @Test
+    void purgeStudentRecording_reviewedBeforeCutoff_removesFileAndMarksWork() throws IOException {
+        Path file = Files.write(storage.resolve("rec.webm"), mp3());
+        AudioFile recording = studentRecording("rec.webm");
+        StudentWork work = reviewedWork(Instant.now().minus(Duration.ofDays(10)));
+        when(studentWorkRepository.findById(WORK_ID)).thenReturn(Optional.of(work));
+
+        assertThat(service.purgeStudentRecording(recording, Instant.now().minus(Duration.ofDays(7)))).isTrue();
+
+        verify(audioFileRepository).delete(recording);
+        verify(studentWorkRepository).save(work);
+        assertThat(work.getRecordingPurgedAt()).isNotNull();
+        assertThat(file).doesNotExist();
+    }
+
+    @Test
+    void purgeStudentRecording_reviewedAfterCutoff_keepsRecording() throws IOException {
+        Path file = Files.write(storage.resolve("rec.webm"), mp3());
+        AudioFile recording = studentRecording("rec.webm");
+        when(studentWorkRepository.findById(WORK_ID))
+                .thenReturn(Optional.of(reviewedWork(Instant.now().minus(Duration.ofDays(1)))));
+
+        assertThat(service.purgeStudentRecording(recording, Instant.now().minus(Duration.ofDays(7)))).isFalse();
+
+        verify(audioFileRepository, never()).delete(any(AudioFile.class));
+        verify(studentWorkRepository, never()).save(any(StudentWork.class));
+        assertThat(file).exists();
+    }
+
+    @Test
+    void purgeStudentRecording_pendingReview_keepsRecording() throws IOException {
+        Path file = Files.write(storage.resolve("rec.webm"), mp3());
+        StudentWork pending = StudentWork.builder().id(WORK_ID).status(TaskAssignmentStatus.PENDING_REVIEW).build();
+        when(studentWorkRepository.findById(WORK_ID)).thenReturn(Optional.of(pending));
+
+        assertThat(service.purgeStudentRecording(studentRecording("rec.webm"), Instant.now())).isFalse();
+
+        verify(audioFileRepository, never()).delete(any(AudioFile.class));
+        assertThat(file).exists();
+    }
+
+    @Test
+    void purgeStudentRecording_notAStudentRecording_nothingHappens() {
+        assertThat(service.purgeStudentRecording(storedAudio("task.mp3"), Instant.now())).isFalse();
+
+        verifyNoInteractions(audioFileRepository, studentWorkRepository);
+    }
+
     // ---------- helpers ----------
 
+    private static final Long WORK_ID = 42L;
+
     private static final UUID PUBLIC_ID = UUID.fromString("3f2c9a1e-5a3b-4c7d-9e1f-2b3c4d5e6f70");
+
+    private static StudentWork reviewedWork(Instant completedAt) {
+        return StudentWork.builder()
+                .id(WORK_ID)
+                .status(TaskAssignmentStatus.COMPLETED)
+                .completedAt(completedAt)
+                .build();
+    }
+
+    private static AudioFile studentRecording(String storageFilename) {
+        return AudioFile.builder()
+                .id(2L)
+                .publicId(PUBLIC_ID)
+                .originalFilename("recording.webm")
+                .mimeType("audio/webm")
+                .sizeBytes(10L)
+                .storageFilename(storageFilename)
+                .entityType(AudioFileService.STUDENT_WORK_ENTITY_TYPE)
+                .entityId(WORK_ID)
+                .durationSeconds(95)
+                .build();
+    }
+
+    private void stubRecordingFile(byte[] content) throws IOException {
+        Files.write(storage.resolve("rec.webm"), content);
+        when(audioFileRepository.findByPublicId(PUBLIC_ID)).thenReturn(Optional.of(studentRecording("rec.webm")));
+    }
 
     private static String serverContext() {
         return "{\"type\":\"AUDIO\",\"audioUrl\":\"/audio/files/" + PUBLIC_ID + "\",\"transcript\":\"<p>x</p>\"}";

@@ -14,7 +14,7 @@ import java.util.Set;
 /**
  * Grammar / Word formation / TFNS (layout=per_item). N пунктов, у каждого свой ответ.
  * Проверяем количество пунктов (format_rules.items.count) и формат ответа:
- * type=enum — из набора values (например TFNS 1/2/3), иначе — непустой те��ст.
+ * type=enum — из набора values (например TFNS TRUE / FALSE / NOT STATED), иначе — непустой те��ст.
  * Аудио-контекст не требуется (материал — текст).
  */
 @Component

@@ -1,28 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
-import { useWorkExecution } from '@/student/hooks/useWorkExecution';
+import { useWorkExecution } from '@/student/hooks';
+import { MAX_ATTEMPTS } from '@/student/data';
+import { formatElapsed } from '@/student/utils';
+import { ItemProgressStatus, ItemResult } from '@/student/types';
+import { StudentRecordingPanel } from '@/student/ui/widgets/StudentRecordingPanel/StudentRecordingPanel.tsx';
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
-import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
-import { Loader } from '@/shared/ui-kit/Loader/Loader';
-import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText';
-import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils/parseTaskContent';
-import { validateMatchingAnswer, isManualReviewMechanic } from '@/task/utils/examFormat';
-import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial';
-import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.tsx';
+import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips.tsx';
+import { Loader } from '@/shared/ui-kit/Loader/Loader.tsx';
+import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
+import { BaseRichTextViewer } from '@/shared/ui-kit/BaseRichTextViewer/BaseRichTextViewer.tsx';
+import { isRichTextBlank } from '@/shared/utils';
+import { isControlWork, isManualReviewMechanic, recordingFlow, validateMatchingAnswer } from '@/task/utils';
+import { parseWordFormationContent, parseGapFillContent, parseMatchingData, parseTaskContext } from '@/task/utils';
+import { TFNS_CHIP_OPTIONS } from '@/task/data';
+import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial.tsx';
 import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
 import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
 import { TaskEssayVariants } from '@/task/ui/widgets/TaskEssayVariants/TaskEssayVariants.tsx';
 import type { CefrLevel, TaskMechanic } from '@/task/types';
-import type { WorkExecutionViewProps } from '@/student/types/ui';
+import type { WorkExecutionViewProps } from '@/student/types';
 import styles from './StudentWorkExecutionView.module.scss';
-
-const MAX_ATTEMPTS = 3;
-
-function formatElapsed(seconds: number): string {
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m} мин ${s} с`;
-}
 
 export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
     const navigate = useNavigate();
@@ -63,6 +61,8 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
     const isMatching = workDetail?.mechanic === 'MATCHING';
     // Gap fill: банк слов (если есть) показывается над пунктами — общий список слов упражнения.
     const isGapFill = workDetail?.mechanic === 'GAP_FILL';
+    // TFNS: ответ выбирается чипами «1 — True / 2 — False / 3 — Not stated» вместо свободного ввода.
+    const isTfns = workDetail?.mechanic === 'TFNS';
     const [formatError, setFormatError] = useState<string | null>(null);
 
     // Автостарт при монтировании
@@ -88,6 +88,9 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
     const handleNext = () => {
         nextItem();
     };
+
+    // Аудио материала задания в контрольной работе: без управления, звучит вместе с записью ответа.
+    const taskAudioRef = useRef<HTMLAudioElement>(null);
 
     // === ЭКРАН: СРОК ИСТЁК ===
     if (isExpired) {
@@ -134,11 +137,16 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
         );
     }
 
-    // === ЭКРАН: УСТНАЯ ЧАСТЬ ЕГЭ (Диалог-расспрос / Интервью) ===
-    // Ответ ученик записывает вне сайта: на экране вопросы (или аудио интервью) и кнопка
-    // «Сдать на проверку». После сдачи — статус «На проверке», результат появится в отчётах.
+    // === ЭКРАН: УСТНАЯ ЧАСТЬ ЕГЭ (Монолог / Диалог-расспрос / Интервью / Чтение вслух / Письмо / Эссе) ===
+    // Ответ ученик записывает на сайте; письмо и эссе сдаются без записи. После сдачи —
+    // статус «На проверке», результат появится в отчётах.
     const speakingContext = parseTaskContext(workDetail.context ?? null);
     const isPendingReview = workDetail.status === 'PENDING_REVIEW';
+    const isExam = isControlWork(workDetail.executionVariant);
+    // Как проходит запись по механике (лимит, подготовка в контрольной); null — работа сдаётся без записи.
+    const flow = workDetail.mechanic ? recordingFlow(workDetail.mechanic, isExam) : null;
+    // В контрольной работе материал задания (аудио интервьюера) слушают один раз — вместе с записью ответа.
+    const isTaskAudioLocked = flow !== null;
 
     if (workDetail.mechanic && isManualReviewMechanic(workDetail.mechanic)) {
         return (
@@ -184,14 +192,17 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
 
                 {speakingContext?.type === 'AUDIO' && speakingContext.url && (
                     <div className={styles.listening}>
-                        <TaskListeningMaterial audioUrl={speakingContext.url} title={speakingContext.title} />
-                    </div>
-                )}
-
-                {/* Расшифровка записи (вопросы интервьюера) — с цветами и форматированием */}
-                {speakingContext?.type === 'AUDIO' && speakingContext.transcript && (
-                    <div className={styles.listening}>
-                        <TaskTranscript transcript={speakingContext.transcript} />
+                        {isTaskAudioLocked && (
+                            <p className={styles.lockedAudioHint}>
+                                Аудио включится автоматически вместе с началом записи. Прослушать повторно нельзя.
+                            </p>
+                        )}
+                        <TaskListeningMaterial
+                            audioUrl={speakingContext.url}
+                            title={speakingContext.title}
+                            audioRef={isTaskAudioLocked ? taskAudioRef : undefined}
+                            controls={!isTaskAudioLocked}
+                        />
                     </div>
                 )}
 
@@ -210,6 +221,16 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                     <div className={styles.pendingReview}>
                         <div className={styles.pendingReviewTitle}>Работа сдана на проверку</div>
                         <p>Учитель проверит работу и выставит баллы — результат появится в отчётах.</p>
+                    </div>
+                ) : flow !== null ? (
+                    <div className={styles.listening}>
+                        <StudentRecordingPanel
+                            flow={flow}
+                            taskAudioRef={isTaskAudioLocked ? taskAudioRef : undefined}
+                            isSubmitting={isSubmittingForReview}
+                            submitError={submitForReviewError}
+                            onSubmit={(recording) => void submitForReview(recording)}
+                        />
                     </div>
                 ) : (
                     <div className={styles.actions}>
@@ -318,11 +339,13 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 </div>
             )}
 
-            {/* Текст задания (TFNS — обычный и экзамен-формат): материал из tasks.context.text */}
-            {context?.type === 'TEXT' && (context.title || context.text) && (
+            {/* Текст задания (TFNS — обычный и экзамен-формат): материал из tasks.context.text.
+                Заголовок текста (context.title) не показываем — достаточно названия задания. */}
+            {context?.type === 'TEXT' && context.text && !isRichTextBlank(context.text) && (
                 <div className={styles.readingMaterial}>
-                    {context.title && <p className={styles.readingTitle}>{context.title}</p>}
-                    {context.text && <p className={styles.readingText}>{context.text}</p>}
+                    <div className={styles.readingText}>
+                        <BaseRichTextViewer value={context.text} />
+                    </div>
                 </div>
             )}
 
@@ -349,16 +372,16 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 <div className={styles.positionNav}>
                     {Array.from({ length: totalItems }, (_, i) => {
                         const progressItem = workDetail?.progress[i];
-                        const isSolved = progressItem?.status === 'SOLVED';
-                        const isFailed = progressItem?.status === 'FAILED';
+                        const isSolved = progressItem?.status === ItemProgressStatus.SOLVED;
+                        const isFailed = progressItem?.status === ItemProgressStatus.FAILED;
                         const isCurrent = i === currentItemIndex;
-                        const isCorrect = itemResults[i] === 'correct';
-                        const isIncorrect = itemResults[i] === 'incorrect';
+                        const isCorrect = itemResults[i] === ItemResult.CORRECT;
+                        const isIncorrect = itemResults[i] === ItemResult.INCORRECT;
                         const failedByAttempts =
                             isCurrent &&
                             feedback &&
                             !feedback.correct &&
-                            feedback.attemptsCount >= 3;
+                            feedback.attemptsCount >= MAX_ATTEMPTS;
                         const showFailed = isFailed || failedByAttempts;
                         return (
                             <div
@@ -415,19 +438,36 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                     </p>
                 )}
 
-                <BaseInputText
-                    id="answer-input"
-                    placeholder={isMatching ? '1A 2B 3C 4D 5E 6F' : 'Введите ответ'}
-                    value={answer}
-                    onChange={(e) => setAnswer(e.target.value)}
-                    disabled={
-                        isSubmitting ||
-                        Boolean(feedback?.correct) ||
-                        Boolean(attemptsExhausted)
-                    }
-                    error={formatError ?? (feedback && !feedback.correct ? 'Неверный ответ' : undefined)}
-                    variant="full"
-                />
+                {/* TFNS: чипы с каноническими ответами — те же, что в форме учителя (TFNS_CHIP_OPTIONS). */}
+                {isTfns ? (
+                    <div className={styles.chips}>
+                        {TFNS_CHIP_OPTIONS.map((option) => (
+                            <button
+                                key={option.value}
+                                type="button"
+                                className={`${styles.chip} ${answer === option.value ? styles.chipSelected : ''}`}
+                                disabled={isSubmitting || Boolean(feedback?.correct) || Boolean(attemptsExhausted)}
+                                onClick={() => setAnswer(option.value)}
+                            >
+                                {option.label}
+                            </button>
+                        ))}
+                    </div>
+                ) : (
+                    <BaseInputText
+                        id="answer-input"
+                        placeholder={isMatching ? '1A 2B 3C 4D 5E 6F' : 'Введите ответ'}
+                        value={answer}
+                        onChange={(e) => setAnswer(e.target.value)}
+                        disabled={
+                            isSubmitting ||
+                            Boolean(feedback?.correct) ||
+                            Boolean(attemptsExhausted)
+                        }
+                        error={formatError ?? (feedback && !feedback.correct ? 'Неверный ответ' : undefined)}
+                        variant="full"
+                    />
+                )}
             </div>
 
             {/* Feedback — неверный ответ (подсказка от ИИ, если есть) */}

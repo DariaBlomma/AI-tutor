@@ -19,6 +19,9 @@ public interface StudentWorkRepository extends JpaRepository<StudentWork, Long>,
 
     Optional<StudentWork> findByIdAndDeletedAtIsNull(Long id);
 
+    /** Работа без мягкого удаления принадлежит этому ученику — доступ ученика к своей записи ответа. */
+    boolean existsByIdAndStudentIdAndDeletedAtIsNull(Long id, Long studentId);
+
     /** Активные (не удалённые) назначения ученика: свежие сверху — список «Мои задания». */
     List<StudentWork> findByStudentIdAndDeletedAtIsNullOrderByCreatedAtDesc(Long studentId);
 

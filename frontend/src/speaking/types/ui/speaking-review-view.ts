@@ -1,4 +1,10 @@
-import type { SpeakingReviewFormDto, SpeakingReviewSaveRequest } from '@/speaking/types/models';
+import type { TaskMechanic } from '@/task/types';
+import type {
+    AudioTranscriptionDto,
+    SpeakingReviewFormDto,
+    SpeakingReviewSaveRequest,
+    WorkRecordingDto,
+} from '@/speaking/types/models';
 
 /** Пропсы страницы проверки устной работы (SpeakingReviewView). */
 export interface SpeakingReviewViewProps {
@@ -15,8 +21,28 @@ export interface SpeakingReviewFormProps {
     saveError: string | null;
 }
 
+/** Пропсы блока «Ответ ученика» (SpeakingAnswerBlock): запись и статус её расшифровки. */
+export interface SpeakingAnswerBlockProps {
+    /** Класс корневого элемента (отступы задаёт экран). */
+    className?: string;
+    /** Механика работы; для механик без записи блок не показывается. */
+    mechanic: TaskMechanic;
+    /** Запись устного ответа; null — записи нет (тогда показывается надпись-замещение). */
+    recording: WorkRecordingDto | null;
+    /** true — запись была, но её удалила ежемесячная очистка. */
+    recordingPurged: boolean;
+    /** Автоматическая расшифровка; в отчётах не передаётся — ученику достаётся только версия учителя. */
+    transcription?: AudioTranscriptionDto | null;
+    /** Повтор расшифровки после сбоя (только в форме проверки). */
+    onRetryTranscription?: () => void;
+    isRetryingTranscription?: boolean;
+    retryTranscriptionError?: string | null;
+}
+
 /** Пропсы блока результата устной работы в отчёте (SpeakingResultSection). */
 export interface SpeakingResultSectionProps {
+    /** Механика задания. */
+    mechanic: TaskMechanic;
     /** Инструкция задания. */
     taskInstruction: string | null;
     /** Материал задания (для «Интервью» — аудио в context AUDIO). */
@@ -25,6 +51,10 @@ export interface SpeakingResultSectionProps {
     questions: string[] | null;
     /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
     criteria: string | null;
+    /** Запись устного ответа ученика; null — записи нет. */
+    recording: WorkRecordingDto | null;
+    /** true — запись была, но её удалила ежемесячная очистка. */
+    recordingPurged: boolean;
     /** Проверка учителя; null — сохранённой проверки нет. */
     review: WorkReviewForSection | null;
 }

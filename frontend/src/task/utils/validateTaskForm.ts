@@ -1,8 +1,9 @@
 import type { CreateTaskFormState, TaskExamContext, TaskFormErrors, TaskItemDraft, TaskMechanic } from '@/task/types';
 import { isRichTextBlank } from '@/shared/utils';
-import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS, isTextRequiredMechanic } from '@/task/data';
+import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS } from '@/task/data';
 import { parseMatchingStatements, monologueImagesCount, monologueImagesRequired, validateMatchingAnswersKey } from './examFormat.ts';
 import { parseGapFillLines, parseWordBank, validateGapFillPromptLine } from './gap-fill-utils.ts';
+import { isTextRequiredMechanic } from './task-constraints.ts';
 
 const blank = (value: string): boolean => value.trim().length === 0;
 
@@ -110,17 +111,18 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
             return errors;
         }
 
-        // Чтение вслух и личное письмо: текст задания — обычный textarea, обязательное поле.
+        // Чтение вслух и личное письмо: rich-текст задания, обязательное поле
+        // (пустота — по тексту без тегов, как у расшифровки).
         if (rules.layout === 'manual_text') {
-            if (blank(form.manualText)) errors.manualText = 'Заполните текст задания';
+            if (isRichTextBlank(form.manualText)) errors.manualText = 'Заполните текст задания';
             return errors;
         }
 
-        // Эссе: два описания (таблица/график) + ровно 2 картинки.
+        // Эссе: два rich-описания (таблица/график) + ровно 2 картинки.
         if (rules.layout === 'essay') {
             const missing: string[] = [];
-            if (blank(form.essayTableDescription)) missing.push('таблицы');
-            if (blank(form.essayChartDescription)) missing.push('графика');
+            if (isRichTextBlank(form.essayTableDescription)) missing.push('таблицы');
+            if (isRichTextBlank(form.essayChartDescription)) missing.push('графика');
             if (missing.length === 2) {
                 errors.essayDescriptions = 'Заполните описания обоих вариантов задания';
             } else if (missing.length === 1) {
@@ -173,8 +175,8 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
                 if (message) errors.items[item.id] = message;
             }
         });
-        // Чтение (TFNS) — текст-материал обязателен.
-        if (form.mechanic === 'TFNS' && blank(form.materialText)) {
+        // Чтение (TFNS) — rich-текст материала обязателен (пустота — по тексту без тегов).
+        if (form.mechanic === 'TFNS' && isRichTextBlank(form.materialText)) {
             errors.text = 'Текст обязателен для чтения (TFNS)';
         }
         return errors;
@@ -224,7 +226,7 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
 
     if (!form.items.length) {
         errors.text = 'Добавьте хотя бы один пункт задания';
-    } else if (needsText(form.mechanic) && blank(form.materialText)) {
+    } else if (needsText(form.mechanic) && isRichTextBlank(form.materialText)) {
         errors.text = 'Текст обязателен для TFNS / MATCHING';
     }
 

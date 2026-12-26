@@ -11,3 +11,5 @@ export * from './IconAlert';
 export * from './IconCheck';
 export * from './IconClipboard';
 export * from './IconCross';
+export * from './IconPencil';
+export * from './IconTrash';

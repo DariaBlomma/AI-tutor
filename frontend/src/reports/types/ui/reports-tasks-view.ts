@@ -67,16 +67,8 @@ export interface ReportsProgressBarProps {
     total: number;
 }
 
-/** Props блока дат карточки назначения. */
+/** Props блока даты карточки назначения. */
 export interface ReportsAssignmentDateProps {
-    /** Основная дата (дедлайн). */
-    deadline: string;
-    /** UI-статус задачи. */
-    statusType: UITaskStatus;
-    /** Дата выполнения (опционально). */
-    completedAt?: string;
-    /** Дата создания (опционально). */
-    assignedAt?: string;
-    /** Статус работы. */
-    workStatus: string;
+    /** Готовая к показу дата (выбирается по статусу); null — блок не рендерится. */
+    date: string | null;
 }

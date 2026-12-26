@@ -32,12 +32,14 @@ import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.services.student.checking.AnswerChecker;
 import com.aitutor.backend.services.student.checking.CheckResult;
 import com.aitutor.backend.services.speaking.SpeakingReviewService;
+import com.aitutor.backend.services.audio.WorkRecordingService;
 import com.aitutor.backend.services.task.TaskItemAnswers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -53,7 +55,9 @@ import java.util.stream.Collectors;
 /**
  * Экран выполнения задания учеником: жизненный цикл работы start → submit* → complete.
  * Безопасность: correctAnswer НИКОГДА не попадает в ответ клиенту — эталонные ответы
- * остаются на бэкенде и передаются только ИИ (сервер-сервер, Этап 4). Проверку ответа
+ * остаются на бэкенде и передаются только ИИ (сервер-сервер, Этап 4). Так же ученику не
+ * отдаётся расшифровка записи диктора (tasks.context.transcript): задание выполняется на слух,
+ * текст расшифровки приходит только в отчёте. Проверку ответа
  * выполняет бэкенд через стратегию {@link AnswerChecker} (сейчас ExactMatchChecker,
  * позже — AI-реализация того же интерфейса без изменения контракта).
  */
@@ -67,12 +71,16 @@ public class StudentExecutionService {
     /** Максимальное количество попыток на один пункт. */
     private static final int MAX_ATTEMPTS = 3;
 
+    /** Потолок длительности записи ответа, который сохраняем (секунды): устные ответы длятся минуты. */
+    private static final int MAX_RECORDING_SECONDS = 3600;
+
     private final StudentWorkRepository studentWorkRepository;
     private final StudentWorkItemProgressRepository progressRepository;
     private final List<AnswerChecker> checkers;
     private final TaskItemAnswers taskItemAnswers;
     private final SpeakingReviewService speakingReviewService;
     private final ObjectMapper objectMapper;
+    private final WorkRecordingService workRecordingService;
 
     /**
      * Старт выполнения: ASSIGNED → IN_PROGRESS, startedAt фиксируется один раз.
@@ -268,15 +276,32 @@ public class StudentExecutionService {
 
     /** Эталон (data.correctAnswer) студенту не отдаётся — вырезаем из JSON-спецификации пункта. */
     private String stripCorrectAnswer(String dataJson) {
-        if (dataJson == null || dataJson.isBlank()) {
-            return dataJson;
+        return withoutField(dataJson, "correctAnswer");
+    }
+
+    /**
+     * Расшифровка записи диктора (context.transcript) ученику при выполнении не отдаётся: аудио
+     * слушают на слух, текст расшифровки приходит только в отчёте ({@link #getWorkReport}).
+     * В любом варианте выполнения — и в тренировке, и в контрольной.
+     */
+    private String stripTranscript(String contextJson) {
+        return withoutField(contextJson, "transcript");
+    }
+
+    /**
+     * JSON-объект без поля field. Всё, что не разобралось в объект (сломанный JSON, массив),
+     * ученику не отдаётся вовсе — вырезать поле из такого нельзя, и оно может остаться внутри.
+     */
+    private String withoutField(String json, String field) {
+        if (json == null || json.isBlank()) {
+            return json;
         }
         try {
-            JsonNode node = objectMapper.readTree(dataJson);
+            JsonNode node = objectMapper.readTree(json);
             if (!node.isObject()) {
                 return null;
             }
-            ((ObjectNode) node).remove("correctAnswer");
+            ((ObjectNode) node).remove(field);
             return objectMapper.writeValueAsString(node);
         } catch (Exception e) {
             return null;
@@ -284,24 +309,48 @@ public class StudentExecutionService {
     }
 
     /**
-     * Сдача устной работы на проверку (Этап 1 устной части ЕГЭ): аудио ученик записывает вне сайта,
-     * на сайте только подтверждение сдачи. ASSIGNED / IN_PROGRESS → PENDING_REVIEW; повторная сдача
-     * запрещена (409) — работу завершит проверка учителя. Доступно только устным форматам.
+     * Сдача работы ручной проверки на проверку без записи (аудио сдано вне сайта либо запись
+     * в браузере недоступна): ASSIGNED / IN_PROGRESS → PENDING_REVIEW. Повторная сдача запрещена (409) —
+     * работу завершит проверка учителя.
      */
     @Transactional
     public StudentWorkDetailResponse submitForReview(Long studentId, Long workId) {
+        return submitForReview(studentId, workId, null, null);
+    }
+
+    /**
+     * Сдача на проверку с записью устного ответа из браузера: файл сохраняется и привязывается
+     * к работе, расшифровка ставится в очередь — всё в одной транзакции со сдачей. Запись принимается
+     * только для заданий с устным ответом (письмо и эссе сдаются без неё).
+     */
+    @Transactional
+    public StudentWorkDetailResponse submitForReview(Long studentId, Long workId, MultipartFile recording,
+                                                      Integer durationSeconds) {
         StudentWork work = loadOwnedWork(studentId, workId);
         assertNotTerminal(work);
-        if (!work.getTask().getMechanic().isManualReview()) {
+        TaskMechanic mechanic = work.getTask().getMechanic();
+        if (!mechanic.isManualReview()) {
             throw new InvalidRequestException("Сдать на проверку можно только устное задание");
+        }
+        if (recording != null && !mechanic.isRecordedAnswer()) {
+            throw new InvalidRequestException("Это задание сдаётся на проверку без записи");
         }
         if (work.getStatus() != TaskAssignmentStatus.ASSIGNED
                 && work.getStatus() != TaskAssignmentStatus.IN_PROGRESS) {
             throw new ConflictException("Работа уже сдана или выполнена, текущий статус: " + work.getStatus());
         }
+        if (recording != null) {
+            workRecordingService.attachRecording(work, recording, normalizeDuration(durationSeconds), studentId);
+        }
         work.setStatus(TaskAssignmentStatus.PENDING_REVIEW);
         studentWorkRepository.save(work);
         return buildDetail(work);
+    }
+
+    /** Длительность записи сообщает браузер: нулевые и отрицательные значения не сохраняем. */
+    private static Integer normalizeDuration(Integer durationSeconds) {
+        return durationSeconds == null || durationSeconds <= 0 ? null
+                : Math.min(durationSeconds, MAX_RECORDING_SECONDS);
     }
 
     /**
@@ -465,6 +514,8 @@ public class StudentExecutionService {
         List<String> speakingQuestions = task.getMechanic().isManualReview()
                 ? task.getItems().stream().map(TaskItem::getPrompt).toList()
                 : null;
+        // Запись устного ответа и отметка её удаления очисткой; для остальных работ — null/false.
+        WorkRecordingService.WorkRecordingView recording = workRecordingService.viewOf(work);
 
         return WorkReportDetailDto.builder()
                 .workId(work.getId())
@@ -489,6 +540,8 @@ public class StudentExecutionService {
                 .aiComment(null)
                 .speakingReview(speakingReview)
                 .speakingQuestions(speakingQuestions)
+                .recording(recording.recording())
+                .recordingPurged(recording.purged())
                 .examMechanicName(task.getExamMechanic() == null ? null : task.getExamMechanic().getName())
                 .build();
     }
@@ -625,7 +678,7 @@ public class StudentExecutionService {
                 .taskPublicId(task.getPublicId())
                 .taskName(task.getName())
                 .instruction(task.getInstruction())
-                .context(task.getContext())
+                .context(stripTranscript(task.getContext()))
                 .status(work.getStatus())
                 .deadline(work.getDeadline())
                 .startedAt(work.getStartedAt())
@@ -650,6 +703,7 @@ public class StudentExecutionService {
                 .mechanic(task.getMechanic())
                 .isMixed(task.getIsMixed())
                 .examMechanicName(task.getExamMechanic() == null ? null : task.getExamMechanic().getName())
+                .executionVariant(work.getExecutionVariant())
                 .build();
     }
 

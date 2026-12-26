@@ -12,6 +12,7 @@ import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.enums.TaskMechanic;
 import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
+import com.aitutor.backend.services.audio.WorkRecordingService;
 import com.aitutor.backend.services.speaking.SpeakingReviewService;
 import com.aitutor.backend.services.task.TaskItemAnswers;
 import org.junit.jupiter.api.BeforeEach;
@@ -45,6 +46,8 @@ class StudentExecutionWorkReportMatchingTest {
     private StudentWorkItemProgressRepository progressRepository;
     @Mock
     private SpeakingReviewService speakingReviewService;
+    @Mock
+    private WorkRecordingService workRecordingService;
 
     private StudentExecutionService service;
     private Task task;
@@ -53,7 +56,7 @@ class StudentExecutionWorkReportMatchingTest {
     void setUp() {
         service = new StudentExecutionService(studentWorkRepository, progressRepository,
                 List.of(), new TaskItemAnswers(JsonMapper.builder().build()),
-                speakingReviewService, JsonMapper.builder().build());
+                speakingReviewService, JsonMapper.builder().build(), workRecordingService);
 
         // 7 утверждений, №6 — «лишнее» (без эталона), №7 — пара с эталоном E.
         task = Task.builder()
@@ -90,6 +93,7 @@ class StudentExecutionWorkReportMatchingTest {
                 progress(6L, item(105L), "E"),    // №5 верно
                 progress(7L, item(106L), "E")     // «лишнее»: сохранённая буква «6E»
         ));
+        when(workRecordingService.viewOf(work)).thenReturn(WorkRecordingService.WorkRecordingView.NONE);
 
         WorkReportDetailDto report = service.getWorkReport(STUDENT_ID, WORK_ID);
 
@@ -146,6 +150,7 @@ class StudentExecutionWorkReportMatchingTest {
                 progress(6L, item(105L), "E"),
                 progress(1L, item(107L), "E")
         ));
+        when(workRecordingService.viewOf(work)).thenReturn(WorkRecordingService.WorkRecordingView.NONE);
 
         WorkReportDetailDto report = service.getWorkReport(STUDENT_ID, WORK_ID);
 

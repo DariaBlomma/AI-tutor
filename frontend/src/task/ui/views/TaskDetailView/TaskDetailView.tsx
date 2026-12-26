@@ -6,6 +6,8 @@ import { useTaskDetail } from '@/task/hooks/useTaskDetail';
 import { useTaskDetailCourses } from '@/task/hooks/useTaskDetailCourses';
 import { useIsTeacher } from '@/task/hooks/useIsTeacher';
 import { Loader } from '@/shared/ui-kit/Loader/Loader';
+import { BaseRichTextViewer } from '@/shared/ui-kit/BaseRichTextViewer/BaseRichTextViewer.tsx';
+import { isRichTextBlank } from '@/shared/utils';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
 import { TaskAssignPopup } from '@/task/ui/widgets/TaskAssignPopup/TaskAssignPopup';
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
@@ -155,8 +157,12 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                         </>
                     ) : (
                         <>
-                            {context.title && <p className={styles.materialTitle}>{context.title}</p>}
-                            {context.text && <p className={styles.materialText}>{context.text}</p>}
+                            {/* Заголовок текста (context.title) не показываем — достаточно названия задания. */}
+                            {context.text && !isRichTextBlank(context.text) && (
+                                <div className={styles.materialText}>
+                                    <BaseRichTextViewer value={context.text} />
+                                </div>
+                            )}
                             {/* Банк слов gap fill (tasks.context.wordBank) — общий список слов упражнения */}
                             {context.wordBank?.length ? (
                                 <p className={styles.wordBank}>

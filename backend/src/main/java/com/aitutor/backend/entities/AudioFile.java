@@ -8,8 +8,9 @@ import java.util.UUID;
 
 /**
  * Аудиофайл, загруженный на сервер (альтернатива внешней ссылке в tasks.context.audioUrl).
- * Связь с заданием — через URL в context ('/audio/files/' + publicId); entity_type/entity_id
- * заложены под будущие источники ('student_work' и т.п.), пока остаются NULL.
+ * Связь с заданием — через URL в context ('/audio/files/' + publicId), тогда entity_type/entity_id
+ * равны NULL. Запись устного ответа ученика связывается напрямую: entity_type = 'student_work',
+ * entity_id = id работы (одна запись на работу).
  */
 @Getter
 @Setter
@@ -43,12 +44,16 @@ public class AudioFile {
     @Column(name = "storage_filename", nullable = false, length = 255)
     private String storageFilename;
 
-    /** Тип сущности-владельца ('task' / 'student_work'); NULL — связь через tasks.context. */
+    /** Тип сущности-владельца ('student_work'); NULL — файл учителя, связь через tasks.context. */
     @Column(name = "entity_type", length = 20)
     private String entityType;
 
     @Column(name = "entity_id")
     private Long entityId;
+
+    /** Длительность записи ученика в секундах (прислана клиентом при сдаче); у файлов учителя NULL. */
+    @Column(name = "duration_seconds")
+    private Integer durationSeconds;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", nullable = false)

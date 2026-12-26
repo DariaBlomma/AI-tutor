@@ -3,8 +3,6 @@
 .page {
     padding: 20px 20px 80px;
     min-height: 100vh;
-    max-width: 480px;
-    margin: 0 auto;
     color: var(--c1);
 }
 
@@ -47,15 +45,9 @@
     line-height: 1.6;
 }
 
-.readingTitle {
-    margin: 0 0 6px;
-    font-weight: 600;
-    color: var(--c3);
-}
-
+// Rich-текст материала: абзацы даёт сам viewer (BaseRichTextViewer).
 .readingText {
     margin: 0;
-    white-space: pre-wrap;
 }
 
 .progress {
@@ -302,9 +294,14 @@
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
+    transition: filter 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    &:hover:not(:disabled) {
+        filter: brightness(1.08);
+    }
 
     &:active:not(:disabled) {
-        transform: scale(0.97);
+        filter: brightness(0.9);
     }
 
     &:disabled {
@@ -341,6 +338,30 @@
     }
 }
 
+// Экран «Срок выполнения истёк»: заголовок, пояснение и переход к отчёту.
+.expiredBanner {
+    margin-top: 16px;
+    padding: 24px 20px 20px;
+    text-align: center;
+    background: rgba(255, 107, 107, 0.08);
+    border: 1px solid rgba(255, 107, 107, 0.4);
+    border-radius: var(--r);
+
+    h2 {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--err);
+        margin-bottom: 8px;
+    }
+
+    p {
+        font-size: 14px;
+        line-height: 1.5;
+        color: var(--c3);
+        margin-bottom: 16px;
+    }
+}
+
 // Устная часть ЕГЭ: инструкция, вопросы и состояние «сдано на проверку».
 .speakingError {
     font-size: 12px;
@@ -357,6 +378,14 @@
     margin-bottom: 16px;
     font-size: 14px;
     line-height: 1.5;
+}
+
+// Контрольная работа: подсказка к аудио без управления (звучит один раз, вместе с записью ответа).
+.lockedAudioHint {
+    margin: 0 0 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--c3);
 }
 
 .speakingQuestions {
@@ -400,4 +429,59 @@
     font-size: 15px;
     font-weight: 600;
     color: var(--ok);
+}
+
+// Чипы выбора ответа TFNS (те же варианты, что в форме учителя — TFNS_CHIP_OPTIONS).
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.chip {
+    padding: 6px 10px;
+    background: rgba(157, 124, 242, 0.1);
+    border: 1px solid rgba(157, 124, 242, 0.3);
+    border-radius: var(--r, 6px);
+    font-size: 12px;
+    font-weight: 500;
+    font-family: inherit;
+    color: var(--c1);
+    cursor: pointer;
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+    user-select: none;
+
+    &:hover {
+        border-color: var(--pl);
+        color: var(--pl);
+    }
+
+    &:active {
+        background: rgba(157, 124, 242, 0.25);
+        color: var(--c1);
+    }
+
+    // После верного ответа или исчерпания попыток чипы блокируются — приглушаем.
+    &:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+}
+
+.chipSelected {
+    background: var(--p);
+    border-color: var(--p);
+    color: var(--c1);
+
+    &:hover {
+        background: var(--pl);
+        border-color: var(--pl);
+        color: var(--bg);
+    }
+
+    &:active {
+        background: var(--pd);
+        border-color: var(--pd);
+        color: var(--c1);
+    }
 }

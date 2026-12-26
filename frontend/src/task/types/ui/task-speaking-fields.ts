@@ -77,9 +77,9 @@ export interface TaskSpeakingMonologueFieldsProps {
     onUploadingChange: (uploading: boolean) => void;
 }
 
-/** Пропсы блока текста задания механик manual_text (чтение вслух, личное письмо): обычная textarea. */
+/** Пропсы блока текста задания механик manual_text (чтение вслух, личное письмо): rich-текст. */
 export interface TaskManualTextFieldsProps {
-    /** Текст задания (tasks.context.description) — обычный текст, обязательное поле. */
+    /** Текст задания (tasks.context.description) — HTML из rich-text редактора, обязательное поле. */
     value: string;
     error?: string;
     /** Вопросы/материал заблокированы (задание уже назначено или решено). */
@@ -92,9 +92,9 @@ export interface TaskManualTextFieldsProps {
 
 /** Пропсы блока материала эссе (essay): два варианта — таблица и график. */
 export interface TaskEssayFieldsProps {
-    /** Описание варианта «Таблица» (tasks.context.tableDescription) — обычный текст. */
+    /** Rich-описание варианта «Таблица» (tasks.context.tableDescription). */
     tableDescription: string;
-    /** Описание варианта «График» (tasks.context.chartDescription) — обычный текст. */
+    /** Rich-описание варианта «График» (tasks.context.chartDescription). */
     chartDescription: string;
     /** Картинки [таблица, график] (tasks.context.imageUrls) — канонические URL загруженных файлов. */
     imageUrls: string[];

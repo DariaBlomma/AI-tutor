@@ -1,5 +1,6 @@
 package com.aitutor.backend.dto.report;
 
+import com.aitutor.backend.dto.speaking.WorkRecordingDto;
 import com.aitutor.backend.dto.speaking.WorkReviewDto;
 import com.aitutor.backend.enums.TaskMechanic;
 import lombok.AllArgsConstructor;
@@ -72,5 +73,11 @@ public class WorkReportDetailDto {
 
     /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
     private String examMechanicCriteria;
+
+    /** Запись устного ответа ученика (пока не удалена очисткой); null — записи нет или она для этой механики не предусмотрена. */
+    private WorkRecordingDto recording;
+
+    /** true — запись была, но её удалила ежемесячная очистка (иначе записи не было: аудио сдано вне сайта). */
+    private boolean recordingPurged;
 
 }

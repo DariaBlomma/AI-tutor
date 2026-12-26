@@ -18,6 +18,11 @@
   accent-color: var(--p);
 }
 
+// Без панели управления элемент ничего не показывает — звук запускается программно.
+.audioHidden {
+  display: none;
+}
+
 .error {
   font-size: 11px;
   color: #ff6b6b;

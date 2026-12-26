@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { IconPencil, IconTrash } from '@/shared/icons';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
 import { StudentAssignmentBadgeContainer } from '@/student/ui/widgets/StudentAssignmentBadgeContainer/StudentAssignmentBadgeContainer.tsx';
 import type { TaskSummary } from '@/task/types';
@@ -26,7 +27,7 @@ interface TaskCardProps {
 // Дизайн: чекбокс слева (только учителю — bulk-выбор); в шапке название (заглушка «Без названия», если пустое)
 // и справа сверху publicId как ссылка на детальную страницу; ниже — превью, затем общий ряд чипов
 // (грамматические типы → темы → механики → Mixed → курсы), в футере количество позиций жирным.
-// Кнопка «Редактировать» ведёт на страницу редактирования (роут /tasks-bank/edit/$publicId, общий виджет TaskForm в edit-режиме).
+// Иконка карандаша ведёт на страницу редактирования (роут /tasks-bank/edit/$publicId, общий виджет TaskForm в edit-режиме).
 export function TaskCard({
     task,
     selectable,
@@ -106,17 +107,21 @@ export function TaskCard({
                             to="/tasks-bank/edit/$publicId"
                             params={{ publicId: task.publicId }}
                             className={styles.actionBtn}
+                            title="Редактировать"
+                            aria-label={`Редактировать задание ${task.name ?? task.publicId}`}
                         >
-                            Редактировать
+                            <IconPencil width={12} height={12} />
                         </Link>
                         <button
                             ref={registerDeleteBtn(task.id)}
                             type="button"
                             className={`${styles.actionBtn} ${styles.dangerBtn}`}
                             disabled={deleting}
+                            title="Удалить"
+                            aria-label={`Удалить задание ${task.name ?? task.publicId}`}
                             onClick={() => onDelete(task)}
                         >
-                            {deleting ? 'Удаление…' : 'Удалить'}
+                            <IconTrash width={12} height={12} />
                         </button>
                     </div>
                 )}

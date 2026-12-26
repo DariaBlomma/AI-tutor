@@ -19,6 +19,4 @@ export interface TaskItemCardProps {
     removable?: boolean;
     /** Показывать кнопки перемещения пункта (false — порядок фиксирован). */
     reorderable?: boolean;
-    /** Варианты чипов для TFNS. По умолчанию TRUE/FALSE/NOT STATED; для экзамена — 1/2/3. */
-    tfnsOptions?: ReadonlyArray<{ value: string; label: string }>;
 }

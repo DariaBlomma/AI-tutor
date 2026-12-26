@@ -1,0 +1,198 @@
+@use '@/shared/styles/variables' as *;
+
+.panel {
+    padding: 16px;
+    background: rgba(157, 124, 242, 0.05);
+    border: 1px solid rgba(157, 124, 242, 0.2);
+    border-radius: var(--r, 10px);
+}
+
+.hint {
+    margin: 0 0 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--c3);
+}
+
+.timer {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+    font-size: 28px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--c1);
+}
+
+.recordingDot {
+    flex: 0 0 auto;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--err);
+    animation: blink 1.2s ease-in-out infinite;
+}
+
+@keyframes blink {
+    0%,
+    100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.25;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .recordingDot {
+        animation: none;
+    }
+}
+
+.timerLimit {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--c3);
+}
+
+.note {
+    margin: -4px 0 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--c3);
+}
+
+// Контрольная работа: отсчёт подготовки, после него запись начинается сама.
+.prepare {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 12px;
+}
+
+.prepareLabel {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c1);
+}
+
+.prepareValue {
+    font-size: 40px;
+    line-height: 1.1;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--c1);
+}
+
+.prepareNote {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--c3);
+    text-align: center;
+}
+
+.status {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--c3);
+    text-align: center;
+}
+
+.preview {
+    margin-bottom: 12px;
+}
+
+.previewHeader {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 8px;
+}
+
+.previewTitle {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c1);
+}
+
+.duration {
+    font-size: 13px;
+    color: var(--c3);
+}
+
+.actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.button {
+    width: 100%;
+    padding: 16px 20px;
+    border: none;
+    border-radius: var(--r, 10px);
+    background: transparent;
+    color: var(--c1);
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+
+    &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+}
+
+.buttonPrimary {
+    background: linear-gradient(135deg, var(--p), var(--pd));
+    box-shadow: 0 6px 20px rgba(157, 124, 242, 0.3);
+
+    &:hover:not(:disabled) {
+        box-shadow: 0 6px 24px rgba(157, 124, 242, 0.45);
+    }
+
+    &:active:not(:disabled) {
+        background: var(--pd);
+        box-shadow: 0 2px 10px rgba(157, 124, 242, 0.3);
+    }
+}
+
+.buttonSecondary {
+    border: 1px solid var(--p);
+    color: var(--p);
+
+    &:hover:not(:disabled) {
+        border-color: var(--pl);
+        color: var(--pl);
+    }
+
+    &:active:not(:disabled) {
+        border-color: var(--pd);
+        color: var(--pd);
+    }
+}
+
+.buttonStop {
+    border: 1px solid var(--err);
+    color: var(--err);
+
+    &:hover:not(:disabled) {
+        background: rgba(255, 107, 107, 0.12);
+    }
+
+    &:active:not(:disabled) {
+        background: rgba(255, 107, 107, 0.22);
+    }
+}
+
+.error {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--err);
+    text-align: center;
+}

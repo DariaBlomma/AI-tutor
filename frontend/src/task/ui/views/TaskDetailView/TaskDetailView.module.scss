@@ -107,18 +107,11 @@
   font-weight: 600;
 }
 
-.materialTitle {
-  margin: 0 0 6px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--c3);
-}
-
+// Rich-текст материала: абзацы даёт сам viewer (BaseRichTextViewer).
 .materialText {
   margin: 0;
   font-size: 14px;
   line-height: 1.6;
-  white-space: pre-wrap;
 }
 
 // Банк слов gap fill — блок «Слова: …» в материале (как на экране ученика).

@@ -5,6 +5,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
 
 @Data
 @Component
@@ -24,16 +26,67 @@ public class AppConfig {
 
     private final Mail mail = new Mail();
 
-    /** Загруженные аудиофайлы — app.audio.* (каталог на диске, срок жизни неиспользуемых файлов). */
+    /** Загруженные аудиофайлы — app.audio.* (каталог на диске, сроки жизни файлов). */
     @Data
     public static class Audio {
         /** Каталог хранения; прод-контейнер: bind-mount ${AUDIO_HOST_DIR}:/data/audio. */
         private String storagePath = "./audio-data";
-        /** Сколько живёт файл, на который никто не ссылается (загружен, но задание не сохранено). */
+        /** Сколько живёт файл, на который никто не ссылается (загружен, но задание не сохранён). */
         private Duration orphanTtl = Duration.ofHours(2);
+        /**
+         * Минимальный срок хранения записи ответа ученика после проверки работы: ежемесячная очистка
+         * удаляет записи, проверенные раньше этого срока (чтобы ученик успел посмотреть результат с аудио).
+         */
+        private Duration recordingRetention = Duration.ofDays(7);
     }
 
     private final Audio audio = new Audio();
+
+    /**
+     * Автоматическая расшифровка записей учеников — app.transcription.*: провайдер в формате
+     * OpenAI /audio/transcriptions. Адрес, ключ и модель приходят из окружения
+     * (TRANSCRIPTION_URL, CLOUD_RU_API_KEY, TRANSCRIPTION_MODEL); без любого из них фича выключена.
+     */
+    @Data
+    public static class Transcription {
+        private boolean enabled = true;
+        private String url;
+        /** Секрет: не логируется и не попадает в ответы API. */
+        private String apiKey;
+        private String model;
+        /** Язык ответов ученика: задания устной части — на английском. */
+        private String language = "en";
+        private Duration connectTimeout = Duration.ofSeconds(10);
+        /** Провайдер распознаёт минуты аудио за секунды; запас — на очередь у самого провайдера. */
+        private Duration readTimeout = Duration.ofSeconds(120);
+        /** Всего попыток на одну запись; дальше задача остаётся в FAILED до ручного повтора. */
+        private int maxAttempts = 3;
+        /** Попытка без результата дольше этого срока считается зависшей (рестарт контейнера). */
+        private Duration staleAfter = Duration.ofMinutes(10);
+
+        /** Фича готова к работе: включена и настроена полностью (адрес, ключ, модель). */
+        public boolean configured() {
+            return enabled && missingVariables().isEmpty();
+        }
+
+        /**
+         * Переменные окружения, без которых фича выключена, — для подсказки в логе при старте.
+         * Значений здесь нет: ключ представлен только именем переменной.
+         */
+        public List<String> missingVariables() {
+            List<String> missing = new ArrayList<>();
+            if (!hasText(url)) missing.add("TRANSCRIPTION_URL");
+            if (!hasText(apiKey)) missing.add("CLOUD_RU_API_KEY");
+            if (!hasText(model)) missing.add("TRANSCRIPTION_MODEL");
+            return missing;
+        }
+
+        private static boolean hasText(String value) {
+            return value != null && !value.isBlank();
+        }
+    }
+
+    private final Transcription transcription = new Transcription();
 
     /** Загруженные картинки (материал заданий) — app.image.*, по аналогии с аудио. */
     @Data

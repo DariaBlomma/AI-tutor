@@ -1,6 +1,8 @@
 package com.aitutor.backend.services.speaking;
 
+import com.aitutor.backend.dto.speaking.AudioTranscriptionDto;
 import com.aitutor.backend.dto.speaking.SpeakingReviewSaveRequest;
+import com.aitutor.backend.dto.speaking.WorkRecordingDto;
 import com.aitutor.backend.dto.speaking.WorkReviewDto;
 import com.aitutor.backend.entities.ExamMechanic;
 import com.aitutor.backend.entities.StudentProfile;
@@ -12,12 +14,15 @@ import com.aitutor.backend.entities.WorkReview;
 import com.aitutor.backend.enums.ExamType;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.enums.TaskMechanic;
+import com.aitutor.backend.enums.TranscriptionStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.InvalidRequestException;
 import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.WorkReviewRepository;
+import com.aitutor.backend.services.audio.WorkRecordingService;
+import com.aitutor.backend.services.audio.WorkRecordingService.WorkRecordingView;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -27,19 +32,23 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.access.AccessDeniedException;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
  * Проверка устной работы учителем: права (чужой ученик — 403), только устные механики,
  * статусы (сдать можно только «На проверке», править можно и «Выполнено»), балл 0..maxScore
- * из scoring механики, апсерт и переход PENDING_REVIEW → COMPLETED.
+ * из scoring механики, апсерт и переход PENDING_REVIEW → COMPLETED. Запись ответа ученика
+ * и её расшифровка приходят в форму из WorkRecordingService, ручной повтор — туда же.
  */
 @ExtendWith(MockitoExtension.class)
 class SpeakingReviewServiceTest {
@@ -56,13 +65,15 @@ class SpeakingReviewServiceTest {
     private StudentProfileRepository studentProfileRepository;
     @Mock
     private UserRepository userRepository;
+    @Mock
+    private WorkRecordingService workRecordingService;
 
     private SpeakingReviewService service;
 
     @BeforeEach
     void setUp() {
         service = new SpeakingReviewService(studentWorkRepository, workReviewRepository,
-                studentProfileRepository, userRepository, JsonMapper.builder().build());
+                studentProfileRepository, userRepository, JsonMapper.builder().build(), workRecordingService);
     }
 
     // ---------- getReviewForm ----------
@@ -71,6 +82,7 @@ class SpeakingReviewServiceTest {
     void getReviewForm_returnsTaskDataQuestionsMaxScore() {
         StudentWork work = speakingWork(WORK_ID, TaskAssignmentStatus.PENDING_REVIEW, mechanicWithScoring(4));
         stubLoad(work);
+        when(workRecordingService.viewOf(work)).thenReturn(WorkRecordingView.NONE);
 
         var form = service.getReviewForm(TEACHER_ID, WORK_ID);
 
@@ -82,6 +94,43 @@ class SpeakingReviewServiceTest {
         assertThat(form.getMaxScore()).isEqualTo(4);
         assertThat(form.getReview()).isNull();
         assertThat(form.getStudentName()).isEqualTo("Аня Петрова");
+        assertThat(form.getRecording()).isNull();
+        assertThat(form.isRecordingPurged()).isFalse();
+        assertThat(form.getTranscription()).isNull();
+    }
+
+    @Test
+    void getReviewForm_withRecording_returnsRecordingAndTranscription() {
+        StudentWork work = speakingWork(WORK_ID, TaskAssignmentStatus.PENDING_REVIEW, mechanicWithScoring(4));
+        stubLoad(work);
+        WorkRecordingDto recording = WorkRecordingDto.builder()
+                .audioUrl("/audio/files/11111111-1111-1111-1111-111111111111")
+                .durationSeconds(95)
+                .submittedAt(Instant.parse("2026-12-25T10:00:00Z"))
+                .build();
+        AudioTranscriptionDto transcription = AudioTranscriptionDto.builder()
+                .status(TranscriptionStatus.READY)
+                .text("Hello!\n\nMy name is Ann.")
+                .build();
+        when(workRecordingService.viewOf(work)).thenReturn(new WorkRecordingView(recording, transcription, false));
+
+        var form = service.getReviewForm(TEACHER_ID, WORK_ID);
+
+        assertThat(form.getRecording()).isSameAs(recording);
+        assertThat(form.getTranscription()).isSameAs(transcription);
+        assertThat(form.isRecordingPurged()).isFalse();
+    }
+
+    @Test
+    void getReviewForm_purgedRecording_flagsPurged() {
+        StudentWork work = speakingWork(WORK_ID, TaskAssignmentStatus.COMPLETED, mechanicWithScoring(4));
+        stubLoad(work);
+        when(workRecordingService.viewOf(work)).thenReturn(new WorkRecordingView(null, null, true));
+
+        var form = service.getReviewForm(TEACHER_ID, WORK_ID);
+
+        assertThat(form.getRecording()).isNull();
+        assertThat(form.isRecordingPurged()).isTrue();
     }
 
     @Test
@@ -106,6 +155,30 @@ class SpeakingReviewServiceTest {
         assertThatThrownBy(() -> service.getReviewForm(TEACHER_ID, WORK_ID))
                 .isInstanceOf(InvalidRequestException.class)
                 .hasMessageContaining("устным заданиям");
+    }
+
+    // ---------- retryTranscription ----------
+
+    @Test
+    void retryTranscription_delegatesWithOwnershipCheck() {
+        StudentWork work = speakingWork(WORK_ID, TaskAssignmentStatus.PENDING_REVIEW, mechanicWithScoring(4));
+        stubLoad(work);
+        AudioTranscriptionDto queued = AudioTranscriptionDto.builder().status(TranscriptionStatus.PENDING).build();
+        when(workRecordingService.retryTranscription(work)).thenReturn(queued);
+
+        var result = service.retryTranscription(TEACHER_ID, WORK_ID);
+
+        assertThat(result).isSameAs(queued);
+    }
+
+    @Test
+    void retryTranscription_foreignStudent_isForbidden() {
+        stubLoad(speakingWork(WORK_ID, TaskAssignmentStatus.PENDING_REVIEW, mechanicWithScoring(4)));
+        when(studentProfileRepository.findByTeacherId(TEACHER_ID)).thenReturn(List.of());
+
+        assertThatThrownBy(() -> service.retryTranscription(TEACHER_ID, WORK_ID))
+                .isInstanceOf(AccessDeniedException.class);
+        verify(workRecordingService, never()).retryTranscription(any());
     }
 
     // ---------- saveReview ----------

@@ -81,6 +81,13 @@ public class StudentWork {
     @Column(name = "deleted_at")
     private Instant deletedAt;
 
+    /**
+     * Когда ежемесячная очистка удалила запись ответа (проверенная работа старше срока хранения).
+     * NULL — записи не было (аудио сдано вне сайта) или она ещё хранится.
+     */
+    @Column(name = "recording_purged_at")
+    private Instant recordingPurgedAt;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 

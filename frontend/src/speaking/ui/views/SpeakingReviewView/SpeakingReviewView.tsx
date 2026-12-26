@@ -1,25 +1,37 @@
 import { useNavigate } from '@tanstack/react-router';
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
-import { Loader } from '@/shared/ui-kit/Loader/Loader';
+import { Loader } from '@/shared/ui-kit/Loader/Loader.tsx';
 import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/TaskListeningMaterial.tsx';
 import { TaskTranscript } from '@/task/ui/widgets/TaskTranscript/TaskTranscript.tsx';
 import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
 import { TaskCriteriaBlock } from '@/task/ui/widgets/TaskCriteriaBlock/TaskCriteriaBlock.tsx';
 import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
 import { TaskEssayVariants } from '@/task/ui/widgets/TaskEssayVariants/TaskEssayVariants.tsx';
-import { parseTaskContext } from '@/task/utils/parseTaskContent.ts';
+import { parseTaskContext } from '@/task/utils';
 import { SpeakingReviewForm } from '@/speaking/ui/widgets/SpeakingReviewForm/SpeakingReviewForm.tsx';
+import { SpeakingAnswerBlock } from '@/speaking/ui/widgets/SpeakingAnswerBlock/SpeakingAnswerBlock.tsx';
 import { useSpeakingReview } from '@/speaking/hooks';
 import type { SpeakingReviewSaveRequest, SpeakingReviewViewProps } from '@/speaking/types';
 import styles from './SpeakingReviewView.module.scss';
 
 // Страница проверки учителем устной работы: задание (название/инструкция), исходные данные
-// (вопросы «Диалог-расспроса» или аудио «Интервью» + расшифровка) и форма проверки. Открывается
-// для работ со статусом «На проверке» и для уже проверенных (правка). После успешного
-// сохранения — редирект на «Отчёты».
+// (вопросы «Диалог-расспроса» или аудио «Интервью» + расшифровка), ответ ученика (запись и
+// статус авторасшифровки) и форма проверки. Открывается для работ со статусом «На проверке»
+// и для уже проверенных (правка). После успешного сохранения — редирект на «Отчёты».
 export function SpeakingReviewView({ workId }: SpeakingReviewViewProps) {
     const navigate = useNavigate();
-    const { form, isLoading, isError, error, saveReview, isSaving, saveError } = useSpeakingReview(workId);
+    const {
+        form,
+        isLoading,
+        isError,
+        error,
+        saveReview,
+        isSaving,
+        saveError,
+        retryTranscription,
+        isRetryingTranscription,
+        retryTranscriptionError,
+    } = useSpeakingReview(workId);
 
     // Сохранение прошло -> работа проверена: сразу к «Отчётам». Ошибка бэка остаётся на форме.
     const handleSave = async (payload: SpeakingReviewSaveRequest) => {
@@ -88,6 +100,18 @@ export function SpeakingReviewView({ workId }: SpeakingReviewViewProps) {
                     />
                 </section>
             )}
+
+            {/* Ответ ученика: запись и статус авторасшифровки (для механик без записи не показывается) */}
+            <SpeakingAnswerBlock
+                className={styles.section}
+                mechanic={form.mechanic}
+                recording={form.recording}
+                recordingPurged={form.recordingPurged}
+                transcription={form.transcription}
+                onRetryTranscription={() => void retryTranscription()}
+                isRetryingTranscription={isRetryingTranscription}
+                retryTranscriptionError={retryTranscriptionError}
+            />
 
             {/* Критерии оценки механики (HTML из каталога) — до формы проверки */}
             <TaskCriteriaBlock criteria={form.criteria} className={styles.section} />

@@ -1,14 +1,6 @@
 @use '@/shared/styles/variables' as *;
 
-.container {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 2px;
-}
-
-.deadline,
-.extraDate {
+.date {
     font-size: 13px;
     color: $c3;
 }

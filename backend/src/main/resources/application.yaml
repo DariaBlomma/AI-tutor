@@ -53,10 +53,30 @@ app:
     # раз в сутки проверка удаляет такие файлы.
     orphan-ttl: 2h
     cleanup-cron: "0 0 4 * * *"
+    # Записи ответов учеников: раз в месяц (1-го числа в 05:00) удаляются записи проверенных работ,
+    # проверенных раньше срока хранения. Отсчёт — от сохранения проверки учителем.
+    recording-purge-cron: "0 0 5 1 * *"
+    recording-retention: 7d
   image:
     # Картинки: те же правила жизни неиспользуемых файлов, что и у аудио.
     orphan-ttl: 2h
     cleanup-cron: "0 30 4 * * *"
+  transcription:
+    # Автоматическая расшифровка записей учеников: провайдер в формате OpenAI /audio/transcriptions
+    # (Cloud.ru). Адрес, ключ и модель — из окружения; без любого из них фича выключена:
+    # задачи не создаются, учитель видит только плеер.
+    enabled: true
+    url: ${TRANSCRIPTION_URL:}
+    api-key: ${CLOUD_RU_API_KEY:}
+    model: ${TRANSCRIPTION_MODEL:}
+    language: en
+    connect-timeout: 10s
+    read-timeout: 120s
+    max-attempts: 3
+    # Как часто страховочный опрос ищет не запущенные и зависшие задачи.
+    poll-interval: 60s
+    # Попытка без результата дольше этого срока считается зависшей и повторяется.
+    stale-after: 10m
 
 #logging:
 #  level:

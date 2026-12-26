@@ -3,16 +3,18 @@ import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
 import { BaseRichTextEditor } from '@/shared/ui-kit/BaseRichTextEditor/BaseRichTextEditor.tsx';
 import { isRichTextBlank } from '@/shared/utils';
 import { validateSpeakingScore } from '@/speaking/utils';
+import { useTranscriptDraft } from '@/speaking/hooks';
 import { SpeakingMarkupLegend } from '@/speaking/ui/base/SpeakingMarkupLegend/SpeakingMarkupLegend.tsx';
 import type { SpeakingReviewFormProps } from '@/speaking/types';
 import styles from './SpeakingReviewForm.module.scss';
 
 // Форма проверки учителем устной работы: расшифровка (обязательная, размечается цветами
 // по легенде), баллы (обязательные, целые 0..maxScore) и комментарий (необязательный).
+// Пока работа не проверена, в расшифровку подставляется черновик авторасшифровки записи.
 // Легенда и инструкция по расцветке — до расшифровки. Сохранение доступно только при
 // заполненных обязательных полях.
 export function SpeakingReviewForm({ form, onSave, isSaving, saveError }: SpeakingReviewFormProps) {
-    const [transcriptHtml, setTranscriptHtml] = useState(form.review?.transcriptHtml ?? '');
+    const { transcriptHtml, setTranscriptHtml, isDraft } = useTranscriptDraft(form);
     const [scoreInput, setScoreInput] = useState(form.review?.score != null ? String(form.review.score) : '');
     // Поле «Ошибки» скрыто (решение пользователя 21.12.2026). Состояние сохранено как есть:
     // уже размеченные ошибки при пересохранении не затираются, а возврат поля — одна раскомментация.
@@ -46,6 +48,11 @@ export function SpeakingReviewForm({ form, onSave, isSaving, saveError }: Speaki
             <SpeakingMarkupLegend />
 
             <div className={styles.field}>
+                {isDraft && (
+                    <div className={styles.draftHint}>
+                        Черновик собран автоматически по записи — сверьте его с аудио.
+                    </div>
+                )}
                 <BaseRichTextEditor
                     label="Расшифровка ответа"
                     isRequired

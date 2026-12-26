@@ -1,4 +1,6 @@
 import { api } from '@/core/api/AxiosInstance';
+import { buildRecordingFormData } from '@/student/utils';
+import type { RecorderOutput } from '@/shared/types';
 import type {
     StudentWorkDetailResponse,
     StudentSubmitAnswerRequest,
@@ -6,7 +8,7 @@ import type {
     StudentSubmitMatchingRequest,
     StudentSubmitMatchingResponse,
     StudentWorkSummaryResponse,
-} from '@/student/types/work';
+} from '@/student/types';
 
 const STUDENT_PATH = '/student';
 
@@ -16,7 +18,7 @@ const STUDENT_PATH = '/student';
  * - GET /api/student/work/{workId} — детальная информация
  * - POST /api/student/work/{workId}/start — старт работы
  * - POST /api/student/work/{workId}/items/{itemId}/submit — проверка ответа
- * - POST /api/student/work/{workId}/submit-for-review — сдача устной работы на проверку
+ * - POST /api/student/work/{workId}/submit-for-review — сдача устной работы на проверку (с записью или без)
  * - POST /api/student/work/{workId}/complete — завершение работы
  * - GET /api/student/work/{workId}/summary — результаты
  */
@@ -64,9 +66,21 @@ export class StudentWorkService {
         return response.data;
     }
 
-    /** POST /api/student/work/{workId}/submit-for-review — сдать устную работу на проверку (→ PENDING_REVIEW). */
-    static async submitForReview(workId: number): Promise<StudentWorkDetailResponse> {
-        const response = await api.post<StudentWorkDetailResponse>(`${STUDENT_PATH}/work/${workId}/submit-for-review`);
+    /**
+     * POST /api/student/work/{workId}/submit-for-review — сдать устную работу на проверку (→ PENDING_REVIEW).
+     * С записью ответа — multipart (file, durationSeconds), без записи — пустой запрос.
+     */
+    static async submitForReview(
+        workId: number,
+        recording?: RecorderOutput | null,
+    ): Promise<StudentWorkDetailResponse> {
+        // У экземпляра дефолтный Content-Type — application/json: с ним axios превращает FormData в JSON.
+        // С multipart/form-data браузер сам подставит границу (boundary).
+        const response = await api.post<StudentWorkDetailResponse>(
+            `${STUDENT_PATH}/work/${workId}/submit-for-review`,
+            recording ? buildRecordingFormData(recording) : undefined,
+            recording ? { headers: { 'Content-Type': 'multipart/form-data' } } : undefined,
+        );
         return response.data;
     }
 

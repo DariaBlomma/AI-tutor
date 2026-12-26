@@ -29,4 +29,33 @@ public interface AudioFileRepository extends JpaRepository<AudioFile, Long> {
 
     /** Кандидаты cleanup: файлы, загруженные раньше отсечки (ссылки проверяются отдельно). */
     List<AudioFile> findByCreatedAtBefore(Instant cutoff);
+
+    /** Файл, привязанный к сущности напрямую: запись ответа ученика — ('student_work', id работы). */
+    Optional<AudioFile> findByEntityTypeAndEntityId(String entityType, Long entityId);
+
+    /**
+     * Записи учеников, которые пора удалить ежемесячной очисткой: работа проверена (COMPLETED)
+     * раньше отсечки и запись ещё не удалена. Отсчёт хранения — от completed_at, то есть от
+     * сохранения проверки учителем.
+     */
+    @Query("""
+            SELECT a FROM AudioFile a
+            WHERE a.entityType = :entityType
+              AND EXISTS (SELECT 1 FROM StudentWork sw
+                          WHERE sw.id = a.entityId
+                            AND sw.status = com.aitutor.backend.enums.TaskAssignmentStatus.COMPLETED
+                            AND sw.completedAt <= :cutoff
+                            AND sw.recordingPurgedAt IS NULL)
+            ORDER BY a.id
+            """)
+    List<AudioFile> findPurgeableStudentRecordings(@Param("entityType") String entityType,
+                                                   @Param("cutoff") Instant cutoff);
+
+    /** publicId записей, чья работа ещё существует — один запрос для пакетовой проверки ссылок в cleanup. */
+    @Query("""
+            SELECT a.publicId FROM AudioFile a
+            WHERE a.entityType = :entityType AND a.entityId IS NOT NULL
+              AND EXISTS (SELECT 1 FROM StudentWork sw WHERE sw.id = a.entityId)
+            """)
+    List<UUID> findPublicIdsWithLiveWork(@Param("entityType") String entityType);
 }

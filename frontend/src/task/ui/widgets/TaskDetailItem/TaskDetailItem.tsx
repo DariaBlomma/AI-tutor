@@ -4,9 +4,9 @@ import {
     parseWordFormationContent,
     parseGapFillContent,
     parseMatchingData,
-    parseExplanation,
 } from '@/task/utils/parseTaskContent';
 import { formatCorrectAnswer } from '@/task/utils/formatCorrectAnswer';
+import { TaskItemExplanation } from '@/task/ui/base/TaskItemExplanation/TaskItemExplanation.tsx';
 import styles from './TaskDetailItem.module.scss';
 
 interface TaskDetailItemProps {
@@ -20,7 +20,6 @@ export function TaskDetailItem({ item, mechanic, showAnswers }: TaskDetailItemPr
     const word = parseWordFormationContent(item.data);
     const gap = parseGapFillContent(item.data);
     const matching = parseMatchingData(item.data);
-    const explanation = parseExplanation(item.data);
 
     return (
         <li className={styles.item}>
@@ -46,7 +45,7 @@ export function TaskDetailItem({ item, mechanic, showAnswers }: TaskDetailItemPr
                     Ответ: <strong>{formatCorrectAnswer(mechanic, item)}</strong>
                 </p>
             )}
-            {explanation && <p className={styles.itemExplanation}>Пояснение: {explanation}</p>}
+            <TaskItemExplanation data={item.data} />
         </li>
     );
 }

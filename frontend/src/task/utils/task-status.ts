@@ -37,6 +37,49 @@ export const URGENT_DEADLINE_DAYS = 3;
 /** Days after creation that count as "created recently" (for "New"). */
 export const CREATED_RECENTLY_DAYS = 14;
 
+/**
+ * Which date kind an assignment card shows, per UI status — exactly one date per card.
+ * Dates live on the card as ISO strings: assigned (createdAt), deadline, completed (completedAt).
+ */
+/**
+ * Слот даты карточки — ЧТО показываем (дата назначения / дедлайн / дата выполнения).
+ * Не дубль UITaskStatus: тот отвечает на «какой бейдж у карточки» (8 значений),
+ * этот — на «какая дата у карточки» (3 значения, отношение 8 → 3: у пяти статусов
+ * общий дедлайн, у двух — дата назначения, у одного — дата выполнения).
+ * Фолбэк-цепочки подстановки в resolveAssignmentDate (reports/utils) сгруппированы
+ * по этим трём слотам — поэтому матрица статусов ведёт в слот, а не дублирует
+ * цепочку на каждый из 8 статусов.
+ */
+export enum AssignmentDateKind {
+    ASSIGNED = 'assigned',
+    DEADLINE = 'deadline',
+    COMPLETED = 'completed',
+}
+
+/**
+ * Matrix "UI status → shown date":
+ * - New / Assigned → date of assignment (the task was just set; the deadline is far away);
+ * - Deadline soon / In progress / Pending review / Needs revision / Overdue → deadline;
+ * - Completed → completion date.
+ */
+export const ASSIGNMENT_DATE_KIND_BY_STATUS: Record<UITaskStatus, AssignmentDateKind> = {
+    [UITaskStatus.NEW]: AssignmentDateKind.ASSIGNED,
+    [UITaskStatus.ASSIGNED]: AssignmentDateKind.ASSIGNED,
+    [UITaskStatus.URGENT]: AssignmentDateKind.DEADLINE,
+    [UITaskStatus.IN_PROGRESS]: AssignmentDateKind.DEADLINE,
+    [UITaskStatus.PENDING_REVIEW]: AssignmentDateKind.DEADLINE,
+    [UITaskStatus.NEEDS_REVISION]: AssignmentDateKind.DEADLINE,
+    [UITaskStatus.COMPLETED]: AssignmentDateKind.COMPLETED,
+    [UITaskStatus.OVERDUE]: AssignmentDateKind.DEADLINE,
+};
+
+/** Raw card dates the single shown date is resolved from (ISO strings, may be missing). */
+export interface AssignmentDateSource {
+    deadline: string | null | undefined;
+    completedAt: string | null | undefined;
+    createdAt: string | null | undefined;
+}
+
 /** Labels for UI statuses (card badges). */
 export const UITASK_STATUS_LABELS: Record<UITaskStatus, string> = {
     [UITaskStatus.NEW]: 'Новое',
