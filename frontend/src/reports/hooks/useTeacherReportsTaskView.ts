@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { useTaskFilters } from '@/task/hooks/useTaskFilters';
 import { useMappedHomework } from '@/student/hooks/useMappedHomework';
 import { useTeacherStudents } from '@/teacher/hooks/useTeacherStudents';
@@ -51,7 +52,13 @@ export interface UseTeacherReportsTaskViewResult {
  * Показывает данные только после выбора ученика.
  */
 export function useTeacherReportsTaskView(): UseTeacherReportsTaskViewResult {
-    const [selectedStudentId, setSelectedStudentId] = useState<number | null>(null);
+    // Выбор ученика живёт в URL страницы («?student=...», см. validateSearch роута /reports):
+    // единственный источник истины — адресная строка. Возврат по «К отчётам» со страницы
+    // работы восстанавливает его, смена ученика сразу отражается в адресе (учителю можно
+    // сохранить ссылку на отчёты конкретного ученика).
+    const navigate = useNavigate();
+    const search = useSearch({ from: '/reports/' });
+    const selectedStudentId = search.student ?? null;
 
     const {
         statusFilter,
@@ -80,9 +87,12 @@ export function useTeacherReportsTaskView(): UseTeacherReportsTaskViewResult {
     }, [setPage]);
 
     const handleStudentChange = useCallback((studentId: number | null) => {
-        setSelectedStudentId(studentId);
+        void navigate({
+            to: '/reports',
+            search: { student: studentId ?? undefined },
+        });
         setPage(0);
-    }, [setPage]);
+    }, [navigate, setPage]);
 
     const handleStatusChange = useCallback((status: FilterChipType) => {
         setStatusFilter(status);

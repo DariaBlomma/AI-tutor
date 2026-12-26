@@ -20,6 +20,6 @@ export const Route = createFileRoute('/teacher/students/$studentId/work/$workId/
 });
 
 function TeacherStudentWorkReviewRoute() {
-    const { workId } = Route.useLoaderData();
-    return <SpeakingReviewView workId={workId} />;
+    const { studentId, workId } = Route.useLoaderData();
+    return <SpeakingReviewView workId={workId} studentId={studentId} />;
 }

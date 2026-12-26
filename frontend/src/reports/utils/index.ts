@@ -9,3 +9,4 @@ export * from './getResultTone';
 export * from './getReportsAssignmentBadgeType';
 export * from './formatAssignmentDates';
 export * from './attributeExtraAnswerToBlankPairs';
+export * from './parseStudentSearchParam';
