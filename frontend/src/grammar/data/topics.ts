@@ -8,4 +8,9 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
         title: 'Present Simple',
         description: 'Образование и употребление, формы глагола, вопросы и отрицания.',
     },
+    {
+        id: 'all-tenses',
+        title: 'Все времена',
+        description: 'Обзорная схема всех времён английского языка.',
+    },
 ];

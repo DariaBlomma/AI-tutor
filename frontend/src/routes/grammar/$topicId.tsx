@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { GRAMMAR_TOPICS } from '@/grammar/data';
+import { AllTensesTheory } from '@/grammar/ui/base/AllTensesTheory/AllTensesTheory.tsx';
 import { PresentSimpleTheory } from '@/grammar/ui/base/PresentSimpleTheory/PresentSimpleTheory.tsx';
 import { GrammarTopicView } from '@/grammar/ui/views/GrammarTopicView/GrammarTopicView.tsx';
 
@@ -9,6 +10,7 @@ import { GrammarTopicView } from '@/grammar/ui/views/GrammarTopicView/GrammarTop
 // Эти же блоки уроки встраивают в шаг теории. Неизвестный id — на список тем.
 const TOPIC_THEORY: Record<string, ComponentType> = {
     'present-simple': PresentSimpleTheory,
+    'all-tenses': AllTensesTheory,
 };
 
 export const Route = createFileRoute('/grammar/$topicId')({

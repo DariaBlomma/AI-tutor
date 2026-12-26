@@ -19,4 +19,19 @@ export const COURSES: LessonCourse[] = [
             },
         ],
     },
+    {
+        id: 'a2-b1',
+        title: 'A2+ — B1',
+        modules: [
+            {
+                id: 'daily-routine',
+                title: 'Daily Routine',
+                lexicalTopic: 'Daily Routine',
+                grammar: 'All tenses',
+                lessons: [
+                    { id: 'lesson-1-all-tenses', title: 'Урок 1. All tenses / Present Simple' },
+                ],
+            },
+        ],
+    },
 ];
