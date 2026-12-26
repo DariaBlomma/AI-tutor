@@ -1,0 +1,20 @@
+@use '@/shared/styles/variables' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
+  color: $c1;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.modules {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

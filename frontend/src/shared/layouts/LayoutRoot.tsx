@@ -13,6 +13,11 @@ const NAV_ACTIVE_BY_PATH: Record<string, AppBottomNavActive> = {
     // Страницы банка заданий (список, просмотр задания, создание, справочники) — под общим нижним меню.
     '/tasks-bank': 'bank',
     '/profile': 'profile',
+    // Каталог курсов и уроков статичного словаря — под «Курсы».
+    '/courses': 'courses',
+    '/lessons': 'courses',
+    // Темы грамматики — под «Грамматика».
+    '/grammar': 'grammar',
     // Страницы выполнения работ студентом — под «Главная».
     '/student/work': 'home',
 };

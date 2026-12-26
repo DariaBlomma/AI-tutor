@@ -13,3 +13,5 @@ export * from './IconClipboard';
 export * from './IconCross';
 export * from './IconPencil';
 export * from './IconTrash';
+export * from './IconCourses';
+export * from './IconGrammar';
