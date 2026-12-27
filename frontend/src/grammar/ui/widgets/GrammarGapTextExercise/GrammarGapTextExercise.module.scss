@@ -1,0 +1,81 @@
+@use '@/shared/styles/variables' as *;
+@use '@/grammar/styles/exercise-feedback' as colors;
+
+.exercise {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.instruction {
+  color: $c3;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+// Текст с пропусками.
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.paragraph {
+  color: $c1;
+  font-size: 15px;
+  line-height: 2.2;
+}
+
+.gapWrap {
+  white-space: normal;
+}
+
+.gapHint {
+  color: $c3;
+  font-size: 14px;
+}
+
+// Инпуты пропусков визуально разные:
+// - банк слов — фиолетовая заливка, при завершении оттенок светлее;
+// - глаголы — только нижняя граница на сером, при завершении фон почти белый.
+.input {
+  display: inline-block;
+  width: 150px;
+  max-width: 40vw;
+  padding: 4px 8px;
+  border: none;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.25);
+  border-radius: 0;
+  background: rgba(255, 255, 255, 0.06);
+  color: $c1;
+  font-size: 15px;
+  text-align: center;
+
+  &:focus {
+    outline: none;
+    border-bottom-color: $p;
+  }
+}
+
+.inputBank {
+  border-bottom: 2px solid rgba(157, 124, 242, 0.45);
+  background: rgba(157, 124, 242, 0.18);
+}
+
+.inputVerb {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+// Фидбэк — как в таблице с перетаскиванием (общий партиал): зелёный для верных
+// ответов обоих типов пропусков, красный для неверных.
+.correct {
+  border-bottom-color: colors.$correct-border;
+  background: colors.$correct-bg;
+  color: $c1;
+}
+
+.incorrect {
+  border-bottom-color: colors.$incorrect-border;
+  background: colors.$incorrect-bg;
+  color: $c1;
+}

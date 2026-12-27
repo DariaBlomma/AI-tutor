@@ -1,10 +1,22 @@
 import { TenseAxis } from '@/grammar/types';
 import { GrammarTensesTableExercise } from '@/grammar/ui/widgets/GrammarTensesTableExercise/GrammarTensesTableExercise.tsx';
+import { GrammarGapTextExercise } from '@/grammar/ui/widgets/GrammarGapTextExercise/GrammarGapTextExercise.tsx';
 import { GrammarAllTensesTheory } from '@/grammar/ui/base/GrammarAllTensesTheory/GrammarAllTensesTheory.tsx';
 import { GrammarPresentSimpleTheory } from '@/grammar/ui/base/GrammarPresentSimpleTheory/GrammarPresentSimpleTheory.tsx';
 import { GrammarToBeTheory } from '@/grammar/ui/base/GrammarToBeTheory/GrammarToBeTheory.tsx';
-import { getLessonById, getTaskIdsForEnvironment } from '@/lesson/utils';
-import { LESSON_1_INSTRUCTION, LESSON_1_TASK_IDS, LESSON_1_TENSES_ANSWERS, LESSON_1_TENSES_SENTENCES } from '@/lesson/data';
+import {
+    getLessonById,
+    getTaskIdsForEnvironment,
+} from '@/lesson/utils';
+import {
+    LESSON_1_INSTRUCTION,
+    LESSON_1_READING_BANK,
+    LESSON_1_READING_CONTENT,
+    LESSON_1_READING_GAPS,
+    LESSON_1_TASK_IDS,
+    LESSON_1_TENSES_ANSWERS,
+    LESSON_1_TENSES_SENTENCES,
+} from '@/lesson/data';
 import { LessonSection } from '@/lesson/ui/base/LessonSection/LessonSection.tsx';
 import { LessonTaskCards } from '@/lesson/ui/widgets/LessonTaskCards/LessonTaskCards.tsx';
 import { LessonAssignButton } from '@/lesson/ui/widgets/LessonAssignButton/LessonAssignButton.tsx';
@@ -13,9 +25,10 @@ import { LessonLayout } from '@/lesson/ui/layouts/LessonLayout/LessonLayout.tsx'
 import styles from './LessonAllTensesView.module.scss';
 
 // Урок 1 курса «A2+ — B1» (словарь lesson/data/courses.ts). Контент — статичная вёрстка,
-// заголовки и инструкция на английском. Part 1 — схема всех времён и Task 1 (распределение
+// заголовки и инструкции на английском. Part 1 — схема всех времён и Task 1 (распределение
 // предложений по настоящим временам, обводка столбца Present); Part 2 — теория Present Simple
-// и To be в один ряд, ниже — три упражнения из банка (карточки заданий; id по окружениям).
+// и To be в один ряд, ниже — три упражнения из банка; Part 3 — текст «The Great New Year Rush»
+// с пропусками двух типов (переиспользуемое упражнение грамматики).
 export function LessonAllTensesView() {
     const lesson = getLessonById('lesson-1-all-tenses');
     const lessonTaskIds = getTaskIdsForEnvironment(LESSON_1_TASK_IDS, import.meta.env.PROD);
@@ -38,6 +51,13 @@ export function LessonAllTensesView() {
                     <GrammarToBeTheory />
                 </div>
                 <LessonTaskCards taskIds={lessonTaskIds} lessonId={lesson?.id ?? 'lesson-1-all-tenses'} />
+            </LessonSection>
+            <LessonSection title="Part 3. Reading and Speaking">
+                <GrammarGapTextExercise
+                    content={LESSON_1_READING_CONTENT}
+                    gaps={LESSON_1_READING_GAPS}
+                    bank={LESSON_1_READING_BANK}
+                />
             </LessonSection>
         </LessonLayout>
     );

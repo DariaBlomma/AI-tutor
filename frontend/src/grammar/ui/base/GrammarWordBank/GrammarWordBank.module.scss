@@ -1,0 +1,43 @@
+@use '@/shared/styles/variables' as *;
+
+// Банк слов в фиолетовом стиле: контейнер с фоном, чипы как механики;
+// использованное слово зачёркивается и гаснет.
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(157, 124, 242, 0.3);
+  border-radius: 12px;
+  background: rgba(157, 124, 242, 0.12);
+}
+
+.entry {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 6px 12px;
+  border: 1px solid rgba(157, 124, 242, 0.35);
+  border-radius: 10px;
+  background: rgba(157, 124, 242, 0.18);
+}
+
+.word {
+  color: $pl;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.translation {
+  color: $c3;
+  font-size: 13px;
+}
+
+.entryUsed {
+  opacity: 0.5;
+
+  .word {
+    color: $c3;
+    text-decoration: line-through;
+  }
+}
