@@ -5,6 +5,7 @@ export * from './IconBank';
 export * from './IconProfile';
 export * from './IconHomework';
 export * from './IconCopy';
+export * from './IconLink';
 export * from './IconTrianglesFrame';
 export * from './IconTrapezoidShape';
 export * from './IconAlert';

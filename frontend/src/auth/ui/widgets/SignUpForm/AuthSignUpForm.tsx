@@ -14,14 +14,16 @@ import styles from './AuthSignUpForm.module.scss';
 
 interface AuthSignUpFormProps {
     isPending: boolean;
+    /** Код учителя из пригласительной ссылки — подставляется, роль становится «Ученик». */
+    inviteCode?: string;
     onSubmit: (payload: SignUpModel) => void;
 }
 
 // Форма регистрации в едином треугольном каркасе (как на странице входа):
 // инпуты ui-kit, переключатель ролей, код учителя для учеников.
 // Ошибки полей показывают сами инпуты ui-kit, серверная ошибка — на уровне лэйаута.
-export function AuthSignUpForm({ isPending, onSubmit }: AuthSignUpFormProps) {
-    const { fields, form, handleSubmit } = useAuthRegisterFormValidation();
+export function AuthSignUpForm({ isPending, inviteCode, onSubmit }: AuthSignUpFormProps) {
+    const { fields, form, handleSubmit } = useAuthRegisterFormValidation(inviteCode);
 
     // Роль живёт в форме через useController — единый источник состояния.
     const { field: roleField } = useController<RegisterFormData, 'role'>({

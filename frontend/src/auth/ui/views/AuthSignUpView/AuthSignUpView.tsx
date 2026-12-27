@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useSearch } from '@tanstack/react-router';
 
 import { AuthLayout } from '../../layouts/AuthLayout/AuthLayout.tsx';
 import { AuthSignUpForm } from '../../widgets/SignUpForm/AuthSignUpForm.tsx';
@@ -10,6 +10,8 @@ import styles from "./AuthSignUp.module.scss"
 
 export function AuthSignUpView() {
     const { register, isPending, serverError } = useAuthRegister();
+    // Пригласительная ссылка: ?code=XXXX — код учителя из урл.
+    const search = useSearch({ from: '/auth/sign-up' }) as { code?: string };
 
     const handleSubmit = (payload: SignUpModel) => register(payload);
 
@@ -25,6 +27,7 @@ export function AuthSignUpView() {
         >
             <AuthSignUpForm
                 isPending={isPending}
+                inviteCode={search.code}
                 onSubmit={handleSubmit}
             />
         </AuthLayout>

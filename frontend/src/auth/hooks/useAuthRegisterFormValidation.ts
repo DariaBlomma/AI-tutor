@@ -1,7 +1,9 @@
 import { useFormWithValidation } from "@/shared/hooks/useFormWithValidation.ts";
 import type { RegisterFormData } from "@/auth/types";
 
-export function useAuthRegisterFormValidation() {
+// inviteCode — код учителя из пригласительной ссылки (?code=…):
+// подставляется в форму, роль автоматически становится «Ученик».
+export function useAuthRegisterFormValidation(inviteCode?: string) {
     const { getFields, isFormInvalid, isFormValidAndTouched, validateForm, form, handleSubmit, watch } =
         useFormWithValidation<RegisterFormData>({
             initialValues: {
@@ -10,8 +12,8 @@ export function useAuthRegisterFormValidation() {
                 first: '',
                 last: '',
                 email: '',
-                teacherCode: '',
-                role: 'TEACHER',
+                teacherCode: inviteCode ?? '',
+                role: inviteCode ? 'STUDENT' : 'TEACHER',
             },
             validationSchema: {
                 pass: {
