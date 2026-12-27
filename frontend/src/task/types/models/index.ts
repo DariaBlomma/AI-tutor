@@ -1,6 +1,7 @@
 // Типы модуля «Банк заданий» — зеркалят DTO бэкенда
 // (com.aitutor.backend.dto.task / topic / tasktype).
 
+import type { CefrLevel } from '@/shared/data';
 import type { DatePreset } from '@/task/utils';
 
 export * from './recording';
@@ -102,18 +103,6 @@ export interface TasksQueryParams {
     page?: number;
     size?: number;
 }
-
-/** com.aitutor.backend.enums.CefrLevel — уровень CEFR задания (фильтр банка заданий). */
-export type CefrLevel = 'A1' | 'A2' | 'B1' | 'B2' | 'C1';
-
-/** Варианты уровня языка для фильтра (enum CefrLevel; подписи = сами значения). */
-export const CEFR_LEVEL_OPTIONS: Array<{ value: CefrLevel; label: string }> = [
-    { value: 'A1', label: 'A1' },
-    { value: 'A2', label: 'A2' },
-    { value: 'B1', label: 'B1' },
-    { value: 'B2', label: 'B2' },
-    { value: 'C1', label: 'C1' },
-];
 
 /** com.aitutor.backend.enums.ExamType — тип экзамена (закрытый enum: NONE/ОГЭ/ЕГЭ).
  * NONE — обычное задание (не привязано к экзамен-механике). */

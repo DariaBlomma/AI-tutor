@@ -1,18 +1,19 @@
 import { useFormWithValidation } from "@/shared/hooks/useFormWithValidation.ts";
 import type { RegisterFormData } from "@/auth/types";
 
-export function useAuthRegisterFormValidation() {
+// inviteCode — код учителя из пригласительной ссылки (?code=…):
+// подставляется в форму, роль автоматически становится «Ученик».
+export function useAuthRegisterFormValidation(inviteCode?: string) {
     const { getFields, isFormInvalid, isFormValidAndTouched, validateForm, form, handleSubmit, watch } =
         useFormWithValidation<RegisterFormData>({
             initialValues: {
                 pass: '',
                 confirm: '',
-                user: '',
                 first: '',
                 last: '',
                 email: '',
-                teacherCode: '',
-                role: 'TEACHER',
+                teacherCode: inviteCode ?? '',
+                role: inviteCode ? 'STUDENT' : 'TEACHER',
             },
             validationSchema: {
                 pass: {
@@ -24,11 +25,6 @@ export function useAuthRegisterFormValidation() {
                     required: 'Обязательное поле',
                     validate: (value, values) =>
                         value === values.pass || 'Пароли не совпадают',
-                },
-                user: {
-                    required: 'Обязательное поле',
-                    minLength: { value: 3, message: 'Минимум 3 символа' },
-                    maxLength: { value: 20, message: 'Максимум 20 символов' },
                 },
                 first: {
                     required: 'Обязательное поле',

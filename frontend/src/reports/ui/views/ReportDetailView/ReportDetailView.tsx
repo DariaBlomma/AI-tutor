@@ -33,7 +33,7 @@ export function ReportDetailView({
     if (isError) {
         return (
             <div className={styles.error}>
-                {backLinkProps && <BackLink {...backLinkProps} />}
+                <BackLink {...(backLinkProps ?? { to: '/reports', label: 'К отчетам' })} />
                 <h3>Не удалось загрузить отчет</h3>
                 <p>Ошибка: {error?.message || 'Неизвестная ошибка'}</p>
             </div>
@@ -48,7 +48,7 @@ export function ReportDetailView({
 
     return (
         <div className={styles.page}>
-            <BackLink to="/reports" label="К отчетам" />
+            <BackLink {...(backLinkProps ?? { to: '/reports', label: 'К отчетам' })} />
 
             <ReportSummary report={report} showStudentName={showStudentName} />
 

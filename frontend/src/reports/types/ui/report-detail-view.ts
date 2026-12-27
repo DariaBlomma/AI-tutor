@@ -4,6 +4,7 @@ import type { WorkReportDetailDto } from '@/reports/types/models';
 export interface ReportDetailViewProps {
     workId: number;
     fetcher: () => Promise<WorkReportDetailDto>;
-    backLinkProps?: { to: string; label: string };
+    /** Ссылка возврата; по умолчанию — «К отчетам» на /reports без query-параметров. */
+    backLinkProps?: { to: string; label: string; search?: Record<string, unknown> };
     showStudentName?: boolean;
 }

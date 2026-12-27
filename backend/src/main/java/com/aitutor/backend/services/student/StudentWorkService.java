@@ -158,6 +158,19 @@ public class StudentWorkService {
     private static final int MAX_PAGE_SIZE = 100;
 
     /**
+     * Условие «задание из списка» — для страниц, которые показывают работы по конкретным
+     * заданиям (например, уроки). null/пустой список — условие не добавляется (возвращаем null);
+     * список обрезается до MAX_PAGE_SIZE id. Package-private static — unit-тест без контекста.
+     */
+    static Specification<StudentWork> taskIdsIn(List<Long> taskIds) {
+        if (taskIds == null || taskIds.isEmpty()) {
+            return null;
+        }
+        List<Long> ids = taskIds.stream().limit(MAX_PAGE_SIZE).toList();
+        return (root, query, cb) -> root.get("task").get("id").in(ids);
+    }
+
+    /**
      * Пагинированный список работ ученика. Сортировка: sort — только из SORT_WHITELIST
      * (по умолчанию createdAt desc), direction — asc|desc (по умолчанию desc).
      * Второй ключ createdAt DESC — детерминированная раздача одинаковых значений.
@@ -173,7 +186,8 @@ public class StudentWorkService {
                                                    Instant deadlineFrom, Instant deadlineTo,
                                                    Instant deadlineExcludeFrom,
                                                    Instant createdAtFrom,
-                                                   Instant completedAtFrom, Instant completedAtTo) {
+                                                   Instant completedAtFrom, Instant completedAtTo,
+                                                   List<Long> taskIds) {
         String property = SORT_WHITELIST.get(sort == null ? "createdAt" : sort);
         if (property == null) {
             throw new InvalidRequestException("Недопустимое поле сортировки: " + sort
@@ -194,6 +208,11 @@ public class StudentWorkService {
         ).and((root, query, cb) ->
                 cb.isNull(root.get("deletedAt"))
         );
+        // Задания урока: только работы по перечисленным заданиям; без параметра — как раньше.
+        Specification<StudentWork> taskIdsSpec = taskIdsIn(taskIds);
+        if (taskIdsSpec != null) {
+            spec = spec.and(taskIdsSpec);
+        }
         if (status != null) {
             final TaskAssignmentStatus s = status;
             spec = spec.and((root, query, cb) -> cb.equal(root.get("status"), s));

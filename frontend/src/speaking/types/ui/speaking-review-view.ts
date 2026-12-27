@@ -9,6 +9,8 @@ import type {
 /** Пропсы страницы проверки устной работы (SpeakingReviewView). */
 export interface SpeakingReviewViewProps {
     workId: number;
+    /** Ученик работы (id из пути роута): «К отчётам» возвращает на /reports с фильтром по нему. */
+    studentId?: number | null;
 }
 
 /** Пропсы формы проверки устной работы (SpeakingReviewForm). */

@@ -7,18 +7,22 @@ import styles from './TasksBankView.module.scss';
 
 interface TaskCardProps {
     task: TaskSummary;
-    selectable: boolean;
-    selected: boolean;
-    canManage: boolean;
-    deleting: boolean;
-    onToggleSelect: (id: number) => void;
-    onDelete: (task: TaskSummary) => void;
+    // Управляющие пропсы опциональны: банк передаёт их все, другие места (например, уроки)
+    // используют карточку только на чтение — без чекбокса и действий владельца.
+    /** Чекбокс bulk-выбора (банк заданий, только учителю). */
+    selectable?: boolean;
+    selected?: boolean;
+    /** Действия владельца: карандаш и удаление. */
+    canManage?: boolean;
+    deleting?: boolean;
+    onToggleSelect?: (id: number) => void;
+    onDelete?: (task: TaskSummary) => void;
     // Регистрация кнопки «Удалить» этой карточки по id задания — виджет-попап берёт
     // координаты именно этой кнопки как якорь (общий ref на все карточки не подходит:
     // в него последовательно записывалась бы всегда кнопка последней отрендеренной карточки).
-    registerDeleteBtn: (taskId: number) => (el: HTMLButtonElement | null) => void;
+    registerDeleteBtn?: (taskId: number) => (el: HTMLButtonElement | null) => void;
     // Map id → name всех курсов учителя для отображения чипов.
-    courseMap: Map<number, string>;
+    courseMap?: Map<number, string>;
     // Токен для принудительного пересоздания бейджа назначений.
     assignmentsReloadToken?: number;
 }
@@ -30,14 +34,14 @@ interface TaskCardProps {
 // Иконка карандаша ведёт на страницу редактирования (роут /tasks-bank/edit/$publicId, общий виджет TaskForm в edit-режиме).
 export function TaskCard({
     task,
-    selectable,
-    selected,
-    canManage,
-    deleting,
-    onToggleSelect,
-    onDelete,
-    registerDeleteBtn,
-    courseMap,
+    selectable = false,
+    selected = false,
+    canManage = false,
+    deleting = false,
+    onToggleSelect = () => {},
+    onDelete = () => {},
+    registerDeleteBtn = () => () => {},
+    courseMap = new Map(),
     assignmentsReloadToken,
 }: TaskCardProps) {
     return (

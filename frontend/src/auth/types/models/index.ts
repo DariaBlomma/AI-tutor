@@ -15,8 +15,8 @@ export interface AuthError {
 }
 
 // POST /api/auth/signup -> 201 AuthResponse
+// Логин не передаётся: бэк генерирует его из email
 export interface SignUpModel {
-    userName: string;
     email: string;
     password: string;
     firstName: string;

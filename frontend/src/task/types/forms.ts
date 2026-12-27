@@ -1,10 +1,10 @@
 import type {
-    CefrLevel,
     ExamFormatRules,
     ExamMechanicDropdownItem,
     ExamType,
     TaskMechanic,
 } from '@/task/types/models';
+import type { CefrLevel } from '@/shared/data';
 
 /** Режим подсказок gap fill: банк слов отдельным списком или подсказка в скобках в тексте. */
 export type GapFillHintsMode = 'word_bank' | 'hints_in_text';

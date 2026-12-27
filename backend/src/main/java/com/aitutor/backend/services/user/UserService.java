@@ -54,17 +54,13 @@ public class UserService {
         if (request.getRole() == UserRole.ADMIN) {
             throw new InvalidRequestException("Самостоятельная регистрация с ролью ADMIN запрещена");
         }
-        // Нормализация: username trim (хранится как ввёл пользователь), email — в нижний регистр.
-        // Меняем DTO до маппинга, чтобы userMapper.toEntityWithoutPassword не мог их перезаписать.
-        request.setUserName(request.getUserName().trim());
+        // Нормализация: email — в нижний регистр. Логин больше не вводится при регистрации —
+        // генерируем из email (см. generateUserNameFromEmail); вход работает и по логину, и по email.
+        // Меняем DTO до маппинга, чтобы userMapper.toEntityWithoutPassword не мог его перезаписать.
         request.setEmail(request.getEmail().trim().toLowerCase());
-        final String userName = request.getUserName();
         final String email = request.getEmail();
+        final String userName = generateUserNameFromEmail(email);
 
-        if (userRepository.existsByUserNameIgnoreCaseAndDeletedAtIsNull(userName)) {
-            log.warn("Попытка регистрации с существующим именем пользователя: username='{}'", userName);
-            throw new ConflictException("User with such name already exists");
-        }
         if (userRepository.findActiveByEmail(email).isPresent()) {
             log.warn("Попытка регистрации с существующим email: email='{}'", email);
             throw new ConflictException("User with such email already exists");
@@ -77,6 +73,8 @@ public class UserService {
         }
 
         User userForSaving = userMapper.toEntityWithoutPassword(request);
+        // Логин сгенерирован из email — маппер его не заполняет (поля в запросе больше нет)
+        userForSaving.setUserName(userName);
         userForSaving.setPassword(passwordEncoder.encode(request.getPassword()));
 
         if (request.getRole() == UserRole.TEACHER) {
@@ -175,13 +173,39 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public UserResponseWithPassword getMeWithPassword(String userName) {
-        User user = userRepository.findActiveByUserName(userName)
-                .orElseThrow(() -> new ResourceNotFoundException("User does not exist or deleted with username: " + userName));
+    public UserResponseWithPassword getMeWithPassword(String userNameOrEmail) {
+        // Вход допускает и логин, и email (определяется одним запросом, без ветвления по '@')
+        User user = userRepository.findActiveByUserNameOrEmail(userNameOrEmail)
+                .orElseThrow(() -> new ResourceNotFoundException("User does not exist or deleted with identifier: " + userNameOrEmail));
         UserResponseWithPassword response = userMapper.toResponseWithPassword(user);
         // teacher заполняется в той же транзакции, что и загрузка user (LAZY-ассоциация profile.getTeacher())
         enrichWithTeacher(response, user);
         return response;
+    }
+
+    /**
+     * Логин больше не вводится при регистрации: генерируем из email — часть до '@'.
+     * Коллизии (case-insensitive среди неудалённых, согласовано с uq_users_user_name_active)
+     * разрешаем суффиксом -2, -3…; гонку параллельных регистраций с одним префиксом
+     * догоняет уникальный индекс (DataIntegrityViolationException в create).
+     * Колонка users.user_name VARCHAR(200) — базу обрезаем до 190 с запасом под суффикс.
+     */
+    private String generateUserNameFromEmail(String email) {
+        int at = email.indexOf('@');
+        String base = (at > 0 ? email.substring(0, at) : email).trim();
+        if (base.isEmpty()) {
+            base = "user";
+        }
+        if (base.length() > 190) {
+            base = base.substring(0, 190);
+        }
+        String candidate = base;
+        int suffix = 1;
+        while (userRepository.existsByUserNameIgnoreCaseAndDeletedAtIsNull(candidate)) {
+            suffix++;
+            candidate = base + "-" + suffix;
+        }
+        return candidate;
     }
 
     private User resolveTeacherByCode(String teacherCode) {

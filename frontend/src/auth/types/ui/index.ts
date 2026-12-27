@@ -7,7 +7,6 @@ import type { UserRole } from '@/user/types';
 export interface RegisterFormData {
     pass: string;
     confirm: string;
-    user: string;
     first: string;
     last: string;
     email: string;

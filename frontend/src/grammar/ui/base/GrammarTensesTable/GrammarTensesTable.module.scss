@@ -1,0 +1,63 @@
+@use '@/shared/styles/variables' as *;
+
+.wrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 6px;
+}
+
+.headCell {
+  padding: 8px 6px;
+  color: $c3;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.corner {
+  width: 1%;
+}
+
+.cell {
+  height: 120px;
+  min-width: 200px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  color: $c1;
+  font-size: 14px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+// Степени яркости: 1 — самая яркая, 4 — самая бледная (см. grammar/data/tenses.ts).
+.level1 {
+  background: rgba(157, 124, 242, 0.85);
+  color: #1d1440;
+  font-weight: 600;
+}
+
+.level2 {
+  background: rgba(157, 124, 242, 0.55);
+}
+
+.level3 {
+  background: rgba(157, 124, 242, 0.3);
+}
+
+.level4 {
+  background: rgba(157, 124, 242, 0.14);
+  color: $c3;
+}
+
+// Контрастная подсветка (пропс highlight) — обводкой, без заливки: фон уровня остаётся.
+.cell.highlighted {
+  border-color: #20dcef;
+  box-shadow: inset 0 0 0 2px #20dcef;
+  font-weight: 600;
+}

@@ -24,6 +24,8 @@ function TeacherStudentWorkReportRoute() {
         <ReportDetailView
             workId={workId}
             fetcher={() => ReportsTeacherService.getWorkReportDetail(studentId, workId)}
+            // ?student= возвращает учителя на «Отчёты» с тем же выбранным учеником.
+            backLinkProps={{ to: '/reports', label: 'К отчетам', search: { student: studentId } }}
             showStudentName={false}
         />
     );

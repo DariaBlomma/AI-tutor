@@ -18,7 +18,7 @@ import styles from './SpeakingReviewView.module.scss';
 // (вопросы «Диалог-расспроса» или аудио «Интервью» + расшифровка), ответ ученика (запись и
 // статус авторасшифровки) и форма проверки. Открывается для работ со статусом «На проверке»
 // и для уже проверенных (правка). После успешного сохранения — редирект на «Отчёты».
-export function SpeakingReviewView({ workId }: SpeakingReviewViewProps) {
+export function SpeakingReviewView({ workId, studentId }: SpeakingReviewViewProps) {
     const navigate = useNavigate();
     const {
         form,
@@ -33,16 +33,19 @@ export function SpeakingReviewView({ workId }: SpeakingReviewViewProps) {
         retryTranscriptionError,
     } = useSpeakingReview(workId);
 
+    // ?student= возвращает учителя на «Отчёты» с тем же выбранным учеником (фильтр в URL).
+    const reportsSearch = studentId != null ? { student: studentId } : undefined;
+
     // Сохранение прошло -> работа проверена: сразу к «Отчётам». Ошибка бэка остаётся на форме.
     const handleSave = async (payload: SpeakingReviewSaveRequest) => {
         await saveReview(payload);
-        void navigate({ to: '/reports' });
+        void navigate({ to: '/reports', search: { student: studentId ?? undefined } });
     };
 
     if (isLoading) {
         return (
             <div className={styles.page}>
-                <BackLink to="/reports" label="К отчётам" />
+                <BackLink to="/reports" label="К отчётам" search={reportsSearch} />
                 <Loader />
             </div>
         );
@@ -51,7 +54,7 @@ export function SpeakingReviewView({ workId }: SpeakingReviewViewProps) {
     if (isError || !form) {
         return (
             <div className={styles.page}>
-                <BackLink to="/reports" label="К отчётам" />
+                <BackLink to="/reports" label="К отчётам" search={reportsSearch} />
                 <div className={styles.notice}>{error ?? 'Работа не найдена.'}</div>
             </div>
         );
@@ -61,7 +64,7 @@ export function SpeakingReviewView({ workId }: SpeakingReviewViewProps) {
 
     return (
         <div className={styles.page}>
-            <BackLink to="/reports" label="К отчётам" />
+            <BackLink to="/reports" label="К отчётам" search={reportsSearch} />
 
             <div className={styles.header}>
                 <h1>{form.taskName?.trim() || form.taskPublicId}</h1>

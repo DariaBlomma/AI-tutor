@@ -17,7 +17,7 @@ public class EmailService {
     private final JavaMailSender mailSender;
     private final AppConfig appConfig;
 
-    public void sendPasswordResetEmail(String toEmail, String token) {
+    public void sendPasswordResetEmail(String toEmail, String userName, String token) {
         try {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -40,6 +40,7 @@ public class EmailService {
                 <body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333333; max-width: 600px; margin: 0 auto; padding: 20px;">
                     <h2 style="color: #4CAF50;">Восстановление пароля</h2>
                     <p>Здравствуйте! Вы запросили восстановление пароля.</p>
+                    <p>Ваш логин для входа: <strong>%s</strong>. Войти можно также по адресу этой почты.</p>
                     <p style="margin: 30px 0;">
                         <a href="%s" style="background-color: #4CAF50; color: #ffffff; padding: 12px 24px; text-decoration: none; border-radius: 6px; font-weight: bold;">
                             Восстановить пароль
@@ -53,7 +54,7 @@ public class EmailService {
                     </p>
                 </body>
                 </html>
-                """.formatted(resetUrl, resetUrl, resetUrl, appConfig.getPasswordResetTtlMinutes());
+                """.formatted(userName, resetUrl, resetUrl, resetUrl, appConfig.getPasswordResetTtlMinutes());
 
             helper.setText(htmlContent, true);
             mailSender.send(message);

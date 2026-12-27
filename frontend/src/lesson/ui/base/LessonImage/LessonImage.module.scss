@@ -1,0 +1,15 @@
+@use '@/shared/styles/variables' as *;
+
+.wrap {
+  position: relative;
+}
+
+// Картинка урока — карточкой: рамка и радиусы как у блоков урока.
+// loading="eager" в компоненте — картинки урока должны быть видны сразу.
+.image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+}

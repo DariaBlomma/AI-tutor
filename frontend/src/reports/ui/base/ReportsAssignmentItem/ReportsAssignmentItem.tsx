@@ -7,7 +7,7 @@ import { isControlWork, mechanicChipLabel } from '@/task/utils';
 import { IconClipboard } from '@/shared/icons/IconClipboard.tsx';
 import styles from './ReportsAssignmentItem.module.scss';
 
-export function ReportsAssignmentItem({ card, showProgress, studentId = null }: ReportsAssignmentItemProps) {
+export function ReportsAssignmentItem({ card, showProgress, studentId = null, returnTo }: ReportsAssignmentItemProps) {
     const navigate = useNavigate();
     const statusType = getReportsAssignmentBadgeType(card);
     const assignmentDate = resolveAssignmentDate(statusType, card);
@@ -16,6 +16,10 @@ export function ReportsAssignmentItem({ card, showProgress, studentId = null }: 
     // поэтому незавершённые карточки не кликабельны — кроме «На проверке»: открытие формы проверки
     // устной работы (PENDING_REVIEW достижим только устными механиками).
     const isTeacherContext = studentId !== null;
+
+    // Возврат «к уроку»: уроки передают слаг в ?from=, ДЗ — переходят без параметра.
+    // Ключ обязателен по типам валидатора; undefined просто не попадает в URL.
+    const returnSearch = { from: returnTo };
 
     const handleClick = () => {
         if (isTeacherContext) {
@@ -34,9 +38,9 @@ export function ReportsAssignmentItem({ card, showProgress, studentId = null }: 
         }
         if (card.status === 'ASSIGNED' || card.status === 'IN_PROGRESS' || card.status === 'PENDING_REVIEW') {
             // Сданная на проверку работа открывается в том же экране — состояние «сдано на проверку».
-            navigate({ to: '/student/work/$workId/execution', params: { workId: String(card.id) } });
+            navigate({ to: '/student/work/$workId/execution', params: { workId: String(card.id) }, search: returnSearch });
         } else if (card.status === 'COMPLETED') {
-            navigate({ to: '/student/work/$workId/report', params: { workId: String(card.id) } });
+            navigate({ to: '/student/work/$workId/report', params: { workId: String(card.id) }, search: returnSearch });
         }
     };
 

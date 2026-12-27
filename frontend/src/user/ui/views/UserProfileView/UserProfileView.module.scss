@@ -213,6 +213,13 @@
   height: 18px;
 }
 
+// Иконка ссылки-приглашения — чуть мельче копирования (визуально крупнее из-за короткого viewBox)
+.copyIconLink {
+  width: 16px;
+  height: 16px;
+  color: $c3;
+}
+
 .hint {
   color: $c3;
   font-size: 12px;
@@ -229,9 +236,11 @@
   font-weight: 500;
 }
 
+// Бейдж «Скопировано» — внутри trianglesWrap, по центру треугольника,
+// чуть ниже его нижней вершины (fixed-позишн к вьюпорту уезжал влево от треугольника).
 .copiedBadge {
-  position: fixed;
-  bottom: 88px;
+  position: absolute;
+  bottom: -44px;
   left: 50%;
   transform: translateX(-50%);
   background: rgba($p, 0.15);

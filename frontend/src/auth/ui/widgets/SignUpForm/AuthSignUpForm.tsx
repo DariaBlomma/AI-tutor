@@ -14,14 +14,16 @@ import styles from './AuthSignUpForm.module.scss';
 
 interface AuthSignUpFormProps {
     isPending: boolean;
+    /** Код учителя из пригласительной ссылки — подставляется, роль становится «Ученик». */
+    inviteCode?: string;
     onSubmit: (payload: SignUpModel) => void;
 }
 
 // Форма регистрации в едином треугольном каркасе (как на странице входа):
 // инпуты ui-kit, переключатель ролей, код учителя для учеников.
 // Ошибки полей показывают сами инпуты ui-kit, серверная ошибка — на уровне лэйаута.
-export function AuthSignUpForm({ isPending, onSubmit }: AuthSignUpFormProps) {
-    const { fields, form, handleSubmit } = useAuthRegisterFormValidation();
+export function AuthSignUpForm({ isPending, inviteCode, onSubmit }: AuthSignUpFormProps) {
+    const { fields, form, handleSubmit } = useAuthRegisterFormValidation(inviteCode);
 
     // Роль живёт в форме через useController — единый источник состояния.
     const { field: roleField } = useController<RegisterFormData, 'role'>({
@@ -31,7 +33,7 @@ export function AuthSignUpForm({ isPending, onSubmit }: AuthSignUpFormProps) {
 
     const mapToModel = (data: RegisterFormData): SignUpModel => ({
         // Маппинг полей формы -> контракт бэкенда (SignUpRequest).
-        userName: data.user.trim(),
+        // Логин не передаётся: бэк генерирует его из email.
         email: data.email.trim(),
         password: data.pass,
         firstName: data.first.trim(),
@@ -65,11 +67,6 @@ export function AuthSignUpForm({ isPending, onSubmit }: AuthSignUpFormProps) {
                     placeholder="Подтверждение пароля"
                     autoComplete="new-password"
                     {...fields.confirm.props}
-                />
-                <BaseInputText
-                    placeholder="Логин"
-                    autoComplete="username"
-                    {...fields.user.props}
                 />
                 <BaseInputText
                     placeholder="Имя"

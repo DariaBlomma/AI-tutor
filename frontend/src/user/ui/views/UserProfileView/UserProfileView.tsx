@@ -4,7 +4,7 @@ import { useNavigate } from '@tanstack/react-router';
 
 import { AuthService } from '@/auth/services/AuthService';
 import { buildStudentStatCells } from '@/student/utils/formatStudentStats.ts';
-import { IconCopy, IconTrapezoidShape, IconTrianglesFrame } from '@/shared/icons';
+import { IconCopy, IconLink, IconTrapezoidShape, IconTrianglesFrame } from '@/shared/icons';
 import { Loader } from '@/shared/ui-kit/Loader/Loader';
 import { useUserProfile } from '@/user/hooks/useUserProfile';
 
@@ -53,6 +53,12 @@ export function UserProfileView() {
 
     const handleCopyCode = () => void copyToClipboard(profile?.teacherCode);
     const handleCopyTeacherCode = () => void copyToClipboard(profile?.teacher?.teacherCode);
+
+    // Пригласительная ссылка: /auth/sign-up?code=… — форма регистрации подставит код и роль «Ученик».
+    const inviteLink = profile?.teacherCode
+        ? `${window.location.origin}/auth/sign-up?code=${profile.teacherCode}`
+        : null;
+    const handleCopyInviteLink = () => void copyToClipboard(inviteLink);
 
     return (
         <div className={styles.page}>
@@ -104,10 +110,19 @@ export function UserProfileView() {
                                 >
                                     <IconCopy className={styles.copyIcon}/>
                                 </button>
+                                <button
+                                    type="button"
+                                    className={styles.copyButton}
+                                    onClick={handleCopyInviteLink}
+                                    aria-label="Скопировать ссылку-приглашение"
+                                    title="Скопировать ссылку-приглашение"
+                                >
+                                    <IconLink className={styles.copyIconLink}/>
+                                </button>
                             </div>
                             <p className={styles.hint}>
-                                Отправьте этот код ученику;<br/>
-                                по нему он сможет зарегистрироваться к вам
+                                Отправьте этот код ученику или ссылку-приглашение;<br/>
+                                по ним он сможет зарегистрироваться к вам
                             </p>
                         </div>
                     ) : (
@@ -131,10 +146,11 @@ export function UserProfileView() {
                             </div>
                         </div>
                     )}
+
+                    {/* Бейдж «Скопировано» — якорится к треугольнику: по центру горизонтали, чуть ниже нижней вершины */}
+                    {copied && <span className={styles.copiedBadge} role="status">Скопировано</span>}
                 </div>
             )}
-
-            {copied && <span className={styles.copiedBadge} role="status">Скопировано</span>}
         </div>
     );
 }

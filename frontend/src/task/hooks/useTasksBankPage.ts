@@ -5,7 +5,8 @@ import { useTeacherStudents } from '@/teacher/hooks';
 import { TasksBankService } from '@/task/services/TasksBankService.ts';
 import { buildStudentFilterOptions, buildTasksQueryParams, getStudentSelectState } from '@/task/utils';
 import type { TasksBankFiltersState } from '@/task/types';
-import type { CefrLevel, ExamType, TaskMechanic } from '@/task/types';
+import type { ExamType, TaskMechanic } from '@/task/types';
+import type { CefrLevel } from '@/shared/data';
 
 const SEARCH_DEBOUNCE_MS = 300;
 // Галочка «Включать смешанные задания» включена по умолчанию: иначе созданное задание

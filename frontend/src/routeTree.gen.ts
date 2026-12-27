@@ -16,6 +16,11 @@ import { Route as AuthForgotPasswordRouteImport } from './routes/auth/forgot-pas
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 import { Route as AuthResetPasswordRouteImport } from './routes/auth/reset-password'
 import { Route as AuthSignUpRouteImport } from './routes/auth/sign-up'
+import { Route as CoursesIndexRouteImport } from './routes/courses/index'
+import { Route as CoursesCourseIdRouteImport } from './routes/courses/$courseId'
+import { Route as GrammarIndexRouteImport } from './routes/grammar/index'
+import { Route as GrammarTopicIdRouteImport } from './routes/grammar/$topicId'
+import { Route as LessonsLessonIdRouteImport } from './routes/lessons/$lessonId'
 import { Route as ReportsIndexRouteImport } from './routes/reports/index'
 import { Route as TasksBankIndexRouteImport } from './routes/tasks-bank/index'
 import { Route as TasksBankPublicIdRouteImport } from './routes/tasks-bank/$publicId'
@@ -63,6 +68,31 @@ const AuthSignUpRoute = AuthSignUpRouteImport.update({
   id: '/sign-up',
   path: '/sign-up',
   getParentRoute: () => AuthRouteRoute,
+} as any)
+const CoursesIndexRoute = CoursesIndexRouteImport.update({
+  id: '/courses/',
+  path: '/courses/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CoursesCourseIdRoute = CoursesCourseIdRouteImport.update({
+  id: '/courses/$courseId',
+  path: '/courses/$courseId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GrammarIndexRoute = GrammarIndexRouteImport.update({
+  id: '/grammar/',
+  path: '/grammar/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GrammarTopicIdRoute = GrammarTopicIdRouteImport.update({
+  id: '/grammar/$topicId',
+  path: '/grammar/$topicId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LessonsLessonIdRoute = LessonsLessonIdRouteImport.update({
+  id: '/lessons/$lessonId',
+  path: '/lessons/$lessonId',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ReportsIndexRoute = ReportsIndexRouteImport.update({
   id: '/reports/',
@@ -136,10 +166,15 @@ export interface FileRoutesByFullPath {
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
+  '/courses/$courseId': typeof CoursesCourseIdRoute
+  '/grammar/$topicId': typeof GrammarTopicIdRoute
+  '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
+  '/courses/': typeof CoursesIndexRoute
+  '/grammar/': typeof GrammarIndexRoute
   '/reports/': typeof ReportsIndexRoute
   '/tasks-bank/': typeof TasksBankIndexRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
@@ -157,10 +192,15 @@ export interface FileRoutesByTo {
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
+  '/courses/$courseId': typeof CoursesCourseIdRoute
+  '/grammar/$topicId': typeof GrammarTopicIdRoute
+  '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
+  '/courses': typeof CoursesIndexRoute
+  '/grammar': typeof GrammarIndexRoute
   '/reports': typeof ReportsIndexRoute
   '/tasks-bank': typeof TasksBankIndexRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
@@ -179,10 +219,15 @@ export interface FileRoutesById {
   '/auth/login': typeof AuthLoginRoute
   '/auth/reset-password': typeof AuthResetPasswordRoute
   '/auth/sign-up': typeof AuthSignUpRoute
+  '/courses/$courseId': typeof CoursesCourseIdRoute
+  '/grammar/$topicId': typeof GrammarTopicIdRoute
+  '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
   '/tasks-bank/create': typeof TasksBankCreateRoute
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
+  '/courses/': typeof CoursesIndexRoute
+  '/grammar/': typeof GrammarIndexRoute
   '/reports/': typeof ReportsIndexRoute
   '/tasks-bank/': typeof TasksBankIndexRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
@@ -202,10 +247,15 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reset-password'
     | '/auth/sign-up'
+    | '/courses/$courseId'
+    | '/grammar/$topicId'
+    | '/lessons/$lessonId'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
+    | '/courses/'
+    | '/grammar/'
     | '/reports/'
     | '/tasks-bank/'
     | '/student/work/$workId'
@@ -223,10 +273,15 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reset-password'
     | '/auth/sign-up'
+    | '/courses/$courseId'
+    | '/grammar/$topicId'
+    | '/lessons/$lessonId'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
+    | '/courses'
+    | '/grammar'
     | '/reports'
     | '/tasks-bank'
     | '/student/work/$workId'
@@ -244,10 +299,15 @@ export interface FileRouteTypes {
     | '/auth/login'
     | '/auth/reset-password'
     | '/auth/sign-up'
+    | '/courses/$courseId'
+    | '/grammar/$topicId'
+    | '/lessons/$lessonId'
     | '/tasks-bank/$publicId'
     | '/tasks-bank/create'
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
+    | '/courses/'
+    | '/grammar/'
     | '/reports/'
     | '/tasks-bank/'
     | '/student/work/$workId'
@@ -262,10 +322,15 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthRouteRoute: typeof AuthRouteRouteWithChildren
   ProfileRoute: typeof ProfileRoute
+  CoursesCourseIdRoute: typeof CoursesCourseIdRoute
+  GrammarTopicIdRoute: typeof GrammarTopicIdRoute
+  LessonsLessonIdRoute: typeof LessonsLessonIdRoute
   TasksBankPublicIdRoute: typeof TasksBankPublicIdRoute
   TasksBankCreateRoute: typeof TasksBankCreateRoute
   TasksBankGrammarTypesRoute: typeof TasksBankGrammarTypesRoute
   TasksBankTopicsRoute: typeof TasksBankTopicsRoute
+  CoursesIndexRoute: typeof CoursesIndexRoute
+  GrammarIndexRoute: typeof GrammarIndexRoute
   ReportsIndexRoute: typeof ReportsIndexRoute
   TasksBankIndexRoute: typeof TasksBankIndexRoute
   StudentWorkWorkIdRoute: typeof StudentWorkWorkIdRouteWithChildren
@@ -324,6 +389,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/auth/sign-up'
       preLoaderRoute: typeof AuthSignUpRouteImport
       parentRoute: typeof AuthRouteRoute
+    }
+    '/courses/': {
+      id: '/courses/'
+      path: '/courses'
+      fullPath: '/courses/'
+      preLoaderRoute: typeof CoursesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/$courseId': {
+      id: '/courses/$courseId'
+      path: '/courses/$courseId'
+      fullPath: '/courses/$courseId'
+      preLoaderRoute: typeof CoursesCourseIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grammar/': {
+      id: '/grammar/'
+      path: '/grammar'
+      fullPath: '/grammar/'
+      preLoaderRoute: typeof GrammarIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/grammar/$topicId': {
+      id: '/grammar/$topicId'
+      path: '/grammar/$topicId'
+      fullPath: '/grammar/$topicId'
+      preLoaderRoute: typeof GrammarTopicIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lessons/$lessonId': {
+      id: '/lessons/$lessonId'
+      path: '/lessons/$lessonId'
+      fullPath: '/lessons/$lessonId'
+      preLoaderRoute: typeof LessonsLessonIdRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/reports/': {
       id: '/reports/'
@@ -447,10 +547,15 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthRouteRoute: AuthRouteRouteWithChildren,
   ProfileRoute: ProfileRoute,
+  CoursesCourseIdRoute: CoursesCourseIdRoute,
+  GrammarTopicIdRoute: GrammarTopicIdRoute,
+  LessonsLessonIdRoute: LessonsLessonIdRoute,
   TasksBankPublicIdRoute: TasksBankPublicIdRoute,
   TasksBankCreateRoute: TasksBankCreateRoute,
   TasksBankGrammarTypesRoute: TasksBankGrammarTypesRoute,
   TasksBankTopicsRoute: TasksBankTopicsRoute,
+  CoursesIndexRoute: CoursesIndexRoute,
+  GrammarIndexRoute: GrammarIndexRoute,
   ReportsIndexRoute: ReportsIndexRoute,
   TasksBankIndexRoute: TasksBankIndexRoute,
   StudentWorkWorkIdRoute: StudentWorkWorkIdRouteWithChildren,

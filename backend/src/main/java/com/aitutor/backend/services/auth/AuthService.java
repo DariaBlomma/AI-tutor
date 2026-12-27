@@ -53,7 +53,7 @@ public class AuthService {
     public AuthResponse login(LoginRequest request) {
         UserResponseWithPassword user = userService.getMeWithPassword(request.getUserName());
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            log.warn("Неудачная попытка входа: username='{}'", request.getUserName());
+            log.warn("Неудачная попытка входа: identifier='{}'", request.getUserName());
             throw new UnauthorizedException("Неверный логин или пароль");
         }
 
@@ -109,7 +109,7 @@ public class AuthService {
                     .build();
             passwordResetTokenRepository.save(resetToken);
 
-            emailService.sendPasswordResetEmail(user.getEmail(), resetToken.getToken());
+            emailService.sendPasswordResetEmail(user.getEmail(), user.getUserName(), resetToken.getToken());
             log.info("Запрос восстановления пароля отправлен для email: {}", request.getEmail());
         });
     }

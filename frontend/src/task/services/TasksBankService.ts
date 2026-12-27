@@ -61,6 +61,12 @@ export class TasksBankService {
         return response.data;
     }
 
+    /** GET /api/tasks/{id} -> TaskResponse — по числовому id (уроки ссылаются на задания по id окружения). */
+    static async getTaskById(id: number): Promise<TaskResponseDto> {
+        const response = await api.get<TaskResponseDto>(`${TASKS_PATH}/${id}`);
+        return response.data;
+    }
+
     /**
      * GET /api/tasks/by-public-id/{publicId}/usage -> TaskUsageResponse — назначено/решено ли задание.
      * Страница редактирования блокирует по нему пункты и текст материала (бэк проверяет это же при PUT — 400).

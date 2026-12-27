@@ -1,4 +1,5 @@
-import type { CefrLevel, ExamType, GrammarType, TaskMechanic, Topic } from '@/task/types';
+import type { CefrLevel } from '@/shared/data';
+import type { ExamType, GrammarType, TaskMechanic, Topic } from '@/task/types';
 
 export interface TaskPreviewChipsProps {
     /** Уровни CEFR задания (пусто = не указаны). */

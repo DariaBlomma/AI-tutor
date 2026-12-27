@@ -1,0 +1,35 @@
+@use '@/shared/styles/variables' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
+  color: $c1;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.addButton {
+  align-self: flex-start;
+  padding: 8px 16px;
+  border: none;
+  border-radius: $radius;
+  background: $p;
+  color: $c1;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.empty {
+  color: $c3;
+}
+
+.lessons {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
