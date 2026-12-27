@@ -1,5 +1,6 @@
 import type { BaseSelectOption } from '@/shared/ui-kit/BaseSelectSingle/types';
-import type { CefrLevel, ExamMechanicDropdownItem, ExamType, TaskMechanic } from '@/task/types/models';
+import type { CefrLevel } from '@/shared/data';
+import type { ExamMechanicDropdownItem, ExamType, TaskMechanic } from '@/task/types/models';
 
 /** Значения серверных фильтров банка заданий — из них собираются параметры GET /api/tasks. */
 export interface TasksBankQueryFilters {

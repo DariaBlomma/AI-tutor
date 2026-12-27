@@ -1,43 +1,61 @@
-// Статичный словарь учебного контента (MVP): курс → модуль → урок.
-// Контент уроков — статичные view в ui/views, связаны со словарём по id.
+// Учебный каталог из БД: курс → уроки (модулей нет). Контент страниц уроков —
+// статичные view на фронте, связаны с записями БД по слагу.
 
 import type { ReactNode } from 'react';
 
-/** Курс: slug для адреса страницы, название и упорядоченный список модулей. */
-export interface LessonCourse {
-    id: string;
-    title: string;
-    modules: LessonModule[];
-}
+import type { CefrLevel } from '@/shared/data';
+import type { GrammarType, Topic } from '@/task/types';
 
-/** Модуль курса: название, лексическая тема, целевая грамматика и список уроков. */
-export interface LessonModule {
-    id: string;
-    title: string;
-    lexicalTopic: string;
-    grammar: string;
+/** Курс учебного каталога (таблица courses, тот же справочник, что и плейлисты банка). */
+export interface LessonCatalogCourse {
+    id: number;
+    name: string;
+    /** Уроки курса в порядке sort_order. */
     lessons: LessonMeta[];
 }
 
-/** Урок (метаданные в словаре; контент — статичный view по id). */
+/** Урок из БД: слаг — мост «запись в БД → фронтовая вьюха». */
 export interface LessonMeta {
-    id: string;
+    id: number;
+    slug: string;
     title: string;
+    sortOrder: number;
+    levels: CefrLevel[];
+    topics: Topic[];
+    /** Грамматические типы (task_types на бэке — имя поля совпадает с DTO). */
+    taskTypes: GrammarType[];
 }
 
 /** Пропсы карточки курса в каталоге. */
 export interface LessonCourseCardProps {
-    course: LessonCourse;
+    course: LessonCatalogCourse;
 }
 
-/** Пропсы блока модуля на странице курса. */
-export interface LessonModuleItemProps {
-    lessonModule: LessonModule;
+/** Пропсы каталога курсов. */
+export interface LessonCatalogViewProps {
+    courses: LessonCatalogCourse[];
+}
+
+/** Пропсы строки урока на странице курса. */
+export interface LessonLessonItemProps {
+    lesson: LessonMeta;
+}
+
+/** Пропсы формы создания урока на странице курса. */
+export interface LessonCreateLessonFormProps {
+    course: LessonCatalogCourse;
+    /** Вызывается после успешного создания урока (обновить данные курса). */
+    onCreated: () => void;
 }
 
 /** Пропсы страницы курса. */
 export interface LessonCourseViewProps {
-    courseId: string;
+    course: LessonCatalogCourse;
+}
+
+/** Пропсы страницы-заглушки урока, для которого вьюха ещё не готова. */
+export interface LessonPlaceholderViewProps {
+    lesson: LessonMeta;
 }
 
 /** Пропсы оболочки страницы урока. */

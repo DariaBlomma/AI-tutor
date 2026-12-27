@@ -18,7 +18,8 @@ import { TaskListeningMaterial } from '@/task/ui/widgets/TaskListeningMaterial/T
 import { TaskDescriptionView } from '@/task/ui/widgets/TaskDescriptionView/TaskDescriptionView.tsx';
 import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx';
 import { TaskEssayVariants } from '@/task/ui/widgets/TaskEssayVariants/TaskEssayVariants.tsx';
-import type { CefrLevel, TaskMechanic } from '@/task/types';
+import type { TaskMechanic } from '@/task/types';
+import type { CefrLevel } from '@/shared/data';
 import type { WorkExecutionViewProps } from '@/student/types';
 import styles from './StudentWorkExecutionView.module.scss';
 

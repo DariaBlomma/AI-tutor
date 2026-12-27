@@ -4,10 +4,7 @@ import { GrammarGapTextExercise } from '@/grammar/ui/widgets/GrammarGapTextExerc
 import { GrammarPresentSimpleTheory } from '@/grammar/ui/base/GrammarPresentSimpleTheory/GrammarPresentSimpleTheory.tsx';
 import { GrammarToBeTheory } from '@/grammar/ui/base/GrammarToBeTheory/GrammarToBeTheory.tsx';
 import allTensesImage from '@/grammar/assets/All_tenses.webp';
-import {
-    getLessonById,
-    getTaskIdsForEnvironment,
-} from '@/lesson/utils';
+import { getTaskIdsForEnvironment } from '@/lesson/utils';
 import {
     LESSON_1_INSTRUCTION,
     LESSON_1_READING_BANK,
@@ -24,21 +21,27 @@ import { LessonImage } from '@/lesson/ui/base/LessonImage/LessonImage.tsx';
 import newYearLessonImage from '@/lesson/assets/NewYearLesson.webp';
 import { LessonTaskCards } from '@/lesson/ui/widgets/LessonTaskCards/LessonTaskCards.tsx';
 import { LessonAssignButton } from '@/lesson/ui/widgets/LessonAssignButton/LessonAssignButton.tsx';
+import { LessonVocabularyForm } from '@/lesson/ui/widgets/LessonVocabularyForm/LessonVocabularyForm.tsx';
+import type { LessonMeta } from '@/lesson/types';
 import { LessonLayout } from '@/lesson/ui/layouts/LessonLayout/LessonLayout.tsx';
 
 import styles from './LessonAllTensesView.module.scss';
 
-// Урок 1 курса «A2+ — B1» (словарь lesson/data/courses.ts). Контент — статичная вёрстка,
-// заголовки и инструкции на английском. Part 1 — схема всех времён и Task 1 (распределение
-// предложений по настоящим временам, обводка столбца Present); Part 2 — теория Present Simple
-// и To be в один ряд, ниже — три упражнения из банка; Part 3 — текст «The Great New Year Rush»
-// с пропусками двух типов (переиспользуемое упражнение грамматики).
-export function LessonAllTensesView() {
-    const lesson = getLessonById('lesson-1-all-tenses');
+interface LessonAllTensesViewProps {
+    /** Урок из БД (loader роута): слаг — мост к этой вьюхе, title — из записи. */
+    lesson: LessonMeta;
+}
+
+// Урок 1 курса «A2+ — B1». Контент — статичная вёрстка, заголовки и инструкции на
+// английском. Part 1 — схема всех времён и Task 1 (распределение предложений по настоящим
+// временам, обводка столбца Present); Part 2 — теория Present Simple и To be в один ряд,
+// ниже — три упражнения из банка; Part 3 — текст «The Great New Year Rush» с пропусками
+// двух типов (переиспользуемое упражнение грамматики). Внизу — форма словарика (учитель).
+export function LessonAllTensesView({ lesson }: LessonAllTensesViewProps) {
     const lessonTaskIds = getTaskIdsForEnvironment(LESSON_1_TASK_IDS, import.meta.env.PROD);
 
     return (
-        <LessonLayout title={lesson?.title ?? 'Lesson 1'}>
+        <LessonLayout title={lesson.title}>
             <LessonAssignButton taskIds={lessonTaskIds} />
             <LessonSection title="Part 1. All Tenses">
                 <LessonImage src={allTensesImage} alt="All tenses chart" />
@@ -54,7 +57,7 @@ export function LessonAllTensesView() {
                     <GrammarPresentSimpleTheory />
                     <GrammarToBeTheory />
                 </div>
-                <LessonTaskCards taskIds={lessonTaskIds} lessonId={lesson?.id ?? 'lesson-1-all-tenses'} />
+                <LessonTaskCards taskIds={lessonTaskIds} lessonId={lesson.slug} />
             </LessonSection>
             <LessonSection title="Part 3. Reading and Speaking">
                 {/* Перед текстом — картинка урока (сжатая WebP-копия, оригинал удалён). */}
@@ -66,6 +69,7 @@ export function LessonAllTensesView() {
                 />
                 <LessonSpeakingBlock title="Speaking" questions={LESSON_1_SPEAKING_QUESTIONS} />
             </LessonSection>
+            <LessonVocabularyForm lessonId={lesson.id} />
         </LessonLayout>
     );
 }

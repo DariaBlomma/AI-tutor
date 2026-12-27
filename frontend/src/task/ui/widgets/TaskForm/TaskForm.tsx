@@ -36,8 +36,10 @@ import {
     validateTaskForm,
 } from '@/task/utils';
 import { INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH } from '@/task/data';
-import { CEFR_LEVEL_OPTIONS, EXAM_TYPE_OPTIONS } from '@/task/types';
-import type { CefrLevel, ExamFormatRules, ExamMechanicDropdownItem, ExamType, GapFillHintsMode, TaskMechanic, TaskItemDraft } from '@/task/types';
+import { EXAM_TYPE_OPTIONS } from '@/task/types';
+import { CEFR_LEVEL_OPTIONS } from '@/shared/data';
+import type { CefrLevel } from '@/shared/data';
+import type { ExamFormatRules, ExamMechanicDropdownItem, ExamType, GapFillHintsMode, TaskMechanic, TaskItemDraft } from '@/task/types';
 import styles from './TaskForm.module.scss';
 
 /**

@@ -61,3 +61,15 @@ databaseChangeLog:
       file: db/changelog/changes/029-tfns-string-enum.sql
   - include:
       file: db/changelog/changes/030-student-recordings-transcriptions.sql
+  - include:
+      file: db/changelog/changes/031-create-lessons-table.sql
+  - include:
+      file: db/changelog/changes/032-create-lesson-levels-table.sql
+  - include:
+      file: db/changelog/changes/033-create-lesson-links.sql
+  - include:
+      file: db/changelog/changes/034-create-vocabularies-table.sql
+  - include:
+      file: db/changelog/changes/035-create-vocabulary-words-table.sql
+  - include:
+      file: db/changelog/changes/036-alter-vocabulary-words-created-at.sql

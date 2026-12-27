@@ -3,9 +3,11 @@ import { BasePlusButtonLink } from '@/shared/ui-kit/BasePlusButtonLink/BasePlusB
 import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle.tsx';
 import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti.tsx';
 import { TaskCourseSelectMulti } from '@/task/ui/widgets/TaskCourseSelectMulti/TaskCourseSelectMulti.tsx';
-import { CEFR_LEVEL_OPTIONS, EXAM_TYPE_OPTIONS } from '@/task/types';
+import { EXAM_TYPE_OPTIONS } from '@/task/types';
+import { CEFR_LEVEL_OPTIONS } from '@/shared/data';
 import { buildMechanicFilterOptions } from '@/task/utils';
-import type { CefrLevel, TaskMechanic, TasksBankFiltersProps } from '@/task/types';
+import type { TaskMechanic, TasksBankFiltersProps } from '@/task/types';
+import type { CefrLevel } from '@/shared/data';
 // todo: refactor to use its own styles or a common layout
 import styles from './TasksBankFilters.module.scss';
 

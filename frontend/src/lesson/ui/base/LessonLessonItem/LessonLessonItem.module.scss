@@ -1,15 +1,21 @@
 @use '@/shared/styles/variables' as *;
 
-.module {
+.item {
   padding: 16px;
   border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.04);
 }
 
-.title {
+.link {
+  color: $c1;
   font-size: 16px;
   font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: $pl;
+  }
 }
 
 .chips {
@@ -25,23 +31,4 @@
   background: rgba(157, 124, 242, 0.16);
   color: $pl;
   font-size: 12px;
-}
-
-.lessons {
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.lessonLink {
-  color: $pl;
-  text-decoration: none;
-  font-size: 15px;
-
-  &:hover {
-    text-decoration: underline;
-  }
 }

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 
 import { GapKind, GapSegmentKind, GapStatus } from '@/grammar/types';
 import type { GapItem, GrammarGapTextExerciseProps } from '@/grammar/types';
@@ -80,7 +80,11 @@ export function GrammarGapTextExercise({ content, gaps, bank }: GrammarGapTextEx
             <p className={styles.instruction}>{content.bankInstruction}</p>
             <GrammarWordBank entries={bank} usedWords={usedWords} />
             <p className={styles.instruction}>{content.textInstruction}</p>
-            <div className={styles.text}>{content.paragraphs.map(renderParagraph)}</div>
+            <div className={styles.text}>
+                {content.paragraphs.map((paragraph, index) => (
+                    <Fragment key={index}>{renderParagraph(paragraph)}</Fragment>
+                ))}
+            </div>
         </div>
     );
 }

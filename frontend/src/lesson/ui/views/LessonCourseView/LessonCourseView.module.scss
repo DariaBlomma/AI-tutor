@@ -13,7 +13,22 @@
   font-weight: 700;
 }
 
-.modules {
+.addButton {
+  align-self: flex-start;
+  padding: 8px 16px;
+  border: none;
+  border-radius: $radius;
+  background: $p;
+  color: $c1;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.empty {
+  color: $c3;
+}
+
+.lessons {
   display: flex;
   flex-direction: column;
   gap: 12px;
