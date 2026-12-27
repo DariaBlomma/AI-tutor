@@ -22,7 +22,7 @@ export function LessonAllTensesView() {
 
     return (
         <LessonLayout title={lesson?.title ?? 'Lesson 1'}>
-            <LessonAssignButton />
+            <LessonAssignButton taskIds={lessonTaskIds} />
             <LessonSection title="Part 1. All Tenses">
                 <GrammarAllTensesTheory />
                 <GrammarTensesTableExercise
@@ -37,7 +37,7 @@ export function LessonAllTensesView() {
                     <GrammarPresentSimpleTheory />
                     <GrammarToBeTheory />
                 </div>
-                <LessonTaskCards taskIds={lessonTaskIds} />
+                <LessonTaskCards taskIds={lessonTaskIds} lessonId={lesson?.id ?? 'lesson-1-all-tenses'} />
             </LessonSection>
         </LessonLayout>
     );
