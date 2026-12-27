@@ -81,6 +81,8 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
             navigate({
                 to: '/student/work/$workId/report',
                 params: { workId: String(workId) },
+                // Сохраняем ?from=<lessonId>, чтобы на отчёте показать «Вернуться к уроку».
+                search: (prev) => ({ from: prev.from }),
             });
         }
     }, [workDetail?.status, navigate, workId]);
@@ -107,6 +109,8 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                             navigate({
                                 to: '/student/work/$workId/report',
                                 params: { workId: String(workId) },
+                                // ?from=<lessonId> сохраняется и для просроченной работы.
+                                search: (prev) => ({ from: prev.from }),
                             })
                         }
                     >

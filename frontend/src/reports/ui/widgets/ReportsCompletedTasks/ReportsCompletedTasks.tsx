@@ -45,6 +45,8 @@ export function ReportsCompletedTasks({
             navigate({
                 to: '/student/work/$workId/report',
                 params: { workId: String(workId) },
+                // Валидатор роута требует ключ from (в ДЗ возврата к уроку нет).
+                search: { from: undefined },
             });
         }
     };

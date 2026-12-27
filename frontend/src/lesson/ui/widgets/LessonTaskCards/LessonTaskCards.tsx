@@ -13,7 +13,7 @@ import styles from './LessonTaskCards.module.scss';
 //   или отчёт, как в разделе «Мои задания»; бейджа назначений у карточки нет по умолчанию.
 // Работы ученика грузятся фильтром GET /student/work?taskIds=… (бэк, этап 1 плана);
 // без работы — заглушка с неактивной кнопкой «Пройти».
-export function LessonTaskCards({ taskIds }: LessonTaskCardsProps) {
+export function LessonTaskCards({ taskIds, lessonId }: LessonTaskCardsProps) {
     const isTeacher = AuthService.hasTeacherAccess();
     const { tasks, isLoading: isLoadingTasks } = useLessonTasks(taskIds);
     const { works, isLoading: isLoadingWorks } = useLessonStudentWorks(taskIds);
@@ -59,12 +59,14 @@ export function LessonTaskCards({ taskIds }: LessonTaskCardsProps) {
                         </div>
                     );
                 }
-                // Карточка как в разделе ДЗ (маппер ReportsAssignmentResponse → StudentWorkCard общий).
+                // Карточка как в разделе ДЗ (маппер ReportsAssignmentResponse → StudentWorkCard общий);
+                // returnTo — возврат «к уроку» после решения (параметр ?from=).
                 return (
                     <ReportsAssignmentItem
                         key={key}
                         card={mapToStudentWorkCard(work)}
                         showProgress={renderProgress(work.totalItems, work.completedItems)}
+                        returnTo={lessonId}
                     />
                 );
             })}

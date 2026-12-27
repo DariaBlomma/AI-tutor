@@ -53,6 +53,8 @@ export interface ReportsAssignmentItemProps {
     showProgress?: ReactNode;
     /** Контекст учителя: id выбранного ученика (клик ведёт в учительский отчёт); null — студентский флоу. */
     studentId?: number | null;
+    /** Слаг урока для ?from= — возврат «к уроку» после решения; уроки передают его, ДЗ — нет. */
+    returnTo?: string;
 }
 
 /** Props бейджа статуса назначения. */

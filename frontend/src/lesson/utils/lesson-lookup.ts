@@ -22,3 +22,13 @@ export function getTaskIdsForEnvironment(
 ): number[] {
     return isProd ? idsByEnv.prod : idsByEnv.dev;
 }
+
+/** Разбор параметра ?from= (возврат «к уроку» со страниц выполнения/отчёта):
+ *  возвращает слаг урока, только если он есть в статичном словаре; иначе undefined. */
+export function parseLessonFromSearch(value: unknown): string | undefined {
+    if (typeof value !== 'string') {
+        return undefined;
+    }
+    const trimmed = value.trim();
+    return trimmed !== '' && getLessonById(trimmed) !== null ? trimmed : undefined;
+}

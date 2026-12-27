@@ -37,7 +37,7 @@ export function LessonAllTensesView() {
                     <GrammarPresentSimpleTheory />
                     <GrammarToBeTheory />
                 </div>
-                <LessonTaskCards taskIds={lessonTaskIds} />
+                <LessonTaskCards taskIds={lessonTaskIds} lessonId={lesson?.id ?? 'lesson-1-all-tenses'} />
             </LessonSection>
         </LessonLayout>
     );
