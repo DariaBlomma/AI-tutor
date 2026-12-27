@@ -4,7 +4,7 @@ describe('getLessonById', () => {
     it('returns lesson meta from the static courses dictionary', () => {
         expect(getLessonById('lesson-1-all-tenses')).toStrictEqual({
             id: 'lesson-1-all-tenses',
-            title: 'Урок 1. All tenses / Present Simple',
+            title: 'Lesson 1. All Tenses / Present Simple',
         });
         expect(getLessonById('demo-present-simple')).toStrictEqual({
             id: 'demo-present-simple',

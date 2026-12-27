@@ -29,7 +29,7 @@ export const COURSES: LessonCourse[] = [
                 lexicalTopic: 'Daily Routine',
                 grammar: 'All tenses',
                 lessons: [
-                    { id: 'lesson-1-all-tenses', title: 'Урок 1. All tenses / Present Simple' },
+                    { id: 'lesson-1-all-tenses', title: 'Lesson 1. All Tenses / Present Simple' },
                 ],
             },
         ],
