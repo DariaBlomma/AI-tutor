@@ -1,6 +1,6 @@
 import { TENSE_AXES, TENSE_ASPECTS } from '@/grammar/data';
 import { TenseAspect, TenseAxis, TenseCellLevel } from '@/grammar/types';
-import { findTenseCell, isTenseCellHighlighted } from '@/grammar/utils/tenses-table-utils';
+import { findTenseCell, isTenseCellHighlighted } from '@/grammar/utils';
 
 describe('findTenseCell', () => {
     it('returns the cell for a valid axis and aspect', () => {

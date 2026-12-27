@@ -1,22 +1,28 @@
 import { TenseAxis } from '@/grammar/types';
-import { TensesTable } from '@/grammar/ui/base/TensesTable/TensesTable.tsx';
-import { AllTensesTheory } from '@/grammar/ui/base/AllTensesTheory/AllTensesTheory.tsx';
+import { GrammarTensesTableExercise } from '@/grammar/ui/widgets/GrammarTensesTableExercise/GrammarTensesTableExercise.tsx';
+import { GrammarAllTensesTheory } from '@/grammar/ui/base/GrammarAllTensesTheory/GrammarAllTensesTheory.tsx';
+import { LESSON_1_INSTRUCTION, LESSON_1_TENSES_ANSWERS, LESSON_1_TENSES_SENTENCES } from '@/lesson/data';
+import { LessonSection } from '@/lesson/ui/base/LessonSection/LessonSection.tsx';
 import { getLessonById } from '@/lesson/utils';
-import { LessonView } from '@/lesson/ui/views/LessonView/LessonView.tsx';
-
-import styles from './LessonAllTensesView.module.scss';
+import { LessonLayout } from '@/lesson/ui/layouts/LessonLayout/LessonLayout.tsx';
 
 // Урок 1 курса «A2+ — B1» (словарь lesson/data/courses.ts). Шаги: схема времён (картинка
-// из grammar/assets) и таблица времён — блок грамматики с контрастной подсветкой столбца
-// Present (средняя колонка). Дальше урок дополняется шагами (текст, вопросы, задания из банка).
+// из grammar/assets) и «Задание 1» — таблица времён с предложениями; контрастной обводкой
+// выделен столбец Present, проверка ответов — на фронте.
 export function LessonAllTensesView() {
     const lesson = getLessonById('lesson-1-all-tenses');
 
     return (
-        <LessonView title={lesson?.title ?? 'Урок 1'}>
-            <AllTensesTheory />
-            <TensesTable highlight={{ kind: 'axis', axis: TenseAxis.PRESENT }} />
-            <p className={styles.placeholder}>Остальные шаги урока появятся следующим шагом.</p>
-        </LessonView>
+        <LessonLayout title={lesson?.title ?? 'Урок 1'}>
+            <GrammarAllTensesTheory />
+            <LessonSection title="Задание 1">
+                <GrammarTensesTableExercise
+                    instruction={LESSON_1_INSTRUCTION}
+                    sentences={LESSON_1_TENSES_SENTENCES}
+                    answers={LESSON_1_TENSES_ANSWERS}
+                    highlight={{ kind: 'axis', axis: TenseAxis.PRESENT }}
+                />
+            </LessonSection>
+        </LessonLayout>
     );
 }

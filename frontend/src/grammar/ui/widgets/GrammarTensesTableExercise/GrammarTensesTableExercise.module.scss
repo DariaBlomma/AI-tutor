@@ -1,0 +1,112 @@
+@use '@/shared/styles/variables' as *;
+
+.exercise {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  // Без этого drag & drop захватывает выделение текста (таскаются все чипы разом),
+  // а в дроп прилетает текст выделения вместо id предложения.
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.instruction {
+  color: $c3;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+// Пул неразмещённых предложений.
+.pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 56px;
+  padding: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+}
+
+.chip {
+  display: inline-block;
+  max-width: 320px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: $c1;
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: grab;
+  user-select: none;
+
+  &:hover {
+    border-color: $p;
+  }
+}
+
+.chipInCell {
+  max-width: 100%;
+}
+
+.chipCorrect {
+  border-color: $ok;
+  background: rgba(107, 203, 119, 0.18);
+  cursor: default;
+}
+
+.chipIncorrect {
+  border-color: $err;
+  background: rgba(255, 107, 107, 0.18);
+}
+
+.chipSelected {
+  border-color: #20dcef;
+  box-shadow: 0 0 0 1px #20dcef;
+}
+
+.cellChips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: $c1;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $p;
+  }
+}
+
+.btnPrimary {
+  background: $p;
+  border-color: $p;
+  color: #1d1440;
+  font-weight: 600;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.status {
+  color: $c3;
+  font-size: 14px;
+}

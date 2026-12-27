@@ -2,13 +2,15 @@ import { TENSE_ASPECTS, TENSE_ASPECT_LABELS, TENSE_AXES, TENSE_AXIS_LABELS } fro
 import { findTenseCell, isTenseCellHighlighted } from '@/grammar/utils';
 import type { TenseAspect, TenseAxis, TensesTableProps } from '@/grammar/types';
 
-import styles from './TensesTable.module.scss';
+import styles from './GrammarTensesTable.module.scss';
 
 // Таблица времён: столбцы — Past / Present / Future, строки — Simple / Continuous /
 // Perfect / Perfect Continuous. У каждой ячейки свой уровень яркости (1 — самая яркая).
 // Пропс highlight подсвечивает контрастным цветом столбец (kind 'axis') или одну ячейку
-// (kind 'cell'). Блок грамматики: живёт в модуле grammar, визуально используется в уроках.
-export function TensesTable({ highlight }: TensesTableProps) {
+// (kind 'cell'). renderCellContent/getCellProps позволяют встроить в ячейки содержимое
+// упражнения (перетащенные предложения, drag & drop). Блок грамматики: живёт в модуле
+// grammar, визуально используется в уроках.
+export function GrammarTensesTable({ highlight, renderCellContent, getCellProps }: TensesTableProps) {
     return (
         <div className={styles.wrap}>
             <table className={styles.table}>
@@ -35,6 +37,7 @@ export function TensesTable({ highlight }: TensesTableProps) {
                                 return (
                                     <td
                                         key={axis}
+                                        {...getCellProps?.(cell)}
                                         className={[
                                             styles.cell,
                                             styles[`level${cell.level}`],
@@ -42,6 +45,7 @@ export function TensesTable({ highlight }: TensesTableProps) {
                                         ].join(' ')}
                                     >
                                         {cell.title}
+                                        {renderCellContent?.(cell)}
                                     </td>
                                 );
                             })}

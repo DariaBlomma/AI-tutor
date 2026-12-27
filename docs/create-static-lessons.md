@@ -105,7 +105,7 @@
 - `ui/widgets/LessonAssignButton/` — учитель: кнопка + `TaskAssignPopup` (`tasks=[{ id, name }]`).
 - `ui/views/LessonCatalogView/` — `/courses`: карточки курсов.
 - `ui/views/LessonCourseView/` — `/courses/$courseId`: название курса, модули, уроки со ссылками.
-- `ui/views/LessonView/` — компоновщик урока: заголовок, `LessonAssignButton` для учителя, контент через children.
+- `ui/layouts/LessonLayout/` — обёртка урока без логики (по гайду layouts): заголовок, контент через children; кнопка назначения учителем — в view конкретного урока на этапе 2.
 - `ui/views/LessonDemoView/` — тестовый урок: секции «Теория» (с картинкой), «Текст для чтения», «Вопросы для обсуждения» и 2 шага-задания.
 - Картинки: `ui/views/<Урок>/assets/`, импорт в компоненте урока (типы `vite/client` подключены). Реальные картинки даст пользователь; до них — одна временная.
 

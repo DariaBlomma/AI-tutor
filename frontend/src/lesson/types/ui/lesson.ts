@@ -41,7 +41,13 @@ export interface LessonCourseViewProps {
 }
 
 /** Пропсы оболочки страницы урока. */
-export interface LessonViewProps {
+export interface LessonLayoutProps {
+    title: string;
+    children: ReactNode;
+}
+
+/** Пропсы секции контента урока (например, «Задание 1»). */
+export interface LessonSectionProps {
     title: string;
     children: ReactNode;
 }

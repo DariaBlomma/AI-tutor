@@ -2,15 +2,15 @@ import type { ComponentType } from 'react';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { GRAMMAR_TOPICS } from '@/grammar/data';
-import { AllTensesTheory } from '@/grammar/ui/base/AllTensesTheory/AllTensesTheory.tsx';
-import { PresentSimpleTheory } from '@/grammar/ui/base/PresentSimpleTheory/PresentSimpleTheory.tsx';
+import { GrammarAllTensesTheory } from '@/grammar/ui/base/GrammarAllTensesTheory/GrammarAllTensesTheory.tsx';
+import { GrammarPresentSimpleTheory } from '@/grammar/ui/base/GrammarPresentSimpleTheory/GrammarPresentSimpleTheory.tsx';
 import { GrammarTopicView } from '@/grammar/ui/views/GrammarTopicView/GrammarTopicView.tsx';
 
 // Страница темы грамматики: карта id → переиспользуемый блок теории.
 // Эти же блоки уроки встраивают в шаг теории. Неизвестный id — на список тем.
 const TOPIC_THEORY: Record<string, ComponentType> = {
-    'present-simple': PresentSimpleTheory,
-    'all-tenses': AllTensesTheory,
+    'present-simple': GrammarPresentSimpleTheory,
+    'all-tenses': GrammarAllTensesTheory,
 };
 
 export const Route = createFileRoute('/grammar/$topicId')({

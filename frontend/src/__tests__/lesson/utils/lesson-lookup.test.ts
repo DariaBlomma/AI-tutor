@@ -1,4 +1,4 @@
-import { getLessonById } from '@/lesson/utils/lesson-lookup';
+import { getLessonById } from '@/lesson/utils';
 
 describe('getLessonById', () => {
     it('returns lesson meta from the static courses dictionary', () => {

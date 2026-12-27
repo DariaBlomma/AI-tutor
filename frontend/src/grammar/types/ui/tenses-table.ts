@@ -1,5 +1,8 @@
 // Таблица времён: столбцы — Past / Present / Future (ось), строки — Simple / Continuous /
 // Perfect / Perfect Continuous (аспект). Уровень яркости ячейки — от 1 (самая яркая) до 4.
+// Плюс упражнение «распредели предложения по ячейкам» на базе этой таблицы.
+
+import type { ReactNode, TdHTMLAttributes } from 'react';
 
 /** Ось времени: столбец таблицы. */
 export enum TenseAxis {
@@ -24,6 +27,12 @@ export enum TenseCellLevel {
     LEVEL_4 = 4,
 }
 
+/** Позиция ячейки (для ответов и размещения предложений). */
+export interface TenseCellPosition {
+    axis: TenseAxis;
+    aspect: TenseAspect;
+}
+
 /** Ячейка таблицы времён. */
 export interface TenseCell {
     axis: TenseAxis;
@@ -39,5 +48,28 @@ export type TensesTableHighlight =
 
 /** Пропсы компонента таблицы времён. */
 export interface TensesTableProps {
+    highlight?: TensesTableHighlight;
+    /** Дополнительное содержимое внутри ячейки (например, перетащенные предложения). */
+    renderCellContent?: (cell: TenseCell) => ReactNode;
+    /** Атрибуты ячейки (drag & drop, клики); className компонент ставит сам. */
+    getCellProps?: (cell: TenseCell) => TdHTMLAttributes<HTMLTableCellElement>;
+}
+
+/** Предложение упражнения. emphasis — необязательная подстрока, которая выводится жирным:
+ *  решающая часть сложного предложения; у простого предложения её нет. */
+export interface TenseSentence {
+    id: string;
+    text: string;
+    emphasis?: string;
+}
+
+/** Пропсы упражнения «распредели предложения по ячейкам таблицы». */
+export interface TensesTableExerciseProps {
+    sentences: TenseSentence[];
+    /** Правильная ячейка для каждого предложения (по id). */
+    answers: Record<string, TenseCellPosition>;
+    /** Краткая инструкция над упражнением. */
+    instruction?: string;
+    /** Подсветка таблицы (например, контуром выделен столбец Present). */
     highlight?: TensesTableHighlight;
 }
