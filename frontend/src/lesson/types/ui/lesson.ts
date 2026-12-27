@@ -56,8 +56,6 @@ export interface LessonSectionProps {
 export interface LessonTaskCardsProps {
     /** Id заданий банка для текущего окружения. */
     taskIds: number[];
-    /** Слаг урока — для параметра ?from при переходе к заданию/отчёту. */
-    lessonId: string;
 }
 
 /** Пропсы кнопки назначения всех заданий урока. */

@@ -79,7 +79,7 @@ public class TeacherReportService {
 
         return studentWorkService.getMyWorkPage(studentId, page, size, sortBy, sortDirection, status,
                 executionVariant, deadlineFrom, deadlineTo, deadlineExcludeFrom, createdAtFrom,
-                completedAtFrom, completedAtTo);
+                completedAtFrom, completedAtTo, null);
     }
 
     /**

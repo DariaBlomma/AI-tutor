@@ -27,6 +27,7 @@ import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 
 import java.time.Instant;
+import java.util.List;
 
 /**
  * Назначения заданий ученикам (student_work). Маршруты разведены по ролям в SecurityConfig:
@@ -80,10 +81,11 @@ public class StudentWorkController {
                                                @RequestParam(required = false) Instant deadlineExcludeFrom,
                                                @RequestParam(required = false) Instant createdAtFrom,
                                                @RequestParam(required = false) Instant completedAtFrom,
-                                               @RequestParam(required = false) Instant completedAtTo) {
+                                               @RequestParam(required = false) Instant completedAtTo,
+                                               @RequestParam(required = false) List<Long> taskIds) {
         return studentWorkService.getMyWorkPage(userDetails.getId(), page, size, sort, direction, status,
                 executionVariant, deadlineFrom, deadlineTo, deadlineExcludeFrom, createdAtFrom,
-                completedAtFrom, completedAtTo);
+                completedAtFrom, completedAtTo, taskIds);
     }
 
     /**

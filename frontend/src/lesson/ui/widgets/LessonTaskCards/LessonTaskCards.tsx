@@ -1,17 +1,30 @@
 import { AuthService } from '@/auth/services/AuthService.ts';
 import { TaskCard } from '@/task/ui/views/TasksBankView/TaskCard.tsx';
-import { useLessonTasks } from '@/lesson/hooks';
+import { ReportsAssignmentItem } from '@/reports/ui/base/ReportsAssignmentItem/ReportsAssignmentItem.tsx';
+import { mapToStudentWorkCard } from '@/student/utils';
+import { useLessonStudentWorks, useLessonTasks } from '@/lesson/hooks';
 import type { LessonTaskCardsProps } from '@/lesson/types';
 
 import styles from './LessonTaskCards.module.scss';
 
-// Ряд карточек заданий банка в уроке. Управляющие пропсы карточки не передаются —
-// в уроке карточка только на чтение (без чекбокса, карандаша и удаления).
-// Ученику банк недоступен (GET /tasks/{id} — только учителю): вместо карточек заглушки,
-// после назначения учителем ученик увидит карточки своих работ (этап 2 плана).
+// Ряд карточек заданий банка в уроке по ролям:
+// - учитель: карточка банка TaskCard (только чтение), бейдж «скольким назначено» виден;
+// - ученик: карточка ДЗ ReportsAssignmentItem по его работе — клик ведёт на выполнение
+//   или отчёт, как в разделе «Мои задания»; бейджа назначений у карточки нет по умолчанию.
+// Работы ученика грузятся фильтром GET /student/work?taskIds=… (бэк, этап 1 плана);
+// без работы — заглушка с неактивной кнопкой «Пройти».
 export function LessonTaskCards({ taskIds }: LessonTaskCardsProps) {
     const isTeacher = AuthService.hasTeacherAccess();
-    const { tasks, isLoading } = useLessonTasks(taskIds);
+    const { tasks, isLoading: isLoadingTasks } = useLessonTasks(taskIds);
+    const { works, isLoading: isLoadingWorks } = useLessonStudentWorks(taskIds);
+
+    // Прогресс «N из M» — только когда он приходит с бэком (totalItems известен).
+    const renderProgress = (totalItems: number | null | undefined, completedItems: number | null | undefined): string | undefined => {
+        if (totalItems == null || totalItems === 0) {
+            return undefined;
+        }
+        return `Решено: ${completedItems ?? 0} из ${totalItems}`;
+    };
 
     return (
         <div className={styles.row}>
@@ -23,7 +36,7 @@ export function LessonTaskCards({ taskIds }: LessonTaskCardsProps) {
                         return (
                             <div key={key} className={styles.placeholder}>
                                 <span className={styles.placeholderText}>
-                                    {isLoading ? 'Загрузка задания…' : 'Задание не найдено'}
+                                    {isLoadingTasks ? 'Загрузка задания…' : 'Задание не найдено'}
                                 </span>
                             </div>
                         );
@@ -32,17 +45,27 @@ export function LessonTaskCards({ taskIds }: LessonTaskCardsProps) {
                     // Ученику TaskCard не рендерится вовсе (см. ветку ниже).
                     return <TaskCard key={key} task={task} />;
                 }
+                const work = works?.find((item) => item.taskId === taskId) ?? null;
+                if (!work) {
+                    return (
+                        <div key={key} className={styles.placeholder}>
+                            <span className={styles.placeholderText}>
+                                {isLoadingWorks ? 'Загрузка…' : 'Задание доступно после назначения учителем'}
+                            </span>
+                            {/* Активность кнопки придёт вместе с работой; без неё «Пройти» неактивна. */}
+                            <button type="button" className={styles.goButton} disabled>
+                                Пройти
+                            </button>
+                        </div>
+                    );
+                }
+                // Карточка как в разделе ДЗ (маппер ReportsAssignmentResponse → StudentWorkCard общий).
                 return (
-                    <div key={key} className={styles.placeholder}>
-                        <span className={styles.placeholderText}>
-                            Задание доступно после назначения учителем
-                        </span>
-                        {/* Кнопка «Пройти» — для ученика. Активность зависит от наличия
-                            назначенной работы (этап 2 плана); пока неактивна. */}
-                        <button type="button" className={styles.goButton} disabled>
-                            Пройти
-                        </button>
-                    </div>
+                    <ReportsAssignmentItem
+                        key={key}
+                        card={mapToStudentWorkCard(work)}
+                        showProgress={renderProgress(work.totalItems, work.completedItems)}
+                    />
                 );
             })}
         </div>
