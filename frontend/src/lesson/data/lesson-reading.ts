@@ -1,10 +1,11 @@
 import { GapKind } from '@/grammar/types';
 import type { GapItem, GapTextExerciseContent, WordBankEntry } from '@/grammar/types';
+import type { SpeakingQuestionGroup } from '@/lesson/types';
 
 // Part 3 урока «All tenses / Present Simple»: текст «The Great New Year Rush»
-// с пропусками двух типов (слова из банка 1–11, глаголы Present Simple 1–30).
-// Правильные ответы — только для кода и валидации, в интерфейс не выводятся
-// (решение пользователя). Абзацы хранятся с маркерами {[gapId|подсказка]}.
+// с пропусками двух типов (слова из банка 1–11, глаголы Present Simple 1–30)
+// и вопросы для обсуждения (Speaking). Правильные ответы — только для кода
+// и валидации, в интерфейс не выводятся (решение пользователя). Абзацы хранятся с маркерами {[gapId|подсказка]}.
 
 export const LESSON_1_READING_CONTENT: GapTextExerciseContent = {
     bankInstruction: 'Fill the gaps (1–11) with the suitable words from the bank below. Each word is used once.',
@@ -77,4 +78,33 @@ export const LESSON_1_READING_GAPS: GapItem[] = [
     { id: 'v28', kind: GapKind.VERB, answers: ['is'] },
     { id: 'v29', kind: GapKind.VERB, answers: ['sit'] },
     { id: 'v30', kind: GapKind.VERB, answers: ['write'] },
+];
+
+/** Вопросы для обсуждения (Speaking) — Follow-up идёт после основного вопроса. */
+export const LESSON_1_SPEAKING_QUESTIONS: SpeakingQuestionGroup[] = [
+    {
+        id: 'sq1',
+        question: `Do you have any funny family traditions when you decorate the house? Who usually hangs the fairy lights and the tinsel? Do you put window lights on your windows?`,
+        followUp: `Who buys the decorations? Who chooses the music? Who cooks the food?`,
+    },
+    {
+        id: 'sq2',
+        question: `What does your New Year's tree look like? Do you prefer a real or an artificial one? Do you have any special decorations (like baubles or ornaments) that you use every year?`,
+        followUp: `Is there any decoration that has a funny story behind it?`,
+    },
+    {
+        id: 'sq3',
+        question: `What do you usually forget to buy on the 31st of December? Do you ever have a culinary disaster instead of a masterpiece? What is your backup plan?`,
+        followUp: `What are the must-have dishes on your table? Do you cook Olivier salad?`,
+    },
+    {
+        id: 'sq4',
+        question: `What New Year's resolutions do you usually make? Do you often forget about them by February?`,
+        followUp: `What is a realistic resolution that you can actually achieve?`,
+    },
+    {
+        id: 'sq5',
+        question: `What is the true highlight of the New Year for you? Is it the midnight toast, the food, the gifts, or just the anticipation of something magical? What do you look forward to most in the coming year?`,
+        followUp: `What makes the evening truly special — the atmosphere or the people around you?`,
+    },
 ];

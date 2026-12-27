@@ -1,0 +1,60 @@
+@use '@/shared/styles/variables' as *;
+
+// Блок вопросов для обсуждения в тонах сайта: фиолетовая подложка и рамка,
+// текст вопросов — изящный serif (Lora), Follow-up — серым с жирной подписью.
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgba(157, 124, 242, 0.3);
+  border-radius: 12px;
+  background: rgba(157, 124, 242, 0.08);
+}
+
+.title {
+  color: $pl;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.question {
+  color: $c1;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+// Номер вопроса: белая цифра в фиолетовом круге.
+.number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: $p;
+  color: #ffffff;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.followUp {
+  color: $c3;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.followUpLabel {
+  font-weight: 700;
+}

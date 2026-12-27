@@ -60,6 +60,20 @@ export interface LessonTaskCardsProps {
     lessonId: string;
 }
 
+/** Блок «Вопросы для обсуждения» урока: основной вопрос и Follow-up. */
+export interface SpeakingQuestionGroup {
+    id: string;
+    question: string;
+    followUp: string;
+}
+
+/** Пропсы переиспользуемого блока вопросов для обсуждения (стили общие для уроков). */
+export interface LessonSpeakingBlockProps {
+    /** Необязательный заголовок блока (например, «Speaking»). */
+    title?: string;
+    questions: SpeakingQuestionGroup[];
+}
+
 /** Пропсы кнопки назначения всех заданий урока. */
 export interface LessonAssignButtonProps {
     /** Id заданий банка для текущего окружения. */

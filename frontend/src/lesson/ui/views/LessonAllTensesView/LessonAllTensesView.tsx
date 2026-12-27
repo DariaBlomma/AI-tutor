@@ -13,11 +13,13 @@ import {
     LESSON_1_READING_BANK,
     LESSON_1_READING_CONTENT,
     LESSON_1_READING_GAPS,
+    LESSON_1_SPEAKING_QUESTIONS,
     LESSON_1_TASK_IDS,
     LESSON_1_TENSES_ANSWERS,
     LESSON_1_TENSES_SENTENCES,
 } from '@/lesson/data';
 import { LessonSection } from '@/lesson/ui/base/LessonSection/LessonSection.tsx';
+import { LessonSpeakingBlock } from '@/lesson/ui/base/LessonSpeakingBlock/LessonSpeakingBlock.tsx';
 import { LessonTaskCards } from '@/lesson/ui/widgets/LessonTaskCards/LessonTaskCards.tsx';
 import { LessonAssignButton } from '@/lesson/ui/widgets/LessonAssignButton/LessonAssignButton.tsx';
 import { LessonLayout } from '@/lesson/ui/layouts/LessonLayout/LessonLayout.tsx';
@@ -58,6 +60,7 @@ export function LessonAllTensesView() {
                     gaps={LESSON_1_READING_GAPS}
                     bank={LESSON_1_READING_BANK}
                 />
+                <LessonSpeakingBlock title="Speaking" questions={LESSON_1_SPEAKING_QUESTIONS} />
             </LessonSection>
         </LessonLayout>
     );
