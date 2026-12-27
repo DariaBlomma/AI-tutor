@@ -74,6 +74,12 @@ export interface LessonSpeakingBlockProps {
     questions: SpeakingQuestionGroup[];
 }
 
+/** Пропсы картинки урока. */
+export interface LessonImageProps {
+    src: string;
+    alt: string;
+}
+
 /** Пропсы кнопки назначения всех заданий урока. */
 export interface LessonAssignButtonProps {
     /** Id заданий банка для текущего окружения. */

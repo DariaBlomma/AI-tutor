@@ -1,9 +1,9 @@
 import { TenseAxis } from '@/grammar/types';
 import { GrammarTensesTableExercise } from '@/grammar/ui/widgets/GrammarTensesTableExercise/GrammarTensesTableExercise.tsx';
 import { GrammarGapTextExercise } from '@/grammar/ui/widgets/GrammarGapTextExercise/GrammarGapTextExercise.tsx';
-import { GrammarAllTensesTheory } from '@/grammar/ui/base/GrammarAllTensesTheory/GrammarAllTensesTheory.tsx';
 import { GrammarPresentSimpleTheory } from '@/grammar/ui/base/GrammarPresentSimpleTheory/GrammarPresentSimpleTheory.tsx';
 import { GrammarToBeTheory } from '@/grammar/ui/base/GrammarToBeTheory/GrammarToBeTheory.tsx';
+import allTensesImage from '@/grammar/assets/All_tenses.webp';
 import {
     getLessonById,
     getTaskIdsForEnvironment,
@@ -20,6 +20,8 @@ import {
 } from '@/lesson/data';
 import { LessonSection } from '@/lesson/ui/base/LessonSection/LessonSection.tsx';
 import { LessonSpeakingBlock } from '@/lesson/ui/base/LessonSpeakingBlock/LessonSpeakingBlock.tsx';
+import { LessonImage } from '@/lesson/ui/base/LessonImage/LessonImage.tsx';
+import newYearLessonImage from '@/lesson/assets/NewYearLesson.webp';
 import { LessonTaskCards } from '@/lesson/ui/widgets/LessonTaskCards/LessonTaskCards.tsx';
 import { LessonAssignButton } from '@/lesson/ui/widgets/LessonAssignButton/LessonAssignButton.tsx';
 import { LessonLayout } from '@/lesson/ui/layouts/LessonLayout/LessonLayout.tsx';
@@ -39,7 +41,7 @@ export function LessonAllTensesView() {
         <LessonLayout title={lesson?.title ?? 'Lesson 1'}>
             <LessonAssignButton taskIds={lessonTaskIds} />
             <LessonSection title="Part 1. All Tenses">
-                <GrammarAllTensesTheory />
+                <LessonImage src={allTensesImage} alt="All tenses chart" />
                 <GrammarTensesTableExercise
                     instruction={LESSON_1_INSTRUCTION}
                     sentences={LESSON_1_TENSES_SENTENCES}
@@ -55,6 +57,8 @@ export function LessonAllTensesView() {
                 <LessonTaskCards taskIds={lessonTaskIds} lessonId={lesson?.id ?? 'lesson-1-all-tenses'} />
             </LessonSection>
             <LessonSection title="Part 3. Reading and Speaking">
+                {/* Перед текстом — картинка урока (сжатая WebP-копия, оригинал удалён). */}
+                <LessonImage src={newYearLessonImage} alt="New Year decorations: tree, gifts and lights" />
                 <GrammarGapTextExercise
                     content={LESSON_1_READING_CONTENT}
                     gaps={LESSON_1_READING_GAPS}
