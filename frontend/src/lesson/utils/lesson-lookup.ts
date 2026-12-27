@@ -14,3 +14,11 @@ export function getLessonById(lessonId: string): LessonMeta | null {
     }
     return null;
 }
+
+/** Выбирает список id заданий для текущего окружения (банки дева и прода разные). */
+export function getTaskIdsForEnvironment(
+    idsByEnv: Record<'dev' | 'prod', number[]>,
+    isProd: boolean,
+): number[] {
+    return isProd ? idsByEnv.prod : idsByEnv.dev;
+}

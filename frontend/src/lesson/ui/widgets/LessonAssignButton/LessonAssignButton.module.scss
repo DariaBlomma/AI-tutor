@@ -1,0 +1,21 @@
+@use '@/shared/styles/variables' as *;
+
+.row {
+  display: flex;
+}
+
+.button {
+  padding: 10px 16px;
+  border: 1px solid $p;
+  border-radius: 10px;
+  background: $p;
+  color: #1d1440;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    background: $pd;
+    border-color: $pd;
+  }
+}

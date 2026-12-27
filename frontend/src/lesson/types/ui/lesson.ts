@@ -51,3 +51,9 @@ export interface LessonSectionProps {
     title: string;
     children: ReactNode;
 }
+
+/** Пропсы ряда карточек заданий банка в уроке. */
+export interface LessonTaskCardsProps {
+    /** Id заданий банка для текущего окружения. */
+    taskIds: number[];
+}

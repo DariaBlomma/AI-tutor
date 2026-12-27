@@ -4,6 +4,7 @@ import { createFileRoute, redirect } from '@tanstack/react-router';
 import { GRAMMAR_TOPICS } from '@/grammar/data';
 import { GrammarAllTensesTheory } from '@/grammar/ui/base/GrammarAllTensesTheory/GrammarAllTensesTheory.tsx';
 import { GrammarPresentSimpleTheory } from '@/grammar/ui/base/GrammarPresentSimpleTheory/GrammarPresentSimpleTheory.tsx';
+import { GrammarToBeTheory } from '@/grammar/ui/base/GrammarToBeTheory/GrammarToBeTheory.tsx';
 import { GrammarTopicView } from '@/grammar/ui/views/GrammarTopicView/GrammarTopicView.tsx';
 
 // Страница темы грамматики: карта id → переиспользуемый блок теории.
@@ -11,6 +12,7 @@ import { GrammarTopicView } from '@/grammar/ui/views/GrammarTopicView/GrammarTop
 const TOPIC_THEORY: Record<string, ComponentType> = {
     'present-simple': GrammarPresentSimpleTheory,
     'all-tenses': GrammarAllTensesTheory,
+    'to-be': GrammarToBeTheory,
 };
 
 export const Route = createFileRoute('/grammar/$topicId')({

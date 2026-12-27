@@ -1,0 +1,46 @@
+@use '@/shared/styles/variables' as *;
+
+.row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  > * {
+    flex: 1 1 280px;
+  }
+}
+
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 96px;
+  padding: 16px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.placeholderText {
+  color: $c3;
+  font-size: 14px;
+}
+
+// Кнопка «Пройти» на карточке ученика; активное состояние подключит этап 2.
+.goButton {
+  padding: 8px 20px;
+  border: 1px solid $p;
+  border-radius: 10px;
+  background: $p;
+  color: #1d1440;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+}

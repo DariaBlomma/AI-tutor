@@ -13,4 +13,9 @@ export const GRAMMAR_TOPICS: GrammarTopic[] = [
         title: 'Все времена',
         description: 'Обзорная схема всех времён английского языка.',
     },
+    {
+        id: 'to-be',
+        title: 'To be',
+        description: 'Формы глагола to be: am, is, are.',
+    },
 ];
