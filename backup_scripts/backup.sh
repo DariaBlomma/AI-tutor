@@ -5,13 +5,8 @@ SOURCE_DIR="/source"
 # Меняем имя на более общее, так как теперь там и аудио, и картинки
 BACKUP_NAME="data_backup_$(date +%Y-%m-%d).tar.gz"
 TEMP_ARCHIVE="/tmp/$BACKUP_NAME"
-REMOTE_NAME="yandex"
-REMOTE_PATH="${REMOTE_NAME}:/${YANDEX_DISK_BACKUP_PATH}"
-
-# RCLONE_CONFIG_*_PASS ждёт пароль в формате rclone obscure, а не открытым текстом.
-# Шифруем значение из переменной окружения на месте, перед первым вызовом rclone.
-RCLONE_CONFIG_YANDEX_PASS="$(rclone obscure "$RCLONE_CONFIG_YANDEX_PASS")"
-export RCLONE_CONFIG_YANDEX_PASS
+REMOTE_NAME="s3"
+REMOTE_PATH="${REMOTE_NAME}:/${S3_BUCKET}/${S3_BACKUP_PATH}"
 
 echo "=== Начало процесса бэкапа данных (аудио + картинки) ==="
 

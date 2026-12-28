@@ -39,13 +39,13 @@ export function SpeakingReviewView({ workId, studentId }: SpeakingReviewViewProp
     // Сохранение прошло -> работа проверена: сразу к «Отчётам». Ошибка бэка остаётся на форме.
     const handleSave = async (payload: SpeakingReviewSaveRequest) => {
         await saveReview(payload);
-        void navigate({ to: '/reports', search: { student: studentId ?? undefined } });
+        void navigate({ to: '/teacher/students/reports', search: { student: studentId ?? undefined } });
     };
 
     if (isLoading) {
         return (
             <div className={styles.page}>
-                <BackLink to="/reports" label="К отчётам" search={reportsSearch} />
+                <BackLink to="/teacher/students/reports" label="К отчётам" search={reportsSearch} />
                 <Loader />
             </div>
         );
@@ -54,7 +54,7 @@ export function SpeakingReviewView({ workId, studentId }: SpeakingReviewViewProp
     if (isError || !form) {
         return (
             <div className={styles.page}>
-                <BackLink to="/reports" label="К отчётам" search={reportsSearch} />
+                <BackLink to="/teacher/students/reports" label="К отчётам" search={reportsSearch} />
                 <div className={styles.notice}>{error ?? 'Работа не найдена.'}</div>
             </div>
         );
@@ -64,7 +64,7 @@ export function SpeakingReviewView({ workId, studentId }: SpeakingReviewViewProp
 
     return (
         <div className={styles.page}>
-            <BackLink to="/reports" label="К отчётам" search={reportsSearch} />
+            <BackLink to="/teacher/students/reports" label="К отчётам" search={reportsSearch} />
 
             <div className={styles.header}>
                 <h1>{form.taskName?.trim() || form.taskPublicId}</h1>

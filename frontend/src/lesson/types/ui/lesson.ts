@@ -1,40 +1,9 @@
-// Учебный каталог из БД: курс → уроки (модулей нет). Контент страниц уроков —
-// статичные view на фронте, связаны с записями БД по слагу.
+// Пропсы UI модуля lesson (статичные страницы уроков). DTO урока (LessonMeta) —
+// в types/models; тип курса с уроками — у владельца, в '@/course/types'.
 
 import type { ReactNode } from 'react';
 
-import type { CefrLevel } from '@/shared/data';
-import type { GrammarType, Topic } from '@/task/types';
-
-/** Курс учебного каталога (таблица courses, тот же справочник, что и плейлисты банка). */
-export interface LessonCatalogCourse {
-    id: number;
-    name: string;
-    /** Уроки курса в порядке sort_order. */
-    lessons: LessonMeta[];
-}
-
-/** Урок из БД: слаг — мост «запись в БД → фронтовая вьюха». */
-export interface LessonMeta {
-    id: number;
-    slug: string;
-    title: string;
-    sortOrder: number;
-    levels: CefrLevel[];
-    topics: Topic[];
-    /** Грамматические типы (task_types на бэке — имя поля совпадает с DTO). */
-    taskTypes: GrammarType[];
-}
-
-/** Пропсы карточки курса в каталоге. */
-export interface LessonCourseCardProps {
-    course: LessonCatalogCourse;
-}
-
-/** Пропсы каталога курсов. */
-export interface LessonCatalogViewProps {
-    courses: LessonCatalogCourse[];
-}
+import type { LessonMeta } from '../models/lesson';
 
 /** Пропсы строки урока на странице курса. */
 export interface LessonLessonItemProps {
@@ -42,15 +11,10 @@ export interface LessonLessonItemProps {
 }
 
 /** Пропсы формы создания урока на странице курса. */
-export interface LessonCreateLessonFormProps {
-    course: LessonCatalogCourse;
+export interface LessonCreateFormProps {
+    courseId: number;
     /** Вызывается после успешного создания урока (обновить данные курса). */
     onCreated: () => void;
-}
-
-/** Пропсы страницы курса. */
-export interface LessonCourseViewProps {
-    course: LessonCatalogCourse;
 }
 
 /** Пропсы страницы-заглушки урока, для которого вьюха ещё не готова. */
@@ -78,11 +42,17 @@ export interface LessonTaskCardsProps {
     lessonId: string;
 }
 
+/** Пропсы вьюхи урока «Tradition vs Relaxation». */
+export interface LessonTraditionVsRelaxationViewProps {
+    lesson: LessonMeta;
+}
+
 /** Блок «Вопросы для обсуждения» урока: основной вопрос и Follow-up. */
 export interface SpeakingQuestionGroup {
     id: string;
     question: string;
-    followUp: string;
+    /** Follow-up не обязателен: Warm-up урока «Tradition vs Relaxation» идёт без него. */
+    followUp?: string;
 }
 
 /** Пропсы переиспользуемого блока вопросов для обсуждения (стили общие для уроков). */
@@ -92,14 +62,98 @@ export interface LessonSpeakingBlockProps {
     questions: SpeakingQuestionGroup[];
 }
 
+/** Пропсы ряда теории урока (схемы Present Simple и To be в один ряд). */
+export interface LessonTheoryRowProps {
+    children: ReactNode;
+}
+
 /** Пропсы картинки урока. */
 export interface LessonImageProps {
     src: string;
     alt: string;
 }
 
+/** Запись банка слов урока: слово, транскрипция и перевод. */
+export interface LessonVocabBankEntry {
+    id: string;
+    word: string;
+    transcription: string;
+    translation: string;
+}
+
+/** Пропсы банка слов урока (список для чтения, не инпуты). */
+export interface LessonVocabBankProps {
+    /** Необязательный заголовок блока (например, «Word Bank» внутри секции PreListening). */
+    title?: string;
+    instruction: string;
+    entries: LessonVocabBankEntry[];
+    /** Закрепление сверху экрана (position: sticky) до конца родительского блока —
+     *  объём закрепления задаёт вёрстка обёрткой (какие секции обёртка вмещает). */
+    isPinned?: boolean;
+}
+
+/** Ситуация упражнения «Concept Check: Match the Situation». */
+export interface ConceptCheckSituation {
+    id: string;
+    /** Метка ситуации («Situation 1») — рендерится жирным перед текстом. */
+    label: string;
+    text: string;
+    /** Вопрос к ситуации: какое слово из банка её описывает. */
+    question: string;
+}
+
+/** Пропсы упражнения «Concept Check: Match the Situation». */
+export interface LessonConceptCheckProps {
+    /** Необязательный заголовок блока (внутри секции PreListening). */
+    title?: string;
+    instruction: string;
+    situations: ConceptCheckSituation[];
+    /** Ответы учителю — рендерятся скрытым блоком (display: none), видны только через devtools. */
+    answers: string[];
+}
+
 /** Пропсы кнопки назначения всех заданий урока. */
 export interface LessonAssignButtonProps {
     /** Id заданий банка для текущего окружения. */
     taskIds: number[];
+}
+
+/** Утверждение упражнения Listening (True/False). */
+export interface ListeningStatement {
+    id: string;
+    text: string;
+}
+
+/** Ответ к утверждению: колонка True или False; пояснение к False — только для
+ *  валидации, в интерфейс не выводится (как ответы урока 1). */
+export interface ListeningAnswer {
+    isTrue: boolean;
+    explanation?: string;
+}
+
+/** Пропсы упражнения «распредели утверждения по колонкам True/False». */
+export interface LessonTrueFalseExerciseProps {
+    instruction: string;
+    statements: ListeningStatement[];
+    answers: Record<string, ListeningAnswer>;
+}
+
+/** Пропсы аудио-блока Listening: плеер и расшифровка аудиозаписи под кнопкой. */
+export interface LessonListeningAudioProps {
+    src: string;
+    transcript: string[];
+}
+
+/** Шаг финального Speaking: название шага, задание и слова-подсказки из банка. */
+export interface SpeakingTaskStep {
+    id: string;
+    label: string;
+    text: string;
+    hintWords: string[];
+}
+
+/** Пропсы финального Speaking-задания урока (инструкция + шаги с подсказками). */
+export interface LessonSpeakingTaskProps {
+    instruction: string;
+    steps: SpeakingTaskStep[];
 }

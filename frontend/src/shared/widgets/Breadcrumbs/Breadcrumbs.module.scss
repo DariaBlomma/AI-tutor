@@ -1,0 +1,31 @@
+@use '@/shared/styles/variables' as *;
+
+.nav {
+  margin-bottom: 16px;
+  font-size: 13px;
+}
+
+.item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.separator {
+  color: $c3;
+}
+
+.link {
+  color: $c3;
+  text-decoration: none;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: $c1;
+  }
+}
+
+.current {
+  color: $c1;
+  font-weight: 600;
+}

@@ -8,11 +8,12 @@ import { GrammarTensesTable } from '@/grammar/ui/base/GrammarTensesTable/Grammar
 import styles from './GrammarTensesTableExercise.module.scss';
 
 // Упражнение «распредели предложения по ячейкам таблицы времён». Компонент грамматики,
-// переиспользуется в уроках: данные (предложения и ответы) приходят пропсами.
+// переиспользуется в уроках: данные (предложения и ответы) приходят пропсами. Тексты UI —
+// на английском (правило: в английских уроках нет русского UI).
 // Взаимодействие: drag & drop на десктопе и фолбэк «клик по предложению → клик по ячейке»
-// (HTML5 drag не работает на тач-устройствах). «Проверить» — проверка на фронте:
+// (HTML5 drag не работает на тач-устройствах). «Check» — проверка на фронте:
 // верное предложение слегка подсвечивается зелёным, неверное — красным (красное можно
-// переставить), «Сбросить» очищает раскладку.
+// переставить), «Reset» очищает раскладку.
 export function GrammarTensesTableExercise({ sentences, answers, instruction, highlight }: TensesTableExerciseProps) {
     const [placement, setPlacement] = useState<Record<string, TenseCellPosition>>({});
     const [results, setResults] = useState<Record<string, boolean> | null>(null);
@@ -155,15 +156,15 @@ export function GrammarTensesTableExercise({ sentences, answers, instruction, hi
                     disabled={placedSentenceIds.size === 0}
                     onClick={handleCheck}
                 >
-                    Проверить
+                    Check
                 </button>
                 <button type="button" className={styles.btn} onClick={handleReset}>
-                    Сбросить
+                    Reset
                 </button>
                 {results && (
                     <span className={styles.status}>
-                        Верно: {correctCount} из {sentences.length}.
-                        {correctCount < sentences.length && ' Красные предложения переставьте и проверьте снова.'}
+                        Correct: {correctCount} of {sentences.length}.
+                        {correctCount < sentences.length && ' Rearrange the red sentences and check again.'}
                     </span>
                 )}
             </div>

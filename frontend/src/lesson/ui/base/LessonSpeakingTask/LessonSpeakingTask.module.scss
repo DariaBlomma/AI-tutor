@@ -1,0 +1,35 @@
+@use '@/shared/styles/variables' as *;
+
+// Оформление как у Concept Check: фиолетовая подложка и рамка, обычный шрифт.
+// Название шага — жирным; Hint words — серым.
+.task {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid rgba(157, 124, 242, 0.3);
+  border-radius: 12px;
+  background: rgba(157, 124, 242, 0.08);
+}
+
+.text {
+  color: $c1;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-weight: 600;
+}
+
+.hint {
+  color: $c3;
+  font-size: 14px;
+  line-height: 1.7;
+}

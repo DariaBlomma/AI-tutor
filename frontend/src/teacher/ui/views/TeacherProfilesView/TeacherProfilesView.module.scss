@@ -1,0 +1,52 @@
+@use '@/shared/styles/variables' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-bottom: 24px;
+  color: $c1;
+}
+
+.title {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: $c1;
+  text-decoration: none;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: $p;
+  }
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.email {
+  color: $c3;
+  font-size: 13px;
+}
+
+.empty {
+  color: $c3;
+}

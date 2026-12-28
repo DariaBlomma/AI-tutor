@@ -1,20 +1,16 @@
 import { UITaskStatus } from '@/task/utils';
 import { ReportsTasksLayout } from '@/reports/ui/layouts/ReportsTasksLayout/ReportsTasksLayout';
-import { ReportsStudentSelect } from '@/reports/ui/widgets/ReportsStudentSelect/ReportsStudentSelect';
 import { ReportsAssignmentFilters } from '@/reports/ui/widgets/ReportsAssignmentFilters/ReportsAssignmentFilters';
 import { ReportsTasksList } from '@/reports/ui/base/ReportsTasksList/ReportsTasksList';
 import { ReportsCompletedTasks } from '@/reports/ui/widgets/ReportsCompletedTasks/ReportsCompletedTasks';
 import { useTeacherReportsTaskView } from '@/reports/hooks/useTeacherReportsTaskView';
 import styles from './ReportsTeacherTasks.module.scss';
 
-/** Страница отчётов учителя: выбор ученика + список его назначений / сводка по выполненным. */
+/** Таб «Отчеты» раздела «Ученики»: назначения и сводка выбранного ученика.
+ *  Выбор ученика — общий селект навигации раздела (TeacherStudentsNav), не здесь. */
 export function ReportsTeacherTasks() {
     const {
-        students,
-        studentsLoading,
-        studentsError,
         selectedStudentId,
-        handleStudentChange,
         statusFilter,
         datePreset,
         dateRange,
@@ -40,21 +36,13 @@ export function ReportsTeacherTasks() {
     const isCompleted = statusFilter === UITaskStatus.COMPLETED;
 
     return (
-        <ReportsTasksLayout title="Отчёты">
-            <ReportsStudentSelect
-                students={students}
-                value={selectedStudentId}
-                onChange={handleStudentChange}
-                isLoading={studentsLoading}
-            />
-
-            {studentsError && <div className={styles.error}>Не удалось загрузить список учеников</div>}
-
-            {!studentsError && selectedStudentId === null && (
+        // Без заголовка: имя вкладки «Отчеты» уже видно в табах раздела «Ученики».
+        <ReportsTasksLayout>
+            {selectedStudentId === null && (
                 <div className={styles.notice}>Выберите ученика для просмотра отчётов</div>
             )}
 
-            {!studentsError && selectedStudentId !== null && (
+            {selectedStudentId !== null && (
                 <>
                     <ReportsAssignmentFilters
                         statusFilter={statusFilter}

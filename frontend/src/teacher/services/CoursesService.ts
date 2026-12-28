@@ -3,6 +3,7 @@ import type {
     CourseByTask,
     CourseBulkAddRequestDto,
     CourseRequestDto,
+    CourseResponseDto,
     CourseSummary,
     CourseTaskAddRequestDto,
 } from '@/teacher/types';
@@ -19,11 +20,27 @@ export class CoursesService {
         return response.data;
     }
 
-    /** POST /api/courses { name } -> CourseResponse — создание курса (нужно только название). */
-    static async createCourse(name: string): Promise<CourseSummary> {
-        const response = await api.post<CourseSummary>(COURSES_PATH, { name } satisfies CourseRequestDto);
+    /** POST /api/courses { name, studentIds? } -> CourseResponse — создание курса. */
+    static async createCourse(payload: CourseRequestDto): Promise<CourseSummary> {
+        const response = await api.post<CourseResponseDto>(COURSES_PATH, payload);
         // Ответ CourseResponse содержит те же id/name (+ состав tasks — он нам здесь не нужен).
         return { id: response.data.id, name: response.data.name, taskCount: 0, createdAt: response.data.createdAt ?? '', updatedAt: response.data.updatedAt ?? '' };
+    }
+
+    /** GET /api/courses/{courseId} -> CourseResponse — детали курса (studentIds для формы редактирования). */
+    static async getCourse(courseId: number): Promise<CourseResponseDto> {
+        const response = await api.get<CourseResponseDto>(`${COURSES_PATH}/${courseId}`);
+        return response.data;
+    }
+
+    /** PUT /api/courses/{courseId} { name, studentIds? } -> CourseResponse — обновление курса. */
+    static async updateCourse(courseId: number, payload: CourseRequestDto): Promise<void> {
+        await api.put(`${COURSES_PATH}/${courseId}`, payload);
+    }
+
+    /** DELETE /api/courses/{courseId} — soft-delete, состав заданий в банке не трогается. */
+    static async deleteCourse(courseId: number): Promise<void> {
+        await api.delete(`${COURSES_PATH}/${courseId}`);
     }
 
     /** GET /api/courses?taskId={taskId} -> List<CourseByTaskResponse>. */

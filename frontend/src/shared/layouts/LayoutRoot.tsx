@@ -13,10 +13,12 @@ const NAV_ACTIVE_BY_PATH: Record<string, AppBottomNavActive> = {
     // Страницы банка заданий (список, просмотр задания, создание, справочники) — под общим нижним меню.
     '/tasks-bank': 'bank',
     '/profile': 'profile',
-    // Каталог курсов и уроков статичного словаря — под «Курсы».
+    // Каталог курсов, уроки и словари внутри курсов — под «Курсы».
     '/courses': 'courses',
     '/lessons': 'courses',
-    // Темы грамматики — под «Грамматика».
+    // Список учеников учителя (drill-down к работам перекрывается зоной отчётов ниже).
+    '/teacher/students': 'students',
+    // Темы грамматики — страницы живут без пункта меню (сайдбар виден, ничего не подсвечено).
     '/grammar': 'grammar',
     // Страницы выполнения работ студентом — под «Главная».
     '/student/work': 'home',
@@ -46,17 +48,18 @@ export function LayoutRoot() {
     const isTeacher = AuthService.hasTeacherAccess();
 
     // Дочерние маршруты наследуют активный пункт родителя.
-    // «Зона отчётов» — это и страница /reports, и детальный отчёт (drill-down):
+    // «Зона отчётов» — это и страница /reports (ДЗ ученика), и детальный отчёт (drill-down):
     // /student/work/{workId}/report и /teacher/students/{studentId}/work/{workId}/report,
     // а также проверка устной работы учителем: /teacher/students/{studentId}/work/{workId}/review.
-    // Ученик видит эту зону как «ДЗ» (homework), учитель — как «Отчёты» (reports).
+    // Ученик видит эту зону как «ДЗ» (homework), учитель — внутри «Учеников» (students):
+    // его отчёты переехали в раздел «Ученики».
     const baseNavActive =
         NAV_ACTIVE_BY_PATH[pathname] ??
         Object.entries(NAV_ACTIVE_BY_PATH).find(([path]) => path !== '/' && pathname.startsWith(`${path}/`))?.[1];
     const isReportsArea =
         pathname.startsWith('/reports') || pathname.endsWith('/report') || pathname.endsWith('/review');
     const navActive: AppBottomNavActive | undefined = isReportsArea
-        ? (isTeacher ? 'reports' : 'homework')
+        ? (isTeacher ? 'students' : 'homework')
         : baseNavActive;
 
     // Устанавливаем класс на body для управления padding через CSS.
@@ -67,8 +70,9 @@ export function LayoutRoot() {
         } catch { /* ignore */ }
     }, [isDesktop, collapsed]);
 
-    // Студент: без «Банк заданий» и «Отчёты». Учитель: без «ДЗ».
-    const hiddenIds: AppBottomNavActive[] = isTeacher ? ['homework'] : ['bank', 'reports'];
+    // Учитель: Главная, Курсы, Ученики, Банк заданий, Профиль.
+    // Ученик: Главная, ДЗ, Курсы, Профиль.
+    const hiddenIds: AppBottomNavActive[] = isTeacher ? ['homework'] : ['bank', 'students'];
     const isAuthPage = pathname.startsWith('/auth');
 
     return (

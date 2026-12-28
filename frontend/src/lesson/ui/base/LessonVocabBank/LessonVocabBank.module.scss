@@ -1,0 +1,60 @@
+@use '@/shared/styles/variables' as *;
+
+// Банк слов урока — как у банка грамматики (GrammarWordBank): фиолетовый контейнер
+// с фоном и рамкой, чипы со словом, транскрипцией и переводом. Шрифты компактные —
+// пользователь просил уложить банк в две строки чипов. При isPinned — закрепление
+// сверху экрана: sticky до конца родительского блока и непрозрачный фон,
+// чтобы прокручиваемый контент не просвечивал.
+.title {
+  margin: 0;
+  color: $pl;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.instruction {
+  color: $c1;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid rgba(157, 124, 242, 0.3);
+  border-radius: 12px;
+  background: rgba(157, 124, 242, 0.12);
+}
+
+.entry {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid rgba(157, 124, 242, 0.35);
+  border-radius: 8px;
+  background: rgba(157, 124, 242, 0.18);
+}
+
+.word {
+  color: $pl;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.transcription,
+.translation {
+  color: $c3;
+  font-size: 11px;
+}
+
+.pinned {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  // Непрозрачный фон: оттенок банка поверх цвета страницы.
+  background: linear-gradient(rgba(157, 124, 242, 0.12), rgba(157, 124, 242, 0.12)), $bg;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+}

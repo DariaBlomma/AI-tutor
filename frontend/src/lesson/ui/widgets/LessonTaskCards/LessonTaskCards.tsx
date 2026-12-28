@@ -7,12 +7,13 @@ import type { LessonTaskCardsProps } from '@/lesson/types';
 
 import styles from './LessonTaskCards.module.scss';
 
-// Ряд карточек заданий банка в уроке по ролям:
+// Ряд карточек заданий банка в уроке по ролям (тексты UI — на английском: в английских
+// уроках нет русского UI):
 // - учитель: карточка банка TaskCard (только чтение), бейдж «скольким назначено» виден;
 // - ученик: карточка ДЗ ReportsAssignmentItem по его работе — клик ведёт на выполнение
 //   или отчёт, как в разделе «Мои задания»; бейджа назначений у карточки нет по умолчанию.
 // Работы ученика грузятся фильтром GET /student/work?taskIds=… (бэк, этап 1 плана);
-// без работы — заглушка с неактивной кнопкой «Пройти».
+// без работы — заглушка с неактивной кнопкой «Start».
 export function LessonTaskCards({ taskIds, lessonId }: LessonTaskCardsProps) {
     const isTeacher = AuthService.hasTeacherAccess();
     const { tasks, isLoading: isLoadingTasks } = useLessonTasks(taskIds);
@@ -23,7 +24,7 @@ export function LessonTaskCards({ taskIds, lessonId }: LessonTaskCardsProps) {
         if (totalItems == null || totalItems === 0) {
             return undefined;
         }
-        return `Решено: ${completedItems ?? 0} из ${totalItems}`;
+        return `Solved: ${completedItems ?? 0} of ${totalItems}`;
     };
 
     return (
@@ -36,7 +37,7 @@ export function LessonTaskCards({ taskIds, lessonId }: LessonTaskCardsProps) {
                         return (
                             <div key={key} className={styles.placeholder}>
                                 <span className={styles.placeholderText}>
-                                    {isLoadingTasks ? 'Загрузка задания…' : 'Задание не найдено'}
+                                    {isLoadingTasks ? 'Loading task…' : 'Task not found'}
                                 </span>
                             </div>
                         );
@@ -50,11 +51,11 @@ export function LessonTaskCards({ taskIds, lessonId }: LessonTaskCardsProps) {
                     return (
                         <div key={key} className={styles.placeholder}>
                             <span className={styles.placeholderText}>
-                                {isLoadingWorks ? 'Загрузка…' : 'Задание доступно после назначения учителем'}
+                                {isLoadingWorks ? 'Loading…' : 'Available after the teacher assigns this task'}
                             </span>
-                            {/* Активность кнопки придёт вместе с работой; без неё «Пройти» неактивна. */}
+                            {/* Активность кнопки придёт вместе с работой; без неё «Start» неактивна. */}
                             <button type="button" className={styles.goButton} disabled>
-                                Пройти
+                                Start
                             </button>
                         </div>
                     );

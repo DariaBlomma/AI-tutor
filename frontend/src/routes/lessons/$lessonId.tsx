@@ -1,40 +1,59 @@
 import type { ComponentType } from 'react';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { LessonCatalogService } from '@/lesson/services';
+import { CourseCatalogService } from '@/course/services';
+import type { CourseCatalogCourse } from '@/course/types';
 import type { LessonMeta } from '@/lesson/types';
+import { Breadcrumbs } from '@/shared/widgets/Breadcrumbs/Breadcrumbs.tsx';
 import { LessonAllTensesView } from '@/lesson/ui/views/LessonAllTensesView/LessonAllTensesView.tsx';
+import { LessonTraditionVsRelaxationView } from '@/lesson/ui/views/LessonTraditionVsRelaxationView/LessonTraditionVsRelaxationView.tsx';
 import { LessonPlaceholderView } from '@/lesson/ui/views/LessonPlaceholderView/LessonPlaceholderView.tsx';
 
 // Страницы уроков: параметр — слаг урока из БД. Карта слаг → view: известный слаг рендерит
 // готовую вёрстку, остальные — страницу-заглушку с формой словарика. Неизвестный слаг —
-// на каталог курсов.
+// на каталог курсов. Курс для хлебных крошок берём из каталога тем же запросом.
 const LESSON_VIEWS: Record<string, ComponentType<{ lesson: LessonMeta }>> = {
     // Урок 1 («все времена») — создан в интерфейсе под названием «New Year plans and preparations».
     'new-year-plans-and-preparations': LessonAllTensesView,
     // Слаг-запас: название «Lesson 1. All Tenses / Present Simple» (если урок пересоздать).
     'lesson-1-all-tenses-present-simple': LessonAllTensesView,
+    // Урок 2 «New Year: Tradition vs Relaxation».
+    'new-year-tradition-vs-relaxation': LessonTraditionVsRelaxationView,
 };
 
+interface LessonPageData {
+    lesson: LessonMeta;
+    course: CourseCatalogCourse;
+}
+
 export const Route = createFileRoute('/lessons/$lessonId')({
-    loader: async ({ params }) => {
-        try {
-            return { lesson: await LessonCatalogService.getLessonBySlug(params.lessonId) };
-        } catch (error) {
-            const status = (error as { response?: { status?: number } }).response?.status;
-            if (status === 404) {
-                throw redirect({ to: '/courses' });
-            }
-            throw error;
+    loader: async ({ params }): Promise<LessonPageData> => {
+        const courses = await CourseCatalogService.getCatalog();
+        const course = courses.find((item) =>
+            item.lessons.some((lesson) => lesson.slug === params.lessonId),
+        );
+        const lesson = course?.lessons.find((item) => item.slug === params.lessonId);
+        if (!course || !lesson) {
+            throw redirect({ to: '/courses' });
         }
+        return { lesson, course };
     },
     component: LessonRoute,
 });
 
 function LessonRoute() {
-    const { lesson } = Route.useLoaderData();
+    const { lesson, course } = Route.useLoaderData();
     const LessonComponent = LESSON_VIEWS[lesson.slug];
-    return LessonComponent
-        ? <LessonComponent lesson={lesson} />
-        : <LessonPlaceholderView lesson={lesson} />;
+
+    return (
+        <>
+            <Breadcrumbs
+                items={[
+                    { label: 'Курсы', to: '/courses' },
+                    { label: course.name, to: `/courses/${course.id}` },
+                ]}
+            />
+            {LessonComponent ? <LessonComponent lesson={lesson} /> : <LessonPlaceholderView lesson={lesson} />}
+        </>
+    );
 }

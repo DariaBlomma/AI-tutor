@@ -7,7 +7,8 @@ import type { LessonAssignButtonProps } from '@/lesson/types';
 
 import styles from './LessonAssignButton.module.scss';
 
-// Кнопка «Назначить все задания» — видна только учителю, вверху урока. Открывает
+// Кнопка «Assign all tasks» (текст на английском — в английских уроках нет русского UI) —
+// видна только учителю, вверху урока. Открывает
 // существующий попап назначения со всеми заданиями урока (ученики, дедлайн, вариант).
 // Ученику банк и попап недоступны, поэтому кнопка для него не рендерится.
 export function LessonAssignButton({ taskIds }: LessonAssignButtonProps) {
@@ -28,7 +29,7 @@ export function LessonAssignButton({ taskIds }: LessonAssignButtonProps) {
                 disabled={isLoading || assignTargets.length === 0}
                 onClick={() => setPopupOpen(true)}
             >
-                Назначить все задания
+                Assign all tasks
             </button>
             {isPopupOpen && (
                 <TaskAssignPopup

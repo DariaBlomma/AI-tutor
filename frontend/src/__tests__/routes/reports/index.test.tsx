@@ -16,15 +16,16 @@ import { routeTree } from '@/routeTree.gen';
 import { parseStudentSearchParam } from '@/reports/utils/parseStudentSearchParam';
 
 /**
- * Семантика URL-фильтра ученика на /reports: navigate с search-функцией (как в
- * useTeacherReportsTaskView.handleStudentChange) должен обновлять search на текущем роуте,
- * а validateSearch — корректно парсить прямую ссылку ?student=N.
+ * Семантика URL-фильтра ученика на /teacher/students/reports (таб «Отчеты» раздела
+ * «Ученики»): navigate с search-функцией должен обновлять search на текущем роуте,
+ * validateSearch — корректно парсить прямую ссылку ?student=N, а старый /reports
+ * для учителя — редиректить внутрь раздела с сохранением ?student=.
  */
-describe('reports route student search param', () => {
+describe('teacher students reports route student search param', () => {
     it('validateSearch парсит ?student=N', async () => {
         const router = createRouter({
             routeTree,
-            history: createMemoryHistory({ initialEntries: ['/reports?student=5'] }),
+            history: createMemoryHistory({ initialEntries: ['/teacher/students/reports?student=5'] }),
             context: { queryClient: new QueryClient() },
         });
         await router.load();
@@ -33,25 +34,25 @@ describe('reports route student search param', () => {
         expect(parseStudentSearchParam('5')).toBe(5);
     });
 
-    it('navigate с объектным search обновляет student на текущем роуте /reports', async () => {
+    it('navigate с объектным search обновляет student на текущем роуте', async () => {
         const router = createRouter({
             routeTree,
-            history: createMemoryHistory({ initialEntries: ['/reports'] }),
+            history: createMemoryHistory({ initialEntries: ['/teacher/students/reports'] }),
             context: { queryClient: new QueryClient() },
         });
         await router.load();
 
-        // Тот же вызов, что в handleStudentChange (учитель выбирает ученика id=5).
+        // Тот же вызов, что в TeacherStudentsNav.handleStudentChange (ученик id=5).
         await router.navigate({
-            to: '/reports',
+            to: '/teacher/students/reports',
             search: { student: 5 },
         });
 
-        expect(router.state.location.pathname).toBe('/reports');
+        expect(router.state.location.pathname).toBe('/teacher/students/reports');
         expect(router.state.location.search.student).toBe(5);
     });
 
-    it('объектный search применяется и при переходе с другого пути (как «К отчётам»)', async () => {
+    it('объектный search применяется и при переходе с другого пути (как «К отчетам»)', async () => {
         const router = createRouter({
             routeTree,
             history: createMemoryHistory({ initialEntries: ['/'] }),
@@ -60,15 +61,31 @@ describe('reports route student search param', () => {
         await router.load();
 
         await router.navigate({
-            to: '/reports',
+            to: '/teacher/students/reports',
             search: { student: 5 },
         });
 
-        expect(router.state.location.pathname).toBe('/reports');
+        expect(router.state.location.pathname).toBe('/teacher/students/reports');
         expect(router.state.location.search.student).toBe(5);
     });
 
     it('сброс ученика убирает параметр из URL', async () => {
+        const router = createRouter({
+            routeTree,
+            history: createMemoryHistory({ initialEntries: ['/teacher/students/reports?student=5'] }),
+            context: { queryClient: new QueryClient() },
+        });
+        await router.load();
+
+        await router.navigate({
+            to: '/teacher/students/reports',
+            search: { student: undefined },
+        });
+
+        expect(router.state.location.search.student).toBeUndefined();
+    });
+
+    it('старый /reports для учителя редиректит в раздел «Ученики» с сохранением ?student=', async () => {
         const router = createRouter({
             routeTree,
             history: createMemoryHistory({ initialEntries: ['/reports?student=5'] }),
@@ -76,11 +93,7 @@ describe('reports route student search param', () => {
         });
         await router.load();
 
-        await router.navigate({
-            to: '/reports',
-            search: { student: undefined },
-        });
-
-        expect(router.state.location.search.student).toBeUndefined();
+        expect(router.state.location.pathname).toBe('/teacher/students/reports');
+        expect(router.state.location.search.student).toBe(5);
     });
 });
