@@ -1,20 +1,15 @@
 import { useCallback, useState } from 'react';
-import { useNavigate, useSearch } from '@tanstack/react-router';
+import { useSearch } from '@tanstack/react-router';
 import { useTaskFilters } from '@/task/hooks/useTaskFilters';
 import { useMappedHomework } from '@/student/hooks/useMappedHomework';
-import { useTeacherStudents } from '@/teacher/hooks/useTeacherStudents';
 import { useTeacherStudentWorks } from '@/teacher/hooks/useTeacherStudentWorks';
 import type { ExecutionVariant } from '@/task/types';
 import type { DatePreset, DateRange, FilterChipType } from '@/task/utils';
-import type { StudentBrief, StudentWorkCard } from '@/student/types/models';
+import type { StudentWorkCard } from '@/student/types/models';
 
 export interface UseTeacherReportsTaskViewResult {
-    // Выбор ученика
-    students: StudentBrief[];
-    studentsLoading: boolean;
-    studentsError: boolean;
+    // Выбор ученика (селект — в TeacherStudentsNav, значение приходит из URL ?student=)
     selectedStudentId: number | null;
-    handleStudentChange: (studentId: number | null) => void;
 
     // Фильтры
     statusFilter: FilterChipType;
@@ -48,16 +43,13 @@ export interface UseTeacherReportsTaskViewResult {
 }
 
 /**
- * Оркестрация страницы отчётов учителя: список учеников + фильтры + назначения выбранного ученика.
+ * Оркестрация таба «Отчеты» раздела «Ученики»: фильтры + назначения выбранного ученика.
+ * Выбор ученика живёт в URL («?student=...», validateSearch роута /teacher/students/reports):
+ * единственный источник истины — адресная строка, селект — в TeacherStudentsNav.
  * Показывает данные только после выбора ученика.
  */
 export function useTeacherReportsTaskView(): UseTeacherReportsTaskViewResult {
-    // Выбор ученика живёт в URL страницы («?student=...», см. validateSearch роута /reports):
-    // единственный источник истины — адресная строка. Возврат по «К отчётам» со страницы
-    // работы восстанавливает его, смена ученика сразу отражается в адресе (учителю можно
-    // сохранить ссылку на отчёты конкретного ученика).
-    const navigate = useNavigate();
-    const search = useSearch({ from: '/reports/' });
+    const search = useSearch({ from: '/teacher/students/reports' });
     const selectedStudentId = search.student ?? null;
 
     const {
@@ -72,8 +64,6 @@ export function useTeacherReportsTaskView(): UseTeacherReportsTaskViewResult {
         apiParams,
     } = useTaskFilters();
 
-    const { students, isLoading: studentsLoading, isError: studentsError } = useTeacherStudents();
-
     const [exam, setExam] = useState(false);
     const [variantFilter, setVariantFilter] = useState<ExecutionVariant | null>(null);
 
@@ -85,14 +75,6 @@ export function useTeacherReportsTaskView(): UseTeacherReportsTaskViewResult {
         setVariantFilter(variant);
         setPage(0);
     }, [setPage]);
-
-    const handleStudentChange = useCallback((studentId: number | null) => {
-        void navigate({
-            to: '/reports',
-            search: { student: studentId ?? undefined },
-        });
-        setPage(0);
-    }, [navigate, setPage]);
 
     const handleStatusChange = useCallback((status: FilterChipType) => {
         setStatusFilter(status);
@@ -126,11 +108,7 @@ export function useTeacherReportsTaskView(): UseTeacherReportsTaskViewResult {
     const cards = useMappedHomework(works);
 
     return {
-        students,
-        studentsLoading,
-        studentsError,
         selectedStudentId,
-        handleStudentChange,
         statusFilter,
         datePreset,
         dateRange,

@@ -1,6 +1,8 @@
 // Словарики: два блока на странице урока — «Новые слова» и «Произношение» —
 // сохраняются как два отдельных словаря, привязанных к уроку и к одному ученику.
 
+import type { SectionTabItem } from '@/shared/widgets/SectionTabs/types';
+
 /** Вид словарика (enum VocabularyKind на бэке). */
 export type VocabularyKind = 'NEW_WORDS' | 'PRONUNCIATION';
 
@@ -25,4 +27,9 @@ export interface VocabularyCreated {
 export interface DictionaryVocabularyFormProps {
     /** Урок, к которому привязываются словарики. */
     lessonId: number;
+}
+
+/** Пропсы страницы «Словари» (учитель: внутри Курсы, ученик: внутри ДЗ); табы — вторичное меню раздела. */
+export interface DictionaryListViewProps {
+    tabs?: ReadonlyArray<SectionTabItem>;
 }

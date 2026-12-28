@@ -1,0 +1,28 @@
+@use '@/shared/styles/variables' as *;
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tab {
+  padding: 10px 14px;
+  border-radius: var(--r, 6px) var(--r, 6px) 0 0;
+  color: $c3;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: $c1;
+  }
+}
+
+.active {
+  color: $c1;
+  border-bottom-color: $p;
+}

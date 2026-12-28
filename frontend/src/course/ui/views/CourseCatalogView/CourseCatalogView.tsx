@@ -1,9 +1,11 @@
 import { AuthService } from '@/auth/services/AuthService.ts';
+import { COURSE_SECTION_TABS } from '@/course/data';
 import { useCoursesPage } from '@/course/hooks/useCoursesPage.ts';
 import { CourseCard } from '@/course/ui/base/CourseCard/CourseCard.tsx';
 import { CourseFormPopup } from '@/course/ui/widgets/CourseFormPopup/CourseFormPopup.tsx';
 import { BaseConfirmModal } from '@/shared/ui-kit/BaseConfirmModal/BaseConfirmModal.tsx';
 import { Loader } from '@/shared/ui-kit/Loader/Loader.tsx';
+import { SectionTabs } from '@/shared/widgets/SectionTabs/SectionTabs.tsx';
 
 import styles from './CourseCatalogView.module.scss';
 
@@ -30,6 +32,7 @@ export function CourseCatalogView() {
 
     return (
         <div className={styles.page}>
+            {isTeacher && <SectionTabs items={COURSE_SECTION_TABS} />}
             <div className={styles.header}>
                 <h1 className={styles.title}>Курсы</h1>
                 {isTeacher && (

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import type { DatePreset, DateRange, FilterChipType, UITaskStatus } from '@/task/utils';
 import type { ExecutionVariant } from '@/task/types';
-import type { StudentBrief, StudentWorkCard } from '@/student/types/models';
+import type { StudentWorkCard } from '@/student/types/models';
 
 /** Props общего компонента фильтров-чипов списка назначений. */
 export interface ReportsAssignmentFiltersProps {
@@ -36,14 +36,6 @@ export interface ReportsTasksListProps {
     onPageChange: (page: number) => void;
     /** Контекст учителя: id выбранного ученика (клик ведёт в учительский отчёт); null — студентский флоу. */
     studentId?: number | null;
-}
-
-/** Props селекта выбора ученика (только для учителя). */
-export interface ReportsStudentSelectProps {
-    students: StudentBrief[];
-    value: number | null;
-    onChange: (studentId: number | null) => void;
-    isLoading?: boolean;
 }
 
 /** Props карточки назначения. */

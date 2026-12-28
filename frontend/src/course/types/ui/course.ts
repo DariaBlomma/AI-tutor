@@ -27,3 +27,8 @@ export interface CourseFormPopupProps {
 export interface CourseDetailViewProps {
     course: CourseCatalogCourse;
 }
+
+/** Пропсы таба «Уроки» внутри «Курсов» (учитель): уроки, сгруппированные по курсам. */
+export interface CourseLessonsViewProps {
+    courses: CourseCatalogCourse[];
+}

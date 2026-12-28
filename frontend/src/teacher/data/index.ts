@@ -11,3 +11,4 @@ export const MOCK_TEACHER_STATS = {
     lessons: { value: '47', label: 'Уроков', change: '+12%' },
     income: { label: 'Доход', value: '₽84.5K', change: '+8%' },
 };
+export * from './section-tabs';

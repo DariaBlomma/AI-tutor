@@ -1,9 +1,15 @@
-import { AuthService } from '@/auth/services/AuthService';
+import { SectionTabs } from '@/shared/widgets/SectionTabs/SectionTabs.tsx';
+import { STUDENT_HOMEWORK_TABS } from '@/reports/data';
 import { ReportsStudentTasks } from '@/reports/ui/widgets/ReportsStudentTasks/ReportsStudentTasks';
-import { ReportsTeacherTasks } from '@/reports/ui/widgets/ReportsTeacherTasks/ReportsTeacherTasks';
 
-/** Вкладка «Отчёты/ДЗ»: для учителя — отчёты по ученику, для ученика — свои задания. */
+/** ДЗ ученика (роут /reports): таб «Задания» с вторичным меню-табами сверху
+ *  (Задания / Словари). Учительские отчёты живут в разделе «Ученики» — на /reports
+ *  учитель не попадает (редирект в beforeLoad роута). */
 export function ReportsTaskView() {
-    const isTeacher = AuthService.hasTeacherAccess();
-    return isTeacher ? <ReportsTeacherTasks /> : <ReportsStudentTasks />;
+    return (
+        <div>
+            <SectionTabs items={STUDENT_HOMEWORK_TABS} />
+            <ReportsStudentTasks />
+        </div>
+    );
 }
