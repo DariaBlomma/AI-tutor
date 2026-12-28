@@ -1,0 +1,10 @@
+@use '@/shared/styles/variables' as *;
+
+// Объём закрепления банка слов: div вокруг банка, Concept Check и секции Listening.
+// position: sticky у банка ограничен ближайшим блочным родителем, поэтому Listening
+// вложен в эту обёртку — банк закреплён до конца Listening и отпускается на Speaking.
+.pinScope {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

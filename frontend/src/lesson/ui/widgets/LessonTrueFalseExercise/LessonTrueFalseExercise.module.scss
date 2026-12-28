@@ -1,0 +1,134 @@
+@use '@/shared/styles/variables' as *;
+// Фидбэк (зелёный/красный) — общий партиал упражнений (grammar/styles/exercise-feedback),
+// как в таблице с перетаскиванием и тексте с пропусками.
+@use '@/grammar/styles/exercise-feedback' as colors;
+
+.exercise {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  // Без этого drag & drop захватывает выделение текста (таскаются все чипы разом),
+  // а в дроп прилетает текст выделения вместо id утверждения.
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.instruction {
+  color: $c3;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+// Две колонки True/False; на узких экранах — переносом.
+.columns {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.column {
+  flex: 1 1 320px;
+  padding: 12px;
+  border: 1px solid rgba(157, 124, 242, 0.3);
+  border-radius: 12px;
+  background: rgba(157, 124, 242, 0.08);
+}
+
+.columnHeader {
+  margin: 0 0 10px;
+  color: $pl;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.columnChips {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// Пул неразмещённых утверждений.
+.pool {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  border-radius: 12px;
+}
+
+.chip {
+  display: block;
+  max-width: 480px;
+  padding: 8px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: $c1;
+  font-size: 13px;
+  line-height: 1.45;
+  cursor: grab;
+  user-select: none;
+
+  &:hover {
+    border-color: $p;
+  }
+}
+
+.chipInColumn {
+  max-width: 100%;
+}
+
+.chipCorrect {
+  border-color: colors.$correct-border;
+  background: colors.$correct-bg;
+  cursor: default;
+}
+
+.chipIncorrect {
+  border-color: colors.$incorrect-border;
+  background: colors.$incorrect-bg;
+}
+
+.chipSelected {
+  border-color: #20dcef;
+  box-shadow: 0 0 0 1px #20dcef;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: $c1;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $p;
+  }
+}
+
+.btnPrimary {
+  background: $p;
+  border-color: $p;
+  color: #1d1440;
+  font-weight: 600;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.status {
+  color: $c3;
+  font-size: 14px;
+}

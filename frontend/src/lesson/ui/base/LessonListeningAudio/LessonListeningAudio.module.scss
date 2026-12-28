@@ -1,0 +1,40 @@
+@use '@/shared/styles/variables' as *;
+
+// Блок аудио задания Listening: плеер, кнопка расшифровки и текст расшифровки (Lora).
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.toggle {
+  align-self: flex-start;
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06);
+  color: $c1;
+  font-size: 14px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $p;
+  }
+}
+
+.transcript {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid rgba(157, 124, 242, 0.3);
+  border-radius: 12px;
+  background: rgba(157, 124, 242, 0.08);
+}
+
+.paragraph {
+  color: $c1;
+  font-family: 'Lora', Georgia, serif;
+  font-size: 15px;
+  line-height: 2.3;
+}

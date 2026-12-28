@@ -6,6 +6,7 @@ import type { CourseCatalogCourse } from '@/course/types';
 import type { LessonMeta } from '@/lesson/types';
 import { Breadcrumbs } from '@/shared/widgets/Breadcrumbs/Breadcrumbs.tsx';
 import { LessonAllTensesView } from '@/lesson/ui/views/LessonAllTensesView/LessonAllTensesView.tsx';
+import { LessonTraditionVsRelaxationView } from '@/lesson/ui/views/LessonTraditionVsRelaxationView/LessonTraditionVsRelaxationView.tsx';
 import { LessonPlaceholderView } from '@/lesson/ui/views/LessonPlaceholderView/LessonPlaceholderView.tsx';
 
 // Страницы уроков: параметр — слаг урока из БД. Карта слаг → view: известный слаг рендерит
@@ -16,6 +17,8 @@ const LESSON_VIEWS: Record<string, ComponentType<{ lesson: LessonMeta }>> = {
     'new-year-plans-and-preparations': LessonAllTensesView,
     // Слаг-запас: название «Lesson 1. All Tenses / Present Simple» (если урок пересоздать).
     'lesson-1-all-tenses-present-simple': LessonAllTensesView,
+    // Урок 2 «New Year: Tradition vs Relaxation».
+    'new-year-tradition-vs-relaxation': LessonTraditionVsRelaxationView,
 };
 
 interface LessonPageData {

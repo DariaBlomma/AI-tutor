@@ -17,6 +17,7 @@ import {
 } from '@/lesson/data';
 import { LessonSection } from '@/lesson/ui/base/LessonSection/LessonSection.tsx';
 import { LessonSpeakingBlock } from '@/lesson/ui/base/LessonSpeakingBlock/LessonSpeakingBlock.tsx';
+import { LessonTheoryRow } from '@/lesson/ui/base/LessonTheoryRow/LessonTheoryRow.tsx';
 import { LessonImage } from '@/lesson/ui/base/LessonImage/LessonImage.tsx';
 import newYearLessonImage from '@/lesson/assets/NewYearLesson.webp';
 import { LessonTaskCards } from '@/lesson/ui/widgets/LessonTaskCards/LessonTaskCards.tsx';
@@ -24,8 +25,6 @@ import { LessonAssignButton } from '@/lesson/ui/widgets/LessonAssignButton/Lesso
 import { DictionaryVocabularyForm } from '@/dictionary/ui/widgets/DictionaryVocabularyForm/DictionaryVocabularyForm.tsx';
 import type { LessonMeta } from '@/lesson/types';
 import { LessonLayout } from '@/lesson/ui/layouts/LessonLayout/LessonLayout.tsx';
-
-import styles from './LessonAllTensesView.module.scss';
 
 interface LessonAllTensesViewProps {
     /** Урок из БД (loader роута): слаг — мост к этой вьюхе, title — из записи. */
@@ -53,10 +52,10 @@ export function LessonAllTensesView({ lesson }: LessonAllTensesViewProps) {
                 />
             </LessonSection>
             <LessonSection title="Part 2. Present Simple">
-                <div className={styles.theoryRow}>
+                <LessonTheoryRow>
                     <GrammarPresentSimpleTheory />
                     <GrammarToBeTheory />
-                </div>
+                </LessonTheoryRow>
                 <LessonTaskCards taskIds={lessonTaskIds} lessonId={lesson.slug} />
             </LessonSection>
             <LessonSection title="Part 3. Reading and Speaking">
