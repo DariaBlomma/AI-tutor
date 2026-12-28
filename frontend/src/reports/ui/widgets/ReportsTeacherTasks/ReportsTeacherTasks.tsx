@@ -36,7 +36,8 @@ export function ReportsTeacherTasks() {
     const isCompleted = statusFilter === UITaskStatus.COMPLETED;
 
     return (
-        <ReportsTasksLayout title="Отчёты">
+        // Без заголовка: имя вкладки «Отчеты» уже видно в табах раздела «Ученики».
+        <ReportsTasksLayout>
             {selectedStudentId === null && (
                 <div className={styles.notice}>Выберите ученика для просмотра отчётов</div>
             )}

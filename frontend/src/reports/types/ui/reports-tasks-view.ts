@@ -20,9 +20,10 @@ export interface ReportsAssignmentFiltersProps {
     onVariantFilterChange: (variant: ExecutionVariant | null) => void;
 }
 
-/** Props шаблона страницы списка назначений (заголовок + контент). */
+/** Props шаблона страницы списка назначений (опциональный заголовок + контент). */
 export interface ReportsTasksLayoutProps {
-    title: string;
+    /** Без заголовка: когда имя вкладки уже видно в навигации раздела (табы «Учеников»). */
+    title?: string;
     children: ReactNode;
 }
 
