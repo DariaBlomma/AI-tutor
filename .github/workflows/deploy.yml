@@ -25,7 +25,10 @@ jobs:
           echo "🔄 Перезапуск Docker-контейнеров бэкенда..."
           docker compose down
           
-          docker compose up -d --build --wait --wait-timeout 120
+          # --wait только для backend: postgres — его зависимость, а backup-data —
+          # one-shot контейнер, который по задумке выходит после отработки,
+          # и up --wait счёл бы его упавшим даже при успешном выходе (exit 0)
+          docker compose up -d --build --wait --wait-timeout 120 backend
           
           echo "✅ Деплой бэкенда успешно завершен!"
 
@@ -33,6 +36,9 @@ jobs:
       - name: Show logs on failure
         if: failure()
         run: |
-          echo "❌ Деплой не удался! Выводим последние 100 строк логов контейнера:"
+          echo "❌ Деплой не удался! Выводим последние 100 строк логов контейнеров:"
           cd ~/AiTutor/AI-tutor
           docker compose logs --tail=100 backend
+          # Логи one-shot бэкапа с прошлого запуска (rclone-ошибки типа exit 6
+          # видны только здесь, сам шаг деплоя backup-data больше не ждёт)
+          docker compose logs --tail=100 backup-data || true
