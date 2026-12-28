@@ -40,9 +40,21 @@ export interface CourseSummary {
     updatedAt: string;
 }
 
-// POST /api/courses -> CourseResponse (создание/переименование — только name).
+// POST /api/courses, PUT /api/courses/{id} -> CourseRequest. studentIds — привязка
+// учеников к курсу (users с ролью STUDENT, ученики этого учителя); отсутствует — без привязки.
 export interface CourseRequestDto {
     name: string;
+    studentIds?: number[];
+}
+
+// GET/POST/PUT /api/courses/{id} -> CourseResponse. Состав tasks (задания в порядке курса)
+// здесь не нужен — зеркалим только мета-поля и привязку учеников.
+export interface CourseResponseDto {
+    id: number;
+    name: string;
+    studentIds: number[];
+    createdAt: string;
+    updatedAt: string;
 }
 
 // POST /api/courses/bulk-add — bulk-добавление заданий в курсы.

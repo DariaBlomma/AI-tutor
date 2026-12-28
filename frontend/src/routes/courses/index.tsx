@@ -1,19 +1,13 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { LessonCatalogService } from '@/lesson/services';
-import type { LessonCatalogCourse } from '@/lesson/types';
-import { LessonCatalogView } from '@/lesson/ui/views/LessonCatalogView/LessonCatalogView.tsx';
+import { CourseCatalogView } from '@/course/ui/views/CourseCatalogView/CourseCatalogView.tsx';
 
-// Каталог курсов из БД (GET /api/catalog/courses), доступен обеим ролям без проверки роли.
+// Каталог курсов: учитель видит свои курсы и управляет ими (CRUD + привязка учеников),
+// ученик — только курсы, к которым привязан (фильтрует бэк). Данные грузит сама вью.
 export const Route = createFileRoute('/courses/')({
-    loader: async () => {
-        const courses: LessonCatalogCourse[] = await LessonCatalogService.getCatalog();
-        return { courses };
-    },
-    component: LessonCatalogRoute,
+    component: CourseCatalogRoute,
 });
 
-function LessonCatalogRoute() {
-    const { courses } = Route.useLoaderData();
-    return <LessonCatalogView courses={courses} />;
+function CourseCatalogRoute() {
+    return <CourseCatalogView />;
 }

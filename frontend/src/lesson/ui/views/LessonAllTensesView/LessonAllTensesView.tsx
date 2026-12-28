@@ -21,7 +21,7 @@ import { LessonImage } from '@/lesson/ui/base/LessonImage/LessonImage.tsx';
 import newYearLessonImage from '@/lesson/assets/NewYearLesson.webp';
 import { LessonTaskCards } from '@/lesson/ui/widgets/LessonTaskCards/LessonTaskCards.tsx';
 import { LessonAssignButton } from '@/lesson/ui/widgets/LessonAssignButton/LessonAssignButton.tsx';
-import { LessonVocabularyForm } from '@/lesson/ui/widgets/LessonVocabularyForm/LessonVocabularyForm.tsx';
+import { DictionaryVocabularyForm } from '@/dictionary/ui/widgets/DictionaryVocabularyForm/DictionaryVocabularyForm.tsx';
 import type { LessonMeta } from '@/lesson/types';
 import { LessonLayout } from '@/lesson/ui/layouts/LessonLayout/LessonLayout.tsx';
 
@@ -69,7 +69,7 @@ export function LessonAllTensesView({ lesson }: LessonAllTensesViewProps) {
                 />
                 <LessonSpeakingBlock title="Speaking" questions={LESSON_1_SPEAKING_QUESTIONS} />
             </LessonSection>
-            <LessonVocabularyForm lessonId={lesson.id} />
+            <DictionaryVocabularyForm lessonId={lesson.id} />
         </LessonLayout>
     );
 }

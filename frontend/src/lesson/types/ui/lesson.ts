@@ -1,40 +1,9 @@
-// Учебный каталог из БД: курс → уроки (модулей нет). Контент страниц уроков —
-// статичные view на фронте, связаны с записями БД по слагу.
+// Пропсы UI модуля lesson (статичные страницы уроков). DTO урока (LessonMeta) —
+// в types/models; тип курса с уроками — у владельца, в '@/course/types'.
 
 import type { ReactNode } from 'react';
 
-import type { CefrLevel } from '@/shared/data';
-import type { GrammarType, Topic } from '@/task/types';
-
-/** Курс учебного каталога (таблица courses, тот же справочник, что и плейлисты банка). */
-export interface LessonCatalogCourse {
-    id: number;
-    name: string;
-    /** Уроки курса в порядке sort_order. */
-    lessons: LessonMeta[];
-}
-
-/** Урок из БД: слаг — мост «запись в БД → фронтовая вьюха». */
-export interface LessonMeta {
-    id: number;
-    slug: string;
-    title: string;
-    sortOrder: number;
-    levels: CefrLevel[];
-    topics: Topic[];
-    /** Грамматические типы (task_types на бэке — имя поля совпадает с DTO). */
-    taskTypes: GrammarType[];
-}
-
-/** Пропсы карточки курса в каталоге. */
-export interface LessonCourseCardProps {
-    course: LessonCatalogCourse;
-}
-
-/** Пропсы каталога курсов. */
-export interface LessonCatalogViewProps {
-    courses: LessonCatalogCourse[];
-}
+import type { LessonMeta } from '../models/lesson';
 
 /** Пропсы строки урока на странице курса. */
 export interface LessonLessonItemProps {
@@ -42,15 +11,10 @@ export interface LessonLessonItemProps {
 }
 
 /** Пропсы формы создания урока на странице курса. */
-export interface LessonCreateLessonFormProps {
-    course: LessonCatalogCourse;
+export interface LessonCreateFormProps {
+    courseId: number;
     /** Вызывается после успешного создания урока (обновить данные курса). */
     onCreated: () => void;
-}
-
-/** Пропсы страницы курса. */
-export interface LessonCourseViewProps {
-    course: LessonCatalogCourse;
 }
 
 /** Пропсы страницы-заглушки урока, для которого вьюха ещё не готова. */

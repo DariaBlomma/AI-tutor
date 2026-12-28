@@ -1,6 +1,7 @@
 import { api } from '@/core/api/AxiosInstance';
-import type { LessonCatalogCourse, LessonMeta } from '@/lesson/types';
+import type { LessonMeta } from '@/lesson/types';
 
+// Уроки каталога: чтение по слагу (/catalog — обе роли) и создание в курсе (только учитель).
 const CATALOG_PATH = '/catalog';
 const TEACHER_LESSONS_PATH = '/teacher/lessons';
 
@@ -13,15 +14,7 @@ export interface CreateLessonPayload {
     taskTypeIds: number[];
 }
 
-/** Каталог учебного контента: курсы → уроки. Учитель видит свои курсы,
- *  ученик — курсы своего учителя (путь /catalog/**, обе роли). */
-export class LessonCatalogService {
-    /** Дерево «курсы → уроки»: GET /api/catalog/courses. */
-    static async getCatalog(): Promise<LessonCatalogCourse[]> {
-        const response = await api.get<LessonCatalogCourse[]>(`${CATALOG_PATH}/courses`);
-        return response.data;
-    }
-
+export class LessonService {
     /** Деталь урока по слагу: GET /api/catalog/lessons/{slug}. 404 — урока нет. */
     static async getLessonBySlug(slug: string): Promise<LessonMeta> {
         const response = await api.get<LessonMeta>(`${CATALOG_PATH}/lessons/${encodeURIComponent(slug)}`);

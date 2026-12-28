@@ -24,7 +24,8 @@ import java.util.Objects;
 
 /**
  * Чтение каталога курсов и уроков — обеим ролям (дефолтный matcher authenticated).
- * Учитель видит свои курсы; ученик — курсы своего учителя (student_profiles).
+ * Учитель видит свои курсы; ученик — только курсы, к которым он привязан
+ * (course_students, миграция 037).
  */
 @Service
 @RequiredArgsConstructor
@@ -68,12 +69,13 @@ public class CatalogService {
         return lessonMapper.toResponse(lesson);
     }
 
+    /** Каталог ученика: только курсы своего учителя, к которым он привязан. */
     private List<Course> coursesForStudent(Long studentId) {
         StudentProfile profile = studentProfileRepository.findByUserId(studentId).orElse(null);
         if (profile == null) {
             return List.of();
         }
-        return courseRepository.findByTeacherIdAndDeletedAtIsNullOrderByCreatedAtDesc(profile.getTeacher().getId());
+        return courseRepository.findBoundByTeacherIdAndStudentId(profile.getTeacher().getId(), studentId);
     }
 
     /** Ученик видит только уроки своего учителя; учитель — только свои уроки. */

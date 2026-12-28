@@ -1,3 +1,2 @@
-export * from './LessonCatalogService';
+export * from './LessonService';
 export * from './LessonStudentWorksService';
-export * from './VocabularyService';

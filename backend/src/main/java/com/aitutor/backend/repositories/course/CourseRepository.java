@@ -25,4 +25,15 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
               AND c.deletedAt IS NULL
             """)
     boolean existsActiveByTeacherIdAndName(@Param("teacherId") Long teacherId, @Param("name") String name);
+
+    /** Курсы учителя, к которым привязан ученик (course_students) — каталог ученика. */
+    @Query("""
+            SELECT c FROM Course c
+            WHERE c.teacher.id = :teacherId
+              AND c.deletedAt IS NULL
+              AND EXISTS (SELECT s FROM c.students s WHERE s.id = :studentId)
+            ORDER BY c.createdAt DESC
+            """)
+    List<Course> findBoundByTeacherIdAndStudentId(@Param("teacherId") Long teacherId,
+                                                  @Param("studentId") Long studentId);
 }

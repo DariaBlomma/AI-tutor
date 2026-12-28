@@ -2,20 +2,20 @@ import { useMemo, useState } from 'react';
 
 import { AuthService } from '@/auth/services/AuthService.ts';
 import { extractErrorMessage } from '@/core/api/utils/errors';
-import { splitVocabularyLines } from '@/lesson/utils';
-import { VocabularyService } from '@/lesson/services';
-import type { LessonVocabularyFormProps } from '@/lesson/types';
+import { DictionaryService } from '@/dictionary/services';
+import type { DictionaryVocabularyFormProps } from '@/dictionary/types';
+import { splitVocabularyLines } from '@/dictionary/utils';
 import { useTeacherStudents } from '@/teacher/hooks';
 import { BaseInputTextarea } from '@/shared/ui-kit/BaseInputTextarea/BaseInputTextarea.tsx';
 import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle.tsx';
 
-import styles from './LessonVocabularyForm.module.scss';
+import styles from './DictionaryVocabularyForm.module.scss';
 
-// Форма словарика (прототип, только учитель): два блока — «Новые слова» (голубой) и
+// Форма словарика (только учитель): два блока — «Новые слова» (голубой) и
 // «Произношение» (зелёный) — два отдельных словаря, строки между ними не сопоставляются.
 // Ввод — чистый текст: каждая строка textarea → строка словарика, переносы сохраняются.
 // Пустой блок не сохраняется; при пустых обоих сохранять нечего.
-export function LessonVocabularyForm({ lessonId }: LessonVocabularyFormProps) {
+export function DictionaryVocabularyForm({ lessonId }: DictionaryVocabularyFormProps) {
     const { students, isLoading: isLoadingStudents } = useTeacherStudents();
     const [newWords, setNewWords] = useState('');
     const [pronunciation, setPronunciation] = useState('');
@@ -50,7 +50,7 @@ export function LessonVocabularyForm({ lessonId }: LessonVocabularyFormProps) {
         setCreatedTitles(null);
         setIsSubmitting(true);
         try {
-            const created = await VocabularyService.createVocabularies({
+            const created = await DictionaryService.createVocabularies({
                 lessonId,
                 studentId: Number(studentId),
                 newWords: newWordsLines,

@@ -1,0 +1,74 @@
+@use '@/shared/styles/variables' as *;
+
+.card {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: $p;
+  }
+}
+
+.cardLink {
+  display: block;
+  // Отступ справа — запас под кнопки владельца в правом краю карточки.
+  padding: 16px 64px 16px 16px;
+  color: $c1;
+  text-decoration: none;
+}
+
+.title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.meta {
+  margin-top: 6px;
+  color: $c3;
+  font-size: 13px;
+}
+
+.actions {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+
+.actionBtn {
+  // Иконочная кнопка-квадрат, как в банке заданий.
+  padding: 6px;
+  background: rgba(157, 124, 242, 0.12);
+  border: 1px solid rgba(157, 124, 242, 0.35);
+  border-radius: var(--r, 6px);
+  color: $c1;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 0;
+
+  &:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  &:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+}
+
+.dangerBtn {
+  background: rgba(255, 107, 107, 0.12);
+  border-color: rgba(255, 107, 107, 0.45);
+  color: #ff6b6b;
+}

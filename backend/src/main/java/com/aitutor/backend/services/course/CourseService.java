@@ -7,12 +7,15 @@ import com.aitutor.backend.dto.course.CourseSummaryResponse;
 import com.aitutor.backend.dto.course.CourseTaskAddRequest;
 import com.aitutor.backend.entities.Course;
 import com.aitutor.backend.entities.CourseTask;
+import com.aitutor.backend.entities.StudentProfile;
 import com.aitutor.backend.entities.Task;
+import com.aitutor.backend.entities.User;
 import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.InvalidRequestException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.mappers.TaskMapper;
+import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.course.CourseRepository;
 import com.aitutor.backend.repositories.course.CourseTaskRepository;
@@ -38,6 +41,7 @@ public class CourseService {
     private final CourseTaskRepository courseTaskRepository;
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
+    private final StudentProfileRepository studentProfileRepository;
     private final TaskMapper taskMapper;
 
     @Transactional(readOnly = true)
@@ -90,6 +94,7 @@ public class CourseService {
         return CourseResponse.builder()
                 .id(course.getId())
                 .name(course.getName())
+                .studentIds(course.getStudents().stream().map(User::getId).collect(java.util.stream.Collectors.toSet()))
                 .createdAt(course.getCreatedAt())
                 .updatedAt(course.getUpdatedAt())
                 .tasks(tasks)
@@ -105,6 +110,7 @@ public class CourseService {
         var teacher = userRepository.findActiveById(teacherId)
                 .orElseThrow(() -> new ResourceNotFoundException("Учитель не найден: id=" + teacherId));
         Course course = Course.builder().name(name).teacher(teacher).build();
+        applyStudents(course, request.getStudentIds(), teacherId);
         // flush обязателен: getId() после persist при IDENTITY требует завершённого INSERT
         courseRepository.saveAndFlush(course);
         return getById(course.getId(), teacherId);
@@ -119,6 +125,7 @@ public class CourseService {
             throw new ConflictException("Курс с названием '" + name + "' уже существует");
         }
         course.setName(name);
+        applyStudents(course, request.getStudentIds(), teacherId);
         course.setUpdatedAt(Instant.now());
         return getById(course.getId(), teacherId);
     }
@@ -245,6 +252,35 @@ public class CourseService {
                 && task.getExamMechanic().getStatus() == ExamMechanicStatus.ARCHIVED) {
             throw new InvalidRequestException("Задание использует архивную экзамен-механику — нельзя добавить в курс");
         }
+    }
+
+    /**
+     * Полная замена привязки учеников курса (create и update). Разрешены только ученики
+     * этого учителя (по student_profiles); несуществующий или чужой id — 400.
+     * Пустой/null список снимает все привязки.
+     */
+    private void applyStudents(Course course, Set<Long> studentIds, Long teacherId) {
+        Set<Long> ids = studentIds == null ? Set.of() : studentIds;
+        if (ids.isEmpty()) {
+            course.getStudents().clear();
+            return;
+        }
+        List<StudentProfile> profiles = studentProfileRepository.findByUserIdIn(ids);
+        if (profiles.size() != ids.size()) {
+            Set<Long> found = profiles.stream()
+                    .map(p -> p.getUser().getId())
+                    .collect(java.util.stream.Collectors.toSet());
+            List<Long> missing = ids.stream().filter(id -> !found.contains(id)).toList();
+            throw new InvalidRequestException("Ученики не найдены: " + missing);
+        }
+        for (StudentProfile profile : profiles) {
+            if (!profile.getTeacher().getId().equals(teacherId)) {
+                throw new InvalidRequestException("Ученик не привязан к вам: id=" + profile.getUser().getId());
+            }
+        }
+        course.setStudents(profiles.stream()
+                .map(StudentProfile::getUser)
+                .collect(java.util.stream.Collectors.toCollection(HashSet::new)));
     }
 
     /** Курс виден и редактируется только его владельцем; чужой/удалённый курс — как несуществующий или 403. */

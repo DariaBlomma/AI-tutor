@@ -1,7 +1,7 @@
 import type { ComponentType } from 'react';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { LessonCatalogService } from '@/lesson/services';
+import { LessonService } from '@/lesson/services';
 import type { LessonMeta } from '@/lesson/types';
 import { LessonAllTensesView } from '@/lesson/ui/views/LessonAllTensesView/LessonAllTensesView.tsx';
 import { LessonPlaceholderView } from '@/lesson/ui/views/LessonPlaceholderView/LessonPlaceholderView.tsx';
@@ -19,7 +19,7 @@ const LESSON_VIEWS: Record<string, ComponentType<{ lesson: LessonMeta }>> = {
 export const Route = createFileRoute('/lessons/$lessonId')({
     loader: async ({ params }) => {
         try {
-            return { lesson: await LessonCatalogService.getLessonBySlug(params.lessonId) };
+            return { lesson: await LessonService.getLessonBySlug(params.lessonId) };
         } catch (error) {
             const status = (error as { response?: { status?: number } }).response?.status;
             if (status === 404) {

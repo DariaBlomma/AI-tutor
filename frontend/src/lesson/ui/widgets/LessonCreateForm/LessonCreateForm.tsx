@@ -1,22 +1,22 @@
 import { useState } from 'react';
 
 import { extractErrorMessage } from '@/core/api/utils/errors';
-import { LessonCatalogService } from '@/lesson/services';
-import type { LessonCreateLessonFormProps } from '@/lesson/types';
+import { LessonService } from '@/lesson/services';
+import type { LessonCreateFormProps } from '@/lesson/types';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
 import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti.tsx';
 import { BaseSelectMultiCreatable } from '@/shared/ui-kit/BaseSelectMultiCreatable/BaseSelectMultiCreatable.tsx';
 import { CEFR_LEVEL_OPTIONS } from '@/shared/data';
 import { useTaskRefs } from '@/task/hooks';
 
-import styles from './LessonCreateLessonForm.module.scss';
+import styles from './LessonCreateForm.module.scss';
 
 const TITLE_MAX_LENGTH = 200;
 
 // Форма создания урока на странице курса (только учитель). Уровни CEFR — мультиселект
 // (1–2, как у заданий), лексические темы и грамматические типы — те же справочники
 // задания, с созданием на лету (BaseSelectMultiCreatable). Порядок урока — автоматически.
-export function LessonCreateLessonForm({ course, onCreated }: LessonCreateLessonFormProps) {
+export function LessonCreateForm({ courseId, onCreated }: LessonCreateFormProps) {
     const refs = useTaskRefs();
     const [title, setTitle] = useState('');
     const [levels, setLevels] = useState<string[]>([]);
@@ -35,8 +35,8 @@ export function LessonCreateLessonForm({ course, onCreated }: LessonCreateLesson
         setError(null);
         setIsSubmitting(true);
         try {
-            await LessonCatalogService.createLesson({
-                courseId: course.id,
+            await LessonService.createLesson({
+                courseId,
                 title: title.trim(),
                 levels,
                 topicIds,

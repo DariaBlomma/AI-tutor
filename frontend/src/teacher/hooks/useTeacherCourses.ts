@@ -55,7 +55,7 @@ export function useTeacherCourses(shouldLoadCourses: boolean): UseTeacherCourses
         try {
             // POST возвращает CourseResponse — id нового курса берём из ответа и вставляем
             // в начало списка (бэк сортирует курсы по created_at DESC).
-            const created = await CoursesService.createCourse(trimmed);
+            const created = await CoursesService.createCourse({ name: trimmed });
             setCourses((prev) => [
                 { id: created.id, name: created.name, taskCount: 0, createdAt: created.createdAt, updatedAt: created.updatedAt },
                 ...prev.filter((c) => c.id !== created.id),

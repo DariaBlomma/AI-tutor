@@ -2,15 +2,15 @@ import { useState } from 'react';
 import { useRouter } from '@tanstack/react-router';
 
 import { AuthService } from '@/auth/services/AuthService.ts';
+import type { CourseDetailViewProps } from '@/course/types';
 import { LessonLessonItem } from '@/lesson/ui/base/LessonLessonItem/LessonLessonItem.tsx';
-import { LessonCreateLessonForm } from '@/lesson/ui/widgets/LessonCreateLessonForm/LessonCreateLessonForm.tsx';
-import type { LessonCourseViewProps } from '@/lesson/types';
+import { LessonCreateForm } from '@/lesson/ui/widgets/LessonCreateForm/LessonCreateForm.tsx';
 
-import styles from './LessonCourseView.module.scss';
+import styles from './CourseDetailView.module.scss';
 
 // Страница курса из БД: список уроков в порядке sort_order. Для учителя — форма
-// добавления урока (уровни, темы, типы — как у задания); модулей в модели больше нет.
-export function LessonCourseView({ course }: LessonCourseViewProps) {
+// добавления урока (уровни, темы, типы — как у задания); форма урока — модуль lesson.
+export function CourseDetailView({ course }: CourseDetailViewProps) {
     const router = useRouter();
     const isTeacher = AuthService.hasTeacherAccess();
     const [isFormOpen, setFormOpen] = useState(false);
@@ -28,7 +28,7 @@ export function LessonCourseView({ course }: LessonCourseViewProps) {
                 </button>
             )}
             {isTeacher && isFormOpen && (
-                <LessonCreateLessonForm course={course} onCreated={handleCreated} />
+                <LessonCreateForm courseId={course.id} onCreated={handleCreated} />
             )}
             {course.lessons.length === 0 && (
                 <p className={styles.empty}>В этом курсе пока нет уроков.</p>

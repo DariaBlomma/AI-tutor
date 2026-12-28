@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Set;
 
 /** Детали курса: состав заданий, упорядоченный по position (ученик идёт по ним как по урокам). */
 @Data
@@ -20,6 +21,9 @@ public class CourseResponse {
     private String name;
     private Instant createdAt;
     private Instant updatedAt;
+
+    /** Привязанные ученики (users.id); пусто — курс виден только учителю. */
+    private Set<Long> studentIds;
 
     /** Лёгкие карточки заданий банка (без контента) в порядке курса. */
     private List<OrderedTask> tasks;
