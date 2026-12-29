@@ -63,6 +63,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/auth/**").permitAll()
                         .requestMatchers("/actuator/health").permitAll()
+                        // Метрики для Prometheus: скрейп только из docker-сети,
+                        // снаружи /api/actuator/** кроме health закрывает nginx.
+                        .requestMatchers("/actuator/prometheus").permitAll()
 
                         // Админский раздел (каталог экзамен-механик и т.п.) — только ADMIN.
                         .requestMatchers("/admin/**").hasRole("ADMIN")

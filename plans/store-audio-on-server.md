@@ -91,7 +91,7 @@
 | `backend/src/main/resources/application.yaml` | `spring.servlet.multipart.max-file-size: 25MB`, `max-request-size: 30MB`; новое свойство `app.audio.storage-path` (env `AUDIO_STORAGE_PATH`, дефолт `/data/audio`) |
 | `configs/AppConfig.java` | поле `audioStoragePath` (по образцу `frontendBaseUrl`) |
 | `docker-compose.yml` | backend: volume `${AUDIO_HOST_DIR}:/data/audio`, env `AUDIO_STORAGE_PATH: /data/audio` |
-| env-файлы — **напрямую не править** | в финальном сообщении вывести точный текст для добавления: dev (`root/.env.local`) — `AUDIO_STORAGE_PATH=./audio-data`; prod — `AUDIO_HOST_DIR=<каталог на хосте>`, `AUDIO_STORAGE_PATH=/data/audio` (в репо виден `.env.prod.local` — уточнить фактический прод-файл при сдаче). Каталог `./audio-data` добавить в `.gitignore` |
+| env-файлы — **напрямую не править** | в финальном сообщении вывести точный текст для добавления: dev (`root/.env.local`) — `AUDIO_STORAGE_PATH=./audio-data`; prod — `AUDIO_HOST_DIR=<каталог на хосте>`, `AUDIO_STORAGE_PATH=/data/audio` (в репо виден `../.env` — уточнить фактический прод-файл при сдаче). Каталог `./audio-data` добавить в `.gitignore` |
 
 ### ШАГ 2. Миграция + entity + repository
 

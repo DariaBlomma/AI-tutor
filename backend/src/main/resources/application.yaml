@@ -47,6 +47,50 @@ server:
   servlet:
     context-path: /api
 
+management:
+  endpoints:
+    web:
+      exposure:
+        # health — для docker healthcheck, prometheus — скрейпится Prometheus'ом
+        # изнутри docker-сети; снаружи оба закрываются nginx'ом кроме health.
+        include: health,prometheus
+  otlp:
+    metrics:
+      export:
+        # micrometer-registry-otlp попадает в classpath через стартер
+        # opentelemetry и по умолчанию пушит метрики на localhost:4318.
+        # Метрики собирает Prometheus через /actuator/prometheus — OTLP-push
+        # не нужен и только пишет WARN в лог каждую минуту.
+        enabled: false
+  tracing:
+    # Все запросы трейсируются: трафик мал, а полная выборка упрощает разбор.
+    sampling:
+      probability: 1.0
+  opentelemetry:
+    tracing:
+      export:
+        otlp:
+          # Tempo внутри docker-сети (OTLP/HTTP). Значение по умолчанию для прода;
+          # в деве Tempo нет — экспорт в недоступный эндпоинт просто репортит
+          # warning в лог и на работу приложения не влияет.
+          endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:http://tempo:4318/v1/traces}
+
+logging:
+  pattern:
+    # traceId/spanId в каждой строке: Loki по ним связывает лог с трейсом в Tempo.
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [traceId=%X{traceId} spanId=%X{spanId}] %logger{36} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [traceId=%X{traceId} spanId=%X{spanId}] %logger{36} - %msg%n"
+  file:
+    # Файловые логи для Alloy: в докере LOG_PATH указывает на volume backend-logs.
+    name: ${LOG_PATH}/backend.log
+  logback:
+    rollingpolicy:
+      # Ротация по дню с индексом, лимит объёма и срока — чтобы volume не разрастался.
+      file-name-pattern: ${LOG_PATH}/backend-%d{yyyy-MM-dd}.%i.log.gz
+      max-file-size: 20MB
+      max-history: 14
+      total-size-cap: 500MB
+
 app:
   audio:
     # Файл, на который никто не ссылается (загружен, но задание не сохранено), живёт 2 часа;

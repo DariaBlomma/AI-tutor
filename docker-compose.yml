@@ -22,11 +22,13 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     container_name: ai-tutor-backend
-    ports:
-      - "8081:8080"
+    # Порты наружу больше не публикуем: API и Grafana отдаёт nginx
+    # (порт 8081 на хосте теперь ведёт на nginx, Funnel это не заметит).
     env_file:
       - .env
     volumes:
+      # LOG_PATH обязателен в env-файле: без него compose упадёт с
+      # "invalid spec" — так и задумано, чтобы не искать логи мимо volume.
       - backend-logs:${LOG_PATH}
       - ${AUDIO_HOST_DIR}:/data/audio
       - ${IMAGE_HOST_DIR}:/data/images
@@ -66,56 +68,136 @@ services:
       - ./backup_scripts/backup.sh:/backup.sh:ro
     restart: "no"
 
-#  loki:
-#    image: grafana/loki:3.0.0
-#    container_name: recipe-loki
-#    command: -config.file=/etc/loki/local-config.yaml
-#    volumes:
-#      - loki-data:/loki
-#    restart: unless-stopped
+  # ------------------------- мониторинг -------------------------
+  # Все сервисы видны только внутри docker-сети; наружу — только nginx.
 
-#  promtail:
-#    image: grafana/promtail:3.0.0
-#    container_name: recipe-promtail
-#    volumes:
-#      - backend-logs:${LOG_PATH}:ro
-#      - ./promtail-config.yml:/etc/promtail/config.yml:ro
-#    command: -config.file=/etc/promtail/config.yml -config.expand-env=true
-#    restart: unless-stopped
-#    env_file:
-#      - .env
-#    depends_on:
-#      - backend
-#      - loki
-#
-#  grafana:
-#    image: grafana/grafana:10.4.0
-#    container_name: recipe-grafana
-#    env_file:
-#      - .env
-#    volumes:
-#      - grafana-data:/var/lib/grafana
-#    ports:
-#      - "3000:3000"
-#    depends_on:
-#      - loki
-#    restart: unless-stopped
-#
-#  nginx:
-#    image: nginx:alpine
-#    container_name: recipe-nginx
-#    ports:
-#      - "80:80"
-#    volumes:
-#      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
-#    depends_on:
-#      - backend
-#      - grafana
-#    restart: unless-stopped
+  nginx:
+    image: nginx:1.29-alpine
+    container_name: ai-tutor-nginx
+    # Единственный внешний порт: 8081 — Funnel продолжает смотреть на старый
+    # адрес API; Grafana открывается по подпути /grafana на том же порту.
+    ports:
+      - "8081:80"
+    volumes:
+      - ./monitoring/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - backend
+      - grafana
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    container_name: ai-tutor-prometheus
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.retention.time=7d
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    mem_limit: 400m
+    restart: unless-stopped
+
+  loki:
+    image: grafana/loki:3.5.12
+    container_name: ai-tutor-loki
+    command: -config.file=/etc/loki/loki-config.yaml
+    volumes:
+      - ./monitoring/loki/loki.yml:/etc/loki/loki-config.yaml:ro
+      - loki-data:/loki
+    mem_limit: 300m
+    restart: unless-stopped
+
+  # Агент логов: читает файлы бэка из volume backend-logs и пушит в Loki
+  alloy:
+    image: grafana/alloy:v1.23.0
+    container_name: ai-tutor-alloy
+    command: run --server.http.listen-addr=0.0.0.0:12345 /etc/alloy/config.alloy
+    volumes:
+      - ./monitoring/alloy/config.alloy:/etc/alloy/config.alloy:ro
+      - backend-logs:/var/log/backend:ro
+    mem_limit: 120m
+    depends_on:
+      - loki
+    restart: unless-stopped
+
+  tempo:
+    image: grafana/tempo:2.10.11
+    container_name: ai-tutor-tempo
+    command: ["-config.file=/etc/tempo/tempo-config.yaml"]
+    volumes:
+      - ./monitoring/tempo/tempo.yml:/etc/tempo/tempo-config.yaml:ro
+      - tempo-data:/var/tempo
+    # tempo в контейнере работает под пользователем 10001, а named volume
+    # создаётся root'ом — оставляем root, сетка внутренняя.
+    user: root
+    mem_limit: 150m
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:12.4.18
+    container_name: ai-tutor-grafana
+    environment:
+      - GF_SECURITY_ADMIN_USER=${GRAFANA_ADMIN_USER}
+      - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_ADMIN_PASSWORD}
+      - GF_USERS_ALLOW_SIGN_UP=false
+      # Grafana живёт за nginx по подпути /grafana
+      - GF_SERVER_SERVE_FROM_SUB_PATH=true
+      # Публичный адрес Grafana через Funnel — для корректных ссылок в письмах/алертах
+      - GF_SERVER_ROOT_URL=${GRAFANA_PUBLIC_URL:-http://localhost:8081/grafana}
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    mem_limit: 250m
+    depends_on:
+      - prometheus
+      - loki
+      - tempo
+    restart: unless-stopped
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    container_name: ai-tutor-node-exporter
+    pid: host
+    volumes:
+      - /:/host:ro,rslave
+    command:
+      - --path.rootfs=/host
+    mem_limit: 30m
+    restart: unless-stopped
+
+  cadvisor:
+    # Новые образы cAdvisor публикуются на ghcr.io (без префикса v у тега);
+    # gcr.io больше не обновляется (заморожен на v0.55.1)
+    image: ghcr.io/google/cadvisor:0.62.0
+    container_name: ai-tutor-cadvisor
+    privileged: true
+    devices:
+      - /dev/kmsg
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+    mem_limit: 120m
+    restart: unless-stopped
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.21.1
+    container_name: ai-tutor-postgres-exporter
+    environment:
+      # Данные базы — из тех же переменных, что и у бэка
+      - DATA_SOURCE_NAME=postgresql://${SPRING_DATASOURCE_USERNAME}:${SPRING_DATASOURCE_PASSWORD}@postgres:5432/${SPRING_DATASOURCE_DB_NAME}?sslmode=disable
+    mem_limit: 50m
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   postgres_prod_data:
   postgres_dev_data:
   backend-logs:
-#  loki-data:
-#  grafana-data:
+  prometheus-data:
+  loki-data:
+  tempo-data:
+  grafana-data:
