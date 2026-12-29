@@ -77,8 +77,10 @@ export function GrammarGapTextExercise({ content, gaps, bank }: GrammarGapTextEx
 
     return (
         <div className={styles.exercise}>
-            <p className={styles.instruction}>{content.bankInstruction}</p>
-            <GrammarWordBank entries={bank} usedWords={usedWords} />
+            {content.bankInstruction !== undefined && <p className={styles.instruction}>{content.bankInstruction}</p>}
+            {bank !== undefined && bank.length > 0 && (
+                <GrammarWordBank entries={bank} usedWords={usedWords} />
+            )}
             <p className={styles.instruction}>{content.textInstruction}</p>
             <div className={styles.text}>
                 {content.paragraphs.map((paragraph, index) => (

@@ -40,7 +40,8 @@ export function LessonAllTensesView({ lesson }: LessonAllTensesViewProps) {
     const lessonTaskIds = getTaskIdsForEnvironment(LESSON_1_TASK_IDS, import.meta.env.PROD);
 
     return (
-        <LessonLayout title={lesson.title}>
+        // isFestive — новогоднее оформление; ставится вручную (все три урока новогодние).
+        <LessonLayout title={lesson.title} isFestive>
             <LessonAssignButton taskIds={lessonTaskIds} />
             <LessonSection title="Part 1. All Tenses">
                 <LessonImage src={allTensesImage} alt="All tenses chart" />

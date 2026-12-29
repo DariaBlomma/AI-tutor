@@ -1,13 +1,15 @@
 import type { LessonLayoutProps } from '@/lesson/types';
+import { LessonSnowfall } from '@/lesson/ui/base/LessonSnowfall/LessonSnowfall.tsx';
 
 import styles from './LessonLayout.module.scss';
 
 // Оболочка страницы урока: заголовок и контент. Обёртка без логики — по гайду это layouts.
-// Кнопку назначения учителем и шаги-задания из банка добавит следующий этап
-// (docs/create-static-lessons.md, этап 2).
-export function LessonLayout({ title, children }: LessonLayoutProps) {
+// isFestive включает новогоднее оформление (снежинки + сине-голубые тона); пока вьюха
+// ставит его вручную, ни от чего не зависит.
+export function LessonLayout({ title, isFestive, children }: LessonLayoutProps) {
     return (
-        <div className={styles.page}>
+        <div className={isFestive ? `${styles.page} ${styles.festive}` : styles.page}>
+            {isFestive && <LessonSnowfall />}
             <h1 className={styles.title}>{title}</h1>
             {children}
         </div>

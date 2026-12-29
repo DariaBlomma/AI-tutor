@@ -1,0 +1,47 @@
+// Слой падающих снежинок: фиксируется на вьюпорте поверх контента, клики
+// проходят сквозь. Отключается, если пользователь просит меньше анимации.
+.snowfall {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.flake {
+  position: absolute;
+  top: -6vh;
+  color: rgba(191, 227, 255, 0.8);
+  animation-name: fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes fall {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 0.9;
+  }
+
+  50% {
+    transform: translate(24px, 55vh);
+  }
+
+  92% {
+    opacity: 0.9;
+  }
+
+  100% {
+    transform: translate(-16px, 112vh);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowfall {
+    display: none;
+  }
+}

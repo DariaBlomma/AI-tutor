@@ -12,3 +12,26 @@
   font-size: 24px;
   font-weight: 700;
 }
+
+// Новогодняя тема (isFestive): сине-голубые тона — фон градиентом, заголовки секций
+// светло-голубые. Главный заголовок — каллиграфический Great Vibes с завитками,
+// заметно крупнее обычного, чтобы отличаться от заголовков секций. Снежинки рендерит LessonSnowfall.
+.page.festive {
+  padding: 16px 20px 24px;
+  border: 1px solid rgba(120, 170, 255, 0.22);
+  border-radius: 16px;
+  background: linear-gradient(180deg, rgba(64, 120, 200, 0.12) 0%, rgba(30, 58, 138, 0.18) 100%);
+
+  .title {
+    color: #c9e8ff;
+    font-family: 'Great Vibes', cursive;
+    font-size: 44px;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  // Заголовки секций (h2 внутри LessonSection) — светло-голубые.
+  h2 {
+    color: #8fc7ff;
+  }
+}

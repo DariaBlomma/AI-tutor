@@ -36,7 +36,8 @@ import styles from './LessonTraditionVsRelaxationView.module.scss';
 // Обёртка pinScope задаёт объём закрепления банка слов: sticky тянется до конца Listening.
 export function LessonTraditionVsRelaxationView({ lesson }: LessonTraditionVsRelaxationViewProps) {
     return (
-        <LessonLayout title={lesson.title}>
+        // isFestive — новогоднее оформление; ставится вручную (все три урока новогодние).
+        <LessonLayout title={lesson.title} isFestive>
             <LessonSection title="Warm-up">
                 <LessonSpeakingBlock questions={LESSON_2_WARMUP_QUESTIONS} />
             </LessonSection>

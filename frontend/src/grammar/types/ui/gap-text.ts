@@ -47,7 +47,8 @@ export interface GapTextSegment {
 /** Тексты и содержимое упражнения «текст с пропусками» (без внутренних заголовков —
  *  секцию озаглавливает урок; банк и текст различаются стилем и подсказками). */
 export interface GapTextExerciseContent {
-    bankInstruction: string;
+    /** Инструкция к банку — только когда банк есть (у упражнений только с глаголами нет). */
+    bankInstruction?: string;
     textInstruction: string;
     /** Абзацы с маркерами пропусков {[gapId]} или {[gapId|подсказка]}. */
     paragraphs: string[];
@@ -57,7 +58,8 @@ export interface GapTextExerciseContent {
 export interface GrammarGapTextExerciseProps {
     content: GapTextExerciseContent;
     gaps: GapItem[];
-    bank: WordBankEntry[];
+    /** Банк слов не обязателен: упражнение может быть только с глагольными пропусками. */
+    bank?: WordBankEntry[];
 }
 
 /** Пропсы переиспользуемого банка слов с зачёркиванием использованных слов. */

@@ -25,6 +25,9 @@ export interface LessonPlaceholderViewProps {
 /** Пропсы оболочки страницы урока. */
 export interface LessonLayoutProps {
     title: string;
+    /** Новогоднее оформление: падающие снежинки и сине-голубые тона.
+     *  Пока ставится вьюхой вручную и ни от чего не зависит. */
+    isFestive?: boolean;
     children: ReactNode;
 }
 
@@ -44,6 +47,11 @@ export interface LessonTaskCardsProps {
 
 /** Пропсы вьюхи урока «Tradition vs Relaxation». */
 export interface LessonTraditionVsRelaxationViewProps {
+    lesson: LessonMeta;
+}
+
+/** Пропсы вьюхи урока «Svyatki and Kolyadki» (курс ЕГЭ). */
+export interface LessonSvyatkiKolyadkiViewProps {
     lesson: LessonMeta;
 }
 
