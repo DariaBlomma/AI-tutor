@@ -1,20 +1,11 @@
-import type { ComponentType } from 'react';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
-import { GRAMMAR_TOPICS } from '@/grammar/data';
-import { GrammarAllTensesTheory } from '@/grammar/ui/base/GrammarAllTensesTheory/GrammarAllTensesTheory.tsx';
-import { GrammarPresentSimpleTheory } from '@/grammar/ui/base/GrammarPresentSimpleTheory/GrammarPresentSimpleTheory.tsx';
-import { GrammarToBeTheory } from '@/grammar/ui/base/GrammarToBeTheory/GrammarToBeTheory.tsx';
+import { GRAMMAR_TOPICS, TOPIC_THEORY } from '@/grammar/data';
 import { GrammarTopicView } from '@/grammar/ui/views/GrammarTopicView/GrammarTopicView.tsx';
 
-// Страница темы грамматики: карта id → переиспользуемый блок теории.
-// Эти же блоки уроки встраивают в шаг теории. Неизвестный id — на список тем.
-const TOPIC_THEORY: Record<string, ComponentType> = {
-    'present-simple': GrammarPresentSimpleTheory,
-    'all-tenses': GrammarAllTensesTheory,
-    'to-be': GrammarToBeTheory,
-};
-
+// Страница темы грамматики: карта id → переиспользуемый блок теории — общий реестр
+// TOPIC_THEORY (grammar/data), его же вкладка «Теория» рендерит как картинки.
+// Неизвестный id — на список тем.
 export const Route = createFileRoute('/grammar/$topicId')({
     loader: async ({ params }) => {
         if (!TOPIC_THEORY[params.topicId]) {

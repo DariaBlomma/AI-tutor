@@ -45,3 +45,6 @@ docker-compose.override.yml
 
 # Локальное аудио-хранилище dev-профиля (app.audio.storage-path дефолт)
 audio-data/
+
+# Логи дев-бэка из IDEA: LOG_PATH=./logs из .env.local резолвится в backend/logs
+backend/logs/

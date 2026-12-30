@@ -1,0 +1,44 @@
+apiVersion: 1
+
+# Автопровижининг датасорсов Grafana. UID'ы стабильные, чтобы
+# derived-поле (лог -> трейс) и trace-to-logs (трейс -> лог) ссылались друг на друга.
+datasources:
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: false
+
+  - name: Loki
+    uid: loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    editable: false
+    jsonData:
+      # По клику на traceId в логе — прыжок в трейс в Tempo
+      derivedFields:
+        - name: traceId
+          matcherRegex: "traceId=(\\w+)"
+          datasourceUid: tempo
+          url: "$${__value.raw}"
+
+  - name: Tempo
+    uid: tempo
+    type: tempo
+    access: proxy
+    url: http://tempo:3200
+    editable: false
+    jsonData:
+      # Из трейса — обратно в логи в Loki
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: "-1h"
+        spanEndTimeShift: "1h"
+        tags:
+          - key: service.name
+            value: backend
+        filterByTraceID: true
+        filterBySpanID: false

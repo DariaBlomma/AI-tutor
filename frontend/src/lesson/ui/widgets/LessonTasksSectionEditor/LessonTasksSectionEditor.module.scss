@@ -1,0 +1,13 @@
+@use '@/shared/styles/variables' as *;
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hint {
+  color: $c3;
+  font-size: 13px;
+  margin: 0;
+}

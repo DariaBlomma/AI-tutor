@@ -8,6 +8,14 @@ spring:
         format_sql: true
   liquibase:
     clear-checksums: true
+management:
+  tracing:
+    export:
+      # В деве Tempo нет (docker-сеть прода): экспорт трейсов отключаем —
+      # иначе каждый ретрай пишет ERROR UnknownHostException: tempo в лог.
+      # Свойство Boot 4.1 (management.opentelemetry.tracing.export.otlp.enabled не существует).
+      otlp:
+        enabled: false
 jwt:
   secret: ${JWT_SECRET:ipWZ09+ueVq9sN5DXICY33Z9s8wYB2qtfmdA9uP6BsfRmJEWzD3iljR1UHQsFN3ic3UxvTjCCa/kmcp5aG9Rfg==}
   token:

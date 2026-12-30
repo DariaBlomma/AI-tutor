@@ -21,6 +21,10 @@ export interface SpeakingReviewFormProps {
     onSave: (payload: SpeakingReviewSaveRequest) => Promise<unknown>;
     isSaving: boolean;
     saveError: string | null;
+    /** Повтор расшифровки после сбоя — для блока «Ответ ученика» внутри формы. */
+    onRetryTranscription?: () => void;
+    isRetryingTranscription?: boolean;
+    retryTranscriptionError?: string | null;
 }
 
 /** Пропсы блока «Ответ ученика» (SpeakingAnswerBlock): запись и статус её расшифровки. */

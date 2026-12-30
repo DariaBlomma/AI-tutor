@@ -75,3 +75,13 @@ databaseChangeLog:
       file: db/changelog/changes/036-alter-vocabulary-words-created-at.sql
   - include:
       file: db/changelog/changes/037-create-course-students-table.sql
+  - include:
+      file: db/changelog/changes/038-lesson-content-theory.sql
+  - include:
+      file: db/changelog/changes/039-add-theory-block-image.sql
+  - include:
+      file: db/changelog/changes/040-theory-block-grammar-type.sql
+  - include:
+      file: db/changelog/changes/041-theory-block-title-nullable.sql
+  - include:
+      file: db/changelog/changes/042-theory-block-images-list.sql

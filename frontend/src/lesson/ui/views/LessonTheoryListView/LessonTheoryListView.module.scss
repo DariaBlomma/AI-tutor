@@ -1,0 +1,88 @@
+@use '@/shared/styles/variables' as *;
+
+.page {
+  color: $c1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.header {
+  align-items: flex-end;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+}
+
+.typeSelect {
+  max-width: 320px;
+  width: 100%;
+}
+
+.createBtn {
+  flex-shrink: 0;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, var(--p), var(--pd));
+  border-radius: var(--r, 6px);
+  color: var(--c1);
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.error {
+  color: $err;
+  font-size: 13px;
+}
+
+.empty {
+  color: $c3;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.images {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.imageItem {
+  // Общий див-плитка с полупрозрачным фоном: картинка, подпись — под картинкой.
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 320px;
+  padding: 12px;
+}
+
+.image {
+  border-radius: 8px;
+  display: block;
+  max-height: 240px;
+  object-fit: contain;
+  width: 100%;
+}
+
+.imageText {
+  color: $c3;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 0;
+  white-space: pre-line;
+}

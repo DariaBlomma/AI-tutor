@@ -163,6 +163,11 @@ export class AuthService {
         return role === 'TEACHER' || role === 'ADMIN';
     }
 
+    /** Права администратора: создание/правка справочников (грам-типы) и т.п. */
+    static hasAdminAccess(): boolean {
+        return this.getUserRole() === 'ADMIN';
+    }
+
     private static decodeJwtPayload(token?: string): Record<string, unknown> | undefined {
         try {
             const payload = token?.split('.')[1];

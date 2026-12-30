@@ -11,7 +11,6 @@
 }
 
 .headCell {
-  padding: 8px 6px;
   color: $c3;
   font-size: 13px;
   font-weight: 600;
@@ -19,8 +18,10 @@
   white-space: nowrap;
 }
 
-.corner {
+// Левый столбец (названия времён/аспектов) — почти вприпыт к слову: ~10px по бокам.
+.rowHead {
   width: 1%;
+  padding: 8px 10px;
 }
 
 .cell {

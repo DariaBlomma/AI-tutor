@@ -1,0 +1,33 @@
+// Alloy: читает файловые логи бэка из volume backend-logs и пушит в Loki.
+// Promtail мёртв (EOL 03.2026), поэтому агент — Alloy.
+
+local.file_match "backend_logs" {
+  path_targets = [
+    // backend.log + ротированные backend-*.log[.gz] из volume backend-logs
+    { "__path__" = "/var/log/backend/*.log*" },
+  ]
+}
+
+loki.source.file "backend" {
+  targets    = local.file_match.backend_logs.targets
+  forward_to = [loki.process.backend.receiver]
+  // Читать файлы с начала, а не только новые строки — иначе после первого
+  // старта в Loki попадут только свежие записи.
+  tail_from_end = false
+}
+
+loki.process "backend" {
+  stage.static_labels {
+    values = {
+      app = "backend",
+    }
+  }
+
+  forward_to = [loki.write.loki.receiver]
+}
+
+loki.write "loki" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

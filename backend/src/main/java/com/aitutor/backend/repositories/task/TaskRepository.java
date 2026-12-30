@@ -59,6 +59,9 @@ public interface TaskRepository extends JpaRepository<Task, Long>, JpaSpecificat
     @EntityGraph(attributePaths = {"topics", "taskTypes", "levels"})
     List<Task> findAllByIdIn(List<Long> ids);
 
+    /** Задания банка для секции TASKS урока: только неудалённые. */
+    List<Task> findAllByIdInAndDeletedAtIsNull(List<Long> ids);
+
     /**
      * Пагинированный вариант: тот же граф, но только для id текущей страницы.
      * COUNT-запрос считает сами задания (distinct по task), без раздувания collection-join'ами.

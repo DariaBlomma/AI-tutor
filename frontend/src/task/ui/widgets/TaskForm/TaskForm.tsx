@@ -318,10 +318,10 @@ export function TaskForm({
         setSelectedCourseIds(values);
     }, []);
 
-    // Создание темы/грам. типа прямо из селекта: возвращаем String(id) для автовыбора,
-    // null (ошибка) — текст показываем у того поля, где создавали (refs.error уже свежий).
-    const [refsErrorField, setRefsErrorField] = useState<'topics' | 'grammarTypes' | null>(null);
-    const { createTopic, createGrammarType } = refs;
+    // Создание темы прямо из селекта: возвращаем String(id) для автовыбора, null (ошибка) —
+    // текст показываем у поля тем (refs.error уже свежий). Грам-типы создаёт только админ.
+    const [refsErrorField, setRefsErrorField] = useState<'topics' | null>(null);
+    const { createTopic } = refs;
 
     const handleCreateTopic = useCallback(
         async (name: string) => {
@@ -330,15 +330,6 @@ export function TaskForm({
             return topic ? String(topic.id) : null;
         },
         [createTopic],
-    );
-
-    const handleCreateGrammarType = useCallback(
-        async (name: string) => {
-            const grammarType = await createGrammarType(name);
-            setRefsErrorField(grammarType ? null : 'grammarTypes');
-            return grammarType ? String(grammarType.id) : null;
-        },
-        [createGrammarType],
     );
 
     const moveItem = (index: number, target: number) => {
@@ -483,19 +474,16 @@ export function TaskForm({
                 </div>
 
                 <div className={styles.field}>
-                    <BaseSelectMultiCreatable
+                    <BaseSelectMulti
                         options={refs.grammarTypes.map((g) => ({ value: String(g.id), label: g.name }))}
                         value={grammarTypeIds.map(String)}
                         onChange={(ids) => setGrammarTypeIds(ids.map(Number))}
-                        placeholder="Выберите типы или введите новый"
+                        placeholder="Выберите типы"
                         isClearable
                         error={showErrors && selectedTypesCount === 0 ? 'Выберите хотя бы один грамматический тип' : undefined}
                         label="Грамматические типы"
                         isRequired
-                        createLabel="грамматический тип"
-                        onCreate={handleCreateGrammarType}
                     />
-                    {refsErrorField === 'grammarTypes' && refs.error && <div className={styles.fieldError}>{refs.error}</div>}
                     {selectedTypesCount > 1 && (
                         <div className={styles.warning}>
                             ⚠ Выбрано несколько грамматических типов — задание будет смешанным (Mixed).

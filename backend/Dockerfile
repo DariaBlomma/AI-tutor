@@ -18,8 +18,10 @@ RUN groupadd -r appuser && useradd -r -g appuser -d /app -s /sbin/nologin appuse
 COPY --from=builder /app/target/*.jar app.jar
 RUN chown -R appuser:appuser /app
 
-# Создаем папку для аудио и отдаем её appuser
-RUN mkdir -p /data/audio && chown -R appuser:appuser /data
+# Создаем папки для аудио и логов и отдаем их appuser:
+# named volume, примонтированный на существующий в образе путь,
+# наследует права владельца из образа при первой инициализации
+RUN mkdir -p /data/audio /data/logs && chown -R appuser:appuser /data
 
 # Переключаемся на непривилегированного пользователя
 USER appuser

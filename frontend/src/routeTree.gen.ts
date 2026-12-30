@@ -20,8 +20,11 @@ import { Route as CoursesIndexRouteImport } from './routes/courses/index'
 import { Route as CoursesCourseIdRouteImport } from './routes/courses/$courseId'
 import { Route as CoursesDictionariesRouteImport } from './routes/courses/dictionaries'
 import { Route as CoursesLessonsRouteImport } from './routes/courses/lessons'
+import { Route as CoursesTheoryRouteImport } from './routes/courses/theory'
 import { Route as GrammarIndexRouteImport } from './routes/grammar/index'
 import { Route as GrammarTopicIdRouteImport } from './routes/grammar/$topicId'
+import { Route as LessonEditorLessonIdRouteImport } from './routes/lesson-editor/$lessonId'
+import { Route as LessonEditorNewRouteImport } from './routes/lesson-editor/new'
 import { Route as LessonsLessonIdRouteImport } from './routes/lessons/$lessonId'
 import { Route as ReportsIndexRouteImport } from './routes/reports/index'
 import { Route as ReportsDictionariesRouteImport } from './routes/reports/dictionaries'
@@ -95,6 +98,11 @@ const CoursesLessonsRoute = CoursesLessonsRouteImport.update({
   path: '/courses/lessons',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoursesTheoryRoute = CoursesTheoryRouteImport.update({
+  id: '/courses/theory',
+  path: '/courses/theory',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GrammarIndexRoute = GrammarIndexRouteImport.update({
   id: '/grammar/',
   path: '/grammar/',
@@ -103,6 +111,16 @@ const GrammarIndexRoute = GrammarIndexRouteImport.update({
 const GrammarTopicIdRoute = GrammarTopicIdRouteImport.update({
   id: '/grammar/$topicId',
   path: '/grammar/$topicId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LessonEditorLessonIdRoute = LessonEditorLessonIdRouteImport.update({
+  id: '/lesson-editor/$lessonId',
+  path: '/lesson-editor/$lessonId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LessonEditorNewRoute = LessonEditorNewRouteImport.update({
+  id: '/lesson-editor/new',
+  path: '/lesson-editor/new',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LessonsLessonIdRoute = LessonsLessonIdRouteImport.update({
@@ -205,7 +223,10 @@ export interface FileRoutesByFullPath {
   '/courses/$courseId': typeof CoursesCourseIdRoute
   '/courses/dictionaries': typeof CoursesDictionariesRoute
   '/courses/lessons': typeof CoursesLessonsRoute
+  '/courses/theory': typeof CoursesTheoryRoute
   '/grammar/$topicId': typeof GrammarTopicIdRoute
+  '/lesson-editor/$lessonId': typeof LessonEditorLessonIdRoute
+  '/lesson-editor/new': typeof LessonEditorNewRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/reports/dictionaries': typeof ReportsDictionariesRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
@@ -237,7 +258,10 @@ export interface FileRoutesByTo {
   '/courses/$courseId': typeof CoursesCourseIdRoute
   '/courses/dictionaries': typeof CoursesDictionariesRoute
   '/courses/lessons': typeof CoursesLessonsRoute
+  '/courses/theory': typeof CoursesTheoryRoute
   '/grammar/$topicId': typeof GrammarTopicIdRoute
+  '/lesson-editor/$lessonId': typeof LessonEditorLessonIdRoute
+  '/lesson-editor/new': typeof LessonEditorNewRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/reports/dictionaries': typeof ReportsDictionariesRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
@@ -270,7 +294,10 @@ export interface FileRoutesById {
   '/courses/$courseId': typeof CoursesCourseIdRoute
   '/courses/dictionaries': typeof CoursesDictionariesRoute
   '/courses/lessons': typeof CoursesLessonsRoute
+  '/courses/theory': typeof CoursesTheoryRoute
   '/grammar/$topicId': typeof GrammarTopicIdRoute
+  '/lesson-editor/$lessonId': typeof LessonEditorLessonIdRoute
+  '/lesson-editor/new': typeof LessonEditorNewRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
   '/reports/dictionaries': typeof ReportsDictionariesRoute
   '/tasks-bank/$publicId': typeof TasksBankPublicIdRoute
@@ -304,7 +331,10 @@ export interface FileRouteTypes {
     | '/courses/$courseId'
     | '/courses/dictionaries'
     | '/courses/lessons'
+    | '/courses/theory'
     | '/grammar/$topicId'
+    | '/lesson-editor/$lessonId'
+    | '/lesson-editor/new'
     | '/lessons/$lessonId'
     | '/reports/dictionaries'
     | '/tasks-bank/$publicId'
@@ -336,7 +366,10 @@ export interface FileRouteTypes {
     | '/courses/$courseId'
     | '/courses/dictionaries'
     | '/courses/lessons'
+    | '/courses/theory'
     | '/grammar/$topicId'
+    | '/lesson-editor/$lessonId'
+    | '/lesson-editor/new'
     | '/lessons/$lessonId'
     | '/reports/dictionaries'
     | '/tasks-bank/$publicId'
@@ -368,7 +401,10 @@ export interface FileRouteTypes {
     | '/courses/$courseId'
     | '/courses/dictionaries'
     | '/courses/lessons'
+    | '/courses/theory'
     | '/grammar/$topicId'
+    | '/lesson-editor/$lessonId'
+    | '/lesson-editor/new'
     | '/lessons/$lessonId'
     | '/reports/dictionaries'
     | '/tasks-bank/$publicId'
@@ -397,7 +433,10 @@ export interface RootRouteChildren {
   CoursesCourseIdRoute: typeof CoursesCourseIdRoute
   CoursesDictionariesRoute: typeof CoursesDictionariesRoute
   CoursesLessonsRoute: typeof CoursesLessonsRoute
+  CoursesTheoryRoute: typeof CoursesTheoryRoute
   GrammarTopicIdRoute: typeof GrammarTopicIdRoute
+  LessonEditorLessonIdRoute: typeof LessonEditorLessonIdRoute
+  LessonEditorNewRoute: typeof LessonEditorNewRoute
   LessonsLessonIdRoute: typeof LessonsLessonIdRoute
   ReportsDictionariesRoute: typeof ReportsDictionariesRoute
   TasksBankPublicIdRoute: typeof TasksBankPublicIdRoute
@@ -496,6 +535,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesLessonsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/courses/theory': {
+      id: '/courses/theory'
+      path: '/courses/theory'
+      fullPath: '/courses/theory'
+      preLoaderRoute: typeof CoursesTheoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/grammar/': {
       id: '/grammar/'
       path: '/grammar'
@@ -508,6 +554,20 @@ declare module '@tanstack/react-router' {
       path: '/grammar/$topicId'
       fullPath: '/grammar/$topicId'
       preLoaderRoute: typeof GrammarTopicIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lesson-editor/$lessonId': {
+      id: '/lesson-editor/$lessonId'
+      path: '/lesson-editor/$lessonId'
+      fullPath: '/lesson-editor/$lessonId'
+      preLoaderRoute: typeof LessonEditorLessonIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/lesson-editor/new': {
+      id: '/lesson-editor/new'
+      path: '/lesson-editor/new'
+      fullPath: '/lesson-editor/new'
+      preLoaderRoute: typeof LessonEditorNewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/lessons/$lessonId': {
@@ -670,7 +730,10 @@ const rootRouteChildren: RootRouteChildren = {
   CoursesCourseIdRoute: CoursesCourseIdRoute,
   CoursesDictionariesRoute: CoursesDictionariesRoute,
   CoursesLessonsRoute: CoursesLessonsRoute,
+  CoursesTheoryRoute: CoursesTheoryRoute,
   GrammarTopicIdRoute: GrammarTopicIdRoute,
+  LessonEditorLessonIdRoute: LessonEditorLessonIdRoute,
+  LessonEditorNewRoute: LessonEditorNewRoute,
   LessonsLessonIdRoute: LessonsLessonIdRoute,
   ReportsDictionariesRoute: ReportsDictionariesRoute,
   TasksBankPublicIdRoute: TasksBankPublicIdRoute,

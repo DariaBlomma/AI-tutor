@@ -5,15 +5,24 @@ import { isRichTextBlank } from '@/shared/utils';
 import { validateSpeakingScore } from '@/speaking/utils';
 import { useTranscriptDraft } from '@/speaking/hooks';
 import { SpeakingMarkupLegend } from '@/speaking/ui/base/SpeakingMarkupLegend/SpeakingMarkupLegend.tsx';
+import { SpeakingAnswerBlock } from '@/speaking/ui/widgets/SpeakingAnswerBlock/SpeakingAnswerBlock.tsx';
 import type { SpeakingReviewFormProps } from '@/speaking/types';
 import styles from './SpeakingReviewForm.module.scss';
 
-// Форма проверки учителем устной работы: расшифровка (обязательная, размечается цветами
-// по легенде), баллы (обязательные, целые 0..maxScore) и комментарий (необязательный).
-// Пока работа не проверена, в расшифровку подставляется черновик авторасшифровки записи.
-// Легенда и инструкция по расцветке — до расшифровки. Сохранение доступно только при
-// заполненных обязательных полях.
-export function SpeakingReviewForm({ form, onSave, isSaving, saveError }: SpeakingReviewFormProps) {
+// Форма проверки учителем устной работы: аудио записи ученика, расшифровка (обязательная,
+// размечается цветами по легенде) и комментарий — соседними полями, затем баллы (обязательные,
+// целые 0..maxScore). Пока работа не проверена, в расшифровку подставляется черновик
+// авторасшифровки записи. Легенда и инструкция по расцветке — до расшифровки. Сохранение
+// доступно только при заполненных обязательных полях.
+export function SpeakingReviewForm({
+    form,
+    onSave,
+    isSaving,
+    saveError,
+    onRetryTranscription,
+    isRetryingTranscription,
+    retryTranscriptionError,
+}: SpeakingReviewFormProps) {
     const { transcriptHtml, setTranscriptHtml, isDraft } = useTranscriptDraft(form);
     const [scoreInput, setScoreInput] = useState(form.review?.score != null ? String(form.review.score) : '');
     // Поле «Ошибки» скрыто (решение пользователя 21.12.2026). Состояние сохранено как есть:
@@ -47,6 +56,19 @@ export function SpeakingReviewForm({ form, onSave, isSaving, saveError }: Speaki
             </div>
             <SpeakingMarkupLegend />
 
+            {/* Аудио записи ученика и статус авторасшифровки — соседом расшифровки (для механик
+                без записи блок не показывается) */}
+            <SpeakingAnswerBlock
+                className={styles.field}
+                mechanic={form.mechanic}
+                recording={form.recording}
+                recordingPurged={form.recordingPurged}
+                transcription={form.transcription}
+                onRetryTranscription={onRetryTranscription}
+                isRetryingTranscription={isRetryingTranscription}
+                retryTranscriptionError={retryTranscriptionError}
+            />
+
             <div className={styles.field}>
                 {isDraft && (
                     <div className={styles.draftHint}>
@@ -65,6 +87,16 @@ export function SpeakingReviewForm({ form, onSave, isSaving, saveError }: Speaki
             </div>
 
             <div className={styles.field}>
+                <BaseRichTextEditor
+                    label="Комментарий"
+                    withColorPalette
+                    value={commentHtml}
+                    placeholder="Комментарий к ответу (необязательно)"
+                    onChange={setCommentHtml}
+                />
+            </div>
+
+            <div className={styles.field}>
                 <BaseInputText
                     label={`Баллы (от 0 до ${form.maxScore ?? '—'})`}
                     isRequired
@@ -74,16 +106,6 @@ export function SpeakingReviewForm({ form, onSave, isSaving, saveError }: Speaki
                     error={showErrors && scoreError ? scoreError : undefined}
                     placeholder="Например: 4"
                     onChange={(e) => setScoreInput(e.target.value)}
-                />
-            </div>
-
-            <div className={styles.field}>
-                <BaseRichTextEditor
-                    label="Комментарий"
-                    withColorPalette
-                    value={commentHtml}
-                    placeholder="Комментарий к ответу (необязательно)"
-                    onChange={setCommentHtml}
                 />
             </div>
 

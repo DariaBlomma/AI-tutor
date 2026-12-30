@@ -2,6 +2,8 @@ import type { ComponentType } from 'react';
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { CourseCatalogService } from '@/course/services';
+import { LessonService } from '@/lesson/services';
+import type { LessonDetail } from '@/lesson/types';
 import type { CourseCatalogCourse } from '@/course/types';
 import type { LessonMeta } from '@/lesson/types';
 import { Breadcrumbs } from '@/shared/widgets/Breadcrumbs/Breadcrumbs.tsx';
@@ -9,10 +11,13 @@ import { LessonAllTensesView } from '@/lesson/ui/views/LessonAllTensesView/Lesso
 import { LessonTraditionVsRelaxationView } from '@/lesson/ui/views/LessonTraditionVsRelaxationView/LessonTraditionVsRelaxationView.tsx';
 import { LessonSvyatkiKolyadkiView } from '@/lesson/ui/views/LessonSvyatkiKolyadkiView/LessonSvyatkiKolyadkiView.tsx';
 import { LessonPlaceholderView } from '@/lesson/ui/views/LessonPlaceholderView/LessonPlaceholderView.tsx';
+import { LessonRendererView } from '@/lesson/ui/views/LessonRendererView/LessonRendererView.tsx';
+import { parseLessonContent } from '@/lesson/utils';
 
-// Страницы уроков: параметр — слаг урока из БД. Карта слаг → view: известный слаг рендерит
-// готовую вёрстку, остальные — страницу-заглушку с формой словарика. Неизвестный слаг —
-// на каталог курсов. Курс для хлебных крошок берём из каталога тем же запросом.
+// Страницы уроков: параметр — слаг урока из БД. Урок с контентом (собран в конструкторе)
+// рендерится универсальным рендерером; без контента — карта слаг → view: известный слаг
+// рендерит готовую хардкод-вьюху (до пересборки урока), остальные — страницу-заглушку.
+// Неизвестный слаг — на каталог курсов.
 const LESSON_VIEWS: Record<string, ComponentType<{ lesson: LessonMeta }>> = {
     // Урок 1 («все времена») — создан в интерфейсе под названием «New Year plans and preparations».
     'new-year-plans-and-preparations': LessonAllTensesView,
@@ -25,7 +30,7 @@ const LESSON_VIEWS: Record<string, ComponentType<{ lesson: LessonMeta }>> = {
 };
 
 interface LessonPageData {
-    lesson: LessonMeta;
+    lesson: LessonDetail;
     course: CourseCatalogCourse;
 }
 
@@ -39,15 +44,31 @@ export const Route = createFileRoute('/lessons/$lessonId')({
         if (!course || !lesson) {
             throw redirect({ to: '/courses' });
         }
-        return { lesson, course };
+        // Деталь урока несёт контент секций (lessons.content); в списке каталога его нет.
+        const detail = await LessonService.getLessonBySlug(params.lessonId);
+        return { lesson: detail, course };
     },
     component: LessonRoute,
 });
 
 function LessonRoute() {
     const { lesson, course } = Route.useLoaderData();
-    const LessonComponent = LESSON_VIEWS[lesson.slug];
+    const content = parseLessonContent(lesson.content);
+    if (content) {
+        return (
+            <>
+                <Breadcrumbs
+                    items={[
+                        { label: 'Курсы', to: '/courses' },
+                        { label: course.name, to: `/courses/${course.id}` },
+                    ]}
+                />
+                <LessonRendererView lesson={lesson} content={content} />
+            </>
+        );
+    }
 
+    const LessonComponent = LESSON_VIEWS[lesson.slug];
     return (
         <>
             <Breadcrumbs

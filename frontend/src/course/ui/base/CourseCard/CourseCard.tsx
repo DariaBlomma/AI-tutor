@@ -1,13 +1,15 @@
 import { Link } from '@tanstack/react-router';
 
+import { BaseIconButton } from '@/shared/ui-kit/BaseIconButton/BaseIconButton.tsx';
 import { IconPencil, IconTrash } from '@/shared/icons';
 import type { CourseCardProps } from '@/course/types';
 
 import styles from './CourseCard.module.scss';
 
 // Карточка курса в каталоге: название и счётчик уроков. Фон карточки — обёртка-див,
-// ссылка на курс растянута внутри неё; кнопки владельца (редактировать/удалить) лежат
-// в углу поверх фона и не гасят переход: клик мимо кнопок ведёт на страницу курса.
+// ссылка на курс растянута внутри неё; кнопки владельца (редактировать/удалить, общая
+// BaseIconButton) лежат в углу поверх фона и не гасят переход: клик мимо кнопок ведёт
+// на страницу курса.
 export function CourseCard({ course, canManage = false, onEdit, onDelete }: CourseCardProps) {
     return (
         <div className={styles.card}>
@@ -17,24 +19,12 @@ export function CourseCard({ course, canManage = false, onEdit, onDelete }: Cour
             </Link>
             {canManage && (
                 <div className={styles.actions}>
-                    <button
-                        type="button"
-                        className={styles.actionBtn}
-                        title="Редактировать"
-                        aria-label={`Редактировать курс ${course.name}`}
-                        onClick={onEdit}
-                    >
+                    <BaseIconButton label={`Редактировать курс ${course.name}`} onClick={() => onEdit?.()}>
                         <IconPencil width={12} height={12} />
-                    </button>
-                    <button
-                        type="button"
-                        className={`${styles.actionBtn} ${styles.dangerBtn}`}
-                        title="Удалить"
-                        aria-label={`Удалить курс ${course.name}`}
-                        onClick={onDelete}
-                    >
+                    </BaseIconButton>
+                    <BaseIconButton label={`Удалить курс ${course.name}`} isDanger onClick={() => onDelete?.()}>
                         <IconTrash width={12} height={12} />
-                    </button>
+                    </BaseIconButton>
                 </div>
             )}
         </div>
