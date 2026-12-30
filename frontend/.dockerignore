@@ -1,0 +1,6 @@
+# В образ не нужны локальные зависимости, сборка и env-файлы
+node_modules
+dist
+.env
+.env.local
+.env.example

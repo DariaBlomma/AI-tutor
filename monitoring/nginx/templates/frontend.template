@@ -1,0 +1,62 @@
+# Фронт на своём домене (белый IP): статика SPA + same-origin прокси /api на бэк,
+# поэтому CORS бэку не нужен. FRONTEND_DOMAIN подставляется envsubst'ом при
+# старте nginx из .env (см. environment/command в docker-compose.yml), готовый
+# конфиг пишется в /etc/nginx/generated и подхватывается через include в
+# nginx.conf. Сертификат — Let's Encrypt (webroot, контейнер certbot).
+server {
+  listen 80;
+  server_name ${FRONTEND_DOMAIN};
+
+  # Челлендж Let's Encrypt отдаётся с webroot-том certbot (нужен до выпуска
+  # сертификата, поэтому живёт на http)
+  location /.well-known/acme-challenge/ {
+    root /var/www/certbot;
+  }
+
+  # Остальной http — редирект на https
+  location / {
+    return 301 https://$host$request_uri;
+  }
+}
+
+server {
+  listen 443 ssl;
+  http2 on;
+  server_name ${FRONTEND_DOMAIN};
+
+  ssl_certificate /etc/letsencrypt/live/${FRONTEND_DOMAIN}/fullchain.pem;
+  ssl_certificate_key /etc/letsencrypt/live/${FRONTEND_DOMAIN}/privkey.pem;
+
+  # 25 МБ аудио + multipart-запас, как на funnel-входе
+  client_max_body_size 30m;
+
+  # actuator — та же политика, что на funnel-входе: health открыт, остальное закрыто
+  location = /api/actuator/health {
+    set $backend_upstream http://backend:8080;
+    proxy_pass $backend_upstream;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+
+  location /api/actuator {
+    return 403;
+  }
+
+  location /api {
+    set $backend_upstream http://backend:8080;
+    proxy_pass $backend_upstream;
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto https;
+  }
+
+  # Статика SPA из контейнера frontend
+  location / {
+    set $frontend_upstream http://frontend:80;
+    proxy_pass $frontend_upstream;
+    proxy_set_header Host $host;
+  }
+}

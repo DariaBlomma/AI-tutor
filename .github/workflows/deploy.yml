@@ -1,4 +1,4 @@
-name: Deploy Backend to Local Server
+name: Deploy to Local Server
 
 on:
   push:
@@ -10,27 +10,47 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - name: Deploy Backend
+      - name: Deploy Backend & Frontend
         run: |
           echo "🚀 Начинаем процесс деплоя..."
-          
+
           # 1. Переходим в папку с проектом
           cd ~/AiTutor/AI-tutor
-          
+
           # 2. Сбрасываем локальные изменения и подтягиваем свежие из ветки master
           git fetch --all
           git reset --hard origin/master
-          
-          # 3. Пересобираем и перезапускаем Docker-контейнеры
-          echo "🔄 Перезапуск Docker-контейнеров бэкенда..."
+
+          # 3. Переменные фронтового домена из .env на сервере:
+          #    FRONTEND_DOMAIN (домен) и CERTBOT_EMAIL (для Let's Encrypt)
+          set -a
+          . ./.env
+          set +a
+
+          # 4. nginx на 443 требует сертификат уже при старте: если настоящего ещё
+          #    нет, кладём самоподписанную заглушку на 1 день (она просрочена с
+          #    точки зрения certbot сразу, так что при первом выпуске будет
+          #    заменена настоящей; том certbot-etc переживёт down/up)
+          docker compose run --rm --entrypoint sh nginx -c "if [ ! -f /etc/letsencrypt/live/${FRONTEND_DOMAIN}/fullchain.pem ]; then mkdir -p /etc/letsencrypt/live/${FRONTEND_DOMAIN}; openssl req -x509 -nodes -newkey rsa:2048 -days 1 -keyout /etc/letsencrypt/live/${FRONTEND_DOMAIN}/privkey.pem -out /etc/letsencrypt/live/${FRONTEND_DOMAIN}/fullchain.pem -subj '/CN=${FRONTEND_DOMAIN}'; fi"
+
+          # 5. Пересобираем и перезапускаем Docker-контейнеры
+          echo "🔄 Перезапуск Docker-контейнеров..."
           docker compose down
-          
-          # --wait только для backend: postgres — его зависимость, а backup-data —
-          # one-shot контейнер, который по задумке выходит после отработки,
-          # и up --wait счёл бы его упавшим даже при успешном выходе (exit 0)
-          docker compose up -d --build --wait --wait-timeout 120 backend
-          
-          echo "✅ Деплой бэкенда успешно завершен!"
+
+          # --wait только для backend и frontend: postgres — их зависимость, а
+          # backup-data — one-shot контейнер, который по задумке выходит после
+          # отработки, и up --wait счёл бы его упавшим даже при выходе с кодом 0
+          docker compose up -d --build --wait --wait-timeout 120 backend frontend
+          docker compose up -d nginx certbot
+
+          # 6. Первый выпуск сертификата (повторные запуски ничего не делают:
+          #    --keep-until-expiring, настоящему сертификату ещё рано продлеваться).
+          #    Пока DNS домена не смотрит на сервер, шаг упадёт — не блокируем
+          #    деплой, nginx работает на заглушке до успеха
+          docker compose run --rm certbot certonly --webroot -w /var/www/certbot -d "${FRONTEND_DOMAIN}" --email "${CERTBOT_EMAIL}" --agree-tos --non-interactive --keep-until-expiring || true
+          docker compose exec nginx nginx -s reload || true
+
+          echo "✅ Деплой успешно завершен!"
 
       # Если предыдущий шаг упал, выводим логи прямо в GitHub
       - name: Show logs on failure
@@ -38,7 +58,7 @@ jobs:
         run: |
           echo "❌ Деплой не удался! Выводим последние 100 строк логов контейнеров:"
           cd ~/AiTutor/AI-tutor
-          docker compose logs --tail=100 backend
+          docker compose logs --tail=100 backend frontend nginx certbot || true
           # Логи one-shot бэкапа с прошлого запуска (rclone-ошибки типа exit 6
           # видны только здесь, сам шаг деплоя backup-data больше не ждёт)
           docker compose logs --tail=100 backup-data || true
