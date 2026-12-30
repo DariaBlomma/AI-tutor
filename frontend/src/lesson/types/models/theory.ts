@@ -1,0 +1,24 @@
+// Блок теории из библиотеки учителей: DTO /api/theory (зеркало TheoryBlockResponse).
+
+/** Блок теории: библиотека общая для всех учителей, менять может только владелец. */
+export interface TheoryBlockDto {
+    id: number;
+    /** Устаревшее поле БД (nullable) — UI не показывает, блок = картинка + описание. */
+    title: string | null;
+    /** Картинка блока (канонический URL /image/files/{publicId}). */
+    imageUrl: string;
+    text: string | null;
+    /** Грамматический тип (task_types) — по нему страница теории фильтрует список. */
+    grammarTypeId: number;
+    /** Создан ли блок текущим учителем (редактирование/удаление — только у владельца). */
+    isOwned: boolean;
+    createdAt: string;
+    updatedAt: string;
+}
+
+/** Пейлоад создания/обновления блока теории (зеркало TheoryBlockRequest). */
+export interface TheoryBlockPayload {
+    imageUrl: string;
+    text: string | null;
+    grammarTypeId: number;
+}

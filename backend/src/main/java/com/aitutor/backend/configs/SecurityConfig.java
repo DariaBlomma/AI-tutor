@@ -73,11 +73,15 @@ public class SecurityConfig {
                         // Курсы — полностью закрытая зона учителя
                         .requestMatchers("/courses/**").hasRole("TEACHER")
 
+                        // Библиотека блоков теории (переиспользуются в уроках) — тоже зона учителя
+                        .requestMatchers("/theory/**").hasRole("TEACHER")
+
                         // Банк заданий и темы: читать может только учитель. Ученик получает
                         // контент назначенных работ через /student/work/** (без correctAnswer).
+                        // Грам-типы: читать — учителю; создавать/менять справочник — только админ.
                         .requestMatchers("/tasks/**", "/topics/**").hasRole("TEACHER")
                         .requestMatchers(HttpMethod.GET, "/task-types/**").authenticated()
-                        .requestMatchers("/task-types/**").hasRole("TEACHER")
+                        .requestMatchers("/task-types/**").hasRole("ADMIN")
 
                         // Зона учителя доступна и админу (ADMIN — надмножество TEACHER).
                         .requestMatchers("/teacher/**").hasAnyRole("TEACHER", "ADMIN")

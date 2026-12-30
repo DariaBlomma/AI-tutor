@@ -138,9 +138,7 @@ Java 21 · Spring Boot · Maven · PostgreSQL · Liquibase.
 В лёгком списке (`GET /api/tasks`) отдаётся только мета: `publicId`, `name`, `previewText`,
 `isMixed`, топики, типы заданий, число пунктов — без контента. Полный контент — в `GET /api/tasks/{id}`.
 
-## Две классификации: ItemType (код) и TaskType (справочник БД)
-
-В системе сознательно два независимых понятия «типа»:
+## Две классификации: ItemType (код) и TaskType (справочник БД)В системе сознательно два независимых понятия «типа»:
 
 * **`ItemType`** (enum в коде, `enums/ItemType.java`) — **механика упражнения**, то есть как
   ученик взаимодействует с пунктом: `WORD_FORMATION`, `GAP_FILL`, `TFNS`, `MATCHING`.

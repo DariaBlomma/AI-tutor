@@ -85,15 +85,13 @@ export function LessonCreateForm({ courseId, onCreated }: LessonCreateFormProps)
                     createLabel="тему"
                     onCreate={(name) => refs.createTopic(name).then((created) => (created ? String(created.id) : null))}
                 />
-                <BaseSelectMultiCreatable
+                <BaseSelectMulti
                     label="Грамматические типы"
                     options={refs.grammarTypes.map((g) => ({ value: String(g.id), label: g.name }))}
                     value={grammarTypeIds.map(String)}
                     onChange={(ids) => setGrammarTypeIds(ids.map(Number))}
-                    placeholder="Выберите типы или введите новый"
-                    isClearable
-                    createLabel="грамматический тип"
-                    onCreate={(name) => refs.createGrammarType(name).then((created) => (created ? String(created.id) : null))}
+                    placeholder="Выберите типы"
+                    maxVisibleChips={3}
                 />
             </div>
             {error && <div className={styles.error}>{error}</div>}

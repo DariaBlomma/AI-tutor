@@ -33,14 +33,14 @@ export function CourseCatalogView() {
     return (
         <div className={styles.page}>
             {isTeacher && <SectionTabs items={COURSE_SECTION_TABS} />}
-            <div className={styles.header}>
-                <h1 className={styles.title}>Курсы</h1>
-                {isTeacher && (
+            {/* Заголовка «Курсы» нет — страницу открывают табы; остаётся только кнопка создания. */}
+            {isTeacher && (
+                <div className={styles.header}>
                     <button type="button" className={styles.createBtn} onClick={openCreateForm}>
                         Создать курс
                     </button>
-                )}
-            </div>
+                </div>
+            )}
             {error && <p className={styles.empty}>{error}</p>}
             {isLoading && <Loader />}
             {!isLoading && courses.length === 0 && !error && (
