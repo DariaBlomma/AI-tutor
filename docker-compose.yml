@@ -85,42 +85,18 @@ services:
   nginx:
     image: nginx:1.29-alpine
     container_name: ai-tutor-nginx
-    # Внешние порты: 8081 — Funnel (API + Grafana, как раньше); 80 — редирект
-    # на https и ACME-челлендж Let's Encrypt; 443 — фронтовый домен.
+    # Единственный внешний порт: 8081 — Funnel продолжает смотреть на старый
+    # адрес API. На том же адресе теперь живёт и фронт: nginx раздаёт пути —
+    # /api → бэк, /grafana → Grafana, / → статика SPA (контейнер frontend),
+    # так что фронт same-origin и CORS бэку не нужен.
     ports:
       - "8081:80"
-      - "80:80"
-      - "443:443"
-    environment:
-      # Домен фронта подставляется в шаблон envsubst'ом (см. command ниже)
-      - FRONTEND_DOMAIN=${FRONTEND_DOMAIN}
     volumes:
       - ./monitoring/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./monitoring/nginx/templates:/etc/nginx/nginx-templates:ro
-      - certbot-etc:/etc/letsencrypt:ro
-      - certbot-www:/var/www/certbot:ro
-    # 1) Генерация конфига фронтового домена из шаблона (переменные nginx вроде
-    #    $host не трогаем — envsubst ограничен списком FRONTEND_DOMAIN).
-    # 2) Цикл reload: certbot раз в 12ч продлевает сертификат, nginx должен
-    #    подхватить новый файл без рестарта контейнера.
-    command: '/bin/sh -c "mkdir -p /etc/nginx/generated && envsubst ''$$FRONTEND_DOMAIN'' < /etc/nginx/nginx-templates/frontend.template > /etc/nginx/generated/frontend.conf && while :; do sleep 6h & wait $${!}; nginx -s reload; done & exec nginx -g ''daemon off;''"'
     depends_on:
       - backend
       - grafana
       - frontend
-    restart: unless-stopped
-
-  certbot:
-    image: certbot/certbot:v3.3.0
-    container_name: ai-tutor-certbot
-    volumes:
-      - certbot-etc:/etc/letsencrypt
-      - certbot-www:/var/www/certbot
-    # Раз в 12 часов пытается продлить сертификат (первый выпуск — из deploy.yml,
-    # чтобы был доступ к переменным .env). При успехе nginx перечитывает конфиг
-    # своим циклом reload. http-челлендж отвечает nginx на 80-м порту.
-    entrypoint: /bin/sh -c 'trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done'
-    mem_limit: 120m
     restart: unless-stopped
 
   prometheus:
@@ -239,6 +215,3 @@ volumes:
   loki-data:
   tempo-data:
   grafana-data:
-  # Сертификаты Let's Encrypt (certbot-etc) и webroot для ACME-челленджа
-  certbot-etc:
-  certbot-www:
