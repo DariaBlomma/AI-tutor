@@ -9,15 +9,15 @@ import { TaskImagesRow } from '@/task/ui/widgets/TaskImagesRow/TaskImagesRow.tsx
 import { TaskEssayVariants } from '@/task/ui/widgets/TaskEssayVariants/TaskEssayVariants.tsx';
 import { parseTaskContext } from '@/task/utils';
 import { SpeakingReviewForm } from '@/speaking/ui/widgets/SpeakingReviewForm/SpeakingReviewForm.tsx';
-import { SpeakingAnswerBlock } from '@/speaking/ui/widgets/SpeakingAnswerBlock/SpeakingAnswerBlock.tsx';
 import { useSpeakingReview } from '@/speaking/hooks';
 import type { SpeakingReviewSaveRequest, SpeakingReviewViewProps } from '@/speaking/types';
 import styles from './SpeakingReviewView.module.scss';
 
 // Страница проверки учителем устной работы: задание (название/инструкция), исходные данные
-// (вопросы «Диалог-расспроса» или аудио «Интервью» + расшифровка), ответ ученика (запись и
-// статус авторасшифровки) и форма проверки. Открывается для работ со статусом «На проверке»
-// и для уже проверенных (правка). После успешного сохранения — редирект на «Отчёты».
+// (вопросы «Диалог-расспроса» или аудио «Интервью» + расшифровка), критерии и форма проверки —
+// в ней же аудио записи ученика, расшифровка и комментарий соседними полями внизу. Открывается
+// для работ со статусом «На проверке» и для уже проверенных (правка). После успешного
+// сохранения — редирект на «Отчёты».
 export function SpeakingReviewView({ workId, studentId }: SpeakingReviewViewProps) {
     const navigate = useNavigate();
     const {
@@ -104,18 +104,6 @@ export function SpeakingReviewView({ workId, studentId }: SpeakingReviewViewProp
                 </section>
             )}
 
-            {/* Ответ ученика: запись и статус авторасшифровки (для механик без записи не показывается) */}
-            <SpeakingAnswerBlock
-                className={styles.section}
-                mechanic={form.mechanic}
-                recording={form.recording}
-                recordingPurged={form.recordingPurged}
-                transcription={form.transcription}
-                onRetryTranscription={() => void retryTranscription()}
-                isRetryingTranscription={isRetryingTranscription}
-                retryTranscriptionError={retryTranscriptionError}
-            />
-
             {/* Критерии оценки механики (HTML из каталога) — до формы проверки */}
             <TaskCriteriaBlock criteria={form.criteria} className={styles.section} />
 
@@ -130,7 +118,16 @@ export function SpeakingReviewView({ workId, studentId }: SpeakingReviewViewProp
                 </section>
             )}
 
-            <SpeakingReviewForm form={form} onSave={handleSave} isSaving={isSaving} saveError={saveError} />
+            {/* Аудио записи ученика и расшифровка — в форме проверки, соседними полями с комментарием */}
+            <SpeakingReviewForm
+                form={form}
+                onSave={handleSave}
+                isSaving={isSaving}
+                saveError={saveError}
+                onRetryTranscription={() => void retryTranscription()}
+                isRetryingTranscription={isRetryingTranscription}
+                retryTranscriptionError={retryTranscriptionError}
+            />
         </div>
     );
 }
