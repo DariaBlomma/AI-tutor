@@ -1,10 +1,3 @@
-// Утилиты контента урока (lessons.content): подписи секций для конструктора,
-// дефолтные заголовки для рендерера, парс/сборка JSON-документа, поиск банка слов
-// перед gap-текстом и подсветка таблицы времён из флагов ячеек.
-
-import type { TensesTableHighlight } from '@/grammar/types';
-import { GapKind, TenseAspect, TenseAxis } from '@/grammar/types';
-import { TENSE_ASPECTS, TENSE_AXES } from '@/grammar/data';
 import type {
     LessonContentDocument,
     LessonQuestionsSection,
@@ -13,9 +6,12 @@ import type {
     LessonWordBankSection,
 } from '@/lesson/types';
 import { LessonSectionType, LessonStyle } from '@/lesson/types';
+import { GapKind, TenseAspect, TenseAxis } from '@/grammar/types';
+import { TENSE_ASPECTS, TENSE_AXES } from '@/grammar/data';
 
-/** Число аспектов в оси таблицы времён — для распознавания подсвеченного столбца. */
-const TENSE_ASPECTS_COUNT = Object.values(TenseAspect).length;
+// Утилиты контента урока (lessons.content): подписи секций для конструктора,
+// дефолтные заголовки для рендерера, парс/сборка JSON-документа, поиск банка слов
+// перед gap-текстом и подсветка таблицы времён из флагов ячеек.
 
 /** Подписи типов секций в конструкторе урока (UI учителя — на русском). */
 export const LESSON_SECTION_TYPE_LABELS: Record<LessonSectionType, string> = {
@@ -29,7 +25,7 @@ export const LESSON_SECTION_TYPE_LABELS: Record<LessonSectionType, string> = {
     [LessonSectionType.OPEN_QUESTIONS]: 'Открытые вопросы',
     [LessonSectionType.SPEAKING_TASK]: 'Speaking Task',
     [LessonSectionType.THEORY]: 'Теория',
-    [LessonSectionType.TENSES_TABLE]: 'Таблица времён',
+    [LessonSectionType.TENSES_TABLE]: 'Упражнение: значение всех времён',
     [LessonSectionType.TASKS]: 'Задания из банка',
 };
 
@@ -82,32 +78,6 @@ export function findPrecedingWordBank(
         }
     }
     return null;
-}
-
-/**
- * Подсветка таблицы времён из флагов ячеек: столбец целиком подсвечен (все аспекты оси) —
- * подсветка столбца; ровно одна подсвеченная ячейка — подсветка ячейки; иначе подсветки нет
- * (компонент GrammarTensesTable поддерживает только эти два случая).
- */
-export function resolveTensesTableHighlight(
-    cells: LessonTenseCellConfig[],
-): TensesTableHighlight | undefined {
-    const highlighted = cells.filter((cell) => cell.highlighted);
-    if (highlighted.length === 0) {
-        return undefined;
-    }
-    const firstAxis = highlighted[0].axis;
-    const axisCells = cells.filter((cell) => cell.axis === firstAxis);
-    const axisFullyHighlighted = axisCells.length === TENSE_ASPECTS_COUNT
-        && axisCells.every((cell) => cell.highlighted);
-    if (axisFullyHighlighted) {
-        return { kind: 'axis', axis: firstAxis };
-    }
-    if (highlighted.length === 1) {
-        const { axis, aspect } = highlighted[0];
-        return { kind: 'cell', axis, aspect };
-    }
-    return undefined;
 }
 
 /** Выталкивает элемент массива на позицию ниже (сосед свапается); возвращает новый массив. */

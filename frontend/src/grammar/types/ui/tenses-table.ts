@@ -49,6 +49,9 @@ export type TensesTableHighlight =
 /** Пропсы компонента таблицы времён. */
 export interface TensesTableProps {
     highlight?: TensesTableHighlight;
+    /** Набор подсвеченных ячеек (конструктор урока: подсвечены все drop-таргеты).
+     *  Работает вместе с highlight и имеет приоритет над ним. */
+    highlightCells?: TenseCellPosition[];
     /** Дополнительное содержимое внутри ячейки (например, перетащенные предложения). */
     renderCellContent?: (cell: TenseCell) => ReactNode;
     /** Атрибуты ячейки (drag & drop, клики); className компонент ставит сам. */
@@ -72,6 +75,8 @@ export interface TensesTableExerciseProps {
     instruction?: string;
     /** Подсветка таблицы (например, контуром выделен столбец Present). */
     highlight?: TensesTableHighlight;
+    /** Набор подсвеченных ячеек (конструктор урока: подсвечены все drop-таргеты). */
+    highlightCells?: TenseCellPosition[];
     /** Конкретные drop-таргеты (конструктор урока задаёт флагами droppable). Без пропса —
      *  дроп разрешён во все оси, которые участвуют в ответах (прежнее поведение). */
     dropCells?: TenseCellPosition[];

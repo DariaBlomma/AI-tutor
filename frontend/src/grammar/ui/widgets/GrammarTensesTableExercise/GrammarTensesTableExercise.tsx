@@ -19,6 +19,7 @@ export function GrammarTensesTableExercise({
     answers,
     instruction,
     highlight,
+    highlightCells,
     dropCells,
 }: TensesTableExerciseProps) {
     const [placement, setPlacement] = useState<Record<string, TenseCellPosition>>({});
@@ -164,7 +165,9 @@ export function GrammarTensesTableExercise({
     return (
         <div className={styles.exercise}>
             {instruction && <p className={styles.instruction}>{instruction}</p>}
-            <GrammarTensesTable highlight={highlight} renderCellContent={renderCellContent} getCellProps={getCellProps} />
+            <div className={styles.tableArea}>
+                <GrammarTensesTable highlight={highlight} highlightCells={highlightCells} renderCellContent={renderCellContent} getCellProps={getCellProps} />
+            </div>
             <div className={styles.pool}>
                 {poolSentences.map((sentence) => renderChip(sentence, false))}
             </div>

@@ -4,17 +4,14 @@ import {
     moveSectionDown,
     moveSectionUp,
     parseLessonContent,
-    resolveTensesTableHighlight,
 } from '@/lesson/utils/lesson-content-utils';
-import type { LessonSection, LessonTensesTableSection, LessonWordBankSection } from '@/lesson/types';
+import type { LessonSection, LessonWordBankSection } from '@/lesson/types';
 import { LessonSectionType, LessonStyle } from '@/lesson/types';
 import {
     fakeGapTextSection,
     fakeLessonContentDocument,
-    fakeTensesTableSection,
 } from '@/__tests__/fakeData';
 
-const tensesTable = fakeTensesTableSection as LessonTensesTableSection;
 
 describe('parseLessonContent', () => {
     const document = fakeLessonContentDocument([fakeGapTextSection]);
@@ -55,34 +52,6 @@ describe('findPrecedingWordBank', () => {
 
     it('returns null when no word bank precedes the gap text', () => {
         expect(findPrecedingWordBank([firstGap], 0)).toBeNull();
-    });
-});
-
-describe('resolveTensesTableHighlight', () => {
-    it('returns axis highlight when all highlighted cells share one axis', () => {
-        const cells = tensesTable.cells.filter((cell) => cell.axis === 'PRESENT');
-        expect(resolveTensesTableHighlight(cells)).toStrictEqual({ kind: 'axis', axis: 'PRESENT' });
-    });
-
-    it('returns cell highlight for a single highlighted cell', () => {
-        const single = [{ ...tensesTable.cells[0], highlighted: true }];
-        expect(resolveTensesTableHighlight(single)).toStrictEqual({
-            kind: 'cell',
-            axis: single[0].axis,
-            aspect: single[0].aspect,
-        });
-    });
-
-    it('returns undefined without highlighted cells', () => {
-        expect(resolveTensesTableHighlight([])).toBeUndefined();
-    });
-
-    it('returns undefined when highlighted cells span several axes', () => {
-        const mixed = [
-            { ...tensesTable.cells[0], highlighted: true },
-            { ...tensesTable.cells[4] },
-        ];
-        expect(resolveTensesTableHighlight(mixed)).toBeUndefined();
     });
 });
 

@@ -67,17 +67,13 @@ export function LessonTensesTableSectionEditor({ section, onChange }: LessonTens
                                                 <input
                                                     type="checkbox"
                                                     checked={cell?.droppable ?? false}
-                                                    onChange={(e) => updateCellFlag(axis, aspect, { droppable: e.target.checked })}
+                                                    onChange={(e) => updateCellFlag(axis, aspect, {
+                                                        // Одна настройка: отмеченная ячейка принимает ответы и подсвечивается.
+                                                        droppable: e.target.checked,
+                                                        highlighted: e.target.checked,
+                                                    })}
                                                 />
-                                                тащить
-                                            </label>
-                                            <label className={styles.flag}>
-                                                <input
-                                                    type="checkbox"
-                                                    checked={cell?.highlighted ?? false}
-                                                    onChange={(e) => updateCellFlag(axis, aspect, { highlighted: e.target.checked })}
-                                                />
-                                                подсветить
+                                                куда тащить
                                             </label>
                                         </td>
                                     );
@@ -87,7 +83,7 @@ export function LessonTensesTableSectionEditor({ section, onChange }: LessonTens
                     </tbody>
                 </table>
                 <p className={styles.hint}>
-                    «Тащить» — в ячейку можно перетащить предложение у ученика; «Подсветить» — подсказка-выделение.
+                    Отмеченные ячейки принимают перетаскиваемые предложения и подсвечиваются как подсказка.
                 </p>
             </div>
             {section.sentences.map((sentence, index) => (

@@ -14,10 +14,7 @@ import { LessonSpeakingTask } from '@/lesson/ui/base/LessonSpeakingTask/LessonSp
 import { LessonTrueFalseExercise } from '@/lesson/ui/widgets/LessonTrueFalseExercise/LessonTrueFalseExercise.tsx';
 import { LessonTaskCards } from '@/lesson/ui/widgets/LessonTaskCards/LessonTaskCards.tsx';
 import { LessonAssignButton } from '@/lesson/ui/widgets/LessonAssignButton/LessonAssignButton.tsx';
-import {
-    findPrecedingWordBank,
-    resolveTensesTableHighlight,
-} from '@/lesson/utils/lesson-content-utils';
+import { findPrecedingWordBank } from '@/lesson/utils/lesson-content-utils';
 import {
     toConceptCheckSituations,
     toDroppableCells,
@@ -138,7 +135,9 @@ export function LessonRendererView({ lesson, content }: LessonRendererViewProps)
                                     sentences={section.sentences}
                                     answers={section.answers}
                                     instruction={section.instruction}
-                                    highlight={resolveTensesTableHighlight(section.cells)}
+                                    highlightCells={section.cells
+                                        .filter((cell) => cell.highlighted)
+                                        .map((cell) => ({ axis: cell.axis, aspect: cell.aspect }))}
                                     dropCells={toDroppableCells(section.cells)}
                                 />
                             </LessonSection>
