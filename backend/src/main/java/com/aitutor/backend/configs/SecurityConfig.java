@@ -123,6 +123,17 @@ public class SecurityConfig {
             allowedOrigins.add(appConfig.getFrontendBaseUrl());
         }
 
+        // Фронт на сервере (funnel-адрес ts.net): origins приходят через
+        // env CORS_ALLOWED_ORIGINS через запятую — см. AppConfig.corsAllowedOrigins
+        if (appConfig.getCorsAllowedOrigins() != null && !appConfig.getCorsAllowedOrigins().isEmpty()) {
+            for (String origin : appConfig.getCorsAllowedOrigins().split(",")) {
+                String trimmed = origin.trim();
+                if (!trimmed.isEmpty()) {
+                    allowedOrigins.add(trimmed);
+                }
+            }
+        }
+
         allowedOrigins.add("http://localhost:5173");
 
         configuration.setAllowedOrigins(allowedOrigins);

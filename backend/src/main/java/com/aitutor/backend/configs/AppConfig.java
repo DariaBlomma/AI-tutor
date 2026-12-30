@@ -13,6 +13,14 @@ import java.util.List;
 @ConfigurationProperties(prefix = "app")
 public class AppConfig {
     private String frontendBaseUrl;
+    /**
+     * Дополнительные origins для CORS, через запятую (env CORS_ALLOWED_ORIGINS).
+     * Фронт на том же funnel-адресе формально same-origin, но бэкенд видит http
+     * (TLS терминируется в Funnel до nginx) и считает запрос кросс-доменным —
+     * поэтому origin ts.net-адреса нужно перечислить явно. Проверка идёт по
+     * строке заголовка Origin, так что Host/схема upstream'а роли не играют.
+     */
+    private String corsAllowedOrigins;
     private int passwordResetTtlMinutes = 30;
     private int rateLimitMaxRequestsPerHour = 3;
     private String mailFrom;
