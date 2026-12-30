@@ -10,13 +10,6 @@ export interface LessonLessonItemProps {
     lesson: LessonMeta;
 }
 
-/** Пропсы формы создания урока на странице курса. */
-export interface LessonCreateFormProps {
-    courseId: number;
-    /** Вызывается после успешного создания урока (обновить данные курса). */
-    onCreated: () => void;
-}
-
 /** Пропсы страницы-заглушки урока, для которого вьюха ещё не готова. */
 export interface LessonPlaceholderViewProps {
     lesson: LessonMeta;

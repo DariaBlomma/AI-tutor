@@ -138,6 +138,52 @@ Java 21 · Spring Boot · Maven · PostgreSQL · Liquibase.
 В лёгком списке (`GET /api/tasks`) отдаётся только мета: `publicId`, `name`, `previewText`,
 `isMixed`, топики, типы заданий, число пунктов — без контента. Полный контент — в `GET /api/tasks/{id}`.
 
+## Формат контента урока (lessons.content)
+
+Контент секций урока — один JSON-документ в колонке `lessons.content` (миграция 038) по образцу
+`tasks.context`. NULL — контент ещё не собран (старые хардкод-уроки до пересборки в конструкторе).
+Стиль оформления — отдельная колонка `lessons.style` (`CASUAL` | `NEW_YEAR`), а не поле документа.
+
+```json
+{ "version": 1, "sections": [ { "type": "WARM_UP", "questions": [ ... ] }, ... ] }
+```
+
+* `version` — обязательный номер формата (пока только 1);
+* `sections` — упорядоченный массив секций; порядок значим: секция WORD_BANK действует
+  на следующий за ней gap-текст, лексический gap-текст (BANK) обязан иметь банк перед собой;
+* `title` у каждой секции — необязательная подпись заголовка блока;
+* ссылки на банк заданий и блоки теории проверяются на уровне сервиса (`LessonService`).
+
+### Секции
+
+| `type` | Поля | Заметки |
+|---|---|---|
+| `WARM_UP`, `OPEN_QUESTIONS` | `questions[] { question, followUp? }` | вопрос обязателен, followUp — нет |
+| `WORD_BANK` | `instruction`, `entries[] { word, transcription?, translation? }`, `isPinned?` | isPinned — sticky-блок, как в уроке 2 |
+| `VOCAB_MATCHING` | `instruction`, `situations[] { label, text, question }`, `answers[]` | answers — ключ для учителя, по ответу на ситуацию, в UI не выводится |
+| `GAP_TEXT` | `textInstruction`, `bankInstruction?`, `paragraphs[]`, `gaps[] { id, kind, answers[] }` | kind — `VERB` (грамматический) или `BANK` (лексический); пропуски в абзацах — маркеры `{[gapId]}` или `{[gapId|подсказка]}`; каждый маркер обязан ссылаться на описанный пропуск и наоборот |
+| `ILLUSTRATION` | `imageUrl`, `caption?` | картинка-иллюстрация в любом месте урока |
+| `AUDIO` | `audioUrl`, `transcript?` | transcript — массив абзацев |
+| `TRUE_FALSE` | `instruction`, `statements[] { id, text }`, `answers { id: { isTrue } }` | ответы — ровно на каждое утверждение, ключи id должны совпадать |
+| `SPEAKING_TASK` | `instruction`, `steps[] { label, text, hintWords[] }` | финальное speaking-задание со шагами |
+| `THEORY` | `grammarTypeId`, `items[] { theoryId, theoryText, theoryImages[] }` | ссылка на блоки библиотеки `theory_blocks` по грам-типу; можно несколько (выбор картинками); снимки блоков дописывает сервис при сохранении |
+| `TENSES_TABLE` | `cells[] { axis, aspect, droppable, highlighted }`, `sentences[] { id, text, emphasis? }`, `answers { id: { axis, aspect } }` | фиксированная сетка: ровно 12 ячеек PAST/PRESENT/FUTURE × SIMPLE/CONTINUOUS/PERFECT/PERFECT_CONTINUOUS; заголовки и цвета ячеек — пресет рендерера; учитель задаёт только drop-таргеты и подсветку; у каждого предложения ровно один ответ на droppable-ячейку |
+| `TASKS` | `taskIds[]` | id заданий банка текущей БД (существование проверяет сервис) |
+
+Ответы упражнений (`answers` VOCAB_MATCHING/TRUE_FALSE/TENSES_TABLE, `answers[]` gap-пропусков)
+едут в контенте и ученику — проверка ответов живёт на фронте, как в текущих статичных уроках;
+скрытие ответов для ученика — отдельный будущий шаг.
+
+### Эндпоинты
+
+| Метод и путь | Кто | Что делает |
+|---|---|---|
+| `POST /api/teacher/lessons` | TEACHER/ADMIN | создание урока; `style` и `content` необязательны |
+| `PUT /api/teacher/lessons/{id}` | TEACHER/ADMIN | мета + контент; слаг и курс не меняются |
+| `DELETE /api/teacher/lessons/{id}` | TEACHER/ADMIN | soft-delete |
+| `GET /api/catalog/courses`, `GET /api/catalog/lessons/{slug}` | аутентифицированный | каталог; в списке уроков — `style` и `hasContent`, в детали урока — полный `content` |
+| `GET/POST /api/theory`, `PUT/DELETE /api/theory/{id}` | TEACHER | библиотека блоков теории: общая для всех учителей (видят все, правит владелец, в DTO `isOwned`); блок = грамматический тип (task_types, как у заданий) + картинки (обязательна минимум одна, миграция 042: images JSONB-массив) + описание (опционально); названия нет (колонка title nullable, миграция 041) |
+
 ## Две классификации: ItemType (код) и TaskType (справочник БД)В системе сознательно два независимых понятия «типа»:
 
 * **`ItemType`** (enum в коде, `enums/ItemType.java`) — **механика упражнения**, то есть как

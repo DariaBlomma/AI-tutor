@@ -8,5 +8,7 @@ export interface BaseIconButtonProps {
     label: string;
     /** Опасное действие (удаление) — красная гамма. */
     isDanger?: boolean;
+    /** Заблокированная кнопка (например, перемещение на краю списка). */
+    disabled?: boolean;
     onClick: () => void;
 }

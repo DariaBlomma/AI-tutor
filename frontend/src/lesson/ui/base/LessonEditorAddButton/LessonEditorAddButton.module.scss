@@ -1,0 +1,16 @@
+@use '@/shared/styles/variables' as *;
+
+.add {
+  align-self: flex-start;
+  background: none;
+  border: 1px dashed rgba(157, 124, 242, 0.4);
+  border-radius: 8px;
+  color: $pl;
+  cursor: pointer;
+  padding: 8px 12px;
+  font-size: 13px;
+
+  &:hover {
+    background: rgba(157, 124, 242, 0.08);
+  }
+}

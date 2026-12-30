@@ -1,0 +1,69 @@
+@use '@/shared/styles/variables' as *;
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.grid {
+  // Сколько бы блоков ни было (5–10 и больше) — секция остаётся компактной:
+  // тайлы переносятся рядами, излишек прячется под внутренний скролл.
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+
+.tile {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  cursor: pointer;
+  padding: 8px;
+  transition: border-color 0.2s ease;
+
+  &:hover {
+    border-color: rgba(157, 124, 242, 0.4);
+  }
+}
+
+.tileSelected {
+  border-color: $p;
+  background: rgba(157, 124, 242, 0.12);
+}
+
+.tileImage {
+  border-radius: 6px;
+  display: block;
+  max-height: 120px;
+  max-width: 180px;
+  object-fit: contain;
+}
+
+// Превью статической темы: рендерим сам компонент теории. Кнопке-тайлу задаём ширину —
+// иначе img компонента (width: 100%) схлопывается в ноль от резинового родителя.
+.staticPreview {
+  display: block;
+  width: 240px;
+
+  img {
+    display: block;
+    height: auto;
+    max-height: 140px;
+    object-fit: contain;
+    width: 100%;
+  }
+}
+
+.error {
+  color: $err;
+  font-size: 13px;
+}
+
+.hint {
+  color: $c3;
+  font-size: 13px;
+  margin: 0;
+}

@@ -3,6 +3,7 @@ package com.aitutor.backend.dto.lesson;
 import com.aitutor.backend.dto.tasktype.TaskTypeResponse;
 import com.aitutor.backend.dto.topic.TopicResponse;
 import com.aitutor.backend.enums.CefrLevel;
+import com.aitutor.backend.enums.LessonStyle;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -11,7 +12,7 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 import java.util.Set;
 
-/** Детали урока: всё, что нужно странице урока (заголовок, слаг, уровни, темы, типы). */
+/** Детали урока: всё, что нужно странице урока (заголовок, слаг, уровни, темы, типы, контент). */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -36,4 +37,10 @@ public class LessonResponse {
     private List<TopicResponse> topics;
 
     private List<TaskTypeResponse> taskTypes;
+
+    /** Стиль оформления урока: новогодний или обычный. */
+    private LessonStyle style;
+
+    /** Контент секций урока — JSON-строка { version, sections: [...] }; NULL — ещё не собран. */
+    private String content;
 }

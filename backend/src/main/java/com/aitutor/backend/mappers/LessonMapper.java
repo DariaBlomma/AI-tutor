@@ -27,6 +27,8 @@ public class LessonMapper {
                 .levels(copyLevels(lesson))
                 .topics(toTopics(lesson))
                 .taskTypes(toTaskTypes(lesson))
+                .style(lesson.getStyle() == null ? com.aitutor.backend.enums.LessonStyle.CASUAL : lesson.getStyle())
+                .hasContent(lesson.getContent() != null && !lesson.getContent().isBlank())
                 .build();
     }
 
@@ -41,6 +43,8 @@ public class LessonMapper {
                 .levels(copyLevels(lesson))
                 .topics(toTopics(lesson))
                 .taskTypes(toTaskTypes(lesson))
+                .style(lesson.getStyle() == null ? com.aitutor.backend.enums.LessonStyle.CASUAL : lesson.getStyle())
+                .content(lesson.getContent())
                 .build();
     }
 

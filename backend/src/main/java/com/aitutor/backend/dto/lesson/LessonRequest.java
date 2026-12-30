@@ -1,6 +1,7 @@
 package com.aitutor.backend.dto.lesson;
 
 import com.aitutor.backend.enums.CefrLevel;
+import com.aitutor.backend.enums.LessonStyle;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -35,4 +36,10 @@ public class LessonRequest {
 
     /** Грамматические типы — тот же справочник, что у заданий (необязательно). */
     private List<Long> taskTypeIds;
+
+    /** Стиль оформления урока (необязательно; по умолчанию CASUAL). */
+    private LessonStyle style;
+
+    /** Контент секций урока — JSON-строка { version, sections: [...] } (необязательно). */
+    private String content;
 }

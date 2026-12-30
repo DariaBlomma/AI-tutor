@@ -14,7 +14,13 @@ import styles from './GrammarTensesTableExercise.module.scss';
 // (HTML5 drag не работает на тач-устройствах). «Check» — проверка на фронте:
 // верное предложение слегка подсвечивается зелёным, неверное — красным (красное можно
 // переставить), «Reset» очищает раскладку.
-export function GrammarTensesTableExercise({ sentences, answers, instruction, highlight }: TensesTableExerciseProps) {
+export function GrammarTensesTableExercise({
+    sentences,
+    answers,
+    instruction,
+    highlight,
+    dropCells,
+}: TensesTableExerciseProps) {
     const [placement, setPlacement] = useState<Record<string, TenseCellPosition>>({});
     const [results, setResults] = useState<Record<string, boolean> | null>(null);
     const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -58,13 +64,26 @@ export function GrammarTensesTableExercise({ sentences, answers, instruction, hi
 
     // Бросать можно только в ячейки осей, которые участвуют в задании (есть в ответах):
     // в упражнении на настоящие времена дроп и клик-фолбэк работают только в столбце Present.
+    // dropCells сужает это до конкретных ячеек (конструктор урока задаёт их флагами droppable);
+    // без него — прежнее поведение по осям ответов.
     const dropAxes = useMemo(
         () => new Set(Object.values(answers).map((answer) => answer.axis)),
         [answers],
     );
+    const dropCellKeys = useMemo(
+        () => (dropCells ? new Set(dropCells.map((cell) => `${cell.axis}/${cell.aspect}`)) : null),
+        [dropCells],
+    );
+
+    const isCellDroppable = (cell: TenseCell): boolean => {
+        if (dropCellKeys) {
+            return dropCellKeys.has(`${cell.axis}/${cell.aspect}`);
+        }
+        return dropAxes.has(cell.axis);
+    };
 
     const getCellProps = (cell: TenseCell): TdHTMLAttributes<HTMLTableCellElement> => {
-        if (!dropAxes.has(cell.axis)) {
+        if (!isCellDroppable(cell)) {
             return {};
         }
         return {

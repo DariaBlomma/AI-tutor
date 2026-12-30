@@ -1,0 +1,56 @@
+@use '@/shared/styles/variables' as *;
+
+.card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+}
+
+.head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.typeSelect {
+  flex: 1;
+  max-width: 320px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+}
+
+.action {
+  background: rgba(255, 255, 255, 0.06);
+  border: none;
+  border-radius: 8px;
+  color: $c1;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 6px 10px;
+  transition: opacity 0.2s ease;
+
+  &:hover {
+    opacity: 0.85;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+.titleInput {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  color: $c1;
+  font-size: 14px;
+  padding: 6px 10px;
+}

@@ -1,8 +1,11 @@
 package com.aitutor.backend.entities;
 
 import com.aitutor.backend.enums.CefrLevel;
+import com.aitutor.backend.enums.LessonStyle;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
 import java.util.HashSet;
@@ -79,6 +82,21 @@ public class Lesson {
     )
     @Builder.Default
     private Set<TaskType> taskTypes = new HashSet<>();
+
+    /** Стиль оформления урока: новогодний или обычный (миграция 038). */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private LessonStyle style = LessonStyle.CASUAL;
+
+    /**
+     * Контент секций урока (warm up, word bank, gap-тексты, аудио, speaking и т.д.) —
+     * один JSON-документ { version, sections: [...] }, валидируется LessonContentValidator.
+     * NULL — контент ещё не собран (старые хардкод-уроки до пересборки в конструкторе).
+     */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private String content;
 
     @Column(name = "deleted_at")
     private Instant deletedAt;

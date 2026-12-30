@@ -1,0 +1,15 @@
+@use '@/shared/styles/variables' as *;
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.checkbox {
+  align-items: center;
+  color: $c1;
+  display: flex;
+  font-size: 14px;
+  gap: 8px;
+}

@@ -1,0 +1,28 @@
+@use '@/shared/styles/variables' as *;
+
+.row {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+}
+
+.fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.remove {
+  background: none;
+  border: none;
+  color: $c3;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 6px 8px;
+
+  &:hover {
+    color: $err;
+  }
+}

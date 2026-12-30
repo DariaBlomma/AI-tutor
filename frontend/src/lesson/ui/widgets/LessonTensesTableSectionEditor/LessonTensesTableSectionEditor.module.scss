@@ -1,0 +1,51 @@
+@use '@/shared/styles/variables' as *;
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.gridWrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.grid {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.corner {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px;
+}
+
+.headCell {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: $c1;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 4px 8px;
+  text-align: center;
+}
+
+.cell {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px 8px;
+}
+
+.flag {
+  align-items: center;
+  color: $c3;
+  display: flex;
+  font-size: 11px;
+  gap: 4px;
+}
+
+.hint {
+  color: $c3;
+  font-size: 12px;
+  margin: 0;
+}

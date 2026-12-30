@@ -3,6 +3,7 @@ package com.aitutor.backend.dto.lesson;
 import com.aitutor.backend.dto.tasktype.TaskTypeResponse;
 import com.aitutor.backend.dto.topic.TopicResponse;
 import com.aitutor.backend.enums.CefrLevel;
+import com.aitutor.backend.enums.LessonStyle;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -32,4 +33,10 @@ public class LessonSummaryResponse {
     private List<TopicResponse> topics;
 
     private List<TaskTypeResponse> taskTypes;
+
+    /** Стиль оформления урока: новогодний или обычный. */
+    private LessonStyle style;
+
+    /** Собран ли контент секций (сам контент в список не входит — он бывает большим). */
+    private Boolean hasContent;
 }

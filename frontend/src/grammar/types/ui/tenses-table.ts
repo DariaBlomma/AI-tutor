@@ -72,4 +72,7 @@ export interface TensesTableExerciseProps {
     instruction?: string;
     /** Подсветка таблицы (например, контуром выделен столбец Present). */
     highlight?: TensesTableHighlight;
+    /** Конкретные drop-таргеты (конструктор урока задаёт флагами droppable). Без пропса —
+     *  дроп разрешён во все оси, которые участвуют в ответах (прежнее поведение). */
+    dropCells?: TenseCellPosition[];
 }

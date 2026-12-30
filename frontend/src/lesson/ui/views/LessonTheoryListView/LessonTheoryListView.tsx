@@ -11,6 +11,7 @@ import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSin
 import { BaseSelectSingleCreatable } from '@/shared/ui-kit/BaseSelectSingleCreatable/BaseSelectSingleCreatable.tsx';
 import { LessonTheoryForm } from '@/lesson/ui/widgets/LessonTheoryForm/LessonTheoryForm.tsx';
 import { useTheoryBlocksPage } from '@/lesson/hooks';
+import { staticTopicIdsForGrammarType } from '@/lesson/utils/lesson-content-render';
 
 import styles from './LessonTheoryListView.module.scss';
 
@@ -39,13 +40,10 @@ export function LessonTheoryListView() {
     const typeOptions = refs.grammarTypes.map((type) => ({ value: String(type.id), label: type.name }));
     const selectedType = refs.grammarTypes.find((type) => String(type.id) === selectedTypeId) ?? null;
 
-    // Статические темы привязаны к типу по слагу имени типа («All tenses» → all-tenses)
-    // или точному совпадению названия с title темы.
-    const isTopicOfType = (topic: { id: string; title: string }): boolean => {
-        const slug = (selectedType?.name ?? '').trim().toLowerCase().replace(/\s+/g, '-');
-        return topic.id === slug || topic.title.trim().toLowerCase() === (selectedType?.name ?? '').trim().toLowerCase();
-    };
-    const staticTopics = selectedType ? GRAMMAR_TOPICS.filter((topic) => isTopicOfType(topic)) : [];
+    // Статические темы для типа — общий матч по слагу/названию (lesson-content-render).
+    const staticTopics = selectedType
+        ? GRAMMAR_TOPICS.filter((topic) => staticTopicIdsForGrammarType(selectedType.name).includes(topic.id))
+        : [];
     const dbBlocks = selectedType
         ? blocks.filter((block) => block.grammarTypeId === selectedType.id)
         : [];
@@ -99,7 +97,14 @@ export function LessonTheoryListView() {
                         })}
                         {dbBlocks.map((block) => (
                             <div key={block.id} className={styles.imageItem}>
-                                <img src={toImageUrl(block.imageUrl)} alt="Theory illustration" className={styles.image} />
+                                {block.images.map((url) => (
+                                    <img
+                                        key={url}
+                                        src={toImageUrl(url)}
+                                        alt="Theory illustration"
+                                        className={styles.image}
+                                    />
+                                ))}
                                 {block.text && <p className={styles.imageText}>{block.text}</p>}
                             </div>
                         ))}
