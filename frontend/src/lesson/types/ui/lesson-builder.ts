@@ -16,6 +16,7 @@ import type {
     LessonWordBankSection,
 } from '@/lesson/types';
 import { LessonSectionType } from '@/lesson/types';
+import type { LessonTheoryItem } from '@/lesson/types';
 import type { LessonDetail } from '../models/lesson';
 
 /** Карточка секции в конструкторе: селект типа, порядок и удаление, children — редактор. */
@@ -111,6 +112,11 @@ export interface LessonTensesTableSectionEditorProps {
 export interface LessonTasksSectionEditorProps {
     section: LessonTasksSection;
     onChange: (section: LessonTasksSection) => void;
+}
+
+/** Пропсы блока теории в уроке: элементы секции THEORY. */
+export interface LessonTheoryBlockProps {
+    items: LessonTheoryItem[];
 }
 
 /** Пропсы страницы конструктора урока (lesson === null — режим создания). */

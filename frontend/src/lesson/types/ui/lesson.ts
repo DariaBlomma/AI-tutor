@@ -24,9 +24,9 @@ export interface LessonLayoutProps {
     children: ReactNode;
 }
 
-/** Пропсы секции контента урока (например, «Задание 1»). */
+/** Пропсы секции контента урока: заголовок необязателен (не задан — не выводится). */
 export interface LessonSectionProps {
-    title: string;
+    title?: string;
     children: ReactNode;
 }
 

@@ -9,6 +9,6 @@ export interface LessonTheoryFormProps {
     block: TheoryBlockDto | null;
     isSubmitting: boolean;
     error: string | null;
-    onSubmit: (payload: { imageUrl: string; text: string | null; grammarTypeId: number }) => void;
+    onSubmit: (payload: { images: string[]; text: string | null; grammarTypeId: number }) => void;
     onCancel: () => void;
 }

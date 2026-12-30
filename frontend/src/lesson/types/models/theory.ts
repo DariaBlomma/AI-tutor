@@ -3,10 +3,10 @@
 /** Блок теории: библиотека общая для всех учителей, менять может только владелец. */
 export interface TheoryBlockDto {
     id: number;
-    /** Устаревшее поле БД (nullable) — UI не показывает, блок = картинка + описание. */
+    /** Устаревшее поле БД (nullable) — UI не показывает, блок = картинки + описание. */
     title: string | null;
-    /** Картинка блока (канонический URL /image/files/{publicId}). */
-    imageUrl: string;
+    /** Картинки блока (канонические URL /image/files/{publicId}, минимум одна). */
+    images: string[];
     text: string | null;
     /** Грамматический тип (task_types) — по нему страница теории фильтрует список. */
     grammarTypeId: number;
@@ -18,7 +18,7 @@ export interface TheoryBlockDto {
 
 /** Пейлоад создания/обновления блока теории (зеркало TheoryBlockRequest). */
 export interface TheoryBlockPayload {
-    imageUrl: string;
+    images: string[];
     text: string | null;
     grammarTypeId: number;
 }

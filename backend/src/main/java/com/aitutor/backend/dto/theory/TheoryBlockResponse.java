@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.time.Instant;
+import java.util.List;
 
 /** Блок теории из библиотеки учителя. */
 @Data
@@ -18,8 +19,8 @@ public class TheoryBlockResponse {
 
     private String title;
 
-    /** Картинка блока (канонический URL /image/files/{publicId}). */
-    private String imageUrl;
+    /** Картинки блока (канонические URL /image/files/{publicId}, минимум одна). */
+    private List<String> images;
 
     private String text;
 

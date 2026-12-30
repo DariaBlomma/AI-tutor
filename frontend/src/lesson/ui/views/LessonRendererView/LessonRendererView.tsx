@@ -15,11 +15,9 @@ import { LessonTrueFalseExercise } from '@/lesson/ui/widgets/LessonTrueFalseExer
 import { LessonTaskCards } from '@/lesson/ui/widgets/LessonTaskCards/LessonTaskCards.tsx';
 import { LessonAssignButton } from '@/lesson/ui/widgets/LessonAssignButton/LessonAssignButton.tsx';
 import {
-    DEFAULT_SECTION_TITLES,
     findPrecedingWordBank,
     resolveTensesTableHighlight,
 } from '@/lesson/utils/lesson-content-utils';
-import { sectionTitle } from '@/lesson/utils/lesson-content-render';
 import {
     toConceptCheckSituations,
     toDroppableCells,
@@ -31,7 +29,6 @@ import {
 } from '@/lesson/utils/lesson-content-render';
 import { toImageUrl } from '@/shared/utils';
 import { LessonSectionType, LessonStyle } from '@/lesson/types';
-import { TOPIC_THEORY } from '@/grammar/data';
 import type { LessonRendererViewProps } from '@/lesson/types';
 
 import styles from './LessonRendererView.module.scss';
@@ -46,7 +43,7 @@ export function LessonRendererView({ lesson, content }: LessonRendererViewProps)
     return (
         <LessonLayout title={lesson.title} isFestive={lesson.style === LessonStyle.NEW_YEAR}>
             {content.sections.map((section, index) => {
-                const title = sectionTitle(section, DEFAULT_SECTION_TITLES);
+                const title = section.title?.trim() === '' ? undefined : section.title;
                 // Банк слов действует на следующий за ним gap-текст (порядок секций).
                 const precedingBank = section.type === LessonSectionType.GAP_TEXT
                     ? findPrecedingWordBank(content.sections, index)
@@ -96,7 +93,7 @@ export function LessonRendererView({ lesson, content }: LessonRendererViewProps)
                     case LessonSectionType.ILLUSTRATION:
                         return (
                             <LessonSection key={index} title={title}>
-                                <LessonImage src={toImageUrl(section.imageUrl)} alt={section.caption ?? title} />
+                                <LessonImage src={toImageUrl(section.imageUrl)} alt={section.caption ?? 'Illustration'} />
                                 {section.caption && <p className={styles.caption}>{section.caption}</p>}
                             </LessonSection>
                         );
@@ -130,19 +127,8 @@ export function LessonRendererView({ lesson, content }: LessonRendererViewProps)
                         );
                     case LessonSectionType.THEORY:
                         return (
-                            <LessonSection key={index} title={title}>
-                                {section.items.map((item) => ('staticTopicId' in item ? (
-                                    (() => {
-                                        const StaticTheory = TOPIC_THEORY[item.staticTopicId];
-                                        return StaticTheory ? <StaticTheory key={item.staticTopicId} /> : null;
-                                    })()
-                                ) : (
-                                    <LessonTheoryBlock
-                                        key={item.theoryId}
-                                        imageUrls={item.theoryImages}
-                                        paragraphs={item.theoryText.split('\n')}
-                                    />
-                                )))}
+                            <LessonSection key={index} title={section.title?.trim() === '' ? undefined : section.title}>
+                                <LessonTheoryBlock items={section.items} />
                             </LessonSection>
                         );
                     case LessonSectionType.TENSES_TABLE:

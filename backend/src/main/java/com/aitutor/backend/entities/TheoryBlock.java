@@ -2,8 +2,12 @@ package com.aitutor.backend.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Переиспользуемый блок теории: название + текст (иллюстрации — отдельные секции урока).
@@ -38,9 +42,11 @@ public class TheoryBlock {
     @Column(nullable = false, length = 200)
     private String title;
 
-    /** Картинка блока (обязательна в форме); канонический URL /image/files/{publicId}. */
-    @Column(name = "image_url", length = 500)
-    private String imageUrl;
+    /** Картинки блока (обязательна минимум одна): канонические URL /image/files/{publicId}, порядок — как в форме. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    @Builder.Default
+    private List<String> images = new ArrayList<>();
 
     /** Текст описания (необязателен — картинка главная). */
     @Column(columnDefinition = "TEXT")

@@ -39,26 +39,6 @@ export const LESSON_STYLE_LABELS: Record<LessonStyle, string> = {
     [LessonStyle.NEW_YEAR]: 'Новогодний',
 };
 
-/**
- * Дефолтные заголовки секций у рендерера: тексты уроков — на английском
- * (правило «в английских уроках нет русского UI»); заголовок секции из контента
- * перекрывает дефолт.
- */
-export const DEFAULT_SECTION_TITLES: Record<LessonSectionType, string> = {
-    [LessonSectionType.WARM_UP]: 'Warm-up',
-    [LessonSectionType.WORD_BANK]: 'Word Bank',
-    [LessonSectionType.VOCAB_MATCHING]: 'Concept Check: Match the Situation',
-    [LessonSectionType.GAP_TEXT]: 'Reading',
-    [LessonSectionType.ILLUSTRATION]: 'Illustration',
-    [LessonSectionType.AUDIO]: 'Listening',
-    [LessonSectionType.TRUE_FALSE]: 'True or False',
-    [LessonSectionType.OPEN_QUESTIONS]: 'Open questions',
-    [LessonSectionType.SPEAKING_TASK]: 'Speaking',
-    [LessonSectionType.THEORY]: 'Theory',
-    [LessonSectionType.TENSES_TABLE]: 'Grammar: All Tenses',
-    [LessonSectionType.TASKS]: 'Practice',
-};
-
 /** Парс контента урока из JSON-строки; null — контент не собран или битый. */
 export function parseLessonContent(content: string | null): LessonContentDocument | null {
     if (!content) {
@@ -215,7 +195,7 @@ export function createEmptySection(type: LessonSectionType): LessonSection {
         case LessonSectionType.SPEAKING_TASK:
             return { type, instruction: '', steps: [{ label: 'Step 1', text: '', hintWords: [] }] };
         case LessonSectionType.THEORY:
-            return { type, grammarTypeId: 0, items: [] };
+            return { type, grammarTypeIds: [], items: [] };
         case LessonSectionType.TENSES_TABLE: {
             const cells: LessonTenseCellConfig[] = [];
             for (const aspect of TENSE_ASPECTS) {

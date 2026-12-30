@@ -138,14 +138,14 @@ export interface LessonTheoryStaticItem {
 export type LessonTheoryItem = LessonTheoryDbItem | LessonTheoryStaticItem;
 
 /**
- * Секция теории: грамматический тип + выбор блоков библиотеки картинками (можно
- * несколько). Снимки резолвятся на бэке при сохранении урока — ученик получает
- * самодостаточный контент.
+ * Секция теории: мульти-выбор грамматических типов (несколько разных фото в одной
+ * секции) и блоков библиотеки картинками. Снимки резолвятся на бэке при сохранении
+ * урока — ученик получает самодостаточный контент.
  */
 export interface LessonTheorySection {
     type: LessonSectionType.THEORY;
     title?: string;
-    grammarTypeId: number;
+    grammarTypeIds: number[];
     items: LessonTheoryItem[];
 }
 
@@ -195,13 +195,7 @@ export interface LessonContentDocument {
     sections: LessonSection[];
 }
 
-/** Пропсы блока теории из библиотеки (снимок блока — на момент сохранения урока). */
-export interface LessonTheoryBlockProps {
-    /** Картинки блока теории (одна или несколько). */
-    imageUrls: string[];
-    /** Абзацы описания (необязательные) — отображаются рядом с картинками. */
-    paragraphs: string[];
-}
+
 
 /** Пропсы рендерера урока по контенту из БД (заменяет хардкод-вьюхи после пересборки). */
 export interface LessonRendererViewProps {

@@ -341,15 +341,22 @@ public class LessonContentValidator {
     // ---- THEORY ----------------------------------------------------------
 
     /**
-     * Секция теории: грамматический тип + выбор блоков библиотеки картинками (можно несколько).
-     * Каждый элемент — снимок блока (theoryId + theoryText + theoryImageUrl), дописываемый
-     * сервисом при сохранении. Возвращает id блоков для проверки существования в сервисе.
+     * Секция теории: мульти-выбор грамматических типов и блоков библиотеки картинками
+     * (можно несколько, типы тоже разные). Каждый элемент — либо статическая тема фронта
+     * (staticTopicId, рендерит код, снимок не нужен), либо снимок блока (theoryId +
+     * theoryText + theoryImages), дописываемый сервисом при сохранении.
+     * Возвращает id блоков для проверки существования в сервисе.
      */
     private List<Long> validateTheorySection(JsonNode section, String location) {
-        checkKnownFields(section, typeOf(location), "type", "title", "grammarTypeId", "items");
-        JsonNode grammarTypeId = section.get("grammarTypeId");
-        if (grammarTypeId == null || !grammarTypeId.isInt() || grammarTypeId.asInt() <= 0) {
-            throw new InvalidRequestException(location + ".grammarTypeId — положительный id грамматического типа");
+        checkKnownFields(section, typeOf(location), "type", "title", "grammarTypeId", "grammarTypeIds", "items");
+        JsonNode grammarTypeIds = section.get("grammarTypeIds");
+        if (grammarTypeIds == null || !grammarTypeIds.isArray() || grammarTypeIds.isEmpty()) {
+            throw new InvalidRequestException(location + ".grammarTypeIds — выберите хотя бы один грамматический тип");
+        }
+        for (JsonNode typeId : grammarTypeIds) {
+            if (!typeId.isInt() || typeId.asInt() <= 0) {
+                throw new InvalidRequestException(location + ".grammarTypeIds — положительные id грамматических типов");
+            }
         }
         JsonNode items = section.get("items");
         if (items == null || !items.isArray() || items.isEmpty()) {
@@ -372,15 +379,8 @@ public class LessonContentValidator {
             if (theoryId == null || !theoryId.isInt() || theoryId.asInt() <= 0) {
                 throw new InvalidRequestException(iLocation + ".theoryId — положительный id блока теории");
             }
-            // theoryText/theoryImages — снимок блока (картинки — массив URL), дописанный сервисом.
-            optionalNonEmptyString(item, "theoryText", iLocation + ".theoryText");
-            if (item.has("theoryImages")) {
-                JsonNode images = item.get("theoryImages");
-                if (!images.isArray() || images.isEmpty()) {
-                    throw new InvalidRequestException(iLocation + ".theoryImages — непустой массив URL картинок");
-                }
-                images.forEach(image -> requireTextNode(image, "элемент " + iLocation + ".theoryImages"));
-            }
+            // theoryText/theoryImages — снимок блока: перезаписывается сервисом при сохранении
+            // (по актуальным данным блока), поэтому содержимое не валидируется.
             theoryIds.add((long) theoryId.asInt());
         }
         if (theoryIds.stream().distinct().count() != theoryIds.size()) {

@@ -56,8 +56,9 @@ function validateSection(section: LessonSection, where: string, hasWordBankBefor
         case LessonSectionType.SPEAKING_TASK:
             return validateSpeakingTask(section, where);
         case LessonSectionType.THEORY: {
-            if (!(section as { grammarTypeId?: number }).grammarTypeId) {
-                return `${where}: выберите грамматический тип`;
+            const grammarTypeIds = section.grammarTypeIds;
+            if (!grammarTypeIds || grammarTypeIds.length === 0) {
+                return `${where}: выберите хотя бы один грамматический тип`;
             }
             const items = section.items;
             if (items.length === 0) {

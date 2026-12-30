@@ -40,7 +40,7 @@ class LessonContentValidatorTest {
                     {"type": "OPEN_QUESTIONS", "questions": [{"question": "What is your favourite holiday?"}]},
                     {"type": "SPEAKING_TASK", "instruction": "Speak about holidays",
                      "steps": [{"label": "Step 1", "text": "Describe your family holiday.", "hintWords": ["tradition", "gifts"]}]},
-                    {"type": "THEORY", "grammarTypeId": 1, "items": [{"theoryId": 3}]},
+                    {"type": "THEORY", "grammarTypeIds": [1], "items": [{"theoryId": 3}]},
                     {"type": "TENSES_TABLE", "sentences": [{"id": "t1", "text": "She <b>writes</b> letters.", "emphasis": "writes"}],
                      "cells": [
                        {"axis": "PAST", "aspect": "SIMPLE", "droppable": false, "highlighted": false},

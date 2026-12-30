@@ -40,6 +40,18 @@ public class TheoryService {
                 .toList();
     }
 
+    /** Картинки: обрезка пробелов и отбрасывание пустых; минимум одна остаться должна. */
+    private List<String> cleanImages(List<String> images) {
+        List<String> cleaned = images.stream()
+                .map(url -> url == null ? null : url.trim())
+                .filter(url -> url != null && !url.isEmpty())
+                .toList();
+        if (cleaned.isEmpty()) {
+            throw new InvalidRequestException("Загрузите хотя бы одну картинку блока теории");
+        }
+        return cleaned;
+    }
+
     @Transactional
     public TheoryBlockResponse create(TheoryBlockRequest request, Long teacherId) {
         User teacher = userRepository.findActiveById(teacherId)
@@ -47,7 +59,7 @@ public class TheoryService {
         TheoryBlock block = TheoryBlock.builder()
                 .teacher(teacher)
                 .grammarType(requireGrammarType(request.getGrammarTypeId()))
-                .imageUrl(request.getImageUrl().trim())
+                .images(cleanImages(request.getImages()))
                 .text(request.getText() == null ? null : request.getText().trim())
                 .build();
         return theoryMapper.toResponse(theoryBlockRepository.saveAndFlush(block), true);
@@ -57,7 +69,7 @@ public class TheoryService {
     public TheoryBlockResponse update(Long id, TheoryBlockRequest request, Long teacherId) {
         TheoryBlock block = findOwnedActiveBlock(id, teacherId);
         block.setGrammarType(requireGrammarType(request.getGrammarTypeId()));
-        block.setImageUrl(request.getImageUrl().trim());
+        block.setImages(cleanImages(request.getImages()));
         block.setText(request.getText() == null ? null : request.getText().trim());
         return theoryMapper.toResponse(block, true);
     }

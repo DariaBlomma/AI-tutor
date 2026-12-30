@@ -75,11 +75,11 @@ class TheoryServiceTest {
                 });
 
         var response = theoryService.create(
-                new TheoryBlockRequest("/image/files/abc", "To be: am/is/are", 5L), 10L);
+                new TheoryBlockRequest(List.of("/image/files/abc"), "To be: am/is/are", 5L), 10L);
 
         assertThat(response.getId()).isEqualTo(1L);
         assertThat(response.getGrammarTypeId()).isEqualTo(5L);
-        assertThat(response.getImageUrl()).isEqualTo("/image/files/abc");
+        assertThat(response.getImages()).containsExactly("/image/files/abc");
         assertThat(response.getText()).isEqualTo("To be: am/is/are");
     }
 
@@ -90,7 +90,7 @@ class TheoryServiceTest {
         when(taskTypeRepository.findAllByIdInAndDeletedAtIsNull(List.of(404L))).thenReturn(List.of());
 
         assertThatThrownBy(() -> theoryService.create(
-                new TheoryBlockRequest("/image/files/x", null, 404L), 10L))
+                new TheoryBlockRequest(List.of("/image/files/x"), null, 404L), 10L))
                 .isInstanceOf(com.aitutor.backend.exceptions.InvalidRequestException.class)
                 .hasMessageContaining("Грамматический тип");
     }
@@ -98,18 +98,18 @@ class TheoryServiceTest {
     @Test
     void update_onlyForOwner() {
         TheoryBlock block = TheoryBlock.builder().id(1L).teacher(User.builder().id(10L).build())
-                .title("Old").imageUrl("/image/files/old").text("Old text").build();
+                .title("Old").images(List.of("/image/files/old")).text("Old text").build();
         when(theoryBlockRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(block));
         when(taskTypeRepository.findAllByIdInAndDeletedAtIsNull(List.of(5L)))
                 .thenReturn(List.of(TaskType.builder().id(5L).build()));
 
         var response = theoryService.update(1L,
-                new TheoryBlockRequest("/image/files/new", "New text", 5L), 10L);
+                new TheoryBlockRequest(List.of("/image/files/new"), "New text", 5L), 10L);
 
-        assertThat(response.getImageUrl()).isEqualTo("/image/files/new");
+        assertThat(response.getImages()).containsExactly("/image/files/new");
         assertThat(block.getText()).isEqualTo("New text");
         assertThatThrownBy(() -> theoryService.update(1L,
-                new TheoryBlockRequest("/image/files/x", null, 5L), 99L))
+                new TheoryBlockRequest(List.of("/image/files/x"), null, 5L), 99L))
                 .isInstanceOf(AccessDeniedException.class);
     }
 
@@ -118,14 +118,14 @@ class TheoryServiceTest {
         when(theoryBlockRepository.findByIdAndDeletedAtIsNull(404L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> theoryService.update(404L,
-                new TheoryBlockRequest("/image/files/x", null, 5L), 10L))
+                new TheoryBlockRequest(List.of("/image/files/x"), null, 5L), 10L))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
     @Test
     void delete_marksDeleted() {
         TheoryBlock block = TheoryBlock.builder().id(1L).teacher(User.builder().id(10L).build())
-                .title("Old").imageUrl("/image/files/old").text("Old text").build();
+                .title("Old").images(List.of("/image/files/old")).text("Old text").build();
         when(theoryBlockRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(block));
 
         theoryService.delete(1L, 10L);

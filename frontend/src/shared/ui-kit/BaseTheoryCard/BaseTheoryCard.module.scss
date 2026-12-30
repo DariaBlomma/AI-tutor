@@ -1,0 +1,38 @@
+// Общие стили карточки теории (theory card) — для компонентов теории грамматики
+// (Grammar*Theory) и блока теории в уроках (LessonTheoryBlock): одна вёрстка
+// «карточка с картинками и подписью», как BaseSelectShared для селектов.
+// Уникальные правила конкретного компонента живут в его собственном .module.scss.
+
+@use '@/shared/styles/variables' as *;
+
+.block {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  color: $c1;
+}
+
+.images {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  border-radius: 8px;
+}
+
+.paragraph {
+  color: $c3;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 0;
+}

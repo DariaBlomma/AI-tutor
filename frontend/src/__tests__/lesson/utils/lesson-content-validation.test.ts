@@ -108,21 +108,21 @@ describe('validateLessonContent', () => {
 
         const theory: LessonSection = {
             type: LessonSectionType.THEORY,
-            grammarTypeId: 0,
+            grammarTypeIds: [],
             items: [],
         };
-        expect(validateLessonContent([theory])).toContain('выберите грамматический тип');
+        expect(validateLessonContent([theory])).toContain('выберите хотя бы один грамматический тип');
 
         const empty: LessonSection = {
             type: LessonSectionType.THEORY,
-            grammarTypeId: 1,
+            grammarTypeIds: [1],
             items: [],
         };
         expect(validateLessonContent([empty])).toContain('хотя бы один блок теории');
 
         const withImage: LessonSection = {
             type: LessonSectionType.THEORY,
-            grammarTypeId: 1,
+            grammarTypeIds: [1],
             items: [{ theoryId: 3, theoryText: '', theoryImages: ['/image/files/abc'] }],
         };
         expect(validateLessonContent([withImage])).toBeNull();

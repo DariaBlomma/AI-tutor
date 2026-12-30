@@ -178,7 +178,7 @@ class LessonServiceTest {
     @Test
     void create_resolvesTheorySnapshotIntoContent() {
         String content = "{\"version\":1,\"sections\":["
-                + "{\"type\":\"THEORY\",\"grammarTypeId\":1,\"items\":[{\"theoryId\":3}]}"
+                + "{\"type\":\"THEORY\",\"grammarTypeIds\":[1],\"items\":[{\"theoryId\":3}]}"
                 + "]}";
         request = new LessonRequest(5L, "Lesson with theory", Set.of(CefrLevel.A2), List.of(), List.of(), null, content);
         lenient().when(lessonRepository.findBySlugAndDeletedAtIsNull(any(String.class))).thenReturn(Optional.empty());
@@ -200,7 +200,7 @@ class LessonServiceTest {
     @Test
     void create_foreignTheoryBlock_resolvesSnapshot() {
         // Библиотека блоков общая: блок другого учителя можно сослать из урока.
-        String content = "{\"version\":1,\"sections\":[{\"type\":\"THEORY\",\"grammarTypeId\":1,\"items\":[{\"theoryId\":9}]}]}";
+        String content = "{\"version\":1,\"sections\":[{\"type\":\"THEORY\",\"grammarTypeIds\":[1],\"items\":[{\"theoryId\":9}]}]}";
         request = new LessonRequest(5L, "Lesson foreign theory", Set.of(CefrLevel.A2), List.of(), List.of(), null, content);
         lenient().when(lessonRepository.findBySlugAndDeletedAtIsNull(any(String.class))).thenReturn(Optional.empty());
         when(lessonContentValidator.validate(content))

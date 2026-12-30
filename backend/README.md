@@ -166,7 +166,7 @@ Java 21 · Spring Boot · Maven · PostgreSQL · Liquibase.
 | `AUDIO` | `audioUrl`, `transcript?` | transcript — массив абзацев |
 | `TRUE_FALSE` | `instruction`, `statements[] { id, text }`, `answers { id: { isTrue } }` | ответы — ровно на каждое утверждение, ключи id должны совпадать |
 | `SPEAKING_TASK` | `instruction`, `steps[] { label, text, hintWords[] }` | финальное speaking-задание со шагами |
-| `THEORY` | `grammarTypeId`, `items[] { theoryId, theoryText, theoryImages[] }` | ссылка на блоки библиотеки `theory_blocks` по грам-типу; можно несколько (выбор картинками); снимки блоков дописывает сервис при сохранении |
+| `THEORY` | `grammarTypeIds[]`, `items[] { theoryId, theoryText, theoryImages[] }` или `{ staticTopicId }` | ссылка на блоки библиотеки `theory_blocks` по грам-типу; можно несколько (выбор картинками); снимки блоков дописывает сервис при сохранении |
 | `TENSES_TABLE` | `cells[] { axis, aspect, droppable, highlighted }`, `sentences[] { id, text, emphasis? }`, `answers { id: { axis, aspect } }` | фиксированная сетка: ровно 12 ячеек PAST/PRESENT/FUTURE × SIMPLE/CONTINUOUS/PERFECT/PERFECT_CONTINUOUS; заголовки и цвета ячеек — пресет рендерера; учитель задаёт только drop-таргеты и подсветку; у каждого предложения ровно один ответ на droppable-ячейку |
 | `TASKS` | `taskIds[]` | id заданий банка текущей БД (существование проверяет сервис) |
 

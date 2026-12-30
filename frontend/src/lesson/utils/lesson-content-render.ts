@@ -10,7 +10,6 @@ import type {
 } from '@/lesson/types';
 import type { LessonQuestion, LessonSpeakingStep, LessonWordBankSection } from '@/lesson/types';
 import type { TenseCellPosition, WordBankEntry } from '@/grammar/types';
-import { LessonSectionType } from '@/lesson/types';
 import { GRAMMAR_TOPICS } from '@/grammar/data';
 import { sectionItemId } from '@/lesson/utils/lesson-content-utils';
 
@@ -92,9 +91,4 @@ export function toDroppableCells(cells: { axis: string; aspect: string; droppabl
         .filter((cell) => cell.droppable)
         .map((cell) => ({ axis: cell.axis as TenseCellPosition['axis'], aspect: cell.aspect as TenseCellPosition['aspect'] }));
     return positions.length > 0 ? positions : undefined;
-}
-
-/** Заголовок секции: подпись из контента или дефолт по типу. */
-export function sectionTitle(section: { type: LessonSectionType; title?: string }, fallbacks: Record<LessonSectionType, string>): string {
-    return section.title?.trim() || fallbacks[section.type];
 }

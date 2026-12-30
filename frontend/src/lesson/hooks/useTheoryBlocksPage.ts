@@ -22,7 +22,7 @@ export interface UseTheoryBlocksPageResult {
     cancelDelete: () => void;
     /** Сохранение формы: создание (formBlock === null) или обновление. true — успех. */
     handleFormSubmit: (payload: {
-        imageUrl: string;
+        images: string[];
         text: string | null;
         grammarTypeId: number,
     }) => Promise<boolean>;
@@ -62,7 +62,7 @@ export function useTheoryBlocksPage(): UseTheoryBlocksPageResult {
     }, []);
 
     const handleFormSubmit = useCallback(async (payload: {
-        imageUrl: string;
+        images: string[];
         text: string | null;
         grammarTypeId: number,
     }): Promise<boolean> => {
