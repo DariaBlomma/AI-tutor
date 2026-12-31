@@ -1,12 +1,12 @@
 package com.aitutor.backend.dto.vocabulary;
 
-import com.aitutor.backend.enums.VocabularyKind;
+import com.aitutor.backend.enums.VocabularyMode;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Ответ после создания словарика (просмотр словарей — на следующем этапе). */
+/** Ответ после создания словарика со страницы урока. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -15,7 +15,7 @@ public class VocabularyResponse {
 
     private Long id;
 
-    private VocabularyKind kind;
+    private VocabularyMode mode;
 
     private String title;
 }

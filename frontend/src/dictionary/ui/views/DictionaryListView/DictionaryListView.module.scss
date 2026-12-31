@@ -8,11 +8,10 @@
   color: $c1;
 }
 
-.title {
-  font-size: 24px;
-  font-weight: 700;
-}
-
-.empty {
-  color: $c3;
+// Кнопка создания и фильтры на одной горизонтали; на узком экране переносятся.
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
 }

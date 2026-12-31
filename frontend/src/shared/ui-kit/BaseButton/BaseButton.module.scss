@@ -1,0 +1,29 @@
+@use '@/shared/styles/variables' as *;
+
+.button {
+  padding: 10px 14px;
+  background: linear-gradient(135deg, var(--p), var(--pd));
+  border: none;
+  border-radius: var(--r, 6px);
+  color: var(--c1);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+
+  // Кликабельный элемент: hover и active меняют цвет, не размер (правило в global.scss).
+  &:hover:not(:disabled) {
+    background: linear-gradient(135deg, var(--pl), var(--p));
+  }
+
+  &:active:not(:disabled) {
+    background: linear-gradient(135deg, var(--pd), var(--pd));
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}

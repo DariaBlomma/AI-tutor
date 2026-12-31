@@ -10,5 +10,6 @@ export interface BaseIconButtonProps {
     isDanger?: boolean;
     /** Заблокированная кнопка (например, перемещение на краю списка). */
     disabled?: boolean;
-    onClick: () => void;
+    /** Не обязателен у выключенной кнопки-заглушки (действие ещё не готово). */
+    onClick?: () => void;
 }

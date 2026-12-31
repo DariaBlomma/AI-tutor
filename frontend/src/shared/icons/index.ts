@@ -17,3 +17,4 @@ export * from './IconTrash';
 export * from './IconCourses';
 export * from './IconGrammar';
 export * from './IconStudents';
+export * from './IconEye';
