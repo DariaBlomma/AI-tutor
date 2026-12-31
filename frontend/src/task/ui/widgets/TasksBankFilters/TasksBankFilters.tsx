@@ -3,7 +3,7 @@ import { BasePlusButtonLink } from '@/shared/ui-kit/BasePlusButtonLink/BasePlusB
 import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle.tsx';
 import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti.tsx';
 import { TaskCourseSelectMulti } from '@/task/ui/widgets/TaskCourseSelectMulti/TaskCourseSelectMulti.tsx';
-import { EXAM_TYPE_OPTIONS } from '@/task/types';
+import { EXAM_TYPE_OPTIONS, TASK_SOURCE_OPTIONS } from '@/task/types';
 import { CEFR_LEVEL_OPTIONS } from '@/shared/data';
 import { buildMechanicFilterOptions } from '@/task/utils';
 import type { TaskMechanic, TasksBankFiltersProps } from '@/task/types';
@@ -27,6 +27,7 @@ export function TasksBankFilters({
     topicId,
     courseIdsFilter,
     includeMixed,
+    source,
     courseOptions,
     teacherCoursesLoading,
     onCreateCourse,
@@ -38,6 +39,7 @@ export function TasksBankFilters({
     changeTopic,
     changeCourseIds,
     changeIncludeMixed,
+    changeSource,
     studentOptions,
     excludeStudentId,
     studentFilterDisabled,
@@ -165,6 +167,21 @@ export function TasksBankFilters({
                 {isExam && !examMechanicsLoading && !examMechanicsError && !examMechanics.length && (
                     <div className={styles.filterError}>Для выбранного экзамена нет активных механик.</div>
                 )}
+            </div>
+
+            <div className={styles.filterBlock}>
+                <div className={styles.filterLabel}>Источник</div>
+                <BaseSelectSingle
+                    options={[
+                        { value: '', label: 'Все источники' },
+                        ...TASK_SOURCE_OPTIONS.map((o) => ({ value: o.value, label: o.label })),
+                    ]}
+                    value={source ?? ''}
+                    onChange={(v) => changeSource(v || null)}
+                    placeholder="Все источники"
+                    isClearable
+                    ariaLabel="Фильтр: источник задания"
+                />
             </div>
 
             <div className={styles.filterBlock}>

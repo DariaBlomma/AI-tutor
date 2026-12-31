@@ -87,3 +87,5 @@ databaseChangeLog:
       file: db/changelog/changes/042-theory-block-images-list.sql
   - include:
       file: db/changelog/changes/043-vocabularies-course-scope-students.sql
+  - include:
+      file: db/changelog/changes/044-task-source.sql

@@ -10,6 +10,7 @@ import type {
     TfnsContentDto,
     WordFormationContentDto,
 } from '@/task/types';
+import { TASK_SOURCE_CUSTOM } from '@/task/types';
 import { buildAudioContext, buildEssayContext, buildManualTextContext, buildMonologueContext, parseMatchingStatements } from './examFormat.ts';
 import { parseGapFillLines, parseWordBank } from './gap-fill-utils.ts';
 import { isTextRequiredMechanic } from './task-constraints.ts';
@@ -176,6 +177,10 @@ export function buildTaskPayload(form: CreateTaskFormState, exam: TaskExamContex
         name: orNull(form.name),
         // Инструкция необязательна и не зависит от типа задания (миграция 018).
         instruction: orNull(form.instruction),
+        // Источник: у фиксированных — код (ссылка каноническая на фронте, на бэк не шлём),
+        // у «своего» варианта — имя источника + ссылка (обязательны, см. validateTaskForm).
+        source: form.source === TASK_SOURCE_CUSTOM ? orNull(form.sourceName) : form.source,
+        sourceUrl: form.source === TASK_SOURCE_CUSTOM ? orNull(form.sourceUrl) : null,
         context,
         levels: form.levels,
         // Обычное задание отправляем как null (бэк трактует null как NONE).

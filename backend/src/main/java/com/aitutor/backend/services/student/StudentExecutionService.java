@@ -703,6 +703,8 @@ public class StudentExecutionService {
                 .mechanic(task.getMechanic())
                 .isMixed(task.getIsMixed())
                 .examMechanicName(task.getExamMechanic() == null ? null : task.getExamMechanic().getName())
+                .source(task.getSource())
+                .sourceUrl(task.getSourceUrl())
                 .executionVariant(work.getExecutionVariant())
                 .build();
     }

@@ -119,6 +119,8 @@ export function TasksBankView() {
         changeCourseIds,
         includeMixed,
         changeIncludeMixed,
+        source,
+        changeSource,
         excludeStudentId,
         changeStudent,
         studentOptions,
@@ -289,6 +291,7 @@ export function TasksBankView() {
                         topicId={topicId}
                         courseIdsFilter={courseIdsFilter}
                         includeMixed={includeMixed}
+                        source={source}
                         courseOptions={courseOptions}
                         teacherCoursesLoading={teacherCourses.isLoading}
                         onCreateCourse={createCourse}
@@ -300,6 +303,7 @@ export function TasksBankView() {
                         changeTopic={changeTopic}
                         changeCourseIds={changeCourseIds}
                         changeIncludeMixed={changeIncludeMixed}
+                        changeSource={changeSource}
                         studentOptions={studentOptions}
                         excludeStudentId={excludeStudentId}
                         studentFilterDisabled={studentFilterDisabled}

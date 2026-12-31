@@ -169,6 +169,8 @@ public class CompletedReportsService {
                 .grammarTypes(mapper.grammarTypes(task))
                 .topics(mapper.topics(task))
                 .levels(mapper.levels(task))
+                .source(task.getSource())
+                .sourceUrl(task.getSourceUrl())
                 .attempts(attempts)
                 .build();
     }

@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { IconPencil, IconTrash } from '@/shared/icons';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
+import { TaskSourceLine } from '@/task/ui/widgets/TaskSourceLine/TaskSourceLine';
 import { StudentAssignmentBadgeContainer } from '@/student/ui/widgets/StudentAssignmentBadgeContainer/StudentAssignmentBadgeContainer.tsx';
 import type { TaskSummary } from '@/task/types';
 import styles from './TasksBankView.module.scss';
@@ -71,6 +72,9 @@ export function TaskCard({
                         ))}
                     </ol>
                 )}
+
+                {/* Источник задания — отдельной серой строкой под превью (не чип). */}
+                <TaskSourceLine source={task.source} sourceUrl={task.sourceUrl} />
 
                 {/* Чипы задания — общий компонент со страницей просмотра (TaskDetailView). */}
                 <TaskPreviewChips

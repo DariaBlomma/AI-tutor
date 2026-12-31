@@ -177,6 +177,8 @@ public class TeacherReportService {
                 .recordingPurged(recording.purged())
                 .examMechanicName(task.getExamMechanic() == null ? null : task.getExamMechanic().getName())
                 .examMechanicCriteria(speakingReviewService.criteria(task.getExamMechanic()))
+                .source(task.getSource())
+                .sourceUrl(task.getSourceUrl())
                 .build();
     }
 

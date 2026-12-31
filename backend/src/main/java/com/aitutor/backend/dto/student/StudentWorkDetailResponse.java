@@ -53,6 +53,10 @@ public class StudentWorkDetailResponse {
     private Boolean isMixed;
     /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
     private String examMechanicName;
+    /** Источник задания (миграция 044): код фиксированного или имя «своего» варианта. */
+    private String source;
+    /** Ссылка на источник; только у «своего» варианта (у фиксированных ссылка каноническая на фронте). */
+    private String sourceUrl;
     /** Вариант выполнения (тренировка или контрольная) — от него зависит режим записи устного ответа. */
     private ExecutionVariant executionVariant;
 }

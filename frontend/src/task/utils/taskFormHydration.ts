@@ -1,4 +1,5 @@
-import type { CreateTaskFormState, ExamType, GapFillHintsMode, TaskItemDraft, TaskMechanic, TaskResponseDto } from '@/task/types';
+import type { CreateTaskFormState, ExamType, GapFillHintsMode, TaskItemDraft, TaskMechanic, TaskResponseDto, TaskSourceSelectValue } from '@/task/types';
+import { TASK_SOURCE_CUSTOM, TaskSource } from '@/task/types';
 import { TFNS_ANSWERS } from '@/task/data';
 import { buildMatchingAnswers, buildMatchingStatements, isManualTextMechanic } from './examFormat.ts';
 import { buildGapFillNumberedText } from './gap-fill-utils.ts';
@@ -58,6 +59,10 @@ export function createEmptyTaskForm(): CreateTaskFormState {
         examMechanicId: null,
         isPrimary: true,
         parentTaskId: null,
+        // Источник по умолчанию — «Наш сайт» (дефолт бэка: NOT NULL DEFAULT 'OUR_SITE').
+        source: TaskSource.OUR_SITE,
+        sourceName: '',
+        sourceUrl: '',
         materialTitle: '',
         materialText: '',
         audioUrl: '',
@@ -113,6 +118,15 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         ? sortedItems.map((item) => parseGapFillContent(item.data)?.explanation ?? '')
         : [];
 
+    // Источник: код фиксированного варианта или имя «своего» (у старых заданий source пуст —
+    // бэкенд-дефолт OUR_SITE добавляет миграция 044, в ответах всегда есть код).
+    const isFixedSource = (Object.values(TaskSource) as string[]).includes(task.source ?? '');
+    const source: TaskSourceSelectValue = isFixedSource
+        ? (task.source as TaskSource)
+        : task.source
+            ? TASK_SOURCE_CUSTOM // «свой вариант»: имя сохранено в source
+            : TaskSource.OUR_SITE;
+
     return {
         name: task.name ?? '',
         instruction: task.instruction ?? '',
@@ -124,6 +138,9 @@ export function taskToFormState(task: TaskResponseDto): CreateTaskFormState {
         examMechanicId: task.examMechanicId ?? null,
         isPrimary: task.isPrimary ?? true,
         parentTaskId: task.parentTaskId ?? null,
+        source,
+        sourceName: source === TASK_SOURCE_CUSTOM ? (task.source ?? '') : '',
+        sourceUrl: task.sourceUrl ?? '',
         materialTitle: !isAudio ? (context?.title ?? '') : '',
         materialText: context?.type === 'TEXT' ? (context.text ?? '') : '',
         // У старых данных аудио лежит в context.url, у новых — в context.audioUrl

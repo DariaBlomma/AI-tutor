@@ -50,6 +50,9 @@ public class TaskController {
             // Фильтр «ещё не выполнялось учеником»: скрываются задания, назначенные этому ученику
             // (ASSIGNED / IN_PROGRESS) или выполненные им (COMPLETED). Только по своим ученикам.
             @RequestParam(required = false) Long excludePerformedByStudentId,
+            // Источник задания (миграция 044): код фиксированного (FIPI / RESHU_EGE / OUR_SITE)
+            // или имя «своего» варианта — точное совпадение
+            @RequestParam(required = false) String source,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
@@ -57,7 +60,7 @@ public class TaskController {
             throw new IllegalArgumentException("Максимум 2 уровня для фильтра");
         }
         return taskService.getAllPaged(taskTypeId, includeMixed, search, mechanic, levels, examType, examMechanicId,
-                courseIds, excludePerformedByStudentId, page, size, userDetails.getId());
+                courseIds, excludePerformedByStudentId, source, page, size, userDetails.getId());
     }
 
     /** Детальная карточка: полный контент (topics, taskTypes, items). */

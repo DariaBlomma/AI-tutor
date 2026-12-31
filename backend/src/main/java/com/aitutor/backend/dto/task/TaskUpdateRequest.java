@@ -29,6 +29,17 @@ public class TaskUpdateRequest {
     private String context;
 
     /**
+     * Источник задания (миграция 044): код фиксированного варианта (FIPI / RESHU_EGE / OUR_SITE)
+     * или имя «своего» варианта; null/пусто = OUR_SITE («Наш сайт»).
+     */
+    @Size(max = 255, message = "Источник не длиннее 255 символов")
+    private String source;
+
+    /** Ссылка на источник: обязательна только для «своего» варианта — проверяет TaskService.resolveSource. */
+    @Size(max = 1024, message = "Ссылка на источник не длиннее 1024 символов")
+    private String sourceUrl;
+
+    /**
      * Полный список пунктов: старые, отсутствующие в запросе, удаляются (orphanRemoval).
      * Может быть пустым только у формата без пунктов (устное «Интервью»); для остальных нужен
      * хотя бы один пункт — проверяет TaskContentValidator.validateItems.

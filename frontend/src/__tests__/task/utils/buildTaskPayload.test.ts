@@ -1,4 +1,5 @@
 import { buildTaskPayload } from '@/task/utils';
+import { TaskSource } from '@/task/types';
 import {
     fakeTaskFormState,
     fakeGapFillFormState,
@@ -69,6 +70,8 @@ describe('buildTaskPayload', () => {
             examMechanicId: 22,
             isPrimary: true,
             parentTaskId: null,
+            source: 'OUR_SITE',
+            sourceUrl: null,
             items: [],
             topicIds: [3],
             taskTypeIds: [5],
@@ -124,6 +127,8 @@ describe('buildTaskPayload', () => {
             examMechanicId: 21,
             isPrimary: true,
             parentTaskId: null,
+            source: 'OUR_SITE',
+            sourceUrl: null,
             items: [
                 { prompt: 'Where is the museum located?', correctAnswer: null, data: null },
                 { prompt: 'What are the opening hours?', correctAnswer: null, data: null },
@@ -276,5 +281,36 @@ describe('buildTaskPayload', () => {
         expect(payload.items).toStrictEqual([
             { prompt: 'I ___ to school (go)', correctAnswer: 'went', data: null },
         ]);
+    });
+
+    describe('task source (миграция 044)', () => {
+        it('sends a fixed source as its code and drops the url', () => {
+            const payload = buildTaskPayload(
+                { ...fakeTaskFormState, source: TaskSource.FIPI, sourceUrl: 'ignored' },
+                { mechanic: null, rules: null },
+            );
+            expect(payload.source).toStrictEqual('FIPI');
+            expect(payload.sourceUrl).toStrictEqual(null);
+        });
+
+        it('sends our site as the default source without url', () => {
+            const payload = buildTaskPayload({ ...fakeTaskFormState }, { mechanic: null, rules: null });
+            expect(payload.source).toStrictEqual('OUR_SITE');
+            expect(payload.sourceUrl).toStrictEqual(null);
+        });
+
+        it('sends a custom source as its name with the url', () => {
+            const payload = buildTaskPayload(
+                {
+                    ...fakeTaskFormState,
+                    source: 'CUSTOM' as const,
+                    sourceName: '  British Council  ',
+                    sourceUrl: '  https://learnenglish.britishcouncil.org/  ',
+                },
+                { mechanic: null, rules: null },
+            );
+            expect(payload.source).toStrictEqual('British Council');
+            expect(payload.sourceUrl).toStrictEqual('https://learnenglish.britishcouncil.org/');
+        });
     });
 });

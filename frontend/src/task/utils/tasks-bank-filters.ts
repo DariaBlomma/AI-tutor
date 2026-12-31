@@ -19,6 +19,8 @@ export function buildTasksQueryParams(filters: TasksBankQueryFilters, page: numb
         // Фильтр по курсам: пустой мультиселект = не применять (undefined), иначе number[].
         courseIds: filters.courseIdsFilter.length ? filters.courseIdsFilter.map(Number) : undefined,
         includeMixed: filters.includeMixed,
+        // Источник: код фиксированного или «CUSTOM» (свой вариант); не выбран — не отправляем.
+        source: filters.source ?? undefined,
         // Фильтр «Не выполнено учеником»: ученик не выбран = не применять.
         excludePerformedByStudentId: filters.excludeStudentId ?? undefined,
         page,

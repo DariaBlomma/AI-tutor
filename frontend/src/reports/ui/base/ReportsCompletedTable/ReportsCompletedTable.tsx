@@ -3,6 +3,8 @@ import type { ReportsCompletedTableProps, ResultTone } from '@/reports/types/ui'
 import { formatAttemptDate, formatMechanic, formatMonthLabel, getResultTone } from '@/reports/utils';
 import { IconClipboard } from '@/shared/icons/IconClipboard.tsx';
 import { isControlWork } from '@/task/utils';
+import { TASK_SOURCE_LINKS } from '@/task/data';
+import { taskSourceLabel } from '@/task/types';
 import styles from './ReportsCompletedTable.module.scss';
 
 /** Соответствие тона результата CSS-классу модуля. */
@@ -20,6 +22,10 @@ const TONE_CLASS: Record<ResultTone, string> = {
  * Каждая попытка задания — отдельная дата в ячейке «Дата» (кликабельна → drill-down).
  */
 export function ReportsCompletedTable({ months, onDateClick }: ReportsCompletedTableProps) {
+    // Источник строки: у «своего» варианта ссылка — tasks.source_url, у фиксированных — каноническая.
+    const sourceHref = (source: string | null | undefined, sourceUrl: string | null | undefined): string | null =>
+        source ? (sourceUrl ?? TASK_SOURCE_LINKS[source as keyof typeof TASK_SOURCE_LINKS] ?? null) : null;
+
     return (
         <div className={styles.wrapper}>
             <table className={styles.table}>
@@ -29,6 +35,7 @@ export function ReportsCompletedTable({ months, onDateClick }: ReportsCompletedT
                         <th>Грамматика</th>
                         <th>Тема</th>
                         <th>Уровень</th>
+                        <th>Источник</th>
                         <th>Дата</th>
                         <th>Результат</th>
                     </tr>
@@ -37,7 +44,7 @@ export function ReportsCompletedTable({ months, onDateClick }: ReportsCompletedT
                     {months.map((month) => (
                         <Fragment key={`${month.year}-${month.month}`}>
                             <tr className={styles.monthRow}>
-                                <td className={styles.monthCell} colSpan={6}>
+                                <td className={styles.monthCell} colSpan={7}>
                                     <div className={styles.monthInner}>
                                         <span className={styles.monthName}>
                                             {formatMonthLabel(month.year, month.month)}
@@ -54,6 +61,22 @@ export function ReportsCompletedTable({ months, onDateClick }: ReportsCompletedT
                                     <td>{row.grammarTypes.length > 0 ? row.grammarTypes.join(', ') : '—'}</td>
                                     <td>{row.topics.length > 0 ? row.topics.join(', ') : '—'}</td>
                                     <td>{row.levels.length > 0 ? row.levels.join(', ') : '—'}</td>
+                                    <td>
+                                        {row.source ? (
+                                            sourceHref(row.source, row.sourceUrl) ? (
+                                                <a
+                                                    className={styles.sourceLink}
+                                                    href={sourceHref(row.source, row.sourceUrl) ?? undefined}
+                                                    target="_blank"
+                                                    rel="noreferrer"
+                                                >
+                                                    {taskSourceLabel(row.source)}
+                                                </a>
+                                            ) : (
+                                                taskSourceLabel(row.source)
+                                            )
+                                        ) : '—'}
+                                    </td>
                                     <td>
                                         <ul className={styles.attempts}>
                                             {row.attempts.map((attempt) => (

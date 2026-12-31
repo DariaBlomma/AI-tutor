@@ -50,6 +50,8 @@ public interface TaskMapper {
                 .examMechanicId(task.getExamMechanic() == null ? null : task.getExamMechanic().getId())
                 .examTaskNumber(task.getExamTaskNumber())
                 .examMechanicName(task.getExamMechanic() == null ? null : task.getExamMechanic().getName())
+                .source(task.getSource())
+                .sourceUrl(task.getSourceUrl())
                 .build();
     }
 

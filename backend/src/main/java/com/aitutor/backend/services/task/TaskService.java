@@ -17,6 +17,7 @@ import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.enums.ExamType;
 import com.aitutor.backend.enums.TaskMechanic;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
+import com.aitutor.backend.enums.TaskSource;
 import com.aitutor.backend.entities.Topic;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.exceptions.InvalidRequestException;
@@ -126,6 +127,7 @@ public class TaskService {
     public Page<TaskSummaryResponse> getAllPaged(Long taskTypeId, boolean includeMixed, String search,
                                                  TaskMechanic mechanic, java.util.List<CefrLevel> levels, ExamType examType,
                                                  Long examMechanicId, List<Long> courseIds, Long excludePerformedByStudentId,
+                                                 String source,
                                                  int page, int size, Long teacherId) {
         if (excludePerformedByStudentId != null) {
             studentAccessService.assertTeacherOwnsStudent(teacherId, excludePerformedByStudentId);
@@ -136,7 +138,8 @@ public class TaskService {
                 .and(TaskSpecifications.byExamType(examType))
                 .and(TaskSpecifications.byExamMechanicId(examMechanicId))
                 .and(TaskSpecifications.byCourses(courseIds))
-                .and(TaskSpecifications.notPerformedByStudent(excludePerformedByStudentId));
+                .and(TaskSpecifications.notPerformedByStudent(excludePerformedByStudentId))
+                .and(TaskSpecifications.bySource(source));
         Sort sort = Sort.by(Sort.Direction.DESC, "createdAt");
 
         Page<Long> idPage = taskRepository.findAll(spec, PageRequest.of(page, size, sort))
@@ -266,6 +269,7 @@ public class TaskService {
 
         Boolean isPrimary = request.getIsPrimary() == null ? Boolean.TRUE : request.getIsPrimary();
         Task parentTask = resolveParentTask(isPrimary, request.getParentTaskId(), null);
+        ResolvedSource resolvedSource = resolveSource(request.getSource(), request.getSourceUrl());
 
         Set<Topic> topics = resolveTopics(request.getTopicIds());
         Set<TaskType> taskTypes = resolveTaskTypes(request.getTaskTypeIds());
@@ -280,6 +284,8 @@ public class TaskService {
                 .name(request.getName())
                 .instruction(request.getInstruction())
                 .context(request.getContext())
+                .source(resolvedSource.source())
+                .sourceUrl(resolvedSource.sourceUrl())
                 .createdBy(teacher)
                 .topics(topics)
                 .taskTypes(taskTypes)
@@ -347,6 +353,10 @@ public class TaskService {
         // Название и инструкция всегда обновляются
         task.setName(request.getName());
         task.setInstruction(request.getInstruction());
+        // Источник — метаданное уровня названия/инструкции: правится даже у назначенного/решённого задания
+        ResolvedSource resolvedSource = resolveSource(request.getSource(), request.getSourceUrl());
+        task.setSource(resolvedSource.source());
+        task.setSourceUrl(resolvedSource.sourceUrl());
 
         if (itemsLocked) {
             assertItemsUnchanged(task, request);
@@ -473,6 +483,39 @@ public class TaskService {
         } else {
             validateContent(mechanic, context, items);
         }
+    }
+
+    /**
+     * Источник задания (миграция 044): код фиксированного варианта (FIPI / RESHU_EGE / OUR_SITE)
+     * или имя «своего» варианта с обязательной ссылкой. Пусто/null = OUR_SITE («Наш сайт»).
+     * У фиксированного варианта ссылка из запроса игнорируется (она каноническая, живёт на фронте).
+     */
+    static ResolvedSource resolveSource(String source, String sourceUrl) {
+        String trimmedSource = source == null ? "" : source.trim();
+        if (trimmedSource.isEmpty()) {
+            return new ResolvedSource(TaskSource.OUR_SITE.name(), null);
+        }
+        if (TaskSource.fromName(trimmedSource) != null) {
+            return new ResolvedSource(trimmedSource, null);
+        }
+        String trimmedUrl = sourceUrl == null ? "" : sourceUrl.trim();
+        if (trimmedUrl.isEmpty()) {
+            throw new InvalidRequestException("Для источника «" + trimmedSource + "» нужна ссылка");
+        }
+        try {
+            java.net.URI uri = java.net.URI.create(trimmedUrl);
+            String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
+            if (!scheme.equals("http") && !scheme.equals("https") || uri.getHost() == null) {
+                throw new IllegalArgumentException();
+            }
+        } catch (IllegalArgumentException e) {
+            throw new InvalidRequestException("Ссылка на источник должна начинаться с http:// или https://");
+        }
+        return new ResolvedSource(trimmedSource, trimmedUrl);
+    }
+
+    /** Нормализованный источник запроса: значение для tasks.source и tasks.source_url. */
+    record ResolvedSource(String source, String sourceUrl) {
     }
 
     private Task resolveParentTask(Boolean isPrimary, Long parentTaskId, Long selfId) {

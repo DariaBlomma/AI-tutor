@@ -17,6 +17,7 @@ import { TaskGapFillFields } from '@/task/ui/widgets/TaskGapFillFields/TaskGapFi
 import { TaskTextSection } from '@/task/ui/widgets/TaskTextSection/TaskTextSection.tsx';
 import { TaskItemCard } from '@/task/ui/widgets/TaskItemCard/TaskItemCard.tsx';
 import type { CreateTaskFormState, TaskAudioSource, TaskExamContext, TaskFormProps } from '@/task/types';
+import { TASK_SOURCE_CUSTOM, TASK_SOURCE_OPTIONS, type TaskSourceSelectValue } from '@/task/types';
 import { useExamMechanics, useTaskRefs } from '@/task/hooks';
 import { useAudioUrlCheck } from '@/shared/hooks';
 import { useTeacherCourses } from '@/teacher/hooks';
@@ -36,7 +37,7 @@ import {
     sortExamMechanicsForDropdown,
     validateTaskForm,
 } from '@/task/utils';
-import { INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH } from '@/task/data';
+import { INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TASK_SOURCE_MAX_LENGTH, TASK_SOURCE_URL_MAX_LENGTH } from '@/task/data';
 import { EXAM_TYPE_OPTIONS } from '@/task/types';
 import { CEFR_LEVEL_OPTIONS } from '@/shared/data';
 import type { CefrLevel } from '@/shared/data';
@@ -70,6 +71,10 @@ export function TaskForm({
     const [levels, setLevels] = useState<CefrLevel[]>(initial.levels);
     const [examType, setExamType] = useState<ExamType>(initial.examType);
     const [examMechanicId, setExamMechanicId] = useState<number | null>(initial.examMechanicId);
+    // Источник задания: фиксированный вариант или «свой» (имя + обязательная ссылка).
+    const [source, setSource] = useState<TaskSourceSelectValue>(initial.source);
+    const [sourceName, setSourceName] = useState(initial.sourceName);
+    const [sourceUrl, setSourceUrl] = useState(initial.sourceUrl);
     // materialTitle без сеттера: поле «Заголовок текста» из формы убрано (достаточно названия задания),
     // но сохранённое значение держим и переносим в пейлоад при сохранении, чтобы не терять данные старых заданий.
     const [materialTitle] = useState(initial.materialTitle);
@@ -167,6 +172,9 @@ export function TaskForm({
             examMechanicId,
             isPrimary: true,
             parentTaskId: null,
+            source,
+            sourceName,
+            sourceUrl,
             materialTitle,
             materialText,
             audioUrl,
@@ -188,7 +196,7 @@ export function TaskForm({
             items,
             courseIds: selectedCourseIds.map(Number),
         }),
-        [name, instruction, topicIds, grammarTypeIds, effectiveMechanic, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, speakingQuestions, monologueDescription, monologueImageUrls, manualText, essayTableDescription, essayChartDescription, essayImageUrls, gapFillMode, gapFillSentences, gapFillAnswers, gapFillWordBank, gapFillExplanations, items, selectedCourseIds],
+        [name, instruction, topicIds, grammarTypeIds, effectiveMechanic, levels, examType, examMechanicId, materialTitle, materialText, audioUrl, transcript, matchingStatements, matchingAnswers, speakingQuestions, monologueDescription, monologueImageUrls, manualText, essayTableDescription, essayChartDescription, essayImageUrls, gapFillMode, gapFillSentences, gapFillAnswers, gapFillWordBank, gapFillExplanations, items, selectedCourseIds, source, sourceName, sourceUrl],
     );
 
     const examContext = useMemo<TaskExamContext>(() => ({ mechanic: selectedMechanic, rules }), [selectedMechanic, rules]);
@@ -268,6 +276,11 @@ export function TaskForm({
     const handleAudioSourceChange = (next: TaskAudioSource) => {
         setAudioSource(next);
         setAudioUrl((current) => audioUrlForSource(next, current));
+    };
+
+    // Смена источника задания: пустое значение чистки селекта нет (не clearable), fallback — «Наш сайт».
+    const handleSourceChange = (value: string) => {
+        setSource((value || 'OUR_SITE') as TaskSourceSelectValue);
     };
 
     // «Убрать файл»: аудио сбрасывается, форма возвращается к режиму ссылки с пустым полем.
@@ -519,6 +532,43 @@ export function TaskForm({
                         label="Курсы"
                     />
                 </div>
+
+                {/* Источник задания: фиксированные варианты (ссылка каноническая) или «свой» —
+                    с обязательными именем и ссылкой. Значения не чистим при уходе с «своего»
+                    варианта: buildTaskPayload отправляет их только при TASK_SOURCE_CUSTOM. */}
+                <div className={styles.field}>
+                    <BaseSelectSingle
+                        options={TASK_SOURCE_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
+                        value={source}
+                        onChange={handleSourceChange}
+                        placeholder="Выберите источник"
+                        label="Источник"
+                    />
+                </div>
+                {source === TASK_SOURCE_CUSTOM && (
+                    <>
+                        <div className={styles.field}>
+                            <BaseInputText
+                                id="task-source-name"
+                                value={sourceName}
+                                maxLength={TASK_SOURCE_MAX_LENGTH}
+                                placeholder="Название источника"
+                                error={showErrors ? errors.source : undefined}
+                                onChange={(e) => setSourceName(e.target.value)}
+                            />
+                        </div>
+                        <div className={styles.field}>
+                            <BaseInputText
+                                id="task-source-url"
+                                value={sourceUrl}
+                                maxLength={TASK_SOURCE_URL_MAX_LENGTH}
+                                placeholder="Ссылка на источник (https://…)"
+                                error={showErrors ? errors.sourceUrl : undefined}
+                                onChange={(e) => setSourceUrl(e.target.value)}
+                            />
+                        </div>
+                    </>
+                )}
             </div>
 
             {/* ТЕКСТ — обычные TFNS/MATCHING и экзамен-чтение (TFNS); для аудирования вместо него — поля аудио.

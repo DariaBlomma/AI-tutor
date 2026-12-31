@@ -48,4 +48,8 @@ public class TaskResponse {
     private String examMechanicName;
     /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
     private String examMechanicCriteria;
+    /** Источник задания (миграция 044): код фиксированного или имя «своего» варианта. */
+    private String source;
+    /** Ссылка на источник; только для «своего» варианта (у фиксированных ссылка каноническая на фронте). */
+    private String sourceUrl;
 }

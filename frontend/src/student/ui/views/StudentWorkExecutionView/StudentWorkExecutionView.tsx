@@ -7,6 +7,7 @@ import { ItemProgressStatus, ItemResult } from '@/student/types';
 import { StudentRecordingPanel } from '@/student/ui/widgets/StudentRecordingPanel/StudentRecordingPanel.tsx';
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips.tsx';
+import { TaskSourceLine } from '@/task/ui/widgets/TaskSourceLine/TaskSourceLine.tsx';
 import { Loader } from '@/shared/ui-kit/Loader/Loader.tsx';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
 import { BaseRichTextViewer } from '@/shared/ui-kit/BaseRichTextViewer/BaseRichTextViewer.tsx';
@@ -170,6 +171,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                     isMixed={workDetail.isMixed ?? false}
                     levels={(workDetail.levels ?? []) as CefrLevel[]}
                 />
+                <TaskSourceLine source={workDetail.source} sourceUrl={workDetail.sourceUrl} />
 
                 {workDetail.instruction && (
                     <div className={styles.speakingInstruction}>
@@ -330,6 +332,7 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                 isMixed={workDetail.isMixed ?? false}
                 levels={(workDetail.levels ?? []) as CefrLevel[]}
             />
+            <TaskSourceLine source={workDetail.source} sourceUrl={workDetail.sourceUrl} />
 
             {/* Банк слов gap fill (tasks.context.wordBank): общий список слов упражнения */}
             {isGapFill && context?.wordBank?.length ? (

@@ -1,5 +1,6 @@
 import { getInitials } from '@/shared/utils/getInitials';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
+import { TaskSourceLine } from '@/task/ui/widgets/TaskSourceLine/TaskSourceLine';
 import { isManualReviewMechanic } from '@/task/utils/examFormat';
 import type { TaskMechanic } from '@/task/types';
 import type { WorkReportDetailDto } from '@/reports/types';
@@ -66,6 +67,7 @@ export function ReportSummary({ report, showStudentName = false }: ReportSummary
                 examMechanicName={report.examMechanicName}
                 isMixed={report.isMixed ?? false}
             />
+            <TaskSourceLine source={report.source} sourceUrl={report.sourceUrl} />
 
             <div className={styles.metrics}>
                 {isSpeakingWork ? (

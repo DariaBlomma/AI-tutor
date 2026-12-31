@@ -1,0 +1,17 @@
+// Серая строка источника под метаданными задания (не чип): мелкий второстепенный текст.
+.line {
+    margin-bottom: 8px;
+    font-size: 11px;
+    color: var(--c3);
+}
+
+// Слово «Источник» — жирным, значение — обычным.
+.label {
+    font-weight: 600;
+}
+
+.link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}

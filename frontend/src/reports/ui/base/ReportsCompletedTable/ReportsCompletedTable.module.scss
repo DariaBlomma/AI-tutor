@@ -90,6 +90,13 @@
     }
 }
 
+// Ссылка источника в строке таблицы: как обычная ссылка акцентного цвета.
+.sourceLink {
+    color: var(--p);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .result {
     color: var(--c1);
     font-weight: 500;

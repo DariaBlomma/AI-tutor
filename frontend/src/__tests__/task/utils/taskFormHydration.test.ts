@@ -21,6 +21,9 @@ describe('createEmptyTaskForm', () => {
             examMechanicId: null,
             isPrimary: true,
             parentTaskId: null,
+            source: 'OUR_SITE',
+            sourceName: '',
+            sourceUrl: '',
             materialTitle: '',
             materialText: '',
             audioUrl: '',
@@ -58,6 +61,9 @@ describe('taskToFormState', () => {
             examMechanicId: 22,
             isPrimary: true,
             parentTaskId: null,
+            source: 'OUR_SITE',
+            sourceName: '',
+            sourceUrl: '',
             materialTitle: '',
             materialText: '',
             audioUrl: '/audio/files/abc',
@@ -144,6 +150,30 @@ describe('taskToFormState', () => {
         expect(form.gapFillWordBank).toStrictEqual('go, went, have, had');
         expect(form.gapFillExplanations).toStrictEqual('1. Past Simple\n2. Past Simple');
         expect(form.items).toStrictEqual([]);
+    });
+
+    it('hydrates a custom source: name from source, url from sourceUrl', () => {
+        const form = taskToFormState({
+            ...fakeSpeakingInterviewTask,
+            source: 'British Council',
+            sourceUrl: 'https://learnenglish.britishcouncil.org/',
+        });
+
+        expect(form.source).toStrictEqual('CUSTOM');
+        expect(form.sourceName).toStrictEqual('British Council');
+        expect(form.sourceUrl).toStrictEqual('https://learnenglish.britishcouncil.org/');
+    });
+
+    it('hydrates a fixed source code, empty name/url; legacy empty source falls back to OUR_SITE', () => {
+        const fipiForm = taskToFormState({ ...fakeSpeakingInterviewTask, source: 'FIPI', sourceUrl: null });
+        expect(fipiForm.source).toStrictEqual('FIPI');
+        expect(fipiForm.sourceName).toStrictEqual('');
+        expect(fipiForm.sourceUrl).toStrictEqual('');
+
+        const defaultForm = taskToFormState({ ...fakeSpeakingInterviewTask, source: null, sourceUrl: null });
+        expect(defaultForm.source).toStrictEqual('OUR_SITE');
+        expect(defaultForm.sourceName).toStrictEqual('');
+        expect(defaultForm.sourceUrl).toStrictEqual('');
     });
 
     it('hydrates a gap fill task with hints in brackets as hints_in_text mode without word bank', () => {

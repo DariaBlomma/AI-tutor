@@ -1,4 +1,5 @@
 import { validateTaskForm } from '@/task/utils';
+import { TaskSource } from '@/task/types';
 import {
     fakeTaskFormState,
     fakeGapFillFormState,
@@ -320,6 +321,55 @@ describe('validateTaskForm', () => {
                 items: {},
                 text: 'Текст обязателен для TFNS / MATCHING',
             });
+        });
+
+        it('requires name and url for a custom source', () => {
+            const errors = validateTaskForm(
+                { ...fakeTaskFormState, source: 'CUSTOM' as const, sourceName: '  ', sourceUrl: '' },
+                { mechanic: null, rules: null },
+            );
+            expect(errors).toStrictEqual({
+                items: {},
+                source: 'Укажите название источника',
+                sourceUrl: 'Укажите ссылку на источник',
+            });
+        });
+
+        it('rejects a non-http url of a custom source', () => {
+            const errors = validateTaskForm(
+                {
+                    ...fakeTaskFormState,
+                    source: 'CUSTOM' as const,
+                    sourceName: 'British Council',
+                    sourceUrl: 'javascript:alert(1)',
+                },
+                { mechanic: null, rules: null },
+            );
+            expect(errors).toStrictEqual({
+                items: {},
+                sourceUrl: 'Ссылка должна начинаться с http:// или https://',
+            });
+        });
+
+        it('accepts a custom source with a valid http(s) url', () => {
+            const errors = validateTaskForm(
+                {
+                    ...fakeTaskFormState,
+                    source: 'CUSTOM' as const,
+                    sourceName: 'British Council',
+                    sourceUrl: 'https://learnenglish.britishcouncil.org/',
+                },
+                { mechanic: null, rules: null },
+            );
+            expect(errors).toStrictEqual({ items: {} });
+        });
+
+        it('accepts fixed sources without name and url', () => {
+            const errors = validateTaskForm(
+                { ...fakeTaskFormState, source: TaskSource.FIPI, sourceName: 'ignored', sourceUrl: 'ignored' },
+                { mechanic: null, rules: null },
+            );
+            expect(errors).toStrictEqual({ items: {} });
         });
     });
 

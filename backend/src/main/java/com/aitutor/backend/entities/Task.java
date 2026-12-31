@@ -103,6 +103,18 @@ public class Task {
     @Column(name = "format_version")
     private Integer formatVersion;
 
+    /**
+     * Источник задания (миграция 044): код фиксированного варианта (FIPI / RESHU_EGE / OUR_SITE)
+     * или свободный текст имени для «своего» варианта. Ссылка фиксированных источников — в константах фронта.
+     */
+    @Column(nullable = false, length = 255)
+    @Builder.Default
+    private String source = "OUR_SITE";
+
+    /** Ссылка на источник: только для «своего» варианта (обязательна), у фиксированных NULL. */
+    @Column(name = "source_url", length = 1024)
+    private String sourceUrl;
+
     @Column(name = "deleted_at")
     private Instant deletedAt;
 

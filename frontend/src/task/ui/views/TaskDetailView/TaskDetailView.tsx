@@ -10,6 +10,7 @@ import { Loader } from '@/shared/ui-kit/Loader/Loader';
 import { BaseRichTextViewer } from '@/shared/ui-kit/BaseRichTextViewer/BaseRichTextViewer.tsx';
 import { isRichTextBlank } from '@/shared/utils';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
+import { TaskSourceLine } from '@/task/ui/widgets/TaskSourceLine/TaskSourceLine';
 import { TaskAssignPopup } from '@/task/ui/widgets/TaskAssignPopup/TaskAssignPopup';
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
 import { TaskDetailItem } from '@/task/ui/widgets/TaskDetailItem/TaskDetailItem';
@@ -96,6 +97,7 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                 <p className={styles.publicIdText}>{task.publicId}</p>
                 <div className={styles.chips}>
                     <TaskPreviewChips levels={task.levels} examType={task.examType} grammarTypes={task.taskTypes} topics={task.topics} mechanic={task.mechanic} examMechanicName={task.examMechanicName} isMixed={task.isMixed} courseNames={courseNames} />
+                    <TaskSourceLine source={task.source} sourceUrl={task.sourceUrl} />
                 </div>
             </div>
 

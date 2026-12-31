@@ -37,6 +37,8 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
     // Галочка «Включать смешанные задания»: по умолчанию включена (DEFAULT_INCLUDE_MIXED).
     // Значение всегда уходит в запрос явным параметром — дефолт бэкенда не используется.
     const [includeMixed, setIncludeMixed] = useState(DEFAULT_INCLUDE_MIXED);
+    // Источник задания (миграция 044): код фиксированного, «CUSTOM» (свой вариант) или null.
+    const [source, setSource] = useState<string | null>(null);
     // Фильтр «Не выполнено учеником» (серверный, excludePerformedByStudentId): скрывает задания,
     // назначенные ученику (ASSIGNED / IN_PROGRESS) или выполненные им (COMPLETED).
     const [excludeStudentId, setExcludeStudentId] = useState<number | null>(null);
@@ -52,8 +54,9 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
             courseIdsFilter,
             includeMixed,
             excludeStudentId,
+            source,
         }, page, size)),
-        [debouncedSearch, grammarTypeId, mechanic, levels, examType, examMechanicId, courseIdsFilter, includeMixed, excludeStudentId],
+        [debouncedSearch, grammarTypeId, mechanic, levels, examType, examMechanicId, courseIdsFilter, includeMixed, excludeStudentId, source],
     );
 
     // Список перезагружается сам при монтировании и при каждой смене fetcher (см. useTasksBank),
@@ -81,6 +84,7 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
     const changeExamMechanic = applyFilter(setExamMechanicId);
     const changeTopic = applyFilter(setTopicId);
     const changeIncludeMixed = applyFilter(setIncludeMixed);
+    const changeSource = applyFilter(setSource);
     // Мультиселект курсов: тот же сброс на первую страницу, что у остальных фильтров.
     const changeCourseIds = applyFilter(setCourseIdsFilter);
     // Селект ученика: value — строка (id ученика), '' — фильтр сброшен.
@@ -109,6 +113,7 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
         setTopicId(null);
         setCourseIdsFilter([]);
         setIncludeMixed(DEFAULT_INCLUDE_MIXED);
+        setSource(null);
         setExcludeStudentId(null);
         setPage(0);
     }, [setPage]);
@@ -152,6 +157,8 @@ export function useTasksBankPage(): TasksBankFiltersState & UseTasksBankResult {
         changeCourseIds,
         includeMixed,
         changeIncludeMixed,
+        source,
+        changeSource,
         excludeStudentId,
         changeStudent,
         studentOptions,
