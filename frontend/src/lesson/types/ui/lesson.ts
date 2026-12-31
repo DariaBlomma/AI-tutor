@@ -13,6 +13,8 @@ export interface LessonLessonItemProps {
 /** Пропсы страницы-заглушки урока, для которого вьюха ещё не готова. */
 export interface LessonPlaceholderViewProps {
     lesson: LessonMeta;
+    /** Курс урока — по нему определяется список учеников в форме словарика. */
+    courseId: number;
 }
 
 /** Пропсы оболочки страницы урока. */
@@ -38,14 +40,25 @@ export interface LessonTaskCardsProps {
     lessonId: string;
 }
 
+/** Пропсы вьюхи урока 1 «Все времена» (хардкод-вёрстка, слаг — мост к вьюхе). */
+export interface LessonAllTensesViewProps {
+    lesson: LessonMeta;
+    /** Курс урока — по нему определяется список учеников в форме словарика. */
+    courseId: number;
+}
+
 /** Пропсы вьюхи урока «Tradition vs Relaxation». */
 export interface LessonTraditionVsRelaxationViewProps {
     lesson: LessonMeta;
+    /** Курс урока — по нему определяется список учеников в форме словарика. */
+    courseId: number;
 }
 
 /** Пропсы вьюхи урока «Svyatki and Kolyadki» (курс ЕГЭ). */
 export interface LessonSvyatkiKolyadkiViewProps {
     lesson: LessonMeta;
+    /** Курс урока — по нему определяется список учеников в форме словарика. */
+    courseId: number;
 }
 
 /** Блок «Вопросы для обсуждения» урока: основной вопрос и Follow-up. */

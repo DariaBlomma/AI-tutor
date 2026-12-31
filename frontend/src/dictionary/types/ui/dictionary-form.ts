@@ -90,6 +90,12 @@ export interface UseSaveDictionaryResult {
     isSaving: boolean;
 }
 
+/** Результат хука опций учеников курса: назначить словарь можно только ученику, состоящему в курсе. */
+export interface UseDictionaryCourseStudentsResult {
+    options: ReadonlyArray<BaseSelectOption>;
+    isLoading: boolean;
+}
+
 /** Один блок короткой формы урока: три textarea + его ошибка разбора. */
 export interface LessonVocabularyBlock {
     value: DictionaryWordsInput;

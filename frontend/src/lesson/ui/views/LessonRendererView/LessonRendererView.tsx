@@ -153,7 +153,7 @@ export function LessonRendererView({ lesson, content }: LessonRendererViewProps)
                         return null;
                 }
             })}
-            <DictionaryVocabularyForm lessonId={lesson.id} />
+            <DictionaryVocabularyForm lessonId={lesson.id} courseId={lesson.courseId} />
         </LessonLayout>
     );
 }

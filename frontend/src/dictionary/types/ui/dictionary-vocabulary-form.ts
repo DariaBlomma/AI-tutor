@@ -5,4 +5,6 @@
 export interface DictionaryVocabularyFormProps {
     /** Урок, к которому привязываются словарики. */
     lessonId: number;
+    /** Курс урока — по нему определяется список учеников (назначить словарь можно только ученику, состоящему в курсе). */
+    courseId: number;
 }

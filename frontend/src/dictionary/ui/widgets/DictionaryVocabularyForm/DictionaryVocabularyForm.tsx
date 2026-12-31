@@ -9,10 +9,10 @@ import styles from './DictionaryVocabularyForm.module.scss';
 
 // Короткая форма словарика на странице урока (только учитель): два блока — «Новые слова» (голубой)
 // и «Произношение» (зелёный) — по три textarea в каждом; на широком экране все шесть полей в один
-// ряд, уже — двумя рядами по три. Один ученик на оба блока; курс и урок подставляются со страницы,
-// название — автотитул. Пустой блок не сохраняется; при пустых обоих сохранять нечего.
-export function DictionaryVocabularyForm({ lessonId }: DictionaryVocabularyFormProps) {
-    const form = useLessonVocabularyForm(lessonId);
+// ряд, уже — двумя рядами по три. Один ученик на оба блока, ученики — из курса урока; название —
+// автотитул. Пустой блок не сохраняется; при пустых обоих сохранять нечего.
+export function DictionaryVocabularyForm({ lessonId, courseId }: DictionaryVocabularyFormProps) {
+    const form = useLessonVocabularyForm(lessonId, courseId);
 
     if (!AuthService.hasTeacherAccess()) {
         return null;

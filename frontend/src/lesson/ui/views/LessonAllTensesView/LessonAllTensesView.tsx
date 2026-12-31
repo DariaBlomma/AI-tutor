@@ -23,20 +23,15 @@ import newYearLessonImage from '@/lesson/assets/NewYearLesson.webp';
 import { LessonTaskCards } from '@/lesson/ui/widgets/LessonTaskCards/LessonTaskCards.tsx';
 import { LessonAssignButton } from '@/lesson/ui/widgets/LessonAssignButton/LessonAssignButton.tsx';
 import { DictionaryVocabularyForm } from '@/dictionary/ui/widgets/DictionaryVocabularyForm/DictionaryVocabularyForm.tsx';
-import type { LessonMeta } from '@/lesson/types';
+import type { LessonAllTensesViewProps } from '@/lesson/types';
 import { LessonLayout } from '@/lesson/ui/layouts/LessonLayout/LessonLayout.tsx';
-
-interface LessonAllTensesViewProps {
-    /** Урок из БД (loader роута): слаг — мост к этой вьюхе, title — из записи. */
-    lesson: LessonMeta;
-}
 
 // Урок 1 курса «A2+ — B1». Контент — статичная вёрстка, заголовки и инструкции на
 // английском. Part 1 — схема всех времён и Task 1 (распределение предложений по настоящим
 // временам, обводка столбца Present); Part 2 — теория Present Simple и To be в один ряд,
 // ниже — три упражнения из банка; Part 3 — текст «The Great New Year Rush» с пропусками
 // двух типов (переиспользуемое упражнение грамматики). Внизу — форма словарика (учитель).
-export function LessonAllTensesView({ lesson }: LessonAllTensesViewProps) {
+export function LessonAllTensesView({ lesson, courseId }: LessonAllTensesViewProps) {
     const lessonTaskIds = getTaskIdsForEnvironment(LESSON_1_TASK_IDS, import.meta.env.PROD);
 
     return (
@@ -69,7 +64,7 @@ export function LessonAllTensesView({ lesson }: LessonAllTensesViewProps) {
                 />
                 <LessonSpeakingBlock title="Speaking" questions={LESSON_1_SPEAKING_QUESTIONS} />
             </LessonSection>
-            <DictionaryVocabularyForm lessonId={lesson.id} />
+            <DictionaryVocabularyForm lessonId={lesson.id} courseId={courseId} />
         </LessonLayout>
     );
 }

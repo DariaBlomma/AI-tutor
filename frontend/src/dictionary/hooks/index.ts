@@ -1,5 +1,6 @@
 export * from './useDictionariesPage';
 export * from './useDictionaryCourseOptions';
+export * from './useDictionaryCourseStudents';
 export * from './useDictionaryForm';
 export * from './useDictionaryListFilters';
 export * from './useDictionaryListQuery';

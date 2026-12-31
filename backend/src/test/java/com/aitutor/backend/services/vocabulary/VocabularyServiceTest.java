@@ -66,6 +66,7 @@ class VocabularyServiceTest {
     private static final Long TEACHER_ID = 10L;
     private static final Long STUDENT_ID = 20L;
     private static final Long SECOND_STUDENT_ID = 21L;
+    private static final Long STUDENT_OUT_OF_COURSE_ID = 22L;
     private static final Long FOREIGN_STUDENT_ID = 99L;
     private static final Long COURSE_ID = 5L;
     private static final Long LESSON_ID = 1L;
@@ -104,8 +105,12 @@ class VocabularyServiceTest {
         lenient().when(userRepository.findActiveById(TEACHER_ID)).thenReturn(Optional.of(teacher));
         lenient().when(lessonRepository.findByIdAndDeletedAtIsNull(LESSON_ID)).thenReturn(Optional.of(lesson));
         lenient().when(courseRepository.findByIdAndDeletedAtIsNull(COURSE_ID)).thenReturn(Optional.of(course));
+        // В курсе словаря — два первых ученика; третий принадлежит учителю, но курс не посещает.
+        course.getStudents().add(student(STUDENT_ID));
+        course.getStudents().add(student(SECOND_STUDENT_ID));
         lenient().when(studentProfileRepository.findByTeacherId(TEACHER_ID))
-                .thenReturn(List.of(studentProfile(STUDENT_ID), studentProfile(SECOND_STUDENT_ID)));
+                .thenReturn(List.of(studentProfile(STUDENT_ID), studentProfile(SECOND_STUDENT_ID),
+                        studentProfile(STUDENT_OUT_OF_COURSE_ID)));
         lenient().when(userRepository.findActiveById(STUDENT_ID))
                 .thenReturn(Optional.of(student(STUDENT_ID)));
         lenient().when(userRepository.findActiveById(SECOND_STUDENT_ID))
@@ -256,6 +261,19 @@ class VocabularyServiceTest {
         assertThatThrownBy(() -> vocabularyService.create(request, TEACHER_ID))
                 .isInstanceOf(InvalidRequestException.class)
                 .hasMessageContaining("Ученик не найден");
+    }
+
+    @Test
+    void create_studentNotInCourse_throwsInvalidRequest() {
+        when(userRepository.findActiveById(STUDENT_OUT_OF_COURSE_ID))
+                .thenReturn(Optional.of(student(STUDENT_OUT_OF_COURSE_ID)));
+        VocabularySaveRequest request = saveRequest("T", VocabularyScope.SHARED, COURSE_ID, null,
+                List.of(STUDENT_OUT_OF_COURSE_ID));
+
+        assertThatThrownBy(() -> vocabularyService.create(request, TEACHER_ID))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("не состоит в курсе");
+        verify(vocabularyRepository, never()).save(any(Vocabulary.class));
     }
 
     @Test
@@ -435,7 +453,8 @@ class VocabularyServiceTest {
                 .thenReturn(List.of(shared, individual, unassigned));
         when(vocabularyRepository.countWordsByVocabularyIds(List.of(1L, 2L, 3L)))
                 .thenReturn(List.of(wordCount(1L, 45L), wordCount(2L, 23L)));
-        when(vocabularyRepository.findAssignedStudents(List.of(1L, 2L, 3L), List.of(STUDENT_ID, SECOND_STUDENT_ID)))
+        when(vocabularyRepository.findAssignedStudents(List.of(1L, 2L, 3L),
+                List.of(STUDENT_ID, SECOND_STUDENT_ID, STUDENT_OUT_OF_COURSE_ID)))
                 .thenReturn(List.of(assigned(1L, student(STUDENT_ID)), assigned(1L, student(SECOND_STUDENT_ID)),
                         assigned(2L, student(STUDENT_ID))));
 

@@ -9,7 +9,7 @@ import type {
     VocabularyWordInput,
 } from '@/dictionary/types';
 import { isWordsInputEmpty, parseVocabularyColumns } from '@/dictionary/utils';
-import { useStudentSelectOptions } from '@/teacher/hooks';
+import { useDictionaryCourseStudents } from './useDictionaryCourseStudents.ts';
 
 const EMPTY_WORDS: DictionaryWordsInput = { wordsText: '', transcriptionText: '', translationText: '' };
 
@@ -25,12 +25,13 @@ const NO_ERRORS: BlockErrors = { newWords: null, pronunciation: null, common: nu
 
 /**
  * Короткая форма словарика на странице урока: два блока («Новые слова», «Произношение») по три
- * textarea + один ученик. Каждый непустой блок сохраняется отдельным индивидуальным словарём
+ * textarea + один ученик. Ученики — только из курса урока: назначить словарь можно только
+ * ученику, состоящему в курсе. Каждый непустой блок сохраняется отдельным индивидуальным словарём
  * (курс бэк берёт из урока, название — автотитул); блоки уходят по очереди, сохранённые очищаются,
  * у не сохранившегося остаётся текст и ошибка.
  */
-export function useLessonVocabularyForm(lessonId: number): UseLessonVocabularyFormResult {
-    const { options: studentOptions, isLoading: isStudentsLoading } = useStudentSelectOptions();
+export function useLessonVocabularyForm(lessonId: number, courseId: number): UseLessonVocabularyFormResult {
+    const { options: studentOptions, isLoading: isStudentsLoading } = useDictionaryCourseStudents(String(courseId));
     const [values, setValues] = useState<Record<BlockKey, DictionaryWordsInput>>({
         newWords: EMPTY_WORDS,
         pronunciation: EMPTY_WORDS,

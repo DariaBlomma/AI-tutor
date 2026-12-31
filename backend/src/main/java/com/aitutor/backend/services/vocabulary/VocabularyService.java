@@ -148,10 +148,10 @@ public class VocabularyService {
         return vocabulary;
     }
 
-    /** Заполнить словарь телом запроса: проверки курса/урока и учеников; назначение заменяется целиком, строки — с сохранением неизменённых. */
+    /** Заполнить словарь телом запроса: проверки курса/урока; назначение заменяется целиком, строки — с сохранением неизменённых. */
     private void apply(Vocabulary vocabulary, VocabularySaveRequest request, Long userId) {
         ResolvedPlace place = resolvePlace(request);
-        List<User> students = resolveStudents(request, userId);
+        List<User> students = resolveStudents(request, userId, place.course());
 
         vocabulary.setCourse(place.course());
         vocabulary.setLesson(place.lesson());
@@ -229,8 +229,8 @@ public class VocabularyService {
         return new ResolvedPlace(course, lesson);
     }
 
-    /** Ученики — свои и активные; индивидуальному нужен ровно один, общему — сколько угодно. */
-    private List<User> resolveStudents(VocabularySaveRequest request, Long userId) {
+    /** Ученики — свои, активные и состоящие в курсе словаря; индивидуальному нужен ровно один, общему — сколько угодно. */
+    private List<User> resolveStudents(VocabularySaveRequest request, Long userId, Course course) {
         List<Long> studentIds = request.getStudentIds() == null ? List.of()
                 : request.getStudentIds().stream().distinct().toList();
         if (request.getScope() == VocabularyScope.INDIVIDUAL && studentIds.size() != 1) {
@@ -239,10 +239,17 @@ public class VocabularyService {
         List<User> students = new ArrayList<>();
         for (Long studentId : studentIds) {
             studentAccessService.assertTeacherOwnsStudent(userId, studentId);
-            students.add(userRepository.findActiveById(studentId)
+            User student = userRepository.findActiveById(studentId)
                     .filter(user -> user.getRole() == UserRole.STUDENT)
                     .orElseThrow(() -> new InvalidRequestException(
-                            "Ученик не найден или удалён: id=" + studentId)));
+                            "Ученик не найден или удалён: id=" + studentId));
+            // Назначить словарь можно только ученику, состоящему в курсе словаря (course_students).
+            boolean inCourse = course.getStudents().stream()
+                    .anyMatch(candidate -> candidate.getId().equals(studentId));
+            if (!inCourse) {
+                throw new InvalidRequestException("Ученик не состоит в курсе словаря: id=" + studentId);
+            }
+            students.add(student);
         }
         return students;
     }
