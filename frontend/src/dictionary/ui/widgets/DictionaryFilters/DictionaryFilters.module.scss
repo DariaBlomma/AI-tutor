@@ -1,29 +1,7 @@
-@use '@/shared/styles/variables' as *;
-
 // Одна горизонталь: переключатель охвата и оба селекта; на узком экране переносятся.
 .filters {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 24px;
-}
-
-// Подпись слева от селекта — как в макете списка («Курс: [Все курсы]»).
-.field {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 300px;
-  max-width: 100%;
-}
-
-.label {
-  flex-shrink: 0;
-  font-size: 13px;
-  color: var(--c3);
-}
-
-// Селект занимает остаток поля рядом с подписью.
-.select {
-  min-width: 0;
 }

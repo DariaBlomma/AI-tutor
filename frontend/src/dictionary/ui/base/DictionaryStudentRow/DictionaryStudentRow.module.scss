@@ -1,0 +1,12 @@
+// Streak: пламя и число дней подряд.
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+// Пламя — тёплый цвет, как маркер контрольной работы в списках.
+.streakIcon {
+  flex-shrink: 0;
+  color: #ffa63c;
+}

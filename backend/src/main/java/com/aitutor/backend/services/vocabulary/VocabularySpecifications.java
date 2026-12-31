@@ -4,6 +4,7 @@ import com.aitutor.backend.entities.Vocabulary;
 import com.aitutor.backend.enums.VocabularyScope;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
+import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 
 /**
@@ -13,6 +14,9 @@ import org.springframework.data.jpa.domain.Specification;
  * (см. StudentWorkService#getMyWorkPage).
  */
 public final class VocabularySpecifications {
+
+    /** Порядок списков словарей (учителя и ученика): новые внизу — по дате создания, id — детерминированный второй ключ. */
+    public static final Sort LIST_ORDER = Sort.by(Sort.Direction.ASC, "createdAt", "id");
 
     private VocabularySpecifications() {
     }

@@ -77,9 +77,32 @@ export interface VocabularyListItem {
     students: StudentBrief[];
 }
 
+/** Часть строки списка словарей, по которой строятся чипы: общая для строки учителя и ученика. */
+export type DictionaryChipSource = Pick<VocabularyListItem, 'scope' | 'courseName' | 'lessonId' | 'lessonTitle'>;
+
 /** Фильтры списка словарей — query-параметры GET /api/vocabularies; все опциональны. */
 export interface VocabularyListQuery {
     scope?: VocabularyScope;
     courseId?: number;
     studentId?: number;
+}
+
+/** Строка списка словарей ученика (GET /api/student/vocabularies): словарь, число слов и streak. */
+export interface StudentVocabularyListItem {
+    id: number;
+    title: string;
+    scope: VocabularyScope;
+    courseId: number;
+    courseName: string;
+    /** null — словарь без урока. */
+    lessonId: number | null;
+    lessonTitle: string | null;
+    wordCount: number;
+    /** Дни подряд с тренировкой по сроку; 0 — по сроку ещё не занимался. */
+    streak: number;
+}
+
+/** Фильтры списка словарей ученика — query-параметры GET /api/student/vocabularies; опциональны. */
+export interface StudentVocabularyListQuery {
+    courseId?: number;
 }

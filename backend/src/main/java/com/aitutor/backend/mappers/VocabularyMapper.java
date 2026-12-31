@@ -3,6 +3,7 @@ package com.aitutor.backend.mappers;
 import com.aitutor.backend.dto.student.StudentBriefResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyDetailResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyListItemResponse;
+import com.aitutor.backend.dto.vocabulary.StudentVocabularyListItemResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyWordResponse;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.entities.Vocabulary;
@@ -64,6 +65,22 @@ public class VocabularyMapper {
                 .createdById(vocabulary.getCreatedBy().getId())
                 .wordCount(wordCount)
                 .students(teacherMapper.toStudentBriefResponseList(students))
+                .build();
+    }
+
+    /** Строка списка ученика: то же место (курс и урок), число слов и streak — без автора и других учеников. */
+    public StudentVocabularyListItemResponse toStudentListItem(Vocabulary vocabulary, long wordCount, int streak) {
+        boolean hasLesson = vocabulary.getLesson() != null;
+        return StudentVocabularyListItemResponse.builder()
+                .id(vocabulary.getId())
+                .title(vocabulary.getTitle())
+                .scope(vocabulary.getScope())
+                .courseId(vocabulary.getCourse().getId())
+                .courseName(vocabulary.getCourse().getName())
+                .lessonId(hasLesson ? vocabulary.getLesson().getId() : null)
+                .lessonTitle(hasLesson ? vocabulary.getLesson().getTitle() : null)
+                .wordCount(wordCount)
+                .streak(streak)
                 .build();
     }
 

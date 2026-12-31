@@ -1,9 +1,9 @@
-import { useMemo } from 'react';
-
 import { BaseSegmentedControl } from '@/shared/ui-kit/BaseSegmentedControl/BaseSegmentedControl.tsx';
+import { BaseFilterField } from '@/shared/ui-kit/BaseFilterField/BaseFilterField.tsx';
 import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle.tsx';
 import { idToSelectValue, selectValueToId } from '@/shared/utils';
-import { useCourseCatalog } from '@/course/hooks';
+import { useDictionaryCourseOptions } from '@/dictionary/hooks';
+import { DictionaryCourseField } from '@/dictionary/ui/base/DictionaryCourseField/DictionaryCourseField.tsx';
 import type { DictionaryFiltersProps } from '@/dictionary/types';
 import {
     toScopeFilter,
@@ -19,13 +19,8 @@ import styles from './DictionaryFilters.module.scss';
 // туда же через onChange. Опции курса — общий каталог (каталог видят все учителя, как и общие
 // словари), ученики — свои.
 export function DictionaryFilters({ filters, onChange }: DictionaryFiltersProps) {
-    const { courses } = useCourseCatalog();
+    const { options: courseOptions } = useDictionaryCourseOptions();
     const { options: studentOptions } = useStudentSelectOptions();
-
-    const courseOptions = useMemo(
-        () => courses.map((course) => ({ value: String(course.id), label: course.name })),
-        [courses],
-    );
 
     return (
         <div className={styles.filters}>
@@ -35,29 +30,21 @@ export function DictionaryFilters({ filters, onChange }: DictionaryFiltersProps)
                 value={filters.scope ?? VOCABULARY_SCOPE_FILTER_ALL}
                 onChange={(scope) => onChange({ scope: toScopeFilter(scope) })}
             />
-            <div className={styles.field}>
-                <span className={styles.label}>Курс:</span>
-                <BaseSelectSingle
-                    ariaLabel="Курс"
-                    options={courseOptions}
-                    className={styles.select}
-                    value={idToSelectValue(filters.courseId)}
-                    onChange={(courseId) => onChange({ courseId: selectValueToId(courseId) })}
-                    placeholder="Все курсы"
-                />
-            </div>
-            <div className={styles.field}>
-                <span className={styles.label}>Ученик:</span>
+            <DictionaryCourseField
+                options={courseOptions}
+                value={filters.courseId}
+                onChange={(courseId) => onChange({ courseId })}
+            />
+            <BaseFilterField label="Ученик:">
                 <BaseSelectSingle
                     ariaLabel="Ученик"
                     options={studentOptions}
-                    className={styles.select}
                     value={idToSelectValue(filters.studentId)}
                     onChange={(studentId) => onChange({ studentId: selectValueToId(studentId) })}
                     placeholder="Все ученики"
                     isSearchable
                 />
-            </div>
+            </BaseFilterField>
         </div>
     );
 }

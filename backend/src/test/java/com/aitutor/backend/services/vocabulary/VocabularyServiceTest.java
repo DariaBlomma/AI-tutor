@@ -329,6 +329,65 @@ class VocabularyServiceTest {
     }
 
     @Test
+    void update_keepsRowsOfUnchangedWordsAndReorders() {
+        Vocabulary existing = existingVocabulary();
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
+        VocabularyWord believe = existing.getWords().get(0);
+        VocabularyWord makeUp = existing.getWords().get(1);
+        VocabularySaveRequest request = saveRequestWithWords("Renamed", List.of(
+                new VocabularyWordRequest("make up", "[meɪk ʌp]", "выдумывать"),
+                new VocabularyWordRequest(" believe ", "[bɪˈliːv]", "верить"),
+                new VocabularyWordRequest("a glass of water", "[ə ɡlɑːs əv ˈwɔː.tə]", "стакан воды")));
+
+        vocabularyService.update(VOCABULARY_ID, request, TEACHER_ID);
+
+        // Неизменённые слова — те же записи (на них ссылается прогресс учеников), новая строка — новая запись.
+        assertThat(existing.getWords()).hasSize(3);
+        assertThat(existing.getWords().get(0)).isSameAs(makeUp);
+        assertThat(existing.getWords().get(0).getSortOrder()).isEqualTo(1);
+        assertThat(existing.getWords().get(1)).isSameAs(believe);
+        assertThat(existing.getWords().get(1).getSortOrder()).isEqualTo(2);
+        assertThat(existing.getWords().get(2).getWord()).isEqualTo("a glass of water");
+        assertThat(existing.getWords().get(2).getSortOrder()).isEqualTo(3);
+    }
+
+    @Test
+    void update_changedWord_createsNewRowAndDropsOldOne() {
+        Vocabulary existing = existingVocabulary();
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
+        VocabularyWord believe = existing.getWords().get(0);
+        VocabularyWord makeUp = existing.getWords().get(1);
+        VocabularySaveRequest request = saveRequestWithWords("T", List.of(
+                new VocabularyWordRequest("believe", "[bɪˈliːv]", "верить"),
+                new VocabularyWordRequest("make up one's mind", "[meɪk ʌp wʌnz maɪnd]", "решиться")));
+
+        vocabularyService.update(VOCABULARY_ID, request, TEACHER_ID);
+
+        assertThat(existing.getWords()).hasSize(2);
+        assertThat(existing.getWords().get(0)).isSameAs(believe);
+        assertThat(existing.getWords().get(1)).isNotSameAs(makeUp);
+        assertThat(existing.getWords().get(1).getWord()).isEqualTo("make up one's mind");
+    }
+
+    @Test
+    void update_duplicateRowsInRequest_becomeSeparateRows() {
+        Vocabulary existing = existingVocabulary();
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
+        VocabularyWord believe = existing.getWords().get(0);
+        VocabularySaveRequest request = saveRequestWithWords("T", List.of(
+                new VocabularyWordRequest("believe", "[bɪˈliːv]", "верить"),
+                new VocabularyWordRequest("believe", "[bɪˈliːv]", "верить")));
+
+        vocabularyService.update(VOCABULARY_ID, request, TEACHER_ID);
+
+        // Одна entity не может лежать в коллекции дважды — повтор строки отдельная запись.
+        assertThat(existing.getWords()).hasSize(2);
+        assertThat(existing.getWords().get(0)).isSameAs(believe);
+        assertThat(existing.getWords().get(1)).isNotSameAs(believe);
+        assertThat(existing.getWords().get(1).getWord()).isEqualTo("believe");
+    }
+
+    @Test
     void update_foreignDictionary_throwsAccessDenied() {
         Vocabulary foreign = existingVocabulary();
         foreign.setScope(VocabularyScope.SHARED);
@@ -482,8 +541,18 @@ class VocabularyServiceTest {
     private static VocabularySaveRequest saveRequest(String title, VocabularyScope scope, Long courseId,
                                                      Long lessonId, List<Long> studentIds) {
         return new VocabularySaveRequest(title, scope, VocabularyMode.NEW_WORDS, courseId, lessonId, studentIds,
-                List.of(new VocabularyWordRequest("  to be fond of ", " [biː fɒnd ɒv] ", " питать слабость к "),
-                        new VocabularyWordRequest("a glass of water", "[ə ɡlɑːs əv ˈwɔː.tə]", "стакан воды")));
+                defaultWords());
+    }
+
+    /** Общий словарь без урока и учеников с заданными строками слов. */
+    private static VocabularySaveRequest saveRequestWithWords(String title, List<VocabularyWordRequest> words) {
+        return new VocabularySaveRequest(title, VocabularyScope.SHARED, VocabularyMode.NEW_WORDS,
+                COURSE_ID, null, List.of(), words);
+    }
+
+    private static List<VocabularyWordRequest> defaultWords() {
+        return List.of(new VocabularyWordRequest("  to be fond of ", " [biː fɒnd ɒv] ", " питать слабость к "),
+                new VocabularyWordRequest("a glass of water", "[ə ɡlɑːs əv ˈwɔː.tə]", "стакан воды"));
     }
 
     private static Vocabulary existingVocabulary() {

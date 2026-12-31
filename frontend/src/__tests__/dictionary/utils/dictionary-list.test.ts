@@ -1,4 +1,4 @@
-import { fakeStudentBrief, fakeVocabularyListItem, fakeVocabularyStudent } from '@/__tests__/fakeData';
+import { fakeStudentBrief, fakeStudentVocabularyListItem, fakeVocabularyListItem, fakeVocabularyStudent } from '@/__tests__/fakeData';
 import { VocabularyScope } from '@/dictionary/types';
 import {
     formatDictionaryStudents,
@@ -27,6 +27,10 @@ describe('getDictionaryEmptyText', () => {
     it('returns the filtered empty text when a filter is set', () => {
         expect(getDictionaryEmptyText({ scope: VocabularyScope.SHARED })).toStrictEqual('По этим фильтрам словарей нет.');
     });
+
+    it('returns the filtered empty text for the student list course filter', () => {
+        expect(getDictionaryEmptyText({ courseId: 5 })).toStrictEqual('По этим фильтрам словарей нет.');
+    });
 });
 
 describe('getDictionaryChips', () => {
@@ -42,6 +46,13 @@ describe('getDictionaryChips', () => {
 
     it('puts the individual chip first and keeps course and lesson chips', () => {
         expect(getDictionaryChips({ ...fakeVocabularyListItem, scope: VocabularyScope.INDIVIDUAL }))
+            .toStrictEqual(['Индивидуальный', 'A2 Elementary', 'Lesson 5: Food']);
+    });
+
+    it('returns the same chips for the student list item', () => {
+        expect(getDictionaryChips(fakeStudentVocabularyListItem))
+            .toStrictEqual(['A2 Elementary', 'Lesson 5: Food']);
+        expect(getDictionaryChips({ ...fakeStudentVocabularyListItem, scope: VocabularyScope.INDIVIDUAL }))
             .toStrictEqual(['Индивидуальный', 'A2 Elementary', 'Lesson 5: Food']);
     });
 });

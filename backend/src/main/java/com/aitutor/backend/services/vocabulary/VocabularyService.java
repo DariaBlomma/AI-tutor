@@ -21,11 +21,9 @@ import com.aitutor.backend.repositories.course.CourseRepository;
 import com.aitutor.backend.repositories.lesson.LessonRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository.VocabularyAssignedStudent;
-import com.aitutor.backend.repositories.vocabulary.VocabularyRepository.VocabularyWordCount;
 import com.aitutor.backend.security.SecurityUtils;
 import com.aitutor.backend.services.access.StudentAccessService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -34,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -49,9 +48,6 @@ import java.util.stream.Collectors;
 public class VocabularyService {
 
     private static final DateTimeFormatter TITLE_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
-
-    /** Новые внизу: по дате создания, id — детерминированный второй ключ. */
-    private static final Sort LIST_ORDER = Sort.by(Sort.Direction.ASC, "createdAt", "id");
 
     private final LessonRepository lessonRepository;
     private final CourseRepository courseRepository;
@@ -81,14 +77,14 @@ public class VocabularyService {
                 .and(VocabularySpecifications.inCourse(courseId))
                 .and(VocabularySpecifications.assignedToStudent(studentId))
                 .and(VocabularySpecifications.fetchCourseAndLesson());
-        List<Vocabulary> vocabularies = vocabularyRepository.findAll(spec, LIST_ORDER);
+        List<Vocabulary> vocabularies = vocabularyRepository.findAll(spec, VocabularySpecifications.LIST_ORDER);
         if (vocabularies.isEmpty()) {
             return List.of();
         }
 
         List<Long> vocabularyIds = vocabularies.stream().map(Vocabulary::getId).toList();
-        Map<Long, Long> wordCounts = vocabularyRepository.countWordsByVocabularyIds(vocabularyIds).stream()
-                .collect(Collectors.toMap(VocabularyWordCount::getVocabularyId, VocabularyWordCount::getWordCount));
+        Map<Long, Long> wordCounts =
+                VocabularyAggregates.wordCountsById(vocabularyRepository.countWordsByVocabularyIds(vocabularyIds));
 
         // Свои ученики (админ — все): назначение чужих учеников в счётчик не попадает.
         List<Long> studentIds = (isAdmin ? studentProfileRepository.findAll()
@@ -152,7 +148,7 @@ public class VocabularyService {
         return vocabulary;
     }
 
-    /** Заполнить словарь телом запроса: проверки курса/урока и учеников, строки и назначение заменяются целиком. */
+    /** Заполнить словарь телом запроса: проверки курса/урока и учеников; назначение заменяется целиком, строки — с сохранением неизменённых. */
     private void apply(Vocabulary vocabulary, VocabularySaveRequest request, Long userId) {
         ResolvedPlace place = resolvePlace(request);
         List<User> students = resolveStudents(request, userId);
@@ -166,18 +162,49 @@ public class VocabularyService {
         vocabulary.getStudents().clear();
         vocabulary.getStudents().addAll(students);
 
-        vocabulary.getWords().clear();
-        List<VocabularyWordRequest> rows = request.getWords();
+        applyWords(vocabulary, request.getWords());
+    }
+
+    /**
+     * Строки слов заменяются телом запроса, но неизменённые строки сохраняются: у совпадающих
+     * по всем трём полям остаются те же записи (и их id) — на них ссылается прогресс учеников
+     * (vocabulary_progress), поэтому пересоздание строк стёрло бы его при любом сохранении.
+     * Изменённая или новая строка — новая запись; пропавшая из запроса удаляется вместе с прогрессом.
+     */
+    private static void applyWords(Vocabulary vocabulary, List<VocabularyWordRequest> rows) {
+        Map<String, VocabularyWord> unmatched = new HashMap<>();
+        for (VocabularyWord existing : vocabulary.getWords()) {
+            unmatched.putIfAbsent(contentKey(existing.getWord(), existing.getTranscription(), existing.getTranslation()),
+                    existing);
+        }
+        List<VocabularyWord> words = new ArrayList<>(rows.size());
         for (int i = 0; i < rows.size(); i++) {
             VocabularyWordRequest row = rows.get(i);
-            vocabulary.getWords().add(VocabularyWord.builder()
-                    .vocabulary(vocabulary)
-                    .word(row.getWord().trim())
-                    .transcription(row.getTranscription().trim())
-                    .translation(row.getTranslation().trim())
-                    .sortOrder(i + 1)
-                    .build());
+            String word = row.getWord().trim();
+            String transcription = row.getTranscription().trim();
+            String translation = row.getTranslation().trim();
+            // Повтор той же строки в запросе — отдельная запись: одна entity не может лежать в коллекции дважды.
+            VocabularyWord target = unmatched.remove(contentKey(word, transcription, translation));
+            if (target == null) {
+                target = VocabularyWord.builder().vocabulary(vocabulary).build();
+            }
+            target.setWord(word);
+            target.setTranscription(transcription);
+            target.setTranslation(translation);
+            target.setSortOrder(i + 1);
+            words.add(target);
         }
+        vocabulary.getWords().clear();
+        vocabulary.getWords().addAll(words);
+    }
+
+    /** Ключ строки — тройка «слово / транскрипция / перевод»; у старых строк полей может не быть, null = пусто. */
+    private static String contentKey(String word, String transcription, String translation) {
+        return normalized(word) + '\n' + normalized(transcription) + '\n' + normalized(translation);
+    }
+
+    private static String normalized(String value) {
+        return value == null ? "" : value.trim();
     }
 
     /**

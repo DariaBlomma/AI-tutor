@@ -1,5 +1,5 @@
 import { VocabularyMode, VocabularyScope } from '@/dictionary/types';
-import type { VocabularyDetail, VocabularyListItem } from '@/dictionary/types';
+import type { StudentVocabularyListItem, VocabularyDetail, VocabularyListItem } from '@/dictionary/types';
 import { fakeStudentBrief } from './student';
 
 /** Полный fake StudentBrief — ученица, назначенная на словарь. */
@@ -23,6 +23,19 @@ export const fakeVocabularyListItem: VocabularyListItem = {
     createdById: 10,
     wordCount: 2,
     students: [fakeVocabularyStudent, fakeStudentBrief],
+};
+
+/** Полный fake StudentVocabularyListItem: тот же общий словарь глазами ученика — streak 6. */
+export const fakeStudentVocabularyListItem: StudentVocabularyListItem = {
+    id: 1,
+    title: 'Unit 5 - Food & Drinks',
+    scope: VocabularyScope.SHARED,
+    courseId: 5,
+    courseName: 'A2 Elementary',
+    lessonId: 12,
+    lessonTitle: 'Lesson 5: Food',
+    wordCount: 45,
+    streak: 6,
 };
 
 /** Полный fake VocabularyWordItem[] — две строки, порядок по sortOrder. */

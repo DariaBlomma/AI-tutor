@@ -1,28 +1,22 @@
 import { BaseIconButton } from '@/shared/ui-kit/BaseIconButton/BaseIconButton.tsx';
 import { IconEye, IconPencil, IconStudents, IconTrash } from '@/shared/icons';
+import { DictionaryActions } from '@/dictionary/ui/base/DictionaryActions/DictionaryActions.tsx';
+import { DictionaryTitle } from '@/dictionary/ui/base/DictionaryTitle/DictionaryTitle.tsx';
 import type { DictionaryRowProps } from '@/dictionary/types';
 import { formatDictionaryStudents, getDictionaryChips } from '@/dictionary/utils';
 
 import styles from './DictionaryRow.module.scss';
 
-// Строка списка словарей: название с чипами, число слов, назначенные ученики списком через
+// Строка списка учителя: название с чипами, число слов, назначенные ученики списком через
 // запятую и действия. Редактирование (карандаш) работает у автора и админа; просмотр,
 // назначение и удаление выключены до своих шагов фичи.
 export function DictionaryRow({ item, canEdit, onEdit }: DictionaryRowProps) {
-    const chips = getDictionaryChips(item);
     const isUnassigned = item.students.length === 0;
 
     return (
         <tr>
             <td>
-                <div className={styles.title}>{item.title}</div>
-                {chips.length > 0 && (
-                    <div className={styles.chips}>
-                        {chips.map((chip) => (
-                            <span key={chip} className={styles.chip}>{chip}</span>
-                        ))}
-                    </div>
-                )}
+                <DictionaryTitle title={item.title} chips={getDictionaryChips(item)} />
             </td>
             <td>{item.wordCount}</td>
             <td>
@@ -34,7 +28,7 @@ export function DictionaryRow({ item, canEdit, onEdit }: DictionaryRowProps) {
                 </span>
             </td>
             <td>
-                <div className={styles.actions}>
+                <DictionaryActions>
                     <BaseIconButton label={`Открыть словарь «${item.title}»`} disabled>
                         <IconEye width={14} height={14} />
                     </BaseIconButton>
@@ -51,7 +45,7 @@ export function DictionaryRow({ item, canEdit, onEdit }: DictionaryRowProps) {
                     <BaseIconButton label={`Удалить словарь «${item.title}»`} isDanger disabled>
                         <IconTrash width={14} height={14} />
                     </BaseIconButton>
-                </div>
+                </DictionaryActions>
             </td>
         </tr>
     );

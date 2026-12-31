@@ -1,5 +1,5 @@
 import { VocabularyScope } from '@/dictionary/types';
-import type { VocabularyListItem, VocabularyListQuery } from '@/dictionary/types';
+import type { DictionaryChipSource, VocabularyListQuery } from '@/dictionary/types';
 import type { StudentBrief } from '@/student/types';
 import { studentDisplayName } from '@/shared/utils';
 import { INDIVIDUAL_DICTIONARY_CHIP } from './vocabulary-scope.ts';
@@ -12,18 +12,18 @@ const EMPTY_TEXT = {
     filtered: 'По этим фильтрам словарей нет.',
 };
 
-/** Есть ли хоть один фильтр списка. */
+/** Есть ли хоть один фильтр списка (учителя или ученика). */
 export function hasDictionaryFilters(filters: VocabularyListQuery): boolean {
     return filters.scope !== undefined || filters.courseId !== undefined || filters.studentId !== undefined;
 }
 
-/** Текст пустого состояния: без фильтров — «пока нет», с фильтрами — «не найдено». */
+/** Текст пустого состояния (списки учителя и ученика): без фильтров — «пока нет», с фильтрами — «не найдено». */
 export function getDictionaryEmptyText(filters: VocabularyListQuery): string {
     return hasDictionaryFilters(filters) ? EMPTY_TEXT.filtered : EMPTY_TEXT.all;
 }
 
-/** Чипы под названием: курс и урок (если есть) — у каждого словаря; индивидуальному первым добавляется «Индивидуальный». */
-export function getDictionaryChips(item: VocabularyListItem): string[] {
+/** Чипы под названием (строки учителя и ученика): курс и урок (если есть) — у каждого словаря; индивидуальному первым добавляется «Индивидуальный». */
+export function getDictionaryChips(item: DictionaryChipSource): string[] {
     const place = [item.courseName, ...(item.lessonTitle ? [item.lessonTitle] : [])];
     if (item.scope === VocabularyScope.INDIVIDUAL) {
         return [INDIVIDUAL_DICTIONARY_CHIP, ...place];

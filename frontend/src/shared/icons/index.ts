@@ -18,3 +18,6 @@ export * from './IconCourses';
 export * from './IconGrammar';
 export * from './IconStudents';
 export * from './IconEye';
+export * from './IconFlame';
+export * from './IconPlay';
+export * from './IconChart';
