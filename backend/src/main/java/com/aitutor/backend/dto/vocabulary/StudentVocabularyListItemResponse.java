@@ -6,7 +6,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Строка списка словарей ученика (GET /student/vocabularies): словарь, число слов и streak. */
+/**
+ * Строка списка словарей ученика (GET /student/vocabularies): словарь, число слов, streak и состояние
+ * кнопки «Пройти»: незаконченная попытка (продолжить) или число слов с наступившим сроком.
+ */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -30,6 +33,12 @@ public class StudentVocabularyListItemResponse {
 
     private long wordCount;
 
-    /** Дни подряд с тренировкой по сроку; 0 — по сроку ещё не занимался. */
+    /** Дни подряд с тренировкой по сроку (с разрывом — 0). */
     private int streak;
+
+    /** Слова с наступившим сроком: 0 — на сегодня всё, следующее повторение завтра. */
+    private long dueWordsCount;
+
+    /** Незаконченная попытка — её и продолжаем; null — незаконченной нет. */
+    private Long activeAttemptId;
 }

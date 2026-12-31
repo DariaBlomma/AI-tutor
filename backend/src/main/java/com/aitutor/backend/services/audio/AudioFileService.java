@@ -14,6 +14,7 @@ import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.audio.AudioFileRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
+import com.aitutor.backend.repositories.vocabulary.VocabularyAttemptWordRepository;
 import com.aitutor.backend.security.CustomUserDetails;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletResponse;
@@ -56,6 +57,9 @@ public class AudioFileService {
     /** audio_files.entity_type для записи устного ответа ученика (entity_id = id работы). */
     public static final String STUDENT_WORK_ENTITY_TYPE = "student_work";
 
+    /** audio_files.entity_type для записи слова в «Произношении» (entity_id = id строки ответа попытки). */
+    public static final String VOCABULARY_ATTEMPT_ENTITY_TYPE = "vocabulary_attempt";
+
     static final long MAX_SIZE_BYTES = 25L * 1024 * 1024;
     static final String TOO_LARGE_MESSAGE = "Файл больше 25 МБ — уменьшите размер или сожмите аудио.";
     static final String UNSUPPORTED_FORMAT_MESSAGE = "Поддерживаются только аудиоформаты MP3, M4A, OGG и WebM.";
@@ -77,6 +81,7 @@ public class AudioFileService {
     private final AudioFileRepository audioFileRepository;
     private final TaskRepository taskRepository;
     private final StudentWorkRepository studentWorkRepository;
+    private final VocabularyAttemptWordRepository vocabularyAttemptWordRepository;
     private final UserRepository userRepository;
     private final ObjectMapper objectMapper;
     private final List<AudioReferenceChecker> referenceCheckers;
@@ -85,6 +90,7 @@ public class AudioFileService {
                             AudioFileRepository audioFileRepository,
                             TaskRepository taskRepository,
                             StudentWorkRepository studentWorkRepository,
+                            VocabularyAttemptWordRepository vocabularyAttemptWordRepository,
                             UserRepository userRepository,
                             ObjectMapper objectMapper,
                             List<AudioReferenceChecker> referenceCheckers) {
@@ -92,6 +98,7 @@ public class AudioFileService {
         this.audioFileRepository = audioFileRepository;
         this.taskRepository = taskRepository;
         this.studentWorkRepository = studentWorkRepository;
+        this.vocabularyAttemptWordRepository = vocabularyAttemptWordRepository;
         this.userRepository = userRepository;
         this.objectMapper = objectMapper;
         this.referenceCheckers = referenceCheckers;
@@ -135,6 +142,17 @@ public class AudioFileService {
     @Transactional(propagation = Propagation.MANDATORY)
     public AudioFile storeStudentRecording(MultipartFile file, Long workId, Integer durationSeconds, Long studentId) {
         return store(file, studentId, STUDENT_WORK_ENTITY_TYPE, workId, durationSeconds);
+    }
+
+    /**
+     * Запись слова в «Произношении» словаря: файл сразу привязан к строке ответа попытки
+     * (entity_type = 'vocabulary_attempt', entity_id = id ответа). Вызывается в транзакции
+     * сохранения ответа: откат убирает и файл, и строку. Права на попытку проверяет вызывающий сервис.
+     */
+    @Transactional(propagation = Propagation.MANDATORY)
+    public AudioFile storeVocabularyAttemptRecording(MultipartFile file, Long attemptWordId, Integer durationSeconds,
+                                                     Long studentId) {
+        return store(file, studentId, VOCABULARY_ATTEMPT_ENTITY_TYPE, attemptWordId, durationSeconds);
     }
 
     private AudioFile store(MultipartFile file, Long uploaderId, String entityType, Long entityId,
@@ -345,6 +363,13 @@ public class AudioFileService {
         if (STUDENT_WORK_ENTITY_TYPE.equals(audioFile.getEntityType())) {
             if (audioFile.getEntityId() != null && studentWorkRepository.existsByIdAndStudentIdAndDeletedAtIsNull(
                     audioFile.getEntityId(), listener.getId())) {
+                return;
+            }
+            throw new ResourceNotFoundException("Аудиофайл не найден");
+        }
+        if (VOCABULARY_ATTEMPT_ENTITY_TYPE.equals(audioFile.getEntityType())) {
+            if (vocabularyAttemptWordRepository.findStudentIdByAudioFileId(audioFile.getId())
+                    .filter(studentId -> studentId.equals(listener.getId())).isPresent()) {
                 return;
             }
             throw new ResourceNotFoundException("Аудиофайл не найден");

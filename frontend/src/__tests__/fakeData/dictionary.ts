@@ -1,5 +1,10 @@
-import { VocabularyMode, VocabularyScope } from '@/dictionary/types';
-import type { StudentVocabularyListItem, VocabularyDetail, VocabularyListItem } from '@/dictionary/types';
+import { VocabularyAttemptStatus, VocabularyMode, VocabularyScope } from '@/dictionary/types';
+import type {
+    StudentVocabularyListItem,
+    VocabularyAttemptReport,
+    VocabularyDetail,
+    VocabularyListItem,
+} from '@/dictionary/types';
 import { fakeStudentBrief } from './student';
 
 /** Полный fake StudentBrief — ученица, назначенная на словарь. */
@@ -25,7 +30,7 @@ export const fakeVocabularyListItem: VocabularyListItem = {
     students: [fakeVocabularyStudent, fakeStudentBrief],
 };
 
-/** Полный fake StudentVocabularyListItem: тот же общий словарь глазами ученика — streak 6. */
+/** Полный fake StudentVocabularyListItem: тот же общий словарь глазами ученика — streak 6, 7 слов по сроку. */
 export const fakeStudentVocabularyListItem: StudentVocabularyListItem = {
     id: 1,
     title: 'Unit 5 - Food & Drinks',
@@ -36,6 +41,54 @@ export const fakeStudentVocabularyListItem: StudentVocabularyListItem = {
     lessonTitle: 'Lesson 5: Food',
     wordCount: 45,
     streak: 6,
+    dueWordsCount: 7,
+    activeAttemptId: null,
+};
+
+/** Полный fake VocabularyAttemptReport — выполненная попытка «Новых слов»: 3 слова, 2 верных, 4 мин 20 с. */
+export const fakeVocabularyAttemptReport: VocabularyAttemptReport = {
+    id: 900,
+    status: VocabularyAttemptStatus.COMPLETED,
+    mode: VocabularyMode.NEW_WORDS,
+    startedAt: '2026-12-27T11:10:00Z',
+    completedAt: '2026-12-27T11:14:20Z',
+    durationSeconds: 260,
+    totalWords: 3,
+    correctWords: 2,
+    accuracyPercent: 67,
+    vocabularyId: 1,
+    vocabularyTitle: 'Unit 5 - Food & Drinks',
+    courseName: 'A2 Elementary',
+    lessonTitle: 'Lesson 5: Food',
+    words: [
+        {
+            sortOrder: 1,
+            word: 'to be fond of',
+            transcription: '[biː fɒnd ɒv]',
+            translation: 'питать слабость к',
+            studentAnswer: 'to be fond of',
+            audioUrl: null,
+            isCorrect: true,
+        },
+        {
+            sortOrder: 2,
+            word: 'make a decision',
+            transcription: '[meɪk ə dɪˈsɪʒ.ən]',
+            translation: 'принять решение',
+            studentAnswer: 'make a decission',
+            audioUrl: null,
+            isCorrect: false,
+        },
+        {
+            sortOrder: 3,
+            word: 'delicious',
+            transcription: '[dɪˈlɪʃ.əs]',
+            translation: 'вкусный',
+            studentAnswer: 'delicious',
+            audioUrl: null,
+            isCorrect: true,
+        },
+    ],
 };
 
 /** Полный fake VocabularyWordItem[] — две строки, порядок по sortOrder. */

@@ -1,6 +1,8 @@
 @use '@/shared/styles/variables' as *;
 
-.positionItem {
+// Стили карточки пункта разбора — единые для отчёта по заданиям и отчёта по словарю
+// (перенесены из ReportPositionItem.module.scss).
+.card {
     padding: 16px;
     background: rgba(157, 124, 242, 0.05);
     border: 1px solid rgba(157, 124, 242, 0.2);
@@ -8,14 +10,14 @@
     margin-bottom: 12px;
 }
 
-.positionHeader {
+.header {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 12px;
 }
 
-.positionNum {
+.headerLabel {
     font-weight: 600;
     font-size: 14px;
     color: var(--c1);
@@ -25,8 +27,8 @@
     font-size: 18px;
 }
 
-/* Бейдж «Лишнее» у утверждений без эталона: нейтральный серо-фиолетовый, без вердикта. */
-.extraBadge {
+/* Бейдж без вердикта («Лишнее», «На проверке»): нейтральный серо-фиолетовый. */
+.badge {
     font-size: 11px;
     font-weight: 600;
     text-transform: uppercase;
@@ -71,12 +73,16 @@
     border-radius: 4px;
 }
 
-.wrongAnswer {
+.toneNone {
+    // Без тона — как «лишний» ответ в отчёте: нейтральный, без подложки и рамки.
+}
+
+.toneWrong {
     background: rgba(255, 107, 107, 0.08);
     border-left: 2px solid var(--err);
 }
 
-.correctAnswer {
+.toneCorrect {
     background: rgba(107, 203, 119, 0.08);
     border-left: 2px solid var(--ok);
 }

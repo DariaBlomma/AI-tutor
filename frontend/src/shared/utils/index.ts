@@ -4,6 +4,7 @@ export * from './audio-url-utils';
 export * from './image-file';
 export * from './image-url-utils';
 export * from './getInitials';
+export * from './getResultTone';
 export * from './parseIdSearchParam';
 export * from './rich-text-utils';
 export * from './select-value';

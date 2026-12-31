@@ -8,3 +8,5 @@ export * from './useLessonVocabularyForm';
 export * from './useSaveDictionary';
 export * from './useStudentDictionariesPage';
 export * from './useStudentDictionaryListFilters';
+export * from './useVocabularyAttemptReport';
+export * from './useVocabularyTraining';

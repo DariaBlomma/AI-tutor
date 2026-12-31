@@ -1,0 +1,27 @@
+@use '@/shared/styles/variables' as *;
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(157, 124, 242, 0.05);
+  border: 1px solid rgba(157, 124, 242, 0.2);
+  border-radius: var(--r);
+  font-size: 14px;
+  color: var(--c1);
+
+  th,
+  td {
+    padding: 12px;
+    text-align: center;
+  }
+
+  th {
+    font-weight: 600;
+    color: var(--c3);
+  }
+
+  td {
+    font-size: 16px;
+    font-weight: 600;
+  }
+}

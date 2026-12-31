@@ -1,4 +1,5 @@
 import type { DictionaryTitleProps } from '@/dictionary/types';
+import { DictionaryChips } from '@/dictionary/ui/base/DictionaryChips/DictionaryChips.tsx';
 
 import styles from './DictionaryTitle.module.scss';
 
@@ -9,9 +10,7 @@ export function DictionaryTitle({ title, chips }: DictionaryTitleProps) {
             <div className={styles.title}>{title}</div>
             {chips.length > 0 && (
                 <div className={styles.chips}>
-                    {chips.map((chip) => (
-                        <span key={chip} className={styles.chip}>{chip}</span>
-                    ))}
+                    <DictionaryChips chips={chips} />
                 </div>
             )}
         </>

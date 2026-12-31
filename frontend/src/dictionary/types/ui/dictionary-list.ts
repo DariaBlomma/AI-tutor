@@ -45,9 +45,10 @@ export interface DictionaryRowProps {
     onEdit: () => void;
 }
 
-/** Пропсы строки таблицы ученика: словарь с числом слов и streak; действия пока выключены. */
+/** Пропсы строки таблицы ученика: словарь с числом слов и streak; «Пройти» (или «Продолжить») ведёт на onTrain, «Статистика» пока выключена. */
 export interface DictionaryStudentRowProps {
     item: StudentVocabularyListItem;
+    onTrain: () => void;
 }
 
 /** Состояние списка в каркасе таблицы: загрузка, ошибка и пустой список показываются вместо таблицы. */
@@ -74,6 +75,11 @@ export interface DictionaryTableLayoutProps {
 export interface DictionaryTitleProps {
     title: string;
     /** Чипы под названием: курс, урок, «Индивидуальный». */
+    chips: ReadonlyArray<string>;
+}
+
+/** Пропсы списка чипов: общие для ячейки названия и шапки отчёта (курс, урок, словарь). */
+export interface DictionaryChipsProps {
     chips: ReadonlyArray<string>;
 }
 

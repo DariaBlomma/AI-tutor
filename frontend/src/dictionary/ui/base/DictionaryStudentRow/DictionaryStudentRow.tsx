@@ -3,13 +3,16 @@ import { IconChart, IconFlame, IconPlay } from '@/shared/icons';
 import { DictionaryActions } from '@/dictionary/ui/base/DictionaryActions/DictionaryActions.tsx';
 import { DictionaryTitle } from '@/dictionary/ui/base/DictionaryTitle/DictionaryTitle.tsx';
 import type { DictionaryStudentRowProps } from '@/dictionary/types';
-import { getDictionaryChips } from '@/dictionary/utils';
+import { getDictionaryChips, getDictionaryTrainButtonState } from '@/dictionary/utils';
 
 import styles from './DictionaryStudentRow.module.scss';
 
 // Строка списка ученика: название с чипами, число слов, streak (дни подряд с тренировкой) и действия.
-// «Пройти» и «Статистика» выключены до своих этапов фичи (тренировка, история и статистика).
-export function DictionaryStudentRow({ item }: DictionaryStudentRowProps) {
+// «Пройти» продолжает незаконченную попытку или начинает новую по наступившим словам; без наступивших
+// слов кнопка серая с подписью-тултипом. «Статистика» выключена до своего этапа фичи.
+export function DictionaryStudentRow({ item, onTrain }: DictionaryStudentRowProps) {
+    const train = getDictionaryTrainButtonState(item);
+
     return (
         <tr>
             <td>
@@ -24,9 +27,18 @@ export function DictionaryStudentRow({ item }: DictionaryStudentRowProps) {
             </td>
             <td>
                 <DictionaryActions>
-                    <BaseIconButton label={`Пройти словарь «${item.title}»`} disabled>
-                        <IconPlay width={14} height={14} />
-                    </BaseIconButton>
+                    {train.isDisabled ? (
+                        // Тултип по обёртке: у выключенной кнопки браузер его может не показать.
+                        <span title={train.label}>
+                            <BaseIconButton label={train.label} disabled>
+                                <IconPlay width={14} height={14} />
+                            </BaseIconButton>
+                        </span>
+                    ) : (
+                        <BaseIconButton label={train.label} onClick={onTrain}>
+                            <IconPlay width={14} height={14} />
+                        </BaseIconButton>
+                    )}
                     <BaseIconButton label={`Статистика словаря «${item.title}»`} disabled>
                         <IconChart width={14} height={14} />
                     </BaseIconButton>

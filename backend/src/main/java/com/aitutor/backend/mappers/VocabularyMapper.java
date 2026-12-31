@@ -68,8 +68,9 @@ public class VocabularyMapper {
                 .build();
     }
 
-    /** Строка списка ученика: то же место (курс и урок), число слов и streak — без автора и других учеников. */
-    public StudentVocabularyListItemResponse toStudentListItem(Vocabulary vocabulary, long wordCount, int streak) {
+    /** Строка списка ученика: то же место (курс и урок), число слов, streak и состояние кнопки «Пройти» — без автора и других учеников. */
+    public StudentVocabularyListItemResponse toStudentListItem(Vocabulary vocabulary, long wordCount, int streak,
+                                                               long dueWordsCount, Long activeAttemptId) {
         boolean hasLesson = vocabulary.getLesson() != null;
         return StudentVocabularyListItemResponse.builder()
                 .id(vocabulary.getId())
@@ -81,6 +82,8 @@ public class VocabularyMapper {
                 .lessonTitle(hasLesson ? vocabulary.getLesson().getTitle() : null)
                 .wordCount(wordCount)
                 .streak(streak)
+                .dueWordsCount(dueWordsCount)
+                .activeAttemptId(activeAttemptId)
                 .build();
     }
 

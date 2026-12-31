@@ -30,7 +30,7 @@ export function toDictionaryFormState(detail: VocabularyDetail): DictionaryFormS
         scope: detail.scope,
         mode: detail.mode,
         courseId: String(detail.courseId),
-        lessonId: detail.lessonId !== null ? String(detail.lessonId) : '',
+        lessonId: detail.lessonId != null ? String(detail.lessonId) : '',
         studentIds: detail.students.map((student) => String(student.id)),
         words: {
             wordsText: joinVocabularyColumn(detail.words, 'word'),

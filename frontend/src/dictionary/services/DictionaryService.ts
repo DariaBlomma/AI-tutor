@@ -1,7 +1,13 @@
 import { api } from '@/core/api/AxiosInstance';
+import { buildRecordingFormData } from '@/student/utils';
+import type { RecorderOutput } from '@/shared/types';
 import type {
     StudentVocabularyListItem,
     StudentVocabularyListQuery,
+    VocabularyAnswerPayload,
+    VocabularyAnswerResponse,
+    VocabularyAttemptReport,
+    VocabularyAttemptSession,
     VocabularyDetail,
     VocabularyListItem,
     VocabularyListQuery,
@@ -10,8 +16,9 @@ import type {
 
 const VOCABULARIES_PATH = '/vocabularies';
 const STUDENT_VOCABULARIES_PATH = '/student/vocabularies';
+const STUDENT_ATTEMPTS_PATH = `${STUDENT_VOCABULARIES_PATH}/attempts`;
 
-/** Словари: список учителя с фильтрами, список ученика, словарь целиком, создание и обновление. */
+/** Словари: списки учителя и ученика, словарь целиком, создание и обновление; прохождение словаря учеником и отчёт по попытке. */
 export class DictionaryService {
     /** GET /api/vocabularies?scope=&courseId=&studentId= — общие словари (любых авторов) + свои индивидуальные. */
     static async getVocabularies(query: VocabularyListQuery = {}): Promise<VocabularyListItem[]> {
@@ -19,7 +26,7 @@ export class DictionaryService {
         return response.data;
     }
 
-    /** GET /api/student/vocabularies?courseId= — словари, назначенные ученику, со streak. */
+    /** GET /api/student/vocabularies?courseId= — словари, назначенные ученику: streak, наступившие слова, незаконченная попытка. */
     static async getStudentVocabularies(query: StudentVocabularyListQuery = {}): Promise<StudentVocabularyListItem[]> {
         const response = await api.get<StudentVocabularyListItem[]>(STUDENT_VOCABULARIES_PATH, { params: query });
         return response.data;
@@ -40,6 +47,38 @@ export class DictionaryService {
     /** PUT /api/vocabularies/{id} — обновление: все поля заменяются телом. */
     static async updateVocabulary(id: number, payload: VocabularySavePayload): Promise<VocabularyDetail> {
         const response = await api.put<VocabularyDetail>(`${VOCABULARIES_PATH}/${id}`, payload);
+        return response.data;
+    }
+
+    /** POST /api/student/vocabularies/{id}/attempts — старт или продолжение попытки (10 слов с наступившим сроком). */
+    static async startAttempt(vocabularyId: number): Promise<VocabularyAttemptSession> {
+        const response = await api.post<VocabularyAttemptSession>(`${STUDENT_VOCABULARIES_PATH}/${vocabularyId}/attempts`);
+        return response.data;
+    }
+
+    /** POST /api/student/vocabularies/attempts/{id}/answers — печатный ответ; последний ответ завершает попытку. */
+    static async submitAttemptAnswer(attemptId: number, payload: VocabularyAnswerPayload): Promise<VocabularyAnswerResponse> {
+        const response = await api.post<VocabularyAnswerResponse>(`${STUDENT_ATTEMPTS_PATH}/${attemptId}/answers`, payload);
+        return response.data;
+    }
+
+    /** POST /api/student/vocabularies/attempts/{id}/answers/{wordId}/recording — запись слова («Произношение»): multipart. */
+    static async uploadAttemptRecording(
+        attemptId: number,
+        wordId: number,
+        recording: RecorderOutput,
+    ): Promise<VocabularyAnswerResponse> {
+        const response = await api.post<VocabularyAnswerResponse>(
+            `${STUDENT_ATTEMPTS_PATH}/${attemptId}/answers/${wordId}/recording`,
+            buildRecordingFormData(recording),
+            { headers: { 'Content-Type': 'multipart/form-data' } },
+        );
+        return response.data;
+    }
+
+    /** GET /api/student/vocabularies/attempts/{id} — детальный отчёт по попытке. */
+    static async getAttemptReport(attemptId: number): Promise<VocabularyAttemptReport> {
+        const response = await api.get<VocabularyAttemptReport>(`${STUDENT_ATTEMPTS_PATH}/${attemptId}`);
         return response.data;
     }
 }

@@ -1,7 +1,8 @@
-import type { ResultTone } from '@/reports/types/ui';
+/** Цветовая градация результата по проценту выполнения. */
+export type ResultTone = 'low' | 'belowAverage' | 'average' | 'good' | 'perfect';
 
 /**
- * Цветовая градация результата по проценту выполнения:
+ * Тон результата по проценту выполнения:
  * 100 — perfect, 80–99 — good, 60–79 — average, 40–59 — belowAverage, < 40 — low.
  */
 export function getResultTone(percent: number): ResultTone {

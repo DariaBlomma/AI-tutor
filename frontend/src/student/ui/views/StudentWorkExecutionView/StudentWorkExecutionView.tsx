@@ -6,6 +6,8 @@ import { formatElapsed } from '@/student/utils';
 import { ItemProgressStatus, ItemResult } from '@/student/types';
 import { StudentRecordingPanel } from '@/student/ui/widgets/StudentRecordingPanel/StudentRecordingPanel.tsx';
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
+import { PositionStrip } from '@/shared/widgets/PositionStrip/PositionStrip.tsx';
+import type { PositionStripCell } from '@/shared/widgets/PositionStrip/PositionStrip.tsx';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips.tsx';
 import { TaskSourceLine } from '@/task/ui/widgets/TaskSourceLine/TaskSourceLine.tsx';
 import { Loader } from '@/shared/ui-kit/Loader/Loader.tsx';
@@ -377,8 +379,8 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                     />
                 </div>
 
-                <div className={styles.positionNav}>
-                    {Array.from({ length: totalItems }, (_, i) => {
+                <PositionStrip
+                    cells={Array.from({ length: totalItems }, (_, i) => {
                         const progressItem = workDetail?.progress[i];
                         const isSolved = progressItem?.status === ItemProgressStatus.SOLVED;
                         const isFailed = progressItem?.status === ItemProgressStatus.FAILED;
@@ -391,18 +393,24 @@ export function StudentWorkExecutionView({ workId }: WorkExecutionViewProps) {
                             !feedback.correct &&
                             feedback.attemptsCount >= MAX_ATTEMPTS;
                         const showFailed = isFailed || failedByAttempts;
-                        return (
-                            <div
-                                key={i}
-                                className={`${styles.posCell} ${isSolved ? styles.done : ''} ${showFailed ? styles.failed : ''} ${isCurrent ? styles.current : ''} ${isCorrect ? styles.correct : ''} ${isIncorrect ? styles.incorrect : ''}`}
-                            >
-                                {i + 1}
-                                {isSolved && <span className={styles.posCheck}>✓</span>}
-                                {showFailed && <span className={styles.posCheck}>✗</span>}
-                            </div>
-                        );
+                        return {
+                            key: i,
+                            label: String(i + 1),
+                            state: isSolved
+                                ? 'done'
+                                : showFailed
+                                  ? 'failed'
+                                  : isCurrent
+                                    ? 'current'
+                                    : isCorrect
+                                      ? 'correct'
+                                      : isIncorrect
+                                        ? 'incorrect'
+                                        : undefined,
+                            mark: isSolved ? '✓' : showFailed ? '✗' : undefined,
+                        } satisfies PositionStripCell;
                     })}
-                </div>
+                />
             </div>
             )}
 

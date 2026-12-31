@@ -98,8 +98,12 @@ export interface StudentVocabularyListItem {
     lessonId: number | null;
     lessonTitle: string | null;
     wordCount: number;
-    /** Дни подряд с тренировкой по сроку; 0 — по сроку ещё не занимался. */
+    /** Дни подряд с тренировкой по сроку (с разрывом — 0). */
     streak: number;
+    /** Слова с наступившим сроком: 0 — на сегодня всё, следующее повторение завтра. */
+    dueWordsCount: number;
+    /** Незаконченная попытка — её и продолжаем; null — незаконченной нет. */
+    activeAttemptId: number | null;
 }
 
 /** Фильтры списка словарей ученика — query-параметры GET /api/student/vocabularies; опциональны. */
