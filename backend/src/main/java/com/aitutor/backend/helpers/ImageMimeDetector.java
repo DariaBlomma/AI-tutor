@@ -1,11 +1,17 @@
 package com.aitutor.backend.helpers;
 
 /**
- * Определение MIME картинки по magic bytes (только строгий вариант для валидации upload:
- * JPEG / PNG / WebP). GIF и SVG не принимаются: GIF не нужен для материала заданий, SVG —
- * вектор с возможными внешними ссылками, небезопасен при выдаче. Неизвестная сигнатура — null.
+ * Определение MIME картинки (только строгий вариант для валидации upload: JPEG / PNG / WebP / SVG).
+ * GIF не принимается — не нужен для материала заданий. SVG принимается, но только от админа и
+ * только после проверки SvgSanitizer (вектор с возможными внешними ссылками, небезопасен при
+ * выдаче). Неизвестная сигнатура — null.
  */
 public final class ImageMimeDetector {
+
+    public static final String SVG_MIME = "image/svg+xml";
+
+    /** Сколько байтов читать для поиска начала SVG-разметки (XML-декларация, комментарии, пробелы). */
+    private static final int SVG_SNIFF_LENGTH = 1024;
 
     private ImageMimeDetector() {
     }
@@ -30,6 +36,27 @@ public final class ImageMimeDetector {
                 && bytes[8] == 'W' && bytes[9] == 'E' && bytes[10] == 'B' && bytes[11] == 'P') {
             return "image/webp";
         }
+        if (isSvg(bytes)) {
+            return SVG_MIME;
+        }
         return null;
+    }
+
+    /**
+     * Похоже ли начало на SVG: это текст (в отличие от растровых форматов), среди первых байтов
+     * встречается открывающий тег <svg. Кандидат далее целиком проверяет SvgSanitizer: случайный
+     * текст со строкой «<svg» разбор не пройдёт. Регистр не важен: XML-теги чувствительны к
+     * регистру, но проверка здесь только ориентир, а не допуск.
+     */
+    private static boolean isSvg(byte[] bytes) {
+        int length = Math.min(bytes.length, SVG_SNIFF_LENGTH);
+        StringBuilder prefix = new StringBuilder(length);
+        for (int i = 0; i < length; i++) {
+            char c = (char) (bytes[i] & 0xFF);
+            if (c == '<' || (c >= 0x20 && c < 0x7F)) {
+                prefix.append(Character.toLowerCase(c));
+            }
+        }
+        return prefix.indexOf("<svg") >= 0;
     }
 }

@@ -66,6 +66,8 @@ export function LessonTheoryForm({ block, isSubmitting, error, onSubmit, onCance
                     key={index}
                     value={url}
                     label={`Картинка ${index + 1}`}
+                    // SVG для теории — только админ (учителю поле просто не предлагает .svg).
+                    allowSvg={isAdmin}
                     onUploaded={(next) => updateImage(index, next)}
                     onRemoved={() => removeImage(index)}
                 />

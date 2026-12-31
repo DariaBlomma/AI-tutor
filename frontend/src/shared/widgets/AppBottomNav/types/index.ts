@@ -2,13 +2,11 @@
 
 import type { IconProps } from '@/shared/icons';
 
-// 'grammar' остаётся в union: страницы /grammar живут без пункта меню, но с активной зоной
-// (сайдбар виден, ни один пункт не подсвечен). 'reports' в меню учителя нет — отчёты
-// внутри раздела «Ученики» (id 'students').
+// 'reports' в меню учителя нет — отчёты внутри раздела «Ученики» (id 'students').
+// 'grammar' удалён из union вместе со статическими страницами /grammar.
 export type AppBottomNavActive =
     | 'home'
     | 'courses'
-    | 'grammar'
     | 'bank'
     | 'students'
     | 'profile'

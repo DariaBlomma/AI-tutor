@@ -1,13 +1,28 @@
-import { IMAGE_FILE_EXTENSIONS, IMAGE_FILE_MAX_SIZE_BYTES, IMAGE_FILE_MAX_SIZE_MB } from '@/shared/data';
+import {
+    IMAGE_FILE_EXTENSIONS,
+    IMAGE_FILE_EXTENSIONS_WITH_SVG,
+    IMAGE_FILE_MAX_SIZE_BYTES,
+    IMAGE_FILE_MAX_SIZE_MB,
+} from '@/shared/data';
 import type { ImageFileUploadDto } from '@/shared/types';
 
 // Работа с картинками: клиентская проверка перед загрузкой на сервер.
 
-/** Ошибка недопустимого файла (расширение, размер) либо null — файл можно загружать. */
-export function validateImageFile(file: File): string | null {
+/**
+ * Ошибка недопустимого файла (расширение, размер) либо null — файл можно загружать.
+ * SVG разрешён только там, где поле его допускает (админ в редакторе уроков); учителю
+ * попытка грузить SVG — отдельная понятная ошибка, бэк её продублирует.
+ */
+export function validateImageFile(file: File, allowSvg = false): string | null {
     const extension = file.name.includes('.') ? file.name.split('.').pop()?.toLowerCase() : '';
-    if (!extension || !(IMAGE_FILE_EXTENSIONS as readonly string[]).includes(extension)) {
-        return 'Поддерживаются только форматы JPEG, PNG и WebP.';
+    if (extension === 'svg') {
+        return allowSvg ? null : 'Загружать SVG может только администратор.';
+    }
+    const allowed = allowSvg ? IMAGE_FILE_EXTENSIONS_WITH_SVG : IMAGE_FILE_EXTENSIONS;
+    if (!extension || !(allowed as readonly string[]).includes(extension)) {
+        return allowSvg
+            ? 'Поддерживаются только форматы JPEG, PNG, WebP и SVG.'
+            : 'Поддерживаются только форматы JPEG, PNG и WebP.';
     }
     if (file.size === 0) {
         return 'Файл пустой.';

@@ -17,6 +17,7 @@ export function useImageFileUpload({
     onUploaded,
     onRemoved,
     onUploadingChange,
+    allowSvg = false,
 }: UseImageFileUploadParams): UseImageFileUploadResult {
     const [state, setState] = useState<ImageUploadState>(() =>
         getServerImagePublicId(value) ? { status: 'loading', progress: 0, file: null, error: null } : IDLE_STATE);
@@ -61,7 +62,7 @@ export function useImageFileUpload({
     }, [uploading, onUploadingChange]);
 
     const upload = useCallback((file: File) => {
-        const validationError = validateImageFile(file);
+        const validationError = validateImageFile(file, allowSvg);
         if (validationError) {
             // Прежний файл остаётся в поле — рядом просто показываем причину.
             setState((prev) => ({ ...prev, status: 'error', error: validationError }));
@@ -98,7 +99,7 @@ export function useImageFileUpload({
                     setState({ ...IDLE_STATE, status: 'error', error });
                 }
             });
-    }, [value, onUploaded, showStored]);
+    }, [value, onUploaded, showStored, allowSvg]);
 
     const remove = useCallback(() => {
         requestRef.current?.abort();

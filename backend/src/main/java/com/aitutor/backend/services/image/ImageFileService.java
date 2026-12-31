@@ -8,10 +8,13 @@ import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.exceptions.StorageUnavailableException;
 import com.aitutor.backend.helpers.ImageFileUrls;
 import com.aitutor.backend.helpers.ImageMimeDetector;
+import com.aitutor.backend.helpers.SvgSanitizer;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.image.ImageFileRepository;
+import com.aitutor.backend.repositories.lesson.LessonRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
 import com.aitutor.backend.security.CustomUserDetails;
+import com.aitutor.backend.security.SecurityUtils;
 import jakarta.annotation.PostConstruct;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.extern.slf4j.Slf4j;
@@ -43,7 +46,8 @@ import java.util.UUID;
  * Картинки, загруженные на сервер (материал устного монолога ЕГЭ — по аналогии с AudioFileService).
  * Файл хранится на диске как {app.image.storage-path}/{publicId}.{ext}; в tasks.context.imageUrls
  * пишутся канонические URL /image/files/{publicId} (их может быть несколько — у монолога ЕГЭ две).
- * Права: учитель/админ — любой файл, ученик — только картинки задания, назначенного ему.
+ * Права: учитель/админ — любой файл, ученик — картинки задания, назначенного ему, и картинки
+ * уроков из курсов, к которым он привязан.
  */
 @Service
 @Slf4j
@@ -52,15 +56,19 @@ public class ImageFileService {
     static final long MAX_SIZE_BYTES = 10L * 1024 * 1024;
     static final String TOO_LARGE_MESSAGE = "Файл больше 10 МБ — уменьшите размер картинки.";
     static final String UNSUPPORTED_FORMAT_MESSAGE = "Поддерживаются только форматы JPEG, PNG и WebP.";
+    static final String SVG_TEACHER_MESSAGE = "Загружать SVG может только администратор.";
+    static final String SVG_UNSAFE_MESSAGE = "SVG не прошёл проверку безопасности и не может быть загружен.";
     static final String FILE_UNAVAILABLE_MESSAGE = "Загруженная картинка недоступна. Загрузите её заново.";
 
     /** MIME (по magic bytes) -> расширение файла на диске; форматы вне карты не принимаются. */
     private static final Map<String, String> EXTENSION_BY_MIME = Map.of(
             "image/jpeg", "jpg",
             "image/png", "png",
-            "image/webp", "webp");
-    /** Сколько байтов читать для определения формата: WebP-подпись лежит в байтах 8–12. */
-    private static final int SNIFF_LENGTH = 16;
+            "image/webp", "webp",
+            ImageMimeDetector.SVG_MIME, "svg");
+    /** Сколько байтов читать для определения формата: WebP-подпись лежит в байтах 8–12,
+     * а для SVG нужно найти открывающий тег — он может идти после XML-декларации и комментариев. */
+    private static final int SNIFF_LENGTH = 1024;
     private static final int MAX_FILENAME_LENGTH = 255; // image_files.original_filename VARCHAR(255)
     private static final int COPY_BUFFER_SIZE = 8192;
     private static final String TEACHER_AUTHORITY = "ROLE_TEACHER";
@@ -69,6 +77,7 @@ public class ImageFileService {
     private final ImageFileRepository imageFileRepository;
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
+    private final LessonRepository lessonRepository;
     private final ObjectMapper objectMapper;
     private final List<ImageReferenceChecker> referenceCheckers;
 
@@ -76,12 +85,14 @@ public class ImageFileService {
                             ImageFileRepository imageFileRepository,
                             TaskRepository taskRepository,
                             UserRepository userRepository,
+                            LessonRepository lessonRepository,
                             ObjectMapper objectMapper,
                             List<ImageReferenceChecker> referenceCheckers) {
         this.storagePath = Path.of(appConfig.getImage().getStoragePath()).toAbsolutePath().normalize();
         this.imageFileRepository = imageFileRepository;
         this.taskRepository = taskRepository;
         this.userRepository = userRepository;
+        this.lessonRepository = lessonRepository;
         this.objectMapper = objectMapper;
         this.referenceCheckers = referenceCheckers;
     }
@@ -109,7 +120,8 @@ public class ImageFileService {
      * Загрузка файла на сервер. Формат определяется по magic bytes — не по Content-Type запроса
      * и не по имени файла; имя на диске строится только из UUID и расширения этого формата.
      * Роль не проверяется: это забота web-слоя (SecurityConfig), сервис принимает любого
-     * аутентифицированного пользователя.
+     * аутентифицированного пользователя. Единственное исключение — SVG: его может загрузить
+     * только админ, и только после проверки SvgSanitizer (вектор умеет исполнять скрипты).
      */
     @Transactional
     public ImageFileUploadResponse upload(MultipartFile file, CustomUserDetails uploader) {
@@ -119,10 +131,14 @@ public class ImageFileService {
         if (file.getSize() > MAX_SIZE_BYTES) {
             throw new InvalidRequestException(TOO_LARGE_MESSAGE);
         }
-        String mimeType = ImageMimeDetector.detectStrict(sniff(file));
+        byte[] sniffed = sniff(file);
+        String mimeType = ImageMimeDetector.detectStrict(sniffed);
         String extension = mimeType == null ? null : EXTENSION_BY_MIME.get(mimeType);
         if (extension == null) {
             throw new InvalidRequestException(UNSUPPORTED_FORMAT_MESSAGE);
+        }
+        if (ImageMimeDetector.SVG_MIME.equals(mimeType)) {
+            assertSvgAllowed(file);
         }
 
         UUID publicId = UUID.randomUUID();
@@ -183,6 +199,15 @@ public class ImageFileService {
             response.setHeader(HttpHeaders.CONTENT_TYPE, imageFile.getMimeType());
             // Токен доступа уходит в query (?token=): ответ не должен оставаться в кэше браузера и прокси.
             response.setHeader(HttpHeaders.CACHE_CONTROL, "private, no-store");
+            // SVG — исполняемый формат (скрипты внутри разметки): открывается в <img> безопасно,
+            // но прямой переход по URL выполняет документ. Песочница CSP запрещает скрипты,
+            // загрузку внешних ресурсов и формы; инлайновые стили оставлены — заливки и
+            // градиенты часто заданы через style.
+            if (ImageMimeDetector.SVG_MIME.equals(imageFile.getMimeType())) {
+                // В этой версии HttpHeaders константы CSP нет — заголовок литералом.
+                response.setHeader("Content-Security-Policy",
+                        "default-src 'none'; style-src 'unsafe-inline'; sandbox");
+            }
             response.setHeader(HttpHeaders.CONTENT_DISPOSITION, "inline");
             response.setContentLengthLong(total);
             copyExactly(image, response.getOutputStream(), total);
@@ -290,6 +315,25 @@ public class ImageFileService {
 
     // ---------- права и поиск ----------
 
+    /**
+     * SVG: грузить может только админ (учителю — отдельная понятная ошибка), и файл целиком
+     * проходит SvgSanitizer — текстовый формат определяется по началу, а допускается только
+     * безопасная разметка без исполняемых элементов и внешних ссылок.
+     */
+    private static void assertSvgAllowed(MultipartFile file) {
+        if (!SecurityUtils.isAdmin()) {
+            throw new InvalidRequestException(SVG_TEACHER_MESSAGE);
+        }
+        byte[] allBytes;
+        try (InputStream in = file.getInputStream()) {
+            allBytes = in.readAllBytes();
+        } catch (IOException e) {
+            log.error("Не удалось прочитать загруженный файл", e);
+            throw new StorageUnavailableException("Не удалось прочитать загруженный файл. Попробуйте позже.", e);
+        }
+        SvgSanitizer.validate(allBytes);
+    }
+
     /** Учитель/админ смотрит любую картинку; ученик — только картинку задания, назначенного ему. */
     private void assertCanView(ImageFile imageFile, CustomUserDetails viewer) {
         if (viewer == null) {
@@ -300,9 +344,12 @@ public class ImageFileService {
         if (teacher) {
             return;
         }
-        if (!taskRepository.existsStudentWorkByImageUrl(ImageFileUrls.url(imageFile.getPublicId()), viewer.getId())) {
-            throw new ResourceNotFoundException("Картинка не найдена");
+        String url = ImageFileUrls.url(imageFile.getPublicId());
+        if (taskRepository.existsStudentWorkByImageUrl(url, viewer.getId())
+                || lessonRepository.existsAccessibleByImageUrl(url, viewer.getId())) {
+            return;
         }
+        throw new ResourceNotFoundException("Картинка не найдена");
     }
 
     private boolean isReferenced(ImageFile imageFile) {
