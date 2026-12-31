@@ -1,8 +1,10 @@
 package com.aitutor.backend.services.vocabulary;
 
-import com.aitutor.backend.dto.vocabulary.VocabularyCreateRequest;
+import com.aitutor.backend.dto.vocabulary.VocabularyDetailResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyListItemResponse;
-import com.aitutor.backend.dto.vocabulary.VocabularyResponse;
+import com.aitutor.backend.dto.vocabulary.VocabularySaveRequest;
+import com.aitutor.backend.dto.vocabulary.VocabularyWordRequest;
+import com.aitutor.backend.entities.Course;
 import com.aitutor.backend.entities.Lesson;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.entities.Vocabulary;
@@ -15,6 +17,7 @@ import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.mappers.VocabularyMapper;
 import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.UserRepository;
+import com.aitutor.backend.repositories.course.CourseRepository;
 import com.aitutor.backend.repositories.lesson.LessonRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository.VocabularyAssignedStudent;
@@ -36,10 +39,10 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Словари: список учителя с фильтрами и создание словариков со страницы урока.
+ * Словари: список учителя с фильтрами, создание, чтение и обновление.
  * Общие (SHARED) словари видны всем учителям, индивидуальные (INDIVIDUAL) — только автору;
- * админ видит всё. Счётчик учеников и ученик индивидуального словаря считаются только
- * по ученикам запрашивающего учителя (админу — все).
+ * админ видит всё. Править может автор (админ — любой). Счётчик учеников списка и ученик
+ * индивидуального словаря считаются только по ученикам запрашивающего учителя (админу — все).
  */
 @Service
 @RequiredArgsConstructor
@@ -51,11 +54,14 @@ public class VocabularyService {
     private static final Sort LIST_ORDER = Sort.by(Sort.Direction.ASC, "createdAt", "id");
 
     private final LessonRepository lessonRepository;
+    private final CourseRepository courseRepository;
     private final VocabularyRepository vocabularyRepository;
     private final UserRepository userRepository;
     private final StudentProfileRepository studentProfileRepository;
     private final StudentAccessService studentAccessService;
     private final VocabularyMapper vocabularyMapper;
+
+    // ---------- список ----------
 
     /**
      * Список словарей с фильтрами (все опциональны): scope — общий/индивидуальный,
@@ -101,83 +107,128 @@ public class VocabularyService {
                 .toList();
     }
 
-    /**
-     * Сохранение словарика со страницы урока: до двух записей за одно сохранение
-     * (mode NEW_WORDS / PRONUNCIATION) с автотитулом «New words | дд.ММ.гггг» — без названия
-     * урока: курс и урок видны чипами в списке. Каждый — индивидуальный словарь
-     * выбранного ученика: курс и урок берутся из страницы, без транскрипции и перевода
-     * (форма урока их не собирает).
-     * Пустой блок не сохраняется; если оба пусты — ошибка (фронт блокирует кнопку заранее).
-     */
-    @Transactional
-    public List<VocabularyResponse> create(VocabularyCreateRequest request, Long teacherId) {
-        List<String> newWords = clean(request.getNewWords());
-        List<String> pronunciations = clean(request.getPronunciations());
-        if (newWords.isEmpty() && pronunciations.isEmpty()) {
-            throw new InvalidRequestException("Заполните хотя бы один блок словарика");
-        }
+    // ---------- чтение ----------
 
-        Lesson lesson = lessonRepository.findByIdAndDeletedAtIsNull(request.getLessonId())
-                .orElseThrow(() -> new ResourceNotFoundException("Урок не найден"));
-        assertTeacherOwnsLesson(lesson, teacherId);
-        studentAccessService.assertTeacherOwnsStudent(teacherId, request.getStudentId());
-        User student = userRepository.findActiveById(request.getStudentId())
-                .filter(user -> user.getRole() == UserRole.STUDENT)
-                .orElseThrow(() -> new InvalidRequestException(
-                        "Ученик не найден или удалён: id=" + request.getStudentId()));
-
-        String datePart = LocalDate.now().format(TITLE_DATE);
-        List<Vocabulary> created = new ArrayList<>();
-        if (!newWords.isEmpty()) {
-            created.add(buildLessonVocabulary(lesson, student, VocabularyMode.NEW_WORDS,
-                    "New words | " + datePart, newWords));
-        }
-        if (!pronunciations.isEmpty()) {
-            created.add(buildLessonVocabulary(lesson, student, VocabularyMode.PRONUNCIATION,
-                    "Pronunciation | " + datePart, pronunciations));
-        }
-
-        return created.stream().map(vocabularyMapper::toResponse).toList();
+    /** Словарь целиком (форма редактирования). Чужой индивидуальный словарь — как несуществующий. */
+    @Transactional(readOnly = true)
+    public VocabularyDetailResponse getDetail(Long vocabularyId, Long userId) {
+        return vocabularyMapper.toDetail(findVisible(vocabularyId, userId));
     }
 
-    private Vocabulary buildLessonVocabulary(Lesson lesson, User student, VocabularyMode mode,
-                                             String title, List<String> words) {
-        Vocabulary vocabulary = Vocabulary.builder()
-                .course(lesson.getCourse())
-                .lesson(lesson)
-                .mode(mode)
-                .scope(VocabularyScope.INDIVIDUAL)
-                .title(title)
-                .createdBy(lesson.getCourse().getTeacher())
-                .build();
-        vocabulary.getStudents().add(student);
-        List<VocabularyWord> entries = new ArrayList<>();
-        for (int i = 0; i < words.size(); i++) {
-            entries.add(VocabularyWord.builder()
+    // ---------- создание и обновление ----------
+
+    /** Создание словаря: полная форма или короткая форма на странице урока (пустое название — автотитул). */
+    @Transactional
+    public VocabularyDetailResponse create(VocabularySaveRequest request, Long authorId) {
+        User author = userRepository.findActiveById(authorId)
+                .orElseThrow(() -> new ResourceNotFoundException("Пользователь не найден: id=" + authorId));
+        Vocabulary vocabulary = new Vocabulary();
+        vocabulary.setCreatedBy(author);
+        apply(vocabulary, request, authorId);
+        return vocabularyMapper.toDetail(vocabularyRepository.save(vocabulary));
+    }
+
+    /** Обновление словаря: все поля и строки заменяются телом запроса; правит автор, админ — любой. */
+    @Transactional
+    public VocabularyDetailResponse update(Long vocabularyId, VocabularySaveRequest request, Long userId) {
+        Vocabulary vocabulary = findVisible(vocabularyId, userId);
+        if (!SecurityUtils.isAdmin() && !vocabulary.getCreatedBy().getId().equals(userId)) {
+            throw new AccessDeniedException("Словарь создан другим учителем");
+        }
+        apply(vocabulary, request, userId);
+        return vocabularyMapper.toDetail(vocabularyRepository.save(vocabulary));
+    }
+
+    /** Словарь без удалённых, видимый запрашивающему: общий — любому, индивидуальный — автору (админ — все). */
+    private Vocabulary findVisible(Long vocabularyId, Long userId) {
+        Vocabulary vocabulary = vocabularyRepository.findByIdAndDeletedAtIsNull(vocabularyId)
+                .orElseThrow(() -> new ResourceNotFoundException("Словарь не найден: id=" + vocabularyId));
+        boolean visible = SecurityUtils.isAdmin()
+                || vocabulary.getScope() == VocabularyScope.SHARED
+                || vocabulary.getCreatedBy().getId().equals(userId);
+        if (!visible) {
+            throw new ResourceNotFoundException("Словарь не найден: id=" + vocabularyId);
+        }
+        return vocabulary;
+    }
+
+    /** Заполнить словарь телом запроса: проверки курса/урока и учеников, строки и назначение заменяются целиком. */
+    private void apply(Vocabulary vocabulary, VocabularySaveRequest request, Long userId) {
+        ResolvedPlace place = resolvePlace(request);
+        List<User> students = resolveStudents(request, userId);
+
+        vocabulary.setCourse(place.course());
+        vocabulary.setLesson(place.lesson());
+        vocabulary.setScope(request.getScope());
+        vocabulary.setMode(request.getMode());
+        vocabulary.setTitle(resolveTitle(request));
+
+        vocabulary.getStudents().clear();
+        vocabulary.getStudents().addAll(students);
+
+        vocabulary.getWords().clear();
+        List<VocabularyWordRequest> rows = request.getWords();
+        for (int i = 0; i < rows.size(); i++) {
+            VocabularyWordRequest row = rows.get(i);
+            vocabulary.getWords().add(VocabularyWord.builder()
                     .vocabulary(vocabulary)
-                    .word(words.get(i))
+                    .word(row.getWord().trim())
+                    .transcription(row.getTranscription().trim())
+                    .translation(row.getTranslation().trim())
                     .sortOrder(i + 1)
                     .build());
         }
-        vocabulary.getWords().addAll(entries);
-        return vocabularyRepository.save(vocabulary);
     }
 
-    /** Убрать окружающие пробелы; пустых строк быть не должно (валидация DTO + clean). */
-    private List<String> clean(List<String> values) {
-        if (values == null) {
-            return List.of();
+    /**
+     * Курс и урок: урок опционален; если он передан, курс берётся из него (короткая форма урока
+     * передаёт только урок), а переданный курс обязан с ним совпадать. Без урока курс обязателен.
+     */
+    private ResolvedPlace resolvePlace(VocabularySaveRequest request) {
+        Lesson lesson = null;
+        if (request.getLessonId() != null) {
+            lesson = lessonRepository.findByIdAndDeletedAtIsNull(request.getLessonId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Урок не найден"));
+            if (request.getCourseId() != null && !request.getCourseId().equals(lesson.getCourse().getId())) {
+                throw new InvalidRequestException("Урок не из выбранного курса");
+            }
         }
-        return values.stream()
-                .map(String::trim)
-                .filter(s -> !s.isEmpty())
-                .toList();
+        Long courseId = lesson != null ? lesson.getCourse().getId() : request.getCourseId();
+        if (courseId == null) {
+            throw new InvalidRequestException("Выберите курс");
+        }
+        Course course = courseRepository.findByIdAndDeletedAtIsNull(courseId)
+                .orElseThrow(() -> new ResourceNotFoundException("Курс не найден"));
+        return new ResolvedPlace(course, lesson);
     }
 
-    /** Урок создаётся учителем в своём курсе — проверяем владельца курса. */
-    private void assertTeacherOwnsLesson(Lesson lesson, Long teacherId) {
-        if (!lesson.getCourse().getTeacher().getId().equals(teacherId) && !SecurityUtils.isAdmin()) {
-            throw new AccessDeniedException("Урок принадлежит другому учителю");
+    /** Ученики — свои и активные; индивидуальному нужен ровно один, общему — сколько угодно. */
+    private List<User> resolveStudents(VocabularySaveRequest request, Long userId) {
+        List<Long> studentIds = request.getStudentIds() == null ? List.of()
+                : request.getStudentIds().stream().distinct().toList();
+        if (request.getScope() == VocabularyScope.INDIVIDUAL && studentIds.size() != 1) {
+            throw new InvalidRequestException("Индивидуальный словарь назначается ровно одному ученику");
         }
+        List<User> students = new ArrayList<>();
+        for (Long studentId : studentIds) {
+            studentAccessService.assertTeacherOwnsStudent(userId, studentId);
+            students.add(userRepository.findActiveById(studentId)
+                    .filter(user -> user.getRole() == UserRole.STUDENT)
+                    .orElseThrow(() -> new InvalidRequestException(
+                            "Ученик не найден или удалён: id=" + studentId)));
+        }
+        return students;
+    }
+
+    /** Название из формы; пустое — автотитул по виду («New words | дд.ММ.гггг»), без названия урока. */
+    private static String resolveTitle(VocabularySaveRequest request) {
+        if (request.getTitle() != null && !request.getTitle().isBlank()) {
+            return request.getTitle().trim();
+        }
+        String name = request.getMode() == VocabularyMode.NEW_WORDS ? "New words" : "Pronunciation";
+        return name + " | " + LocalDate.now().format(TITLE_DATE);
+    }
+
+    private record ResolvedPlace(Course course, Lesson lesson) {
     }
 }

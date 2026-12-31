@@ -1,14 +1,20 @@
+import { useNavigate } from '@tanstack/react-router';
+
+import { AuthService } from '@/auth/services/AuthService.ts';
 import { Loader } from '@/shared/ui-kit/Loader/Loader.tsx';
+import { DICTIONARY_EDIT_ROUTE } from '@/dictionary/data';
 import { useDictionariesPage } from '@/dictionary/hooks';
 import { DictionaryRow } from '@/dictionary/ui/base/DictionaryRow/DictionaryRow.tsx';
 import type { DictionaryTableProps } from '@/dictionary/types';
-import { DICTIONARY_STUDENT_COLUMN_LABELS, getDictionaryEmptyText } from '@/dictionary/utils';
+import { getDictionaryEmptyText } from '@/dictionary/utils';
 
 import styles from './DictionaryTable.module.scss';
 
 // Таблица списка словарей: сама загружает данные по фильтрам (useDictionariesPage) и рисует
-// строки + состояния загрузки/ошибки/пустого списка. Колонка про учеников — по studentColumn.
-export function DictionaryTable({ filters, studentColumn }: DictionaryTableProps) {
+// строки + состояния загрузки/ошибки/пустого списка. Карандаш ведёт на форму редактирования
+// и доступен автору словаря (админ может любой).
+export function DictionaryTable({ filters }: DictionaryTableProps) {
+    const navigate = useNavigate();
     const { dictionaries, isLoading, error } = useDictionariesPage(filters);
     const showTable = !isLoading && !error && dictionaries.length > 0;
 
@@ -25,13 +31,21 @@ export function DictionaryTable({ filters, studentColumn }: DictionaryTableProps
                         <tr>
                             <th>Название словаря</th>
                             <th>Слов</th>
-                            {studentColumn && <th>{DICTIONARY_STUDENT_COLUMN_LABELS[studentColumn]}</th>}
+                            <th>Ученики</th>
                             <th>Действия</th>
                         </tr>
                     </thead>
                     <tbody>
                         {dictionaries.map((item) => (
-                            <DictionaryRow key={item.id} item={item} studentColumn={studentColumn} />
+                            <DictionaryRow
+                                key={item.id}
+                                item={item}
+                                canEdit={AuthService.canManageResource(item.createdById)}
+                                onEdit={() => void navigate({
+                                    to: DICTIONARY_EDIT_ROUTE,
+                                    params: { dictionaryId: String(item.id) },
+                                })}
+                            />
                         ))}
                     </tbody>
                 </table>

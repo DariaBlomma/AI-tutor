@@ -1,8 +1,8 @@
 package com.aitutor.backend.controllers;
 
-import com.aitutor.backend.dto.vocabulary.VocabularyCreateRequest;
+import com.aitutor.backend.dto.vocabulary.VocabularyDetailResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyListItemResponse;
-import com.aitutor.backend.dto.vocabulary.VocabularyResponse;
+import com.aitutor.backend.dto.vocabulary.VocabularySaveRequest;
 import com.aitutor.backend.enums.VocabularyScope;
 import com.aitutor.backend.security.CustomUserDetails;
 import com.aitutor.backend.services.vocabulary.VocabularyService;
@@ -11,7 +11,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -21,7 +23,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * Словари: список учителя с фильтрами и создание словариков со страницы урока.
+ * Словари: список учителя с фильтрами, создание (полная форма и короткая форма на странице урока),
+ * чтение и обновление для формы редактирования.
  * Матчер /vocabularies/** — hasAnyRole("TEACHER", "ADMIN") в SecurityConfig.
  */
 @RestController
@@ -41,11 +44,26 @@ public class VocabularyController {
         return vocabularyService.list(userDetails.getId(), scope, courseId, studentId);
     }
 
-    /** Одно сохранение — до двух словариков (New words / Pronunciation) со страницы урока. */
+    /** Словарь целиком — форма редактирования. */
+    @GetMapping("/{id}")
+    public VocabularyDetailResponse getDetail(@PathVariable Long id,
+                                              @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return vocabularyService.getDetail(id, userDetails.getId());
+    }
+
+    /** Создание словаря: одно сохранение — один словарь. */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public List<VocabularyResponse> create(@Valid @RequestBody VocabularyCreateRequest request,
+    public VocabularyDetailResponse create(@Valid @RequestBody VocabularySaveRequest request,
                                            @AuthenticationPrincipal CustomUserDetails userDetails) {
         return vocabularyService.create(request, userDetails.getId());
+    }
+
+    /** Обновление словаря: все поля заменяются телом запроса. */
+    @PutMapping("/{id}")
+    public VocabularyDetailResponse update(@PathVariable Long id,
+                                           @Valid @RequestBody VocabularySaveRequest request,
+                                           @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return vocabularyService.update(id, request, userDetails.getId());
     }
 }

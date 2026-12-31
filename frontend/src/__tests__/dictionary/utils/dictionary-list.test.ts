@@ -1,10 +1,9 @@
-import { fakeVocabularyListItem } from '@/__tests__/fakeData';
-import { DictionaryStudentColumn, VocabularyScope } from '@/dictionary/types';
+import { fakeStudentBrief, fakeVocabularyListItem, fakeVocabularyStudent } from '@/__tests__/fakeData';
+import { VocabularyScope } from '@/dictionary/types';
 import {
-    formatStudentCount,
+    formatDictionaryStudents,
     getDictionaryChips,
     getDictionaryEmptyText,
-    getDictionaryStudentColumn,
     hasDictionaryFilters,
 } from '@/dictionary/utils';
 
@@ -30,30 +29,6 @@ describe('getDictionaryEmptyText', () => {
     });
 });
 
-describe('getDictionaryStudentColumn', () => {
-    it('shows assigned count for the shared list', () => {
-        expect(getDictionaryStudentColumn({ scope: VocabularyScope.SHARED }))
-            .toStrictEqual(DictionaryStudentColumn.ASSIGNED);
-    });
-
-    it('hides the assigned count when a student is selected in the shared list', () => {
-        expect(getDictionaryStudentColumn({ scope: VocabularyScope.SHARED, studentId: 7 })).toStrictEqual(null);
-    });
-
-    it('shows the student column for the individual list, even with a selected student', () => {
-        expect(getDictionaryStudentColumn({ scope: VocabularyScope.INDIVIDUAL }))
-            .toStrictEqual(DictionaryStudentColumn.STUDENT);
-        expect(getDictionaryStudentColumn({ scope: VocabularyScope.INDIVIDUAL, studentId: 7 }))
-            .toStrictEqual(DictionaryStudentColumn.STUDENT);
-    });
-
-    it('shows the student column for the all list and course-only filtering', () => {
-        expect(getDictionaryStudentColumn({})).toStrictEqual(DictionaryStudentColumn.STUDENT);
-        expect(getDictionaryStudentColumn({ courseId: 5 })).toStrictEqual(DictionaryStudentColumn.STUDENT);
-        expect(getDictionaryStudentColumn({ studentId: 7 })).toStrictEqual(DictionaryStudentColumn.STUDENT);
-    });
-});
-
 describe('getDictionaryChips', () => {
     it('returns course and lesson chips for a shared dictionary with a lesson', () => {
         expect(getDictionaryChips(fakeVocabularyListItem))
@@ -71,26 +46,17 @@ describe('getDictionaryChips', () => {
     });
 });
 
-describe('formatStudentCount', () => {
+describe('formatDictionaryStudents', () => {
+    it('lists all assigned students by name, comma-separated', () => {
+        expect(formatDictionaryStudents([fakeVocabularyStudent, fakeStudentBrief]))
+            .toStrictEqual('Karina Ivanova, Анна Петрова');
+    });
+
+    it('shows a single student for an individual dictionary', () => {
+        expect(formatDictionaryStudents([fakeVocabularyStudent])).toStrictEqual('Karina Ivanova');
+    });
+
     it('names unassigned dictionaries', () => {
-        expect(formatStudentCount(0)).toStrictEqual('Не назначен');
-    });
-
-    it('uses the singular for one student', () => {
-        expect(formatStudentCount(1)).toStrictEqual('1 ученик');
-        expect(formatStudentCount(21)).toStrictEqual('21 ученик');
-    });
-
-    it('uses the paucal for two to four students', () => {
-        expect(formatStudentCount(2)).toStrictEqual('2 ученика');
-        expect(formatStudentCount(3)).toStrictEqual('3 ученика');
-        expect(formatStudentCount(24)).toStrictEqual('24 ученика');
-    });
-
-    it('uses the plural for the rest, including 11 to 14', () => {
-        expect(formatStudentCount(5)).toStrictEqual('5 учеников');
-        expect(formatStudentCount(8)).toStrictEqual('8 учеников');
-        expect(formatStudentCount(12)).toStrictEqual('12 учеников');
-        expect(formatStudentCount(111)).toStrictEqual('111 учеников');
+        expect(formatDictionaryStudents([])).toStrictEqual('Не назначен');
     });
 });

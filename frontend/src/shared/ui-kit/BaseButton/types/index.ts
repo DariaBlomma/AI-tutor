@@ -7,4 +7,6 @@ export interface BaseButtonProps {
     type?: 'button' | 'submit';
     /** Дополнительный класс к кнопке. */
     className?: string;
+    /** Вид: primary — градиентная (по умолчанию), outline — прозрачная с рамкой («Отмена»). */
+    variant?: 'primary' | 'outline';
 }

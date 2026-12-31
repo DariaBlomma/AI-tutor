@@ -1,17 +1,16 @@
 import { BaseIconButton } from '@/shared/ui-kit/BaseIconButton/BaseIconButton.tsx';
 import { IconEye, IconPencil, IconStudents, IconTrash } from '@/shared/icons';
-import { studentDisplayName } from '@/shared/utils';
-import { DictionaryStudentColumn } from '@/dictionary/types';
 import type { DictionaryRowProps } from '@/dictionary/types';
-import { formatStudentCount, getDictionaryChips } from '@/dictionary/utils';
+import { formatDictionaryStudents, getDictionaryChips } from '@/dictionary/utils';
 
 import styles from './DictionaryRow.module.scss';
 
-// Строка списка словарей: название с чипами, число слов, колонка про учеников и действия.
-// Действия выключены: создание, просмотр, правка, назначение и удаление — следующие шаги фичи.
-export function DictionaryRow({ item, studentColumn }: DictionaryRowProps) {
+// Строка списка словарей: название с чипами, число слов, назначенные ученики списком через
+// запятую и действия. Редактирование (карандаш) работает у автора и админа; просмотр,
+// назначение и удаление выключены до своих шагов фичи.
+export function DictionaryRow({ item, canEdit, onEdit }: DictionaryRowProps) {
     const chips = getDictionaryChips(item);
-    const isUnassigned = item.studentCount === 0;
+    const isUnassigned = item.students.length === 0;
 
     return (
         <tr>
@@ -26,25 +25,24 @@ export function DictionaryRow({ item, studentColumn }: DictionaryRowProps) {
                 )}
             </td>
             <td>{item.wordCount}</td>
-            {studentColumn === DictionaryStudentColumn.ASSIGNED && (
-                <td>
-                    <span className={`${styles.assigned} ${isUnassigned ? styles.unassigned : ''}`}>
-                        {!isUnassigned && (
-                            <IconStudents width={16} height={16} className={styles.assignedIcon} />
-                        )}
-                        {formatStudentCount(item.studentCount)}
-                    </span>
-                </td>
-            )}
-            {studentColumn === DictionaryStudentColumn.STUDENT && (
-                <td>{item.student ? studentDisplayName(item.student) : '—'}</td>
-            )}
+            <td>
+                <span className={`${styles.assigned} ${isUnassigned ? styles.unassigned : ''}`}>
+                    {!isUnassigned && (
+                        <IconStudents width={16} height={16} className={styles.assignedIcon} />
+                    )}
+                    {formatDictionaryStudents(item.students)}
+                </span>
+            </td>
             <td>
                 <div className={styles.actions}>
                     <BaseIconButton label={`Открыть словарь «${item.title}»`} disabled>
                         <IconEye width={14} height={14} />
                     </BaseIconButton>
-                    <BaseIconButton label={`Редактировать словарь «${item.title}»`} disabled>
+                    <BaseIconButton
+                        label={`Редактировать словарь «${item.title}»`}
+                        disabled={!canEdit}
+                        onClick={onEdit}
+                    >
                         <IconPencil width={14} height={14} />
                     </BaseIconButton>
                     <BaseIconButton label="Назначить учеников" disabled>

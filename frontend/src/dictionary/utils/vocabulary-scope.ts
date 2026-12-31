@@ -10,13 +10,24 @@ export const VOCABULARY_SCOPE_LABELS: Record<VocabularyScope, string> = {
     [VocabularyScope.INDIVIDUAL]: 'Индивидуальные',
 };
 
-/** Опции переключателя фильтра: «Все» + значения охвата в порядке enum. */
+/** Подписи типа словаря в форме — единственным числом, про один словарь. */
+export const VOCABULARY_SCOPE_FORM_LABELS: Record<VocabularyScope, string> = {
+    [VocabularyScope.SHARED]: 'Общий',
+    [VocabularyScope.INDIVIDUAL]: 'Индивидуальный',
+};
+
+/** Опции переключателя фильтра списка: «Все» + значения охвата в порядке enum. */
 export const VOCABULARY_SCOPE_FILTER_OPTIONS: ReadonlyArray<BaseSegmentedOption> = [
     { value: VOCABULARY_SCOPE_FILTER_ALL, label: 'Все' },
     ...Object.values(VocabularyScope).map((scope) => ({ value: scope, label: VOCABULARY_SCOPE_LABELS[scope] })),
 ];
 
-/** Чип индивидуального словаря в списке; у общего вместо него — чипы курса и урока. */
+/** Опции переключателя типа в форме — в порядке enum. */
+export const VOCABULARY_SCOPE_FORM_OPTIONS: ReadonlyArray<BaseSegmentedOption<VocabularyScope>> = Object.values(
+    VocabularyScope,
+).map((scope) => ({ value: scope, label: VOCABULARY_SCOPE_FORM_LABELS[scope] }));
+
+/** Чип индивидуального словаря в списке; ему вслед идут чипы курса и урока, как у любого словаря. */
 export const INDIVIDUAL_DICTIONARY_CHIP = 'Индивидуальный';
 
 /** Значение фильтра охвата по значению переключателя: «Все» → undefined (параметр не задан). */

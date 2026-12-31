@@ -1,13 +1,15 @@
 package com.aitutor.backend.services.vocabulary;
 
-import com.aitutor.backend.dto.vocabulary.VocabularyCreateRequest;
+import com.aitutor.backend.dto.vocabulary.VocabularyDetailResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyListItemResponse;
-import com.aitutor.backend.dto.vocabulary.VocabularyResponse;
+import com.aitutor.backend.dto.vocabulary.VocabularySaveRequest;
+import com.aitutor.backend.dto.vocabulary.VocabularyWordRequest;
 import com.aitutor.backend.entities.Course;
 import com.aitutor.backend.entities.Lesson;
 import com.aitutor.backend.entities.StudentProfile;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.entities.Vocabulary;
+import com.aitutor.backend.entities.VocabularyWord;
 import com.aitutor.backend.enums.UserRole;
 import com.aitutor.backend.enums.VocabularyMode;
 import com.aitutor.backend.enums.VocabularyScope;
@@ -17,6 +19,7 @@ import com.aitutor.backend.mappers.VocabularyMapper;
 import com.aitutor.backend.mappers.teacher.TeacherMapperImpl;
 import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.UserRepository;
+import com.aitutor.backend.repositories.course.CourseRepository;
 import com.aitutor.backend.repositories.lesson.LessonRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository.VocabularyAssignedStudent;
@@ -46,18 +49,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 /**
- * Словари: создание словариков со страницы урока (до двух записей за сохранение, автотитул,
- * владение уроком и учеником) и список (счётчики слов и своих учеников, ученик индивидуального
- * словаря, проверка «свой ученик» в фильтре, админ). Видимость общих/индивидуальных —
- * в VocabularySpecificationsTest.
+ * Словари: создание (курс/урок, правило «индивидуальному ровно один ученик», свои ученики,
+ * автотитул), чтение и обновление (видимость, правит только автор, админ — любой) и список
+ * (счётчики слов и своих учеников, ученик индивидуального словаря, «свой ученик» в фильтре, админ).
+ * Видимость общих/индивидуальных в списке — в VocabularySpecificationsTest.
  */
 @ExtendWith(MockitoExtension.class)
 class VocabularyServiceTest {
@@ -66,9 +67,14 @@ class VocabularyServiceTest {
     private static final Long STUDENT_ID = 20L;
     private static final Long SECOND_STUDENT_ID = 21L;
     private static final Long FOREIGN_STUDENT_ID = 99L;
+    private static final Long COURSE_ID = 5L;
+    private static final Long LESSON_ID = 1L;
+    private static final Long VOCABULARY_ID = 100L;
 
     @Mock
     private LessonRepository lessonRepository;
+    @Mock
+    private CourseRepository courseRepository;
     @Mock
     private VocabularyRepository vocabularyRepository;
     @Mock
@@ -78,28 +84,32 @@ class VocabularyServiceTest {
 
     private VocabularyService vocabularyService;
 
-    private Lesson lesson;
     private Course course;
+    private Lesson lesson;
 
     @BeforeEach
     void setUp() {
-        vocabularyService = new VocabularyService(lessonRepository, vocabularyRepository,
+        vocabularyService = new VocabularyService(lessonRepository, courseRepository, vocabularyRepository,
                 userRepository, studentProfileRepository, new StudentAccessService(studentProfileRepository),
                 new VocabularyMapper(new TeacherMapperImpl()));
 
-        User teacher = User.builder().id(TEACHER_ID).build();
-        course = Course.builder().id(5L).name("A2+ — B1").teacher(teacher).build();
+        User teacher = User.builder().id(TEACHER_ID).role(UserRole.TEACHER).build();
+        course = Course.builder().id(COURSE_ID).name("A2+ — B1").teacher(teacher).build();
         lesson = Lesson.builder()
-                .id(1L)
+                .id(LESSON_ID)
                 .title("Lesson 1. All Tenses")
                 .course(course)
                 .build();
 
-        lenient().when(lessonRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(lesson));
+        lenient().when(userRepository.findActiveById(TEACHER_ID)).thenReturn(Optional.of(teacher));
+        lenient().when(lessonRepository.findByIdAndDeletedAtIsNull(LESSON_ID)).thenReturn(Optional.of(lesson));
+        lenient().when(courseRepository.findByIdAndDeletedAtIsNull(COURSE_ID)).thenReturn(Optional.of(course));
         lenient().when(studentProfileRepository.findByTeacherId(TEACHER_ID))
                 .thenReturn(List.of(studentProfile(STUDENT_ID), studentProfile(SECOND_STUDENT_ID)));
         lenient().when(userRepository.findActiveById(STUDENT_ID))
                 .thenReturn(Optional.of(student(STUDENT_ID)));
+        lenient().when(userRepository.findActiveById(SECOND_STUDENT_ID))
+                .thenReturn(Optional.of(student(SECOND_STUDENT_ID)));
         lenient().when(vocabularyRepository.save(any(Vocabulary.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
     }
@@ -109,119 +119,249 @@ class VocabularyServiceTest {
         SecurityContextHolder.clearContext();
     }
 
-    // ---------- создание словариков со страницы урока ----------
+    // ---------- создание ----------
 
     @Test
-    void create_bothBlocksEmpty_throwsInvalidRequest() {
-        VocabularyCreateRequest request = new VocabularyCreateRequest(1L, STUDENT_ID, List.of(), List.of());
+    void create_fullForm_savesSharedVocabularyWithWordsAndStudents() {
+        VocabularySaveRequest request = saveRequest("Unit 5 - Food & Drinks", VocabularyScope.SHARED,
+                COURSE_ID, LESSON_ID, List.of(STUDENT_ID, SECOND_STUDENT_ID));
 
-        assertThatThrownBy(() -> vocabularyService.create(request, TEACHER_ID))
-                .isInstanceOf(InvalidRequestException.class)
-                .hasMessageContaining("хотя бы один блок");
-        verify(vocabularyRepository, never()).save(any(Vocabulary.class));
-    }
+        VocabularyDetailResponse response = vocabularyService.create(request, TEACHER_ID);
 
-    @Test
-    void create_onlyNewWords_savesIndividualVocabularyOfLessonCourseAndStudent() {
-        VocabularyCreateRequest request = new VocabularyCreateRequest(1L, STUDENT_ID,
-                List.of("believe", "make up"), List.of());
-
-        List<VocabularyResponse> response = vocabularyService.create(request, TEACHER_ID);
-
-        String date = LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
-        assertThat(response).hasSize(1);
-        assertThat(response.get(0).getMode()).isEqualTo(VocabularyMode.NEW_WORDS);
-        // В названии нет урока — курс и урок видны чипами в списке.
-        assertThat(response.get(0).getTitle()).isEqualTo("New words | " + date);
+        assertThat(response.getTitle()).isEqualTo("Unit 5 - Food & Drinks");
+        assertThat(response.getScope()).isEqualTo(VocabularyScope.SHARED);
+        assertThat(response.getMode()).isEqualTo(VocabularyMode.NEW_WORDS);
+        assertThat(response.getCourseId()).isEqualTo(COURSE_ID);
+        assertThat(response.getCourseName()).isEqualTo("A2+ — B1");
+        assertThat(response.getLessonId()).isEqualTo(LESSON_ID);
+        assertThat(response.getLessonTitle()).isEqualTo("Lesson 1. All Tenses");
+        assertThat(response.getStudents()).extracting("id").containsExactly(STUDENT_ID, SECOND_STUDENT_ID);
+        assertThat(response.getWords()).hasSize(2);
+        assertThat(response.getWords().get(0).getWord()).isEqualTo("to be fond of");
+        assertThat(response.getWords().get(0).getTranscription()).isEqualTo("[biː fɒnd ɒv]");
+        assertThat(response.getWords().get(0).getTranslation()).isEqualTo("питать слабость к");
+        assertThat(response.getWords().get(1).getSortOrder()).isEqualTo(2);
 
         ArgumentCaptor<Vocabulary> captor = ArgumentCaptor.forClass(Vocabulary.class);
         verify(vocabularyRepository).save(captor.capture());
         Vocabulary saved = captor.getValue();
-        assertThat(saved.getMode()).isEqualTo(VocabularyMode.NEW_WORDS);
-        assertThat(saved.getScope()).isEqualTo(VocabularyScope.INDIVIDUAL);
         assertThat(saved.getCourse()).isSameAs(course);
         assertThat(saved.getLesson()).isSameAs(lesson);
-        assertThat(saved.getStudents()).extracting("id").containsExactly(STUDENT_ID);
         assertThat(saved.getCreatedBy().getId()).isEqualTo(TEACHER_ID);
-        assertThat(saved.getWords()).extracting("word").containsExactly("believe", "make up");
-        assertThat(saved.getWords()).extracting("sortOrder").containsExactly(1, 2);
+        assertThat(saved.getStudents()).extracting("id").containsExactlyInAnyOrder(STUDENT_ID, SECOND_STUDENT_ID);
     }
 
     @Test
-    void create_wordsHaveNoTranscriptionAndTranslation() {
-        VocabularyCreateRequest request = new VocabularyCreateRequest(1L, STUDENT_ID, List.of("believe"), List.of());
+    void create_blankTitle_autoTitleByModeWithoutLessonName() {
+        VocabularySaveRequest request = saveRequest("   ", VocabularyScope.INDIVIDUAL,
+                null, LESSON_ID, List.of(STUDENT_ID));
+        request.setMode(VocabularyMode.PRONUNCIATION);
 
-        vocabularyService.create(request, TEACHER_ID);
+        VocabularyDetailResponse response = vocabularyService.create(request, TEACHER_ID);
 
-        ArgumentCaptor<Vocabulary> captor = ArgumentCaptor.forClass(Vocabulary.class);
-        verify(vocabularyRepository).save(captor.capture());
-        assertThat(captor.getValue().getWords())
-                .allSatisfy(word -> {
-                    assertThat(word.getTranscription()).isNull();
-                    assertThat(word.getTranslation()).isNull();
-                });
+        String date = LocalDate.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy"));
+        assertThat(response.getTitle()).isEqualTo("Pronunciation | " + date);
     }
 
     @Test
-    void create_bothBlocks_savesTwoSeparateVocabularies() {
-        VocabularyCreateRequest request = new VocabularyCreateRequest(1L, STUDENT_ID,
-                List.of("believe"), List.of("bɪˈliːv"));
+    void create_lessonWithoutCourse_courseTakenFromLesson() {
+        VocabularySaveRequest request = saveRequest(null, VocabularyScope.INDIVIDUAL,
+                null, LESSON_ID, List.of(STUDENT_ID));
 
-        List<VocabularyResponse> response = vocabularyService.create(request, TEACHER_ID);
+        VocabularyDetailResponse response = vocabularyService.create(request, TEACHER_ID);
 
-        assertThat(response).hasSize(2);
-        assertThat(response).extracting("mode")
-                .containsExactly(VocabularyMode.NEW_WORDS, VocabularyMode.PRONUNCIATION);
-        verify(vocabularyRepository, times(2)).save(any(Vocabulary.class));
+        assertThat(response.getCourseId()).isEqualTo(COURSE_ID);
+        assertThat(response.getLessonId()).isEqualTo(LESSON_ID);
     }
 
     @Test
-    void create_blankLinesDropped() {
-        VocabularyCreateRequest request = new VocabularyCreateRequest(1L, STUDENT_ID,
-                List.of("  believe  ", "   ", ""), List.of());
-
-        List<VocabularyResponse> response = vocabularyService.create(request, TEACHER_ID);
-
-        assertThat(response).hasSize(1);
-        ArgumentCaptor<Vocabulary> captor = ArgumentCaptor.forClass(Vocabulary.class);
-        verify(vocabularyRepository).save(captor.capture());
-        assertThat(captor.getValue().getWords()).extracting("word").containsExactly("believe");
-    }
-
-    @Test
-    void create_lessonOfAnotherTeacher_throwsAccessDenied() {
-        User otherTeacher = User.builder().id(99L).build();
-        lesson = Lesson.builder().id(1L).title("T")
-                .course(Course.builder().id(5L).name("C").teacher(otherTeacher).build())
-                .build();
-        when(lessonRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.of(lesson));
-
-        VocabularyCreateRequest request = new VocabularyCreateRequest(1L, STUDENT_ID,
-                List.of("believe"), List.of());
+    void create_noLessonAndNoCourse_throwsInvalidRequest() {
+        VocabularySaveRequest request = saveRequest("T", VocabularyScope.SHARED, null, null, List.of());
 
         assertThatThrownBy(() -> vocabularyService.create(request, TEACHER_ID))
-                .isInstanceOf(AccessDeniedException.class)
-                .hasMessageContaining("другому учителю");
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("Выберите курс");
+        verify(vocabularyRepository, never()).save(any(Vocabulary.class));
+    }
+
+    @Test
+    void create_lessonFromAnotherCourse_throwsInvalidRequest() {
+        VocabularySaveRequest request = saveRequest("T", VocabularyScope.SHARED,
+                77L, LESSON_ID, List.of());
+
+        assertThatThrownBy(() -> vocabularyService.create(request, TEACHER_ID))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("не из выбранного курса");
+    }
+
+    @Test
+    void create_unknownLesson_throwsNotFound() {
+        when(lessonRepository.findByIdAndDeletedAtIsNull(LESSON_ID)).thenReturn(Optional.empty());
+        VocabularySaveRequest request = saveRequest("T", VocabularyScope.SHARED, COURSE_ID, LESSON_ID, List.of());
+
+        assertThatThrownBy(() -> vocabularyService.create(request, TEACHER_ID))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Урок не найден");
+    }
+
+    @Test
+    void create_unknownCourse_throwsNotFound() {
+        when(courseRepository.findByIdAndDeletedAtIsNull(COURSE_ID)).thenReturn(Optional.empty());
+        VocabularySaveRequest request = saveRequest("T", VocabularyScope.SHARED, COURSE_ID, null, List.of());
+
+        assertThatThrownBy(() -> vocabularyService.create(request, TEACHER_ID))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Курс не найден");
+    }
+
+    @Test
+    void create_individual_needsExactlyOneStudent() {
+        assertThatThrownBy(() -> vocabularyService.create(
+                saveRequest("T", VocabularyScope.INDIVIDUAL, COURSE_ID, null, List.of()), TEACHER_ID))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("ровно одному ученику");
+        assertThatThrownBy(() -> vocabularyService.create(
+                saveRequest("T", VocabularyScope.INDIVIDUAL, COURSE_ID, null, List.of(STUDENT_ID, SECOND_STUDENT_ID)),
+                TEACHER_ID))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("ровно одному ученику");
+        verify(vocabularyRepository, never()).save(any(Vocabulary.class));
+    }
+
+    @Test
+    void create_shared_withoutStudents_allowed() {
+        VocabularySaveRequest request = saveRequest("T", VocabularyScope.SHARED, COURSE_ID, null, null);
+
+        VocabularyDetailResponse response = vocabularyService.create(request, TEACHER_ID);
+
+        assertThat(response.getStudents()).isEmpty();
     }
 
     @Test
     void create_studentNotOwned_throwsAccessDenied() {
         when(studentProfileRepository.findByTeacherId(TEACHER_ID)).thenReturn(List.of());
-        VocabularyCreateRequest request = new VocabularyCreateRequest(1L, STUDENT_ID,
-                List.of("believe"), List.of());
+        VocabularySaveRequest request = saveRequest("T", VocabularyScope.SHARED, COURSE_ID, null, List.of(STUDENT_ID));
 
         assertThatThrownBy(() -> vocabularyService.create(request, TEACHER_ID))
                 .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("не привязан");
+        verify(vocabularyRepository, never()).save(any(Vocabulary.class));
     }
 
     @Test
-    void create_unknownLesson_throwsNotFound() {
-        when(lessonRepository.findByIdAndDeletedAtIsNull(1L)).thenReturn(Optional.empty());
-        VocabularyCreateRequest request = new VocabularyCreateRequest(1L, STUDENT_ID,
-                List.of("believe"), List.of());
+    void create_studentNotFound_throwsInvalidRequest() {
+        when(userRepository.findActiveById(STUDENT_ID)).thenReturn(Optional.empty());
+        VocabularySaveRequest request = saveRequest("T", VocabularyScope.INDIVIDUAL, COURSE_ID, null, List.of(STUDENT_ID));
 
         assertThatThrownBy(() -> vocabularyService.create(request, TEACHER_ID))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("Ученик не найден");
+    }
+
+    @Test
+    void create_duplicateStudentIds_savedOnce() {
+        VocabularySaveRequest request = saveRequest("T", VocabularyScope.SHARED, COURSE_ID, null,
+                List.of(STUDENT_ID, STUDENT_ID));
+
+        vocabularyService.create(request, TEACHER_ID);
+
+        ArgumentCaptor<Vocabulary> captor = ArgumentCaptor.forClass(Vocabulary.class);
+        verify(vocabularyRepository).save(captor.capture());
+        assertThat(captor.getValue().getStudents()).hasSize(1);
+    }
+
+    // ---------- чтение и обновление ----------
+
+    @Test
+    void getDetail_ownDictionary_returnsWordsAndStudents() {
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existingVocabulary()));
+
+        VocabularyDetailResponse response = vocabularyService.getDetail(VOCABULARY_ID, TEACHER_ID);
+
+        assertThat(response.getId()).isEqualTo(VOCABULARY_ID);
+        assertThat(response.getWords()).extracting("word").containsExactly("believe", "make up");
+        assertThat(response.getStudents()).extracting("id").containsExactly(STUDENT_ID);
+    }
+
+    @Test
+    void getDetail_foreignIndividual_throwsNotFound() {
+        Vocabulary foreign = existingVocabulary();
+        foreign.setCreatedBy(User.builder().id(99L).build());
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(foreign));
+
+        assertThatThrownBy(() -> vocabularyService.getDetail(VOCABULARY_ID, TEACHER_ID))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Словарь не найден");
+    }
+
+    @Test
+    void getDetail_foreignShared_visible() {
+        Vocabulary foreign = existingVocabulary();
+        foreign.setScope(VocabularyScope.SHARED);
+        foreign.setCreatedBy(User.builder().id(99L).build());
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(foreign));
+
+        assertThat(vocabularyService.getDetail(VOCABULARY_ID, TEACHER_ID).getId()).isEqualTo(VOCABULARY_ID);
+    }
+
+    @Test
+    void update_author_replacesFieldsWordsAndStudents() {
+        Vocabulary existing = existingVocabulary();
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
+        Lesson otherLesson = Lesson.builder().id(2L).title("Lesson 2").course(course).build();
+        when(lessonRepository.findByIdAndDeletedAtIsNull(2L)).thenReturn(Optional.of(otherLesson));
+        VocabularySaveRequest request = saveRequest("Renamed", VocabularyScope.SHARED, COURSE_ID, 2L,
+                List.of(SECOND_STUDENT_ID));
+        request.setMode(VocabularyMode.PRONUNCIATION);
+
+        VocabularyDetailResponse response = vocabularyService.update(VOCABULARY_ID, request, TEACHER_ID);
+
+        assertThat(response.getTitle()).isEqualTo("Renamed");
+        assertThat(response.getScope()).isEqualTo(VocabularyScope.SHARED);
+        assertThat(response.getMode()).isEqualTo(VocabularyMode.PRONUNCIATION);
+        assertThat(response.getLessonId()).isEqualTo(2L);
+        assertThat(response.getStudents()).extracting("id").containsExactly(SECOND_STUDENT_ID);
+        assertThat(response.getWords()).extracting("word").containsExactly("to be fond of", "a glass of water");
+        assertThat(response.getWords()).extracting("sortOrder").containsExactly(1, 2);
+        // Автор не меняется при обновлении.
+        assertThat(existing.getCreatedBy().getId()).isEqualTo(TEACHER_ID);
+        verify(vocabularyRepository).save(existing);
+    }
+
+    @Test
+    void update_foreignDictionary_throwsAccessDenied() {
+        Vocabulary foreign = existingVocabulary();
+        foreign.setScope(VocabularyScope.SHARED);
+        foreign.setCreatedBy(User.builder().id(99L).build());
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(foreign));
+
+        assertThatThrownBy(() -> vocabularyService.update(VOCABULARY_ID,
+                saveRequest("T", VocabularyScope.SHARED, COURSE_ID, null, List.of()), TEACHER_ID))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("другим учителем");
+        verify(vocabularyRepository, never()).save(any(Vocabulary.class));
+    }
+
+    @Test
+    void update_admin_canEditForeignDictionary() {
+        authenticateAsAdmin();
+        Vocabulary foreign = existingVocabulary();
+        foreign.setCreatedBy(User.builder().id(99L).build());
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(foreign));
+
+        vocabularyService.update(VOCABULARY_ID,
+                saveRequest("By admin", VocabularyScope.SHARED, COURSE_ID, null, List.of()), TEACHER_ID);
+
+        verify(vocabularyRepository).save(foreign);
+        assertThat(foreign.getTitle()).isEqualTo("By admin");
+    }
+
+    @Test
+    void update_unknownVocabulary_throwsNotFound() {
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> vocabularyService.update(VOCABULARY_ID,
+                saveRequest("T", VocabularyScope.SHARED, COURSE_ID, null, List.of()), TEACHER_ID))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 
@@ -247,33 +387,32 @@ class VocabularyServiceTest {
         VocabularyListItemResponse sharedItem = items.get(0);
         assertThat(sharedItem.getTitle()).isEqualTo("Unit 5");
         assertThat(sharedItem.getScope()).isEqualTo(VocabularyScope.SHARED);
-        assertThat(sharedItem.getCourseId()).isEqualTo(5L);
+        assertThat(sharedItem.getCreatedById()).isEqualTo(TEACHER_ID);
+        assertThat(sharedItem.getCourseId()).isEqualTo(COURSE_ID);
         assertThat(sharedItem.getCourseName()).isEqualTo("A2+ — B1");
-        assertThat(sharedItem.getLessonId()).isEqualTo(1L);
+        assertThat(sharedItem.getLessonId()).isEqualTo(LESSON_ID);
         assertThat(sharedItem.getLessonTitle()).isEqualTo("Lesson 1. All Tenses");
         assertThat(sharedItem.getWordCount()).isEqualTo(45L);
-        assertThat(sharedItem.getStudentCount()).isEqualTo(2L);
-        assertThat(sharedItem.getStudent()).isNull();
+        assertThat(sharedItem.getStudents()).extracting("id").containsExactly(STUDENT_ID, SECOND_STUDENT_ID);
 
         VocabularyListItemResponse individualItem = items.get(1);
         assertThat(individualItem.getScope()).isEqualTo(VocabularyScope.INDIVIDUAL);
         assertThat(individualItem.getLessonId()).isNull();
         assertThat(individualItem.getLessonTitle()).isNull();
         assertThat(individualItem.getWordCount()).isEqualTo(23L);
-        assertThat(individualItem.getStudentCount()).isEqualTo(1L);
-        assertThat(individualItem.getStudent().getId()).isEqualTo(STUDENT_ID);
-        assertThat(individualItem.getStudent().getFirstName()).isEqualTo("Karina");
-        assertThat(individualItem.getStudent().getLastName()).isEqualTo("Ivanova");
+        assertThat(individualItem.getStudents()).extracting("id").containsExactly(STUDENT_ID);
+        assertThat(individualItem.getStudents().get(0).getFirstName()).isEqualTo("Karina");
+        assertThat(individualItem.getStudents().get(0).getLastName()).isEqualTo("Ivanova");
 
         VocabularyListItemResponse unassignedItem = items.get(2);
         assertThat(unassignedItem.getWordCount()).isZero();
-        assertThat(unassignedItem.getStudentCount()).isZero();
-        assertThat(unassignedItem.getStudent()).isNull();
+        assertThat(unassignedItem.getStudents()).isEmpty();
     }
 
     @Test
     void list_newestLast() {
-        when(vocabularyRepository.findAll(ArgumentMatchers.<Specification<Vocabulary>>any(), any(Sort.class))).thenReturn(List.of());
+        when(vocabularyRepository.findAll(ArgumentMatchers.<Specification<Vocabulary>>any(), any(Sort.class)))
+                .thenReturn(List.of());
 
         vocabularyService.list(TEACHER_ID, null, null, null);
 
@@ -286,7 +425,8 @@ class VocabularyServiceTest {
 
     @Test
     void list_emptyResult_skipsAggregateQueries() {
-        when(vocabularyRepository.findAll(ArgumentMatchers.<Specification<Vocabulary>>any(), any(Sort.class))).thenReturn(List.of());
+        when(vocabularyRepository.findAll(ArgumentMatchers.<Specification<Vocabulary>>any(), any(Sort.class)))
+                .thenReturn(List.of());
 
         List<VocabularyListItemResponse> items = vocabularyService.list(TEACHER_ID, null, null, null);
 
@@ -306,8 +446,7 @@ class VocabularyServiceTest {
 
         assertThat(items).hasSize(1);
         assertThat(items.get(0).getWordCount()).isEqualTo(5L);
-        assertThat(items.get(0).getStudentCount()).isZero();
-        assertThat(items.get(0).getStudent()).isNull();
+        assertThat(items.get(0).getStudents()).isEmpty();
         verify(vocabularyRepository, never()).findAssignedStudents(anyList(), anyList());
     }
 
@@ -331,21 +470,50 @@ class VocabularyServiceTest {
                 .thenReturn(List.of(assigned(1L, student(FOREIGN_STUDENT_ID))));
 
         List<VocabularyListItemResponse> items =
-                vocabularyService.list(TEACHER_ID, VocabularyScope.SHARED, 5L, FOREIGN_STUDENT_ID);
+                vocabularyService.list(TEACHER_ID, VocabularyScope.SHARED, COURSE_ID, FOREIGN_STUDENT_ID);
 
         assertThat(items).hasSize(1);
-        assertThat(items.get(0).getStudentCount()).isEqualTo(1L);
+        assertThat(items.get(0).getStudents()).extracting("id").containsExactly(FOREIGN_STUDENT_ID);
         verify(studentProfileRepository, never()).findByTeacherId(any());
+    }
+
+    // ---------- helpers ----------
+
+    private static VocabularySaveRequest saveRequest(String title, VocabularyScope scope, Long courseId,
+                                                     Long lessonId, List<Long> studentIds) {
+        return new VocabularySaveRequest(title, scope, VocabularyMode.NEW_WORDS, courseId, lessonId, studentIds,
+                List.of(new VocabularyWordRequest("  to be fond of ", " [biː fɒnd ɒv] ", " питать слабость к "),
+                        new VocabularyWordRequest("a glass of water", "[ə ɡlɑːs əv ˈwɔː.tə]", "стакан воды")));
+    }
+
+    private static Vocabulary existingVocabulary() {
+        Vocabulary vocabulary = Vocabulary.builder()
+                .id(VOCABULARY_ID)
+                .course(Course.builder().id(COURSE_ID).name("A2+ — B1").build())
+                .mode(VocabularyMode.NEW_WORDS)
+                .scope(VocabularyScope.INDIVIDUAL)
+                .title("Old title")
+                .createdBy(User.builder().id(TEACHER_ID).build())
+                .build();
+        vocabulary.getStudents().add(User.builder().id(STUDENT_ID).role(UserRole.STUDENT).build());
+        vocabulary.getWords().add(VocabularyWord.builder()
+                .vocabulary(vocabulary).word("believe").transcription("[bɪˈliːv]").translation("верить")
+                .sortOrder(1).build());
+        vocabulary.getWords().add(VocabularyWord.builder()
+                .vocabulary(vocabulary).word("make up").transcription("[meɪk ʌp]").translation("выдумывать")
+                .sortOrder(2).build());
+        return vocabulary;
     }
 
     private static Vocabulary vocabulary(Long id, VocabularyScope scope, String title, Lesson vocabLesson) {
         return Vocabulary.builder()
                 .id(id)
-                .course(Course.builder().id(5L).name("A2+ — B1").build())
+                .course(Course.builder().id(COURSE_ID).name("A2+ — B1").build())
                 .lesson(vocabLesson)
                 .mode(VocabularyMode.NEW_WORDS)
                 .scope(scope)
                 .title(title)
+                .createdBy(User.builder().id(TEACHER_ID).build())
                 .build();
     }
 

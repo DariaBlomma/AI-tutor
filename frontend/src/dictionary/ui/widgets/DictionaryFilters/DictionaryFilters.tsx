@@ -2,15 +2,15 @@ import { useMemo } from 'react';
 
 import { BaseSegmentedControl } from '@/shared/ui-kit/BaseSegmentedControl/BaseSegmentedControl.tsx';
 import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle.tsx';
-import { idToSelectValue, selectValueToId, studentDisplayName } from '@/shared/utils';
+import { idToSelectValue, selectValueToId } from '@/shared/utils';
 import { useCourseCatalog } from '@/course/hooks';
-import { useTeacherStudents } from '@/teacher/hooks';
 import type { DictionaryFiltersProps } from '@/dictionary/types';
 import {
     toScopeFilter,
     VOCABULARY_SCOPE_FILTER_ALL,
     VOCABULARY_SCOPE_FILTER_OPTIONS,
 } from '@/dictionary/utils';
+import { useStudentSelectOptions } from '@/teacher/hooks';
 
 import styles from './DictionaryFilters.module.scss';
 
@@ -20,15 +20,11 @@ import styles from './DictionaryFilters.module.scss';
 // словари), ученики — свои.
 export function DictionaryFilters({ filters, onChange }: DictionaryFiltersProps) {
     const { courses } = useCourseCatalog();
-    const { students } = useTeacherStudents();
+    const { options: studentOptions } = useStudentSelectOptions();
 
     const courseOptions = useMemo(
         () => courses.map((course) => ({ value: String(course.id), label: course.name })),
         [courses],
-    );
-    const studentOptions = useMemo(
-        () => students.map((student) => ({ value: String(student.id), label: studentDisplayName(student) })),
-        [students],
     );
 
     return (

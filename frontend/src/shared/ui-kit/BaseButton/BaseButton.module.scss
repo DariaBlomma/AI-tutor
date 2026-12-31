@@ -3,7 +3,7 @@
 .button {
   padding: 10px 14px;
   background: linear-gradient(135deg, var(--p), var(--pd));
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--r, 6px);
   color: var(--c1);
   font-family: inherit;
@@ -11,7 +11,7 @@
   font-weight: 600;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.15s, color 0.15s;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 
   // Кликабельный элемент: hover и active меняют цвет, не размер (правило в global.scss).
   &:hover:not(:disabled) {
@@ -25,5 +25,24 @@
   &:disabled {
     cursor: not-allowed;
     opacity: 0.45;
+  }
+}
+
+// Второстепенная кнопка («Отмена»): прозрачная, с рамкой акцентного цвета.
+.outline {
+  background: transparent;
+  border-color: rgba(157, 124, 242, 0.45);
+  color: var(--p);
+
+  &:hover:not(:disabled) {
+    background: rgba(157, 124, 242, 0.1);
+    border-color: var(--p);
+    color: var(--pl);
+  }
+
+  &:active:not(:disabled) {
+    background: rgba(157, 124, 242, 0.18);
+    border-color: var(--pd);
+    color: var(--pl);
   }
 }

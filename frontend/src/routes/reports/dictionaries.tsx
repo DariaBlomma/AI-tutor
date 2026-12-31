@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from '@tanstack/react-router';
 
 import { AuthService } from '@/auth/services/AuthService.ts';
+import { DICTIONARY_LIST_ROUTE, DICTIONARY_LIST_SEARCH_ALL } from '@/dictionary/data';
 import { DictionaryStudentListView } from '@/dictionary/ui/views/DictionaryStudentListView/DictionaryStudentListView.tsx';
 import { STUDENT_HOMEWORK_TABS } from '@/reports/data';
 
@@ -9,12 +10,8 @@ import { STUDENT_HOMEWORK_TABS } from '@/reports/data';
 export const Route = createFileRoute('/reports/dictionaries')({
     beforeLoad: () => {
         if (AuthService.hasTeacherAccess()) {
-            // Роут списка словарей валидирует search — redirect обязан передать search
-            // со всеми ключами (undefined = без фильтров).
-            throw redirect({
-                to: '/courses/dictionaries',
-                search: { scope: undefined, courseId: undefined, studentId: undefined },
-            });
+            // Роут списка словарей валидирует search — redirect обязан передать search.
+            throw redirect({ to: DICTIONARY_LIST_ROUTE, search: DICTIONARY_LIST_SEARCH_ALL });
         }
     },
     component: StudentDictionariesRoute,

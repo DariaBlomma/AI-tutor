@@ -7,6 +7,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /** Строка списка словарей (GET /vocabularies). */
 @Data
 @NoArgsConstructor
@@ -29,11 +31,11 @@ public class VocabularyListItemResponse {
 
     private String lessonTitle;
 
+    /** Автор словаря: фронт решает по нему, показывать ли правку (админ может любой). */
+    private Long createdById;
+
     private long wordCount;
 
-    /** Скольким ученикам учителя словарь назначен (админу считаем всех назначенных). */
-    private long studentCount;
-
-    /** Единственный ученик индивидуального словаря; у общего — null. */
-    private StudentBriefResponse student;
+    /** Ученики учителя, которым словарь назначен (админу считаем всех назначенных); у индивидуального — ровно один. */
+    private List<StudentBriefResponse> students;
 }

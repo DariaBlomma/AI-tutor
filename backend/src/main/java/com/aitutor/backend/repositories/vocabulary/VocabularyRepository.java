@@ -10,9 +10,13 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface VocabularyRepository extends JpaRepository<Vocabulary, Long>, JpaSpecificationExecutor<Vocabulary> {
+
+    /** Словарь по id без удалённых — форма редактирования и обновление. */
+    Optional<Vocabulary> findByIdAndDeletedAtIsNull(Long id);
 
     /** Число слов по списку словарей одним запросом — колонка «Слов» без N+1. */
     @Query("""

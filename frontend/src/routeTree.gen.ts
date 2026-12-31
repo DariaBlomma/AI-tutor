@@ -31,11 +31,13 @@ import { Route as TasksBankPublicIdRouteImport } from './routes/tasks-bank/$publ
 import { Route as TasksBankCreateRouteImport } from './routes/tasks-bank/create'
 import { Route as TasksBankGrammarTypesRouteImport } from './routes/tasks-bank/grammar-types'
 import { Route as TasksBankTopicsRouteImport } from './routes/tasks-bank/topics'
+import { Route as CoursesDictionariesNewRouteImport } from './routes/courses/dictionaries_.new'
 import { Route as StudentWorkWorkIdRouteImport } from './routes/student/work.$workId'
 import { Route as TasksBankEditPublicIdRouteImport } from './routes/tasks-bank/edit.$publicId'
 import { Route as TeacherStudentsIndexRouteImport } from './routes/teacher/students/index'
 import { Route as TeacherStudentsProfilesRouteImport } from './routes/teacher/students/profiles'
 import { Route as TeacherStudentsReportsRouteImport } from './routes/teacher/students/reports'
+import { Route as CoursesDictionariesDictionaryIdEditRouteImport } from './routes/courses/dictionaries_.$dictionaryId.edit'
 import { Route as StudentWorkWorkIdExecutionRouteImport } from './routes/student/work.$workId.execution'
 import { Route as StudentWorkWorkIdReportRouteImport } from './routes/student/work.$workId.report'
 import { Route as TeacherStudentsStudentIdWorkWorkIdReportRouteImport } from './routes/teacher/students/$studentId/work/$workId.report'
@@ -151,6 +153,11 @@ const TasksBankTopicsRoute = TasksBankTopicsRouteImport.update({
   path: '/tasks-bank/topics',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoursesDictionariesNewRoute = CoursesDictionariesNewRouteImport.update({
+  id: '/courses/dictionaries_/new',
+  path: '/courses/dictionaries/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudentWorkWorkIdRoute = StudentWorkWorkIdRouteImport.update({
   id: '/student/work/$workId',
   path: '/student/work/$workId',
@@ -176,6 +183,12 @@ const TeacherStudentsReportsRoute = TeacherStudentsReportsRouteImport.update({
   path: '/teacher/students/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoursesDictionariesDictionaryIdEditRoute =
+  CoursesDictionariesDictionaryIdEditRouteImport.update({
+    id: '/courses/dictionaries_/$dictionaryId/edit',
+    path: '/courses/dictionaries/$dictionaryId/edit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const StudentWorkWorkIdExecutionRoute =
   StudentWorkWorkIdExecutionRouteImport.update({
     id: '/execution',
@@ -223,11 +236,13 @@ export interface FileRoutesByFullPath {
   '/courses/': typeof CoursesIndexRoute
   '/reports/': typeof ReportsIndexRoute
   '/tasks-bank/': typeof TasksBankIndexRoute
+  '/courses/dictionaries/new': typeof CoursesDictionariesNewRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
   '/teacher/students/profiles': typeof TeacherStudentsProfilesRoute
   '/teacher/students/reports': typeof TeacherStudentsReportsRoute
   '/teacher/students/': typeof TeacherStudentsIndexRoute
+  '/courses/dictionaries/$dictionaryId/edit': typeof CoursesDictionariesDictionaryIdEditRoute
   '/student/work/$workId/execution': typeof StudentWorkWorkIdExecutionRoute
   '/student/work/$workId/report': typeof StudentWorkWorkIdReportRoute
   '/teacher/students/$studentId/work/$workId/report': typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
@@ -256,11 +271,13 @@ export interface FileRoutesByTo {
   '/courses': typeof CoursesIndexRoute
   '/reports': typeof ReportsIndexRoute
   '/tasks-bank': typeof TasksBankIndexRoute
+  '/courses/dictionaries/new': typeof CoursesDictionariesNewRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
   '/teacher/students/profiles': typeof TeacherStudentsProfilesRoute
   '/teacher/students/reports': typeof TeacherStudentsReportsRoute
   '/teacher/students': typeof TeacherStudentsIndexRoute
+  '/courses/dictionaries/$dictionaryId/edit': typeof CoursesDictionariesDictionaryIdEditRoute
   '/student/work/$workId/execution': typeof StudentWorkWorkIdExecutionRoute
   '/student/work/$workId/report': typeof StudentWorkWorkIdReportRoute
   '/teacher/students/$studentId/work/$workId/report': typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
@@ -290,11 +307,13 @@ export interface FileRoutesById {
   '/courses/': typeof CoursesIndexRoute
   '/reports/': typeof ReportsIndexRoute
   '/tasks-bank/': typeof TasksBankIndexRoute
+  '/courses/dictionaries_/new': typeof CoursesDictionariesNewRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
   '/teacher/students/profiles': typeof TeacherStudentsProfilesRoute
   '/teacher/students/reports': typeof TeacherStudentsReportsRoute
   '/teacher/students/': typeof TeacherStudentsIndexRoute
+  '/courses/dictionaries_/$dictionaryId/edit': typeof CoursesDictionariesDictionaryIdEditRoute
   '/student/work/$workId/execution': typeof StudentWorkWorkIdExecutionRoute
   '/student/work/$workId/report': typeof StudentWorkWorkIdReportRoute
   '/teacher/students/$studentId/work/$workId/report': typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
@@ -325,11 +344,13 @@ export interface FileRouteTypes {
     | '/courses/'
     | '/reports/'
     | '/tasks-bank/'
+    | '/courses/dictionaries/new'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
     | '/teacher/students/profiles'
     | '/teacher/students/reports'
     | '/teacher/students/'
+    | '/courses/dictionaries/$dictionaryId/edit'
     | '/student/work/$workId/execution'
     | '/student/work/$workId/report'
     | '/teacher/students/$studentId/work/$workId/report'
@@ -358,11 +379,13 @@ export interface FileRouteTypes {
     | '/courses'
     | '/reports'
     | '/tasks-bank'
+    | '/courses/dictionaries/new'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
     | '/teacher/students/profiles'
     | '/teacher/students/reports'
     | '/teacher/students'
+    | '/courses/dictionaries/$dictionaryId/edit'
     | '/student/work/$workId/execution'
     | '/student/work/$workId/report'
     | '/teacher/students/$studentId/work/$workId/report'
@@ -391,11 +414,13 @@ export interface FileRouteTypes {
     | '/courses/'
     | '/reports/'
     | '/tasks-bank/'
+    | '/courses/dictionaries_/new'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
     | '/teacher/students/profiles'
     | '/teacher/students/reports'
     | '/teacher/students/'
+    | '/courses/dictionaries_/$dictionaryId/edit'
     | '/student/work/$workId/execution'
     | '/student/work/$workId/report'
     | '/teacher/students/$studentId/work/$workId/report'
@@ -421,11 +446,13 @@ export interface RootRouteChildren {
   CoursesIndexRoute: typeof CoursesIndexRoute
   ReportsIndexRoute: typeof ReportsIndexRoute
   TasksBankIndexRoute: typeof TasksBankIndexRoute
+  CoursesDictionariesNewRoute: typeof CoursesDictionariesNewRoute
   StudentWorkWorkIdRoute: typeof StudentWorkWorkIdRouteWithChildren
   TasksBankEditPublicIdRoute: typeof TasksBankEditPublicIdRoute
   TeacherStudentsProfilesRoute: typeof TeacherStudentsProfilesRoute
   TeacherStudentsReportsRoute: typeof TeacherStudentsReportsRoute
   TeacherStudentsIndexRoute: typeof TeacherStudentsIndexRoute
+  CoursesDictionariesDictionaryIdEditRoute: typeof CoursesDictionariesDictionaryIdEditRoute
   TeacherStudentsStudentIdWorkWorkIdReportRoute: typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
   TeacherStudentsStudentIdWorkWorkIdReviewRoute: typeof TeacherStudentsStudentIdWorkWorkIdReviewRoute
 }
@@ -586,6 +613,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TasksBankTopicsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/courses/dictionaries_/new': {
+      id: '/courses/dictionaries_/new'
+      path: '/courses/dictionaries/new'
+      fullPath: '/courses/dictionaries/new'
+      preLoaderRoute: typeof CoursesDictionariesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/student/work/$workId': {
       id: '/student/work/$workId'
       path: '/student/work/$workId'
@@ -619,6 +653,13 @@ declare module '@tanstack/react-router' {
       path: '/teacher/students/reports'
       fullPath: '/teacher/students/reports'
       preLoaderRoute: typeof TeacherStudentsReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/dictionaries_/$dictionaryId/edit': {
+      id: '/courses/dictionaries_/$dictionaryId/edit'
+      path: '/courses/dictionaries/$dictionaryId/edit'
+      fullPath: '/courses/dictionaries/$dictionaryId/edit'
+      preLoaderRoute: typeof CoursesDictionariesDictionaryIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/student/work/$workId/execution': {
@@ -702,11 +743,14 @@ const rootRouteChildren: RootRouteChildren = {
   CoursesIndexRoute: CoursesIndexRoute,
   ReportsIndexRoute: ReportsIndexRoute,
   TasksBankIndexRoute: TasksBankIndexRoute,
+  CoursesDictionariesNewRoute: CoursesDictionariesNewRoute,
   StudentWorkWorkIdRoute: StudentWorkWorkIdRouteWithChildren,
   TasksBankEditPublicIdRoute: TasksBankEditPublicIdRoute,
   TeacherStudentsProfilesRoute: TeacherStudentsProfilesRoute,
   TeacherStudentsReportsRoute: TeacherStudentsReportsRoute,
   TeacherStudentsIndexRoute: TeacherStudentsIndexRoute,
+  CoursesDictionariesDictionaryIdEditRoute:
+    CoursesDictionariesDictionaryIdEditRoute,
   TeacherStudentsStudentIdWorkWorkIdReportRoute:
     TeacherStudentsStudentIdWorkWorkIdReportRoute,
   TeacherStudentsStudentIdWorkWorkIdReviewRoute:

@@ -1,0 +1,54 @@
+@use '@/shared/styles/variables' as *;
+
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+// Три столбца в один ряд; уже 700px — друг под другом.
+// Строка тянется по самому высокому элементу: все инпуты ряда всегда одной высоты,
+// подписи и счётчики — на общих уровнях, как бы ни переносилась подпись.
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+
+  @media (max-width: 699px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Поле = подпись (сверху) + инпут (растягивается на свободную высоту) + «Строк: N» (снизу).
+.cell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+  min-width: 0;
+}
+
+// Место под подпись — ровно две строки: однострочная не поднимает свой инпут выше соседних,
+// двухстрочная не опускает; текст подписи не обрезается.
+.label {
+  min-height: 30px;
+}
+
+// Инпут заполняет среднюю строку ячейки; собственные стили BaseInputTextarea не трогаем
+// (переданный className затирает их внутренний класс — textarea становится белой).
+// resize: vertical остаётся: растянутый инпут поднимает весь ряд, соседние тянутся за ним.
+.cell textarea {
+  height: 100%;
+}
+
+.counter {
+  font-size: 12px;
+  color: $c3;
+}
+
+.error {
+  margin: 0;
+  font-size: 13px;
+  color: $err;
+}

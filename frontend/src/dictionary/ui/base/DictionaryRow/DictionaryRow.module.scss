@@ -23,11 +23,11 @@
   color: $c3;
 }
 
+// Список учеников через запятую переносится, а не растягивает колонку.
 .assigned {
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
-  white-space: nowrap;
 }
 
 .assignedIcon {

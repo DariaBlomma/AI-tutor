@@ -16,22 +16,48 @@ export enum VocabularyScope {
     INDIVIDUAL = 'INDIVIDUAL',
 }
 
-/** Пейлоад сохранения словариков со страницы урока (строки — уже разбитые по строкам тексты):
- *  одно сохранение создаёт до двух индивидуальных словарей выбранного ученика. */
-export interface CreateVocabulariesPayload {
-    lessonId: number;
-    studentId: number;
-    /** Строки блока «Новые слова» (каждая строка textarea — элемент). */
-    newWords: string[];
-    /** Строки блока «Произношение». */
-    pronunciations: string[];
+/** Строка словаря в теле создания/обновления: все три поля обязательны. */
+export interface VocabularyWordInput {
+    word: string;
+    transcription: string;
+    translation: string;
 }
 
-/** Ответ бэка после создания словарика со страницы урока. */
-export interface VocabularyCreated {
+/** Строка словаря в ответе. */
+export interface VocabularyWordItem extends VocabularyWordInput {
     id: number;
-    mode: VocabularyMode;
+    sortOrder: number;
+}
+
+/** Тело POST /api/vocabularies и PUT /api/vocabularies/{id}. */
+export interface VocabularySavePayload {
+    /** Пустое — автотитул на бэке («New words | дд.ММ.гггг» / «Pronunciation | …»). */
     title: string;
+    scope: VocabularyScope;
+    mode: VocabularyMode;
+    /** Обязателен, если нет lessonId — иначе курс берётся из урока. */
+    courseId?: number;
+    lessonId?: number;
+    /** Индивидуальному — ровно один ученик, общему — сколько угодно. */
+    studentIds: number[];
+    words: VocabularyWordInput[];
+}
+
+/** Словарь целиком (GET /api/vocabularies/{id}, ответы POST и PUT) — форма редактирования. */
+export interface VocabularyDetail {
+    id: number;
+    title: string;
+    scope: VocabularyScope;
+    mode: VocabularyMode;
+    courseId: number;
+    courseName: string;
+    /** null — словарь без урока. */
+    lessonId: number | null;
+    lessonTitle: string | null;
+    /** Назначенные ученики; у индивидуального — ровно один. */
+    students: StudentBrief[];
+    /** Строки по порядку. */
+    words: VocabularyWordItem[];
 }
 
 /** Строка списка словарей (GET /api/vocabularies). */
@@ -44,11 +70,11 @@ export interface VocabularyListItem {
     /** null — словарь без урока. */
     lessonId: number | null;
     lessonTitle: string | null;
+    /** Автор словаря: правка доступна автору (админ может любой). */
+    createdById: number;
     wordCount: number;
-    /** Скольким ученикам учителя словарь назначен. */
-    studentCount: number;
-    /** Единственный ученик индивидуального словаря; у общего — null. */
-    student: StudentBrief | null;
+    /** Ученики учителя, которым словарь назначен (у индивидуального — ровно один). */
+    students: StudentBrief[];
 }
 
 /** Фильтры списка словарей — query-параметры GET /api/vocabularies; все опциональны. */
