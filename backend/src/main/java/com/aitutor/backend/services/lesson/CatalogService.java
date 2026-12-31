@@ -38,8 +38,9 @@ public class CatalogService {
 
     @Transactional(readOnly = true)
     public List<CatalogCourseResponse> getCourses(Long userId, boolean isTeacher) {
+        // Каталог общий: учитель и админ видят все курсы (правка — только своя); ученик — привязанные.
         List<Course> courses = isTeacher
-                ? courseRepository.findByTeacherIdAndDeletedAtIsNullOrderByCreatedAtDesc(userId)
+                ? courseRepository.findByDeletedAtIsNullOrderByCreatedAtDesc()
                 : coursesForStudent(userId);
         if (courses.isEmpty()) {
             return List.of();
@@ -56,6 +57,7 @@ public class CatalogService {
                 .map(course -> CatalogCourseResponse.builder()
                         .id(course.getId())
                         .name(course.getName())
+                        .teacherId(course.getTeacher().getId())
                         .lessons(lessonsByCourse.getOrDefault(course.getId(), List.of()))
                         .build())
                 .toList();
@@ -78,11 +80,13 @@ public class CatalogService {
         return courseRepository.findBoundByTeacherIdAndStudentId(profile.getTeacher().getId(), studentId);
     }
 
-    /** Ученик видит только уроки своего учителя; учитель — только свои уроки. */
+    /** Каталог общий: учитель читает любые уроки (правка — только своя, в LessonService); ученик — уроки своего учителя. */
     private void assertCanView(Lesson lesson, Long userId, boolean isTeacher) {
+        if (isTeacher) {
+            return;
+        }
         Long courseTeacherId = lesson.getCourse().getTeacher().getId();
-        Long viewerTeacherId = isTeacher ? userId : teacherIdOfStudent(userId);
-        if (!Objects.equals(courseTeacherId, viewerTeacherId)) {
+        if (!Objects.equals(courseTeacherId, teacherIdOfStudent(userId))) {
             throw new AccessDeniedException("Урок доступен только своему учителю и его ученикам");
         }
     }

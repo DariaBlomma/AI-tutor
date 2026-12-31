@@ -15,6 +15,9 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
     /** Список курсов учителя (без удалённых), новые сверху — как в банке заданий. */
     List<Course> findByTeacherIdAndDeletedAtIsNullOrderByCreatedAtDesc(Long teacherId);
 
+    /** Все активные курсы (админ видит курсы всех учителей), новые сверху. */
+    List<Course> findByDeletedAtIsNullOrderByCreatedAtDesc();
+
     Optional<Course> findByIdAndDeletedAtIsNull(Long id);
 
     /** Защита от одноимённых курсов у одного учителя (только по активным). */

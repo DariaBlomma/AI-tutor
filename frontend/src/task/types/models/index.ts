@@ -379,6 +379,8 @@ export interface TaskResponseDto {
     /** Механика задания (на уровне Task). */
     mechanic: TaskMechanic;
     createdAt: string;
+    /** Автор задания — фронт скрывает действия (редактирование) для чужих заданий (админ может любое). */
+    createdById?: number | null;
     /** Курсы, в которые добавлено задание. */
     courseIds?: number[];
 }

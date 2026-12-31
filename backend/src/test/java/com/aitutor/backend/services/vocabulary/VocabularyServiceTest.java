@@ -15,6 +15,7 @@ import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.lesson.LessonRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository;
+import com.aitutor.backend.services.access.StudentAccessService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -62,7 +63,7 @@ class VocabularyServiceTest {
     @BeforeEach
     void setUp() {
         vocabularyService = new VocabularyService(lessonRepository, vocabularyRepository,
-                userRepository, studentProfileRepository, new VocabularyMapper());
+                userRepository, new StudentAccessService(studentProfileRepository), new VocabularyMapper());
 
         User teacher = User.builder().id(TEACHER_ID).build();
         lesson = Lesson.builder()

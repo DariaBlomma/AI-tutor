@@ -32,6 +32,9 @@ public class LessonResponse {
 
     private String courseName;
 
+    /** Владелец курса урока — фронт прячет правку/удаление на чужих уроках (админ может любой). */
+    private Long teacherId;
+
     private Set<CefrLevel> levels;
 
     private List<TopicResponse> topics;

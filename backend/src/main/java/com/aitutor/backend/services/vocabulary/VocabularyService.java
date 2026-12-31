@@ -11,10 +11,11 @@ import com.aitutor.backend.enums.VocabularyKind;
 import com.aitutor.backend.exceptions.InvalidRequestException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.mappers.VocabularyMapper;
-import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.lesson.LessonRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository;
+import com.aitutor.backend.services.access.StudentAccessService;
+import com.aitutor.backend.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -39,7 +40,7 @@ public class VocabularyService {
     private final LessonRepository lessonRepository;
     private final VocabularyRepository vocabularyRepository;
     private final UserRepository userRepository;
-    private final StudentProfileRepository studentProfileRepository;
+    private final StudentAccessService studentAccessService;
     private final VocabularyMapper vocabularyMapper;
 
     /**
@@ -57,7 +58,7 @@ public class VocabularyService {
         Lesson lesson = lessonRepository.findByIdAndDeletedAtIsNull(request.getLessonId())
                 .orElseThrow(() -> new ResourceNotFoundException("Урок не найден"));
         assertTeacherOwnsLesson(lesson, teacherId);
-        assertTeacherOwnsStudent(teacherId, request.getStudentId());
+        studentAccessService.assertTeacherOwnsStudent(teacherId, request.getStudentId());
         User student = userRepository.findActiveById(request.getStudentId())
                 .filter(user -> user.getRole() == UserRole.STUDENT)
                 .orElseThrow(() -> new InvalidRequestException(
@@ -111,17 +112,8 @@ public class VocabularyService {
 
     /** Урок создаётся учителем в своём курсе — проверяем владельца курса. */
     private void assertTeacherOwnsLesson(Lesson lesson, Long teacherId) {
-        if (!lesson.getCourse().getTeacher().getId().equals(teacherId)) {
+        if (!lesson.getCourse().getTeacher().getId().equals(teacherId) && !SecurityUtils.isAdmin()) {
             throw new AccessDeniedException("Урок принадлежит другому учителю");
-        }
-    }
-
-    /** Жёсткая привязка ученик ↔ один учитель (как при назначении заданий). */
-    private void assertTeacherOwnsStudent(Long teacherId, Long studentId) {
-        boolean owns = studentProfileRepository.findByTeacherId(teacherId).stream()
-                .anyMatch(profile -> profile.getUser().getId().equals(studentId));
-        if (!owns) {
-            throw new AccessDeniedException("Ученик не привязан к этому учителю: id=" + studentId);
         }
     }
 }

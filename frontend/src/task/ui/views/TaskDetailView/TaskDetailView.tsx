@@ -1,5 +1,6 @@
 import { useMemo, useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
+import { AuthService } from '@/auth/services/AuthService.ts';
 import { useTeacherCourses } from '@/teacher/hooks/useTeacherCourses';
 import { TaskCourseSelectMulti } from '@/task/ui/widgets/TaskCourseSelectMulti/TaskCourseSelectMulti.tsx';
 import { useTaskDetail } from '@/task/hooks/useTaskDetail';
@@ -35,6 +36,8 @@ interface TaskDetailViewProps {
 export function TaskDetailView({ publicId }: TaskDetailViewProps) {
     const isTeacher = useIsTeacher();
     const { task, isLoading, isError, error, reload } = useTaskDetail(publicId);
+    // Правка — владельцу и админу (бэк это же проверяет, 403). Назначение — любому учителю.
+    const canEdit = Boolean(isTeacher && AuthService.canManageResource(task?.createdById));
 
     // Перезагрузка при каждом входе на экран: после сохранения на странице редактирования
     // просмотр обязан показать свежие данные (useTaskDetail кэша не имеет — staleTime: 0).
@@ -106,9 +109,11 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                         <StudentAssignmentBadgeContainer taskId={task.id} />
                     </div>
                     {/* Переход на страницу редактирования (роут /tasks-bank/edit/$publicId). */}
-                    <Link to="/tasks-bank/edit/$publicId" params={{ publicId: task.publicId }} className={styles.actionBtn}>
-                        Редактировать
-                    </Link>
+                    {canEdit && (
+                        <Link to="/tasks-bank/edit/$publicId" params={{ publicId: task.publicId }} className={styles.actionBtn}>
+                            Редактировать
+                        </Link>
+                    )}
                     <div className={styles.courseSelect}>
                         {actionError && <div className={styles.error}>{actionError}</div>}
                         <TaskCourseSelectMulti

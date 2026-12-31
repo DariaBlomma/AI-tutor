@@ -12,11 +12,13 @@ import styles from './CourseDetailView.module.scss';
 export function CourseDetailView({ course }: CourseDetailViewProps) {
     const navigate = useNavigate();
     const isTeacher = AuthService.hasTeacherAccess();
+    // Правка курса (в т.ч. добавление урока) — владельцу и админу; бэк это же проверяет.
+    const canManage = isTeacher && AuthService.canManageResource(course.teacherId);
 
     return (
         <div className={styles.page}>
             <h1 className={styles.title}>{course.name}</h1>
-            {isTeacher && (
+            {canManage && (
                 <button
                     type="button"
                     className={styles.addButton}

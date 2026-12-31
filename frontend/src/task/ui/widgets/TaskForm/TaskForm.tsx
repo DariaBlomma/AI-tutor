@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
+import { AuthService } from '@/auth/services/AuthService.ts';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
 import { BaseSelectMultiCreatable } from '@/shared/ui-kit/BaseSelectMultiCreatable/BaseSelectMultiCreatable.tsx';
 import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti.tsx';
@@ -59,6 +60,8 @@ export function TaskForm({
     onSubmit,
     onCancel,
 }: TaskFormProps) {
+    // Лексические темы — общий справочник: создавать «на лету» может только админ.
+    const isAdmin = AuthService.hasAdminAccess();
     const [name, setName] = useState(initial.name);
     const [instruction, setInstruction] = useState(initial.instruction);
     const [topicIds, setTopicIds] = useState<number[]>(initial.topicIds);
@@ -460,16 +463,28 @@ export function TaskForm({
                 </div>
 
                 <div className={styles.field}>
-                    <BaseSelectMultiCreatable
-                        options={refs.topics.map((t) => ({ value: String(t.id), label: t.name }))}
-                        value={topicIds.map(String)}
-                        onChange={(ids) => setTopicIds(ids.map(Number))}
-                        placeholder="Выберите темы или введите новую"
-                        isClearable
-                        label="Лексические темы"
-                        createLabel="тему"
-                        onCreate={handleCreateTopic}
-                    />
+                    {/* Inline-создание темы — только админ (справочник общий, бэк отдаёт 403 не-админу). */}
+                    {isAdmin ? (
+                        <BaseSelectMultiCreatable
+                            options={refs.topics.map((t) => ({ value: String(t.id), label: t.name }))}
+                            value={topicIds.map(String)}
+                            onChange={(ids) => setTopicIds(ids.map(Number))}
+                            placeholder="Выберите темы или введите новую"
+                            isClearable
+                            label="Лексические темы"
+                            createLabel="тему"
+                            onCreate={handleCreateTopic}
+                        />
+                    ) : (
+                        <BaseSelectMulti
+                            options={refs.topics.map((t) => ({ value: String(t.id), label: t.name }))}
+                            value={topicIds.map(String)}
+                            onChange={(ids) => setTopicIds(ids.map(Number))}
+                            placeholder="Выберите темы"
+                            isClearable
+                            label="Лексические темы"
+                        />
+                    )}
                     {refsErrorField === 'topics' && refs.error && <div className={styles.fieldError}>{refs.error}</div>}
                 </div>
 

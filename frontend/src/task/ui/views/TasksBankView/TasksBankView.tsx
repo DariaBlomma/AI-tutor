@@ -24,11 +24,11 @@ import styles from './TasksBankView.module.scss';
 // и пагинация — серверные (GET /api/tasks); темы — временный клиентский фильтр в пределах страницы
 // (на бэке эндпоинта topicId пока нет).
 // Управление справочниками (создание/редактирование/удаление) — на отдельных страницах
-// /tasks-bank/topics и /tasks-bank/grammar-types (кнопка «+» у чипов, только учитель).
+// /tasks-bank/topics и /tasks-bank/grammar-types (кнопка «+» у чипов, только админ).
 export function TasksBankView() {
     const isTeacher = AuthService.hasTeacherAccess();
-    // Действия с заданием (удаление) доступны только владельцу — бэк это же проверяет (403).
-    const currentUserId = AuthService.getUserId();
+    // Управление лексическими темами и грам. типами — только админ (справочники общие).
+    const isAdmin = AuthService.hasAdminAccess();
 
     // Множественный выбор карточек (чекбоксы — только учителю) для bulk-действий.
     // Выбор сохраняется между страницами и фильтрами; очистка — при закрытии модалки или удалении задания.
@@ -180,7 +180,7 @@ export function TasksBankView() {
         }
     }, [isLoading]);
 
-    // Удаление задания (только владелец): подтверждение в попапе у кнопки -> DELETE /api/tasks/{id} -> перезагрузка страницы.
+    // Удаление задания (владелец или админ): подтверждение в попапе у кнопки -> DELETE /api/tasks/{id} -> перезагрузка страницы.
     const confirmDelete = useCallback(async () => {
         if (!deleteTarget) return;
         const task = deleteTarget;
@@ -306,8 +306,8 @@ export function TasksBankView() {
                         studentFilterPlaceholder={studentFilterPlaceholder}
                         changeStudent={changeStudent}
                         onClearAll={isTeacher ? clearAllFilters : undefined}
-                    manageGrammarTypesTo={isTeacher ? '/tasks-bank/grammar-types' : undefined}
-                    manageTopicsTo={isTeacher ? '/tasks-bank/topics' : undefined}
+                    manageGrammarTypesTo={isAdmin ? '/tasks-bank/grammar-types' : undefined}
+                    manageTopicsTo={isAdmin ? '/tasks-bank/topics' : undefined}
                 />
                 </aside>
 
@@ -333,7 +333,7 @@ export function TasksBankView() {
                                         task={task}
                                         selectable={isTeacher}
                                         selected={selectedIds.has(task.id)}
-                                        canManage={isTeacher && task.createdById != null && task.createdById === currentUserId}
+                                        canManage={isTeacher && AuthService.canManageResource(task.createdById)}
                                         deleting={deletingId === task.id}
                                         onToggleSelect={toggleSelect}
                                         onDelete={openDeletePopup}

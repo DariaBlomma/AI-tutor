@@ -24,9 +24,10 @@ import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.helpers.PublicIdGenerator;
 import com.aitutor.backend.mappers.TaskMapper;
 import com.aitutor.backend.services.audio.AudioFileService;
+import com.aitutor.backend.services.access.StudentAccessService;
 import com.aitutor.backend.services.course.CourseService;
 import com.aitutor.backend.services.task.format.FormatValidatorRegistry;
-import com.aitutor.backend.repositories.StudentProfileRepository;
+import com.aitutor.backend.security.SecurityUtils;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.TopicRepository;
 import com.aitutor.backend.repositories.UserRepository;
@@ -65,7 +66,7 @@ public class TaskService {
     private final TaskTypeRepository taskTypeRepository;
     private final UserRepository userRepository;
     private final StudentWorkRepository studentWorkRepository;
-    private final StudentProfileRepository studentProfileRepository;
+    private final StudentAccessService studentAccessService;
     private final TaskMapper taskMapper;
     private final CourseService courseService;
     private final TaskPreviewBuilder previewBuilder;
@@ -127,7 +128,7 @@ public class TaskService {
                                                  Long examMechanicId, List<Long> courseIds, Long excludePerformedByStudentId,
                                                  int page, int size, Long teacherId) {
         if (excludePerformedByStudentId != null) {
-            assertTeacherOwnsStudent(teacherId, excludePerformedByStudentId);
+            studentAccessService.assertTeacherOwnsStudent(teacherId, excludePerformedByStudentId);
         }
         Specification<Task> spec = buildSpec(taskTypeId, includeMixed, search)
                 .and(TaskSpecifications.byMechanic(mechanic))
@@ -516,24 +517,16 @@ public class TaskService {
     }
 
     /**
-     * Задания в банке общие (читать может каждый), но редактировать и удалять может только автор.
-     * Чужое задание возвращает 403 Forbidden (AccessDeniedException → обработчик в GlobalExceptionHandler).
+     * Задания в банке общие (читать может каждый), но редактировать и удалять может только автор
+     * (админ может любое). Чужое задание возвращает 403 Forbidden
+     * (AccessDeniedException → обработчик в GlobalExceptionHandler).
      */
     private Task findOwnedActiveTask(Long id, Long teacherId) {
         Task task = findActiveWithRelations(id);
-        if (!task.getCreatedBy().getId().equals(teacherId)) {
+        if (!task.getCreatedBy().getId().equals(teacherId) && !SecurityUtils.isAdmin()) {
             throw new AccessDeniedException("Редактировать и удалять задание может только его автор");
         }
         return task;
-    }
-
-    /** Ученик жёстко привязан к одному учителю (student_profiles.teacher_id) — чужой ученик даёт 403. */
-    private void assertTeacherOwnsStudent(Long teacherId, Long studentId) {
-        boolean owns = studentProfileRepository.findByTeacherId(teacherId).stream()
-                .anyMatch(p -> p.getUser().getId().equals(studentId));
-        if (!owns) {
-            throw new AccessDeniedException("Ученик не привязан к этому учителю: id=" + studentId);
-        }
     }
 
     /** Есть ли у задания незавершённые назначения (см. UNFINISHED_STATUSES), без удалённых. */

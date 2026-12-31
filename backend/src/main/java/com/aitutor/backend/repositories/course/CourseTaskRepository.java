@@ -44,6 +44,13 @@ public interface CourseTaskRepository extends JpaRepository<CourseTask, Long> {
             """)
     List<Long> findCourseIdsByTaskId(@Param("teacherId") Long teacherId, @Param("taskId") Long taskId);
 
+    /** Id всех курсов (любых учителей), куда включено задание — для админа в попапе «Добавить в курс». */
+    @Query("""
+            SELECT ct.course.id FROM CourseTask ct
+            WHERE ct.task.id = :taskId
+            """)
+    List<Long> findCourseIdsByTaskIdAllTeachers(@Param("taskId") Long taskId);
+
     int countByCourseId(Long courseId);
 
     @Modifying

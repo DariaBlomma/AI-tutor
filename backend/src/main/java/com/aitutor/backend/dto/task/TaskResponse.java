@@ -32,6 +32,8 @@ public class TaskResponse {
     private Set<TaskTypeResponse> taskTypes;
     private List<TaskItemResponse> items;
     private Instant createdAt;
+    /** Автор задания — фронт скрывает действия (редактирование) для чужих заданий (админ может любое). */
+    private Long createdById;
     /** Курсы, в которые добавлено задание. */
     private Set<Long> courseIds;
     /** Первичность: true — обычное/родительское, false — потомок. */

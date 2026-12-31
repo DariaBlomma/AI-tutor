@@ -10,6 +10,7 @@ import com.aitutor.backend.mappers.TheoryMapper;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.task.TaskTypeRepository;
 import com.aitutor.backend.repositories.theory.TheoryBlockRepository;
+import com.aitutor.backend.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
@@ -90,7 +91,7 @@ public class TheoryService {
     private TheoryBlock findOwnedActiveBlock(Long id, Long teacherId) {
         TheoryBlock block = theoryBlockRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Блок теории не найден: id=" + id));
-        if (!block.getTeacher().getId().equals(teacherId)) {
+        if (!block.getTeacher().getId().equals(teacherId) && !SecurityUtils.isAdmin()) {
             throw new AccessDeniedException("Блок теории принадлежит другому учителю");
         }
         return block;

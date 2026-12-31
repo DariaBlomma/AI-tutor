@@ -26,6 +26,9 @@ public class LessonSummaryResponse {
 
     private String title;
 
+    /** Владелец курса урока — фронт прячет правку/удаление на чужих уроках (админ может любой). */
+    private Long teacherId;
+
     private Integer sortOrder;
 
     private Set<CefrLevel> levels;
