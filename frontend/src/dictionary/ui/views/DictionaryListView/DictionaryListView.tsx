@@ -48,8 +48,9 @@ export function DictionaryListView({ tabs }: DictionaryListViewProps) {
         <div className={styles.page}>
             {tabs && <SectionTabs items={tabs} />}
             <div className={styles.toolbar}>
-                <BaseButton onClick={() => void navigate({ to: DICTIONARY_CREATE_ROUTE })}>
-                    + Создать словарь
+                {/* Без «+» и без невидимой рамки BaseButton — в размер «Создать курс» на каталоге курсов. */}
+                <BaseButton className={styles.createBtn} onClick={() => void navigate({ to: DICTIONARY_CREATE_ROUTE })}>
+                    Создать словарь
                 </BaseButton>
                 <DictionaryFilters filters={filters} onChange={updateFilters} />
                 <div className={styles.bulk}>

@@ -1,12 +1,14 @@
 import type { IconProps } from './types';
 
-export function IconTrash({ className, width = 18, height = 18 }: IconProps) {
+/** Корзина — «удалить». Глиф в общей системе 48×48 (strokeWidth 2, как у всех иконок):
+ *  прежний 18×18 при той же толщине линии давал штрих в ~2,7 раза жирнее остальных. */
+export function IconTrash({ className, width = 24, height = 24 }: IconProps) {
     return (
         <svg
             className={className}
             width={width}
             height={height}
-            viewBox="0 0 18 18"
+            viewBox="0 0 48 48"
             fill="none"
             stroke="currentColor"
             strokeWidth={2}
@@ -14,10 +16,10 @@ export function IconTrash({ className, width = 18, height = 18 }: IconProps) {
             strokeLinejoin="round"
             aria-hidden="true"
         >
-            {/* Корзина: крышка, корпус с ручкой и две вертикальные насечки внутри */}
-            <path d="M2.25 4.5h13.5" />
-            <path d="M14.25 4.5v10.5a1.5 1.5 0 0 1-1.5 1.5H5.25a1.5 1.5 0 0 1-1.5-1.5V4.5m2.25 0V3a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 12 3v1.5" />
-            <path d="M7.5 8.25v4.5M10.5 8.25v4.5" />
+            {/* Корзина: крышка, корпус с ручкой и две вертикальные насечки внутри (масштаб прежнего 18×18). */}
+            <path d="M6 12h36" />
+            <path d="M38 12v28a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V12m6 0V8a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v4" />
+            <path d="M20 22v12M28 22v12" />
         </svg>
     );
 }
