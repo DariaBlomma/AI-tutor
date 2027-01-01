@@ -127,7 +127,7 @@ public class CourseService {
 
     @Transactional
     public CourseResponse update(Long id, CourseRequest request, Long teacherId) {
-        Course course = findEditableActiveCourse(id, teacherId);
+        Course course = findOwnedActiveCourse(id, teacherId);
         String name = request.getName().trim();
         // Уникальность проверяем по учителю-владельцу курса (при правке админом это не сам админ)
         if (courseRepository.existsActiveByTeacherIdAndName(course.getTeacher().getId(), name)
@@ -143,7 +143,7 @@ public class CourseService {
     /** Мягкое удаление курса; связи course_tasks остаются в БД как история (FK ON DELETE CASCADE сработает только при физическом удалении). */
     @Transactional
     public void delete(Long id, Long teacherId) {
-        Course course = findEditableActiveCourse(id, teacherId);
+        Course course = findOwnedActiveCourse(id, teacherId);
         course.setDeletedAt(Instant.now());
     }
 
@@ -154,7 +154,7 @@ public class CourseService {
      */
     @Transactional
     public CourseResponse addTask(Long courseId, CourseTaskAddRequest request, Long teacherId) {
-        Course course = findEditableActiveCourse(courseId, teacherId);
+        Course course = findOwnedActiveCourse(courseId, teacherId);
 
         Task task = taskRepository.findWithRelationsById(request.getTaskId())
                 .orElseThrow(() -> new ResourceNotFoundException("Задание не найдено: id=" + request.getTaskId()));
@@ -185,7 +185,7 @@ public class CourseService {
     /** Убрать задание из курса: удаляется связь, задание остаётся в банке. Позиции уплотняются. */
     @Transactional
     public CourseResponse removeTask(Long courseId, Long taskId, Long teacherId) {
-        Course course = findEditableActiveCourse(courseId, teacherId);
+        Course course = findOwnedActiveCourse(courseId, teacherId);
         CourseTask link = courseTaskRepository.findByCourseIdAndTaskId(course.getId(), taskId)
                 .orElseThrow(() -> new ResourceNotFoundException("Задания нет в курсе: id=" + taskId));
         courseTaskRepository.delete(link);
@@ -202,7 +202,7 @@ public class CourseService {
      */
     @Transactional
     public CourseResponse reorder(Long courseId, List<Long> taskIds, Long teacherId) {
-        Course course = findEditableActiveCourse(courseId, teacherId);
+        Course course = findOwnedActiveCourse(courseId, teacherId);
         List<CourseTask> links = courseTaskRepository.findWithTasksByCourseId(course.getId());
 
         if (taskIds.stream().distinct().count() != taskIds.size()) {
@@ -306,18 +306,6 @@ public class CourseService {
         return course;
     }
 
-    /**
-     * Правка курса (update/delete/состав заданий): учитель — только владелец и пока курс
-     * ещё не назначен ученикам (course_students пуст); админ может править любой.
-     */
-    private Course findEditableActiveCourse(Long id, Long teacherId) {
-        Course course = findOwnedActiveCourse(id, teacherId);
-        if (!SecurityUtils.isAdmin() && !course.getStudents().isEmpty()) {
-            throw new InvalidRequestException("Курс назначен ученикам — правка недоступна");
-        }
-        return course;
-    }
-
     /** Id курсов учителя, где указано задание. */
     public Set<Long> getCourseIdsForTask(Long taskId, Long teacherId) {
         return new HashSet<>(courseTaskRepository.findCourseIdsByTaskId(teacherId, taskId));
@@ -364,7 +352,7 @@ public class CourseService {
         }
 
         for (Long courseId : courseIds) {
-            Course course = findEditableActiveCourse(courseId, teacherId);
+            Course course = findOwnedActiveCourse(courseId, teacherId);
             int size = courseTaskRepository.countByCourseId(courseId);
 
             for (Long taskId : taskIds) {
