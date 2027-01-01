@@ -7,7 +7,10 @@
 
 .cell {
     flex: 1;
-    padding: 10px;
+    // Ниже читаемой ширины ячейки не сжимаются: при нехватке места PositionStrip прячет
+    // хвост за «…» вместо сплющивания цифр. 34px = паддинги 8×2 + две цифры.
+    min-width: 34px;
+    padding: 8px;
     border: 1px solid rgba(157, 124, 242, 0.2);
     border-radius: var(--r);
     background: rgba(157, 124, 242, 0.03);

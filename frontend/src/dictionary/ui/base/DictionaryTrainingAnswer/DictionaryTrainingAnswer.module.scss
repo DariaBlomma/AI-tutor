@@ -4,20 +4,45 @@
   width: 100%;
 }
 
-// Инпут и кнопка в одну строку; правильный ответ при ошибке — под ними.
+// Инпут и кнопка в одну строку одной высоты; правильный ответ при ошибке — под ними.
+// Флекс-элементы строки — обёртка BaseInputText и кнопка: сам input вложен глубже, flex на нём
+// не работает. Обеим задана одна высота (у кнопки с BaseButton выше, чем у инпута, — потому
+// высота явно одна): инпут тянет остаток ширины, кнопка — по содержимому.
+// Уже 400px: кнопка под инпутом на всю ширину.
+$control-height: 44px;
+
 .row {
   display: flex;
   align-items: flex-start;
   gap: 12px;
 
-  input {
-    flex: 1;
+  > * {
     min-width: 0;
   }
 
-  button {
-    flex-shrink: 0;
+  > :first-child {
+    flex: 1 1 auto;
+
+    input {
+      height: $control-height;
+    }
+  }
+
+  > :last-child {
+    flex: 0 0 auto;
     width: auto;
+    height: $control-height;
+  }
+}
+
+@media (max-width: 399px) {
+  .row {
+    flex-direction: column;
+    gap: 10px;
+
+    > :last-child {
+      width: 100%;
+    }
   }
 }
 
