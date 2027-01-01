@@ -8,11 +8,20 @@ import type {
 } from '@/dictionary/types/models';
 import type { BaseSelectOption } from '@/shared/ui-kit/BaseSelectSingle/types';
 
-/** Три textarea содержимого: строка N каждого поля = строка N словаря. */
+/** Три textarea содержимого: строка N каждого поля = строка N словаря (создание). */
 export interface DictionaryWordsInput {
     wordsText: string;
     transcriptionText: string;
     translationText: string;
+}
+
+/** Строка редактирования: id привязывает её к записи словаря (прогресс при ней сохраняется). */
+export interface DictionaryWordRow {
+    /** null — строка добавлена в форме и станет новым словом. */
+    id: number | null;
+    word: string;
+    transcription: string;
+    translation: string;
 }
 
 /** Состояние полной формы; значения селектов — строки ('' = ничего не выбрано). */
@@ -23,7 +32,10 @@ export interface DictionaryFormState {
     courseId: string;
     lessonId: string;
     studentIds: string[];
+    /** Создание: три колонки текстом. */
     words: DictionaryWordsInput;
+    /** Редактирование: построчно, id — существующая запись, null — новое слово. */
+    wordRows: DictionaryWordRow[];
 }
 
 /** Ошибки полной формы по полям; undefined — поле в порядке. */
@@ -58,6 +70,14 @@ export interface DictionaryWordsFieldsProps {
     onChange: (patch: Partial<DictionaryWordsInput>) => void;
 }
 
+/** Пропсы построчного редактирования (глупый): список строк целиком, ошибка валидации. */
+export interface DictionaryWordsRowsProps {
+    rows: DictionaryWordRow[];
+    /** Текст ошибки валидации строк или null. */
+    error: string | null;
+    onChange: (rows: DictionaryWordRow[]) => void;
+}
+
 /** Пропсы блока «Основная информация» (виджет: сам грузит опции курса, урока и учеников). */
 export interface DictionaryInfoFieldsProps {
     state: DictionaryFormState;
@@ -69,12 +89,16 @@ export interface DictionaryInfoFieldsProps {
 export interface UseDictionaryFormResult {
     state: DictionaryFormState;
     errors: DictionaryFormErrors;
+    /** true — редактирование (построчный вид), false — создание (три колонки). */
+    isEditMode: boolean;
     /** Ошибки показываются только после первой попытки сохранения. */
     isSubmitted: boolean;
     /** Пометить форму как отправлявшуюся — с этого момента видны ошибки. */
     markSubmitted: () => void;
     setField: (patch: Partial<DictionaryFormState>) => void;
     setWords: (patch: Partial<DictionaryWordsInput>) => void;
+    /** Заменить список строк редактирования целиком. */
+    setWordRows: (rows: DictionaryWordRow[]) => void;
     /** Чистые строки словаря или null, если столбцы не сходятся (текст — в errors.words). */
     words: VocabularyWordInput[] | null;
     /** Загрузка словара в режиме редактирования. */

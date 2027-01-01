@@ -21,6 +21,8 @@ import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.course.CourseRepository;
 import com.aitutor.backend.repositories.lesson.LessonRepository;
+import com.aitutor.backend.repositories.vocabulary.VocabularyAttemptRepository;
+import com.aitutor.backend.repositories.vocabulary.VocabularyAttemptWordRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository.VocabularyAssignedStudent;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository.VocabularyWordCount;
@@ -79,6 +81,10 @@ class VocabularyServiceTest {
     @Mock
     private VocabularyRepository vocabularyRepository;
     @Mock
+    private VocabularyAttemptRepository attemptRepository;
+    @Mock
+    private VocabularyAttemptWordRepository attemptWordRepository;
+    @Mock
     private UserRepository userRepository;
     @Mock
     private StudentProfileRepository studentProfileRepository;
@@ -91,8 +97,8 @@ class VocabularyServiceTest {
     @BeforeEach
     void setUp() {
         vocabularyService = new VocabularyService(lessonRepository, courseRepository, vocabularyRepository,
-                userRepository, studentProfileRepository, new StudentAccessService(studentProfileRepository),
-                new VocabularyMapper(new TeacherMapperImpl()));
+                attemptRepository, attemptWordRepository, userRepository, studentProfileRepository,
+                new StudentAccessService(studentProfileRepository), new VocabularyMapper(new TeacherMapperImpl()));
 
         User teacher = User.builder().id(TEACHER_ID).role(UserRole.TEACHER).build();
         course = Course.builder().id(COURSE_ID).name("A2+ — B1").teacher(teacher).build();
@@ -347,19 +353,19 @@ class VocabularyServiceTest {
     }
 
     @Test
-    void update_keepsRowsOfUnchangedWordsAndReorders() {
+    void update_rowsKeepTheirRecordsById_andNewRowAppends() {
         Vocabulary existing = existingVocabulary();
         when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
         VocabularyWord believe = existing.getWords().get(0);
         VocabularyWord makeUp = existing.getWords().get(1);
         VocabularySaveRequest request = saveRequestWithWords("Renamed", List.of(
-                new VocabularyWordRequest("make up", "[meɪk ʌp]", "выдумывать"),
-                new VocabularyWordRequest(" believe ", "[bɪˈliːv]", "верить"),
-                new VocabularyWordRequest("a glass of water", "[ə ɡlɑːs əv ˈwɔː.tə]", "стакан воды")));
+                new VocabularyWordRequest(102L, "make up", "[meɪk ʌp]", "выдумывать"),
+                new VocabularyWordRequest(101L, " believe ", "[bɪˈliːv]", "верить"),
+                new VocabularyWordRequest(null, "a glass of water", "[ə ɡlɑːs əv ˈwɔː.tə]", "стакан воды")));
 
         vocabularyService.update(VOCABULARY_ID, request, TEACHER_ID);
 
-        // Неизменённые слова — те же записи (на них ссылается прогресс учеников), новая строка — новая запись.
+        // Строка с id — та же запись (прогресс учеников при ней) в порядке запроса; без id — новое слово.
         assertThat(existing.getWords()).hasSize(3);
         assertThat(existing.getWords().get(0)).isSameAs(makeUp);
         assertThat(existing.getWords().get(0).getSortOrder()).isEqualTo(1);
@@ -370,38 +376,66 @@ class VocabularyServiceTest {
     }
 
     @Test
-    void update_changedWord_createsNewRowAndDropsOldOne() {
+    void update_editedRow_staysSameRecordWhateverTheChange() {
         Vocabulary existing = existingVocabulary();
         when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
         VocabularyWord believe = existing.getWords().get(0);
-        VocabularyWord makeUp = existing.getWords().get(1);
         VocabularySaveRequest request = saveRequestWithWords("T", List.of(
-                new VocabularyWordRequest("believe", "[bɪˈliːv]", "верить"),
-                new VocabularyWordRequest("make up one's mind", "[meɪk ʌp wʌnz maɪnd]", "решиться")));
+                new VocabularyWordRequest(101L, "make up one's mind", "[meɪk ʌp wʌnz maɪnd]", "решиться"),
+                new VocabularyWordRequest(102L, "make up", "[meɪk ʌp]", "выдумывать")));
 
         vocabularyService.update(VOCABULARY_ID, request, TEACHER_ID);
 
+        // Правка строки — та же запись (прогресс сохраняется), даже если менялось всё.
         assertThat(existing.getWords()).hasSize(2);
         assertThat(existing.getWords().get(0)).isSameAs(believe);
-        assertThat(existing.getWords().get(1)).isNotSameAs(makeUp);
-        assertThat(existing.getWords().get(1).getWord()).isEqualTo("make up one's mind");
+        assertThat(existing.getWords().get(0).getWord()).isEqualTo("make up one's mind");
+        assertThat(existing.getWords().get(0).getTranslation()).isEqualTo("решиться");
+    }
+
+    @Test
+    void update_removedRow_deletesPhysicallyAndRecalculatesTotals() {
+        Vocabulary existing = existingVocabulary();
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
+        when(attemptWordRepository.findAttemptIdsByWordIds(List.of(102L))).thenReturn(List.of(500L));
+        when(attemptRepository.recalculateTotals(List.of(500L))).thenReturn(1);
+        VocabularySaveRequest request = saveRequestWithWords("T", List.of(
+                new VocabularyWordRequest(101L, "believe", "[bɪˈliːv]", "верить")));
+
+        vocabularyService.update(VOCABULARY_ID, request, TEACHER_ID);
+
+        // Пропавший id — строка удалена физически; итоги попыток с её ответами пересчитаны.
+        assertThat(existing.getWords()).hasSize(1);
+        assertThat(existing.getWords().get(0).getId()).isEqualTo(101L);
+        verify(vocabularyRepository).saveAndFlush(existing);
+        verify(attemptRepository).recalculateTotals(List.of(500L));
+    }
+
+    @Test
+    void update_unknownWordId_throwsInvalidRequest() {
+        Vocabulary existing = existingVocabulary();
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
+        VocabularySaveRequest request = saveRequestWithWords("T", List.of(
+                new VocabularyWordRequest(999L, "believe", "[bɪˈliːv]", "верить")));
+
+        assertThatThrownBy(() -> vocabularyService.update(VOCABULARY_ID, request, TEACHER_ID))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("не существует");
     }
 
     @Test
     void update_duplicateRowsInRequest_becomeSeparateRows() {
         Vocabulary existing = existingVocabulary();
         when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
-        VocabularyWord believe = existing.getWords().get(0);
         VocabularySaveRequest request = saveRequestWithWords("T", List.of(
-                new VocabularyWordRequest("believe", "[bɪˈliːv]", "верить"),
-                new VocabularyWordRequest("believe", "[bɪˈliːv]", "верить")));
+                new VocabularyWordRequest(null, "believe", "[bɪˈliːv]", "верить"),
+                new VocabularyWordRequest(null, "believe", "[bɪˈliːv]", "верить")));
 
         vocabularyService.update(VOCABULARY_ID, request, TEACHER_ID);
 
-        // Одна entity не может лежать в коллекции дважды — повтор строки отдельная запись.
+        // Одна entity не может лежать в коллекции дважды — две новые строки, две записи.
         assertThat(existing.getWords()).hasSize(2);
-        assertThat(existing.getWords().get(0)).isSameAs(believe);
-        assertThat(existing.getWords().get(1)).isNotSameAs(believe);
+        assertThat(existing.getWords().get(0)).isNotSameAs(existing.getWords().get(1));
         assertThat(existing.getWords().get(1).getWord()).isEqualTo("believe");
     }
 
@@ -651,8 +685,8 @@ class VocabularyServiceTest {
     }
 
     private static List<VocabularyWordRequest> defaultWords() {
-        return List.of(new VocabularyWordRequest("  to be fond of ", " [biː fɒnd ɒv] ", " питать слабость к "),
-                new VocabularyWordRequest("a glass of water", "[ə ɡlɑːs əv ˈwɔː.tə]", "стакан воды"));
+        return List.of(new VocabularyWordRequest(null, "  to be fond of ", " [biː fɒnd ɒv] ", " питать слабость к "),
+                new VocabularyWordRequest(null, "a glass of water", "[ə ɡlɑːs əv ˈwɔː.tə]", "стакан воды"));
     }
 
     private static Vocabulary existingVocabulary() {
@@ -666,10 +700,10 @@ class VocabularyServiceTest {
                 .build();
         vocabulary.getStudents().add(User.builder().id(STUDENT_ID).role(UserRole.STUDENT).build());
         vocabulary.getWords().add(VocabularyWord.builder()
-                .vocabulary(vocabulary).word("believe").transcription("[bɪˈliːv]").translation("верить")
+                .id(101L).vocabulary(vocabulary).word("believe").transcription("[bɪˈliːv]").translation("верить")
                 .sortOrder(1).build());
         vocabulary.getWords().add(VocabularyWord.builder()
-                .vocabulary(vocabulary).word("make up").transcription("[meɪk ʌp]").translation("выдумывать")
+                .id(102L).vocabulary(vocabulary).word("make up").transcription("[meɪk ʌp]").translation("выдумывать")
                 .sortOrder(2).build());
         return vocabulary;
     }

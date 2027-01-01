@@ -45,10 +45,11 @@ import java.util.Optional;
 /**
  * Прохождение словаря учеником: старт или продолжение попытки, ответы по словам с сохранением по ходу,
  * завершение и детальный отчёт. Кнопка «Пройти» — тренировка по сроку (REVIEW): до WORDS_PER_ATTEMPT
- * слов, у которых наступил срок. Последний ответ завершает попытку: «Новые слова» проверяются сразу
- * и двигают коробки Leitner (vocabulary_progress) и streak; «Произношение» уходит на проверку
- * учителю (PENDING_REVIEW) — прогресс применится после его отметок. Брошенную попытку можно
- * продолжить: ответы уже сохранены на сервере.
+ * слов, которые ученик тренирует сейчас (наступившие + весь новый словарь, пока его не начинали).
+ * Тексты вопросов и отчётов всегда из строк словаря (миграция 048) — снимков нет. Последний ответ
+ * завершает попытку: «Новые слова» проверяются сразу и двигают коробки Leitner (vocabulary_progress)
+ * и streak; «Произношение» уходит на проверку учителю (PENDING_REVIEW) — прогресс применится после
+ * его отметок. Брошенную попытку можно продолжить: ответы уже сохранены на сервере.
  */
 @Service
 @RequiredArgsConstructor
@@ -120,15 +121,12 @@ public class VocabularyTrainingService {
                 .correctWords(0)
                 .build();
         for (int i = 0; i < due.size(); i++) {
-            // Снимок слова на момент тренировки: правка словаря не меняет попытку и отчёт по ней.
+            // Ответ ссылается на строку словаря по id: текст всегда читается из словаря (миграция 048).
             VocabularyWord word = due.get(i);
             attempt.getWords().add(VocabularyAttemptWord.builder()
                     .attempt(attempt)
                     .wordId(word.getId())
                     .sortOrder(i + 1)
-                    .word(word.getWord())
-                    .transcription(word.getTranscription())
-                    .translation(word.getTranslation())
                     .build());
         }
         return toSession(vocabularyAttemptRepository.save(attempt), vocabulary);
@@ -136,7 +134,7 @@ public class VocabularyTrainingService {
 
     // ---------- ответы по словам ----------
 
-    /** Печатный ответ («Новые слова»). Проверяется сразу, но результат ученик видит только в отчёте. */
+    /** Печатный ответ («Новые слова»). Проверяется сразу, результат ученик видит на месте. */
     @Transactional
     public VocabularyAnswerResponse submitAnswer(Long studentId, Long attemptId, VocabularyAnswerRequest request) {
         VocabularyAttempt attempt = loadOwnedAttempt(studentId, attemptId, VocabularyAttemptStatus.IN_PROGRESS);
@@ -145,12 +143,13 @@ public class VocabularyTrainingService {
         }
         VocabularyAttemptWord word = findWord(attempt, request.getWordId());
         assertNotAnswered(word);
+        String expected = findDictionaryWord(attempt.getVocabulary(), word.getWordId()).getWord();
         String answer = request.getAnswer() == null ? "" : request.getAnswer().trim();
         if (answer.isEmpty()) {
             throw new InvalidRequestException("Введите слово");
         }
         word.setStudentAnswer(answer);
-        word.setIsCorrect(isCorrectAnswer(word.getWord(), answer));
+        word.setIsCorrect(isCorrectAnswer(expected, answer));
         return finishIfAnswered(attempt, studentId, word);
     }
 
@@ -192,6 +191,15 @@ public class VocabularyTrainingService {
         }
         response.setStatus(attempt.getStatus());
         return response;
+    }
+
+    /** Текст ответа всегда из строки словаря (снимков больше нет, миграция 048); строки нет — гонка с удалением. */
+    private VocabularyWord findDictionaryWord(Vocabulary vocabulary, Long wordId) {
+        return vocabulary.getWords().stream()
+                .filter(candidate -> candidate.getId().equals(wordId))
+                .findFirst()
+                .orElseThrow(() -> new InvalidRequestException(
+                        "Слово удалено из словаря — обновите тренировку"));
     }
 
     /**
@@ -270,8 +278,20 @@ public class VocabularyTrainingService {
                 .vocabularyTitle(vocabulary.getTitle())
                 .courseName(vocabulary.getCourse().getName())
                 .lessonTitle(vocabulary.getLesson() != null ? vocabulary.getLesson().getTitle() : null)
-                .words(attempt.getWords().stream().map(this::toReportWord).toList())
+                .words(toReportWords(attempt, vocabulary))
                 .build();
+    }
+
+    /** Тексты строк отчёта — из словаря; строки, удалённые во время тренировки, выпадают (ответы снесены). */
+    private List<VocabularyAttemptReportWordResponse> toReportWords(VocabularyAttempt attempt, Vocabulary vocabulary) {
+        Map<Long, VocabularyWord> dictionaryById = new HashMap<>();
+        for (VocabularyWord word : vocabulary.getWords()) {
+            dictionaryById.put(word.getId(), word);
+        }
+        return attempt.getWords().stream()
+                .filter(word -> dictionaryById.containsKey(word.getWordId()))
+                .map(word -> toReportWord(word, dictionaryById.get(word.getWordId())))
+                .toList();
     }
 
     /** Доля правильных, %, с округлением до целого. */
@@ -284,15 +304,23 @@ public class VocabularyTrainingService {
     /** Попытка для прохождения: ученику — только вопрос (перевод или слово с транскрипцией), без английского слова у «Новых слов». */
     private VocabularyAttemptSessionResponse toSession(VocabularyAttempt attempt, Vocabulary vocabulary) {
         boolean pronunciation = vocabulary.getMode() == VocabularyMode.PRONUNCIATION;
+        Map<Long, VocabularyWord> dictionaryById = new HashMap<>();
+        for (VocabularyWord word : vocabulary.getWords()) {
+            dictionaryById.put(word.getId(), word);
+        }
         List<VocabularyAttemptWordResponse> words = attempt.getWords().stream()
-                .map(word -> VocabularyAttemptWordResponse.builder()
-                        .id(word.getId())
-                        .sortOrder(word.getSortOrder())
-                        .prompt(pronunciation ? word.getWord() : word.getTranslation())
-                        .transcription(pronunciation ? word.getTranscription() : null)
-                        .answer(word.getStudentAnswer())
-                        .audioUrl(audioUrl(word))
-                        .build())
+                .filter(word -> dictionaryById.containsKey(word.getWordId()))
+                .map(word -> {
+                    VocabularyWord dictionary = dictionaryById.get(word.getWordId());
+                    return VocabularyAttemptWordResponse.builder()
+                            .id(word.getId())
+                            .sortOrder(word.getSortOrder())
+                            .prompt(pronunciation ? dictionary.getWord() : dictionary.getTranslation())
+                            .transcription(pronunciation ? dictionary.getTranscription() : null)
+                            .answer(word.getStudentAnswer())
+                            .audioUrl(audioUrl(word))
+                            .build();
+                })
                 .toList();
         return VocabularyAttemptSessionResponse.builder()
                 .id(attempt.getId())
@@ -305,12 +333,12 @@ public class VocabularyTrainingService {
                 .build();
     }
 
-    private VocabularyAttemptReportWordResponse toReportWord(VocabularyAttemptWord word) {
+    private VocabularyAttemptReportWordResponse toReportWord(VocabularyAttemptWord word, VocabularyWord dictionary) {
         return VocabularyAttemptReportWordResponse.builder()
                 .sortOrder(word.getSortOrder())
-                .word(word.getWord())
-                .transcription(word.getTranscription())
-                .translation(word.getTranslation())
+                .word(dictionary.getWord())
+                .transcription(dictionary.getTranscription())
+                .translation(dictionary.getTranslation())
                 .studentAnswer(word.getStudentAnswer())
                 .audioUrl(audioUrl(word))
                 .isCorrect(word.getIsCorrect())
@@ -322,13 +350,16 @@ public class VocabularyTrainingService {
         return audioFile == null ? null : AudioFileUrls.url(audioFile.getPublicId());
     }
 
-    private static VocabularyAnswerResponse toAnswerResponse(VocabularyAttempt attempt, VocabularyAttemptWord answeredWord) {
+    private VocabularyAnswerResponse toAnswerResponse(VocabularyAttempt attempt, VocabularyAttemptWord answeredWord) {
+        // Правильное слово — только при ошибке печатного ответа: у записей верность неизвестна; текст — из словаря.
+        String correctWord = Boolean.FALSE.equals(answeredWord.getIsCorrect())
+                ? findDictionaryWord(attempt.getVocabulary(), answeredWord.getWordId()).getWord()
+                : null;
         return VocabularyAnswerResponse.builder()
                 .attemptId(attempt.getId())
                 .status(attempt.getStatus())
                 .isCorrect(answeredWord.getIsCorrect())
-                // Правильное слово — только при ошибке печатного ответа: у записей верность неизвестна.
-                .correctWord(Boolean.FALSE.equals(answeredWord.getIsCorrect()) ? answeredWord.getWord() : null)
+                .correctWord(correctWord)
                 .build();
     }
 

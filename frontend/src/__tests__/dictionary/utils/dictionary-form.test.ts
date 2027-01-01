@@ -2,6 +2,7 @@ import { VocabularyMode, VocabularyScope } from '@/dictionary/types';
 import type { DictionaryFormState, DictionaryWordsInput } from '@/dictionary/types';
 import {
     buildVocabularyPayload,
+    buildWordRowsPayload,
     countVocabularyLines,
     DICTIONARY_FORM_EMPTY_STATE,
     hasDictionaryFormErrors,
@@ -10,6 +11,7 @@ import {
     parseVocabularyColumns,
     toDictionaryFormState,
     validateDictionaryForm,
+    validateDictionaryWordRows,
 } from '@/dictionary/utils';
 import { fakeVocabularyDetail, fakeVocabularyWords } from '@/__tests__/fakeData';
 
@@ -128,6 +130,10 @@ describe('toDictionaryFormState', () => {
                 transcriptionText: '[biː fɒnd ɒv]\n[ə ɡlɑːs əv ˈwɔː.tə]',
                 translationText: 'питать слабость к\nстакан воды',
             },
+            wordRows: [
+                { id: 501, word: 'to be fond of', transcription: '[biː fɒnd ɒv]', translation: 'питать слабость к' },
+                { id: 502, word: 'a glass of water', transcription: '[ə ɡlɑːs əv ˈwɔː.tə]', translation: 'стакан воды' },
+            ],
         });
     });
 
@@ -141,6 +147,38 @@ describe('toDictionaryFormState', () => {
         });
         expect(state.lessonId).toStrictEqual('');
         expect(state.studentIds).toStrictEqual([]);
+    });
+});
+
+describe('validateDictionaryWordRows', () => {
+    it('passes a fully filled list', () => {
+        expect(validateDictionaryWordRows([
+            { id: 1, word: 'believe', transcription: '[bɪˈliːv]', translation: 'верить' },
+            { id: null, word: 'make up', transcription: '[meɪk ʌp]', translation: 'выдумывать' },
+        ])).toBeUndefined();
+    });
+
+    it('fails on an empty list', () => {
+        expect(validateDictionaryWordRows([])).toBe('Добавьте хотя бы одну строку');
+    });
+
+    it('names the row and the missing cells', () => {
+        expect(validateDictionaryWordRows([
+            { id: 1, word: 'believe', transcription: '[bɪˈliːv]', translation: 'верить' },
+            { id: null, word: '  ', transcription: '', translation: 'выдумывать' },
+        ])).toBe('Строка 2: не заполнено — слово, транскрипцию');
+    });
+});
+
+describe('buildWordRowsPayload', () => {
+    it('trims fields and keeps ids', () => {
+        expect(buildWordRowsPayload([
+            { id: 501, word: ' believe ', transcription: ' [bɪˈliːv] ', translation: ' верить ' },
+            { id: null, word: 'make up', transcription: '[meɪk ʌp]', translation: 'выдумывать' },
+        ])).toStrictEqual([
+            { id: 501, word: 'believe', transcription: '[bɪˈliːv]', translation: 'верить' },
+            { id: undefined, word: 'make up', transcription: '[meɪk ʌp]', translation: 'выдумывать' },
+        ]);
     });
 });
 

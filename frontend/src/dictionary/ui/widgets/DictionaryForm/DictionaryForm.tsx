@@ -6,6 +6,7 @@ import { Loader } from '@/shared/ui-kit/Loader/Loader.tsx';
 import { DICTIONARY_LIST_ROUTE, DICTIONARY_LIST_SEARCH_ALL } from '@/dictionary/data';
 import { useDictionaryForm, useSaveDictionary } from '@/dictionary/hooks';
 import { DictionaryWordsFields } from '@/dictionary/ui/base/DictionaryWordsFields/DictionaryWordsFields.tsx';
+import { DictionaryWordsRows } from '@/dictionary/ui/base/DictionaryWordsRows/DictionaryWordsRows.tsx';
 import { DictionaryInfoFields } from '@/dictionary/ui/widgets/DictionaryInfoFields/DictionaryInfoFields.tsx';
 import type { DictionaryFormErrors, DictionaryFormProps } from '@/dictionary/types';
 import { buildVocabularyPayload, hasDictionaryFormErrors } from '@/dictionary/utils';
@@ -49,11 +50,21 @@ export function DictionaryForm({ dictionaryId }: DictionaryFormProps) {
 
             <section className={styles.section}>
                 <h2 className={styles.subtitle}>Содержимое словаря</h2>
-                <p className={styles.hint}>
-                    Каждая строка в одном поле связывается со строкой с тем же номером в других полях.
-                    Вставьте список из Excel или наберите с новой строки.
-                </p>
-                <DictionaryWordsFields value={form.state.words} error={wordsError} onChange={form.setWords} />
+                {form.isEditMode ? (
+                    <DictionaryWordsRows
+                        rows={form.state.wordRows}
+                        error={wordsError}
+                        onChange={form.setWordRows}
+                    />
+                ) : (
+                    <>
+                        <p className={styles.hint}>
+                            Каждая строка в одном поле связывается со строкой с тем же номером в других полях.
+                            Вставьте список из Excel или наберите с новой строки.
+                        </p>
+                        <DictionaryWordsFields value={form.state.words} error={wordsError} onChange={form.setWords} />
+                    </>
+                )}
             </section>
 
             {submitError && <p className={styles.error}>{submitError}</p>}

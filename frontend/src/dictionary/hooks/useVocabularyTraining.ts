@@ -18,6 +18,14 @@ import { getFirstUnansweredIndex } from '@/dictionary/utils';
 /** Ключ запроса списка ученика: после завершения попытки список обновляет streak и кнопку «Пройти». */
 const STUDENT_LIST_QUERY_KEY = ['student-dictionaries', 'list'];
 
+/** Сообщение бэка, когда слово словаря удалили, пока ученик проходил тренировку. */
+const WORD_DELETED_ERROR = 'Слово удалено из словаря';
+
+/** Словарь правится во время прохождения (строку удалили физически) — перечитываем попытку. */
+function isDictionaryChangedError(error: unknown): boolean {
+    return (extractErrorMessage(error as Error) ?? '').includes(WORD_DELETED_ERROR);
+}
+
 /**
  * Прохождение словаря: при открытии экрана стартует или продолжает попытку (POST attempts), каждый
  * ответ сохраняется на сервере сразу — брошенную попытку можно продолжить с первого неотвеченного
@@ -104,6 +112,12 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
             return DictionaryService.submitAttemptAnswer(attemptId, { wordId, answer });
         },
         onSuccess: (response, { wordId, answer }) => handleSaved(response, wordId, answer),
+        onError: (error) => {
+            // Учитель удалил слово, пока ученик проходил: попытка перечитывается с оставшимися словами.
+            if (isDictionaryChangedError(error)) {
+                start();
+            }
+        },
     });
     const recordingMutation = useMutation({
         mutationFn: ({ wordId, recording }: { wordId: number; recording: RecorderOutput }) => {
@@ -113,6 +127,11 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
             return DictionaryService.uploadAttemptRecording(attemptId, wordId, recording);
         },
         onSuccess: (response, { wordId }) => handleSaved(response, wordId, null),
+        onError: (error) => {
+            if (isDictionaryChangedError(error)) {
+                start();
+            }
+        },
     });
 
     const currentIndex = useMemo(

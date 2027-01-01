@@ -16,7 +16,7 @@ export const DICTIONARY_VIEW_ROUTE = '/courses/dictionaries/$dictionaryId';
  *  роут валидирует ?studentId=). */
 export const DICTIONARY_STATISTICS_ROUTE = '/courses/dictionaries/$dictionaryId/statistics';
 
-/** Тот же роут по id (с подчёркиванием — выводит из вложенности списка): нужен useSearch({ from }). */
+/** Тот же роут по id (id не префикс id просмотра): нужен useSearch({ from }). */
 export const DICTIONARY_STATISTICS_ROUTE_ID = '/courses/dictionaries_/$dictionaryId/statistics';
 
 /** Таб «Словари» внутри «ДЗ» (ученик): список словарей ученика. */

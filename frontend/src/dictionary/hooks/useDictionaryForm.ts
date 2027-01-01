@@ -2,12 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type {
     DictionaryFormState,
+    DictionaryWordRow,
     DictionaryWordsInput,
     UseDictionaryFormResult,
 } from '@/dictionary/types';
 import { useVocabularyDetail } from './useVocabularyDetail.ts';
 import {
     DICTIONARY_FORM_EMPTY_STATE,
+    buildWordRowsPayload,
     parseVocabularyColumns,
     toDictionaryFormState,
     validateDictionaryForm,
@@ -20,7 +22,12 @@ import {
  */
 export function useDictionaryForm(dictionaryId?: number): UseDictionaryFormResult {
     const { dictionary, isLoading, error: loadError } = useVocabularyDetail(dictionaryId);
-    const [state, setState] = useState<DictionaryFormState>(DICTIONARY_FORM_EMPTY_STATE);
+    const isEditMode = dictionaryId !== undefined;
+    const [state, setState] = useState<DictionaryFormState>(
+        isEditMode
+            ? { ...DICTIONARY_FORM_EMPTY_STATE, wordRows: [] }
+            : DICTIONARY_FORM_EMPTY_STATE,
+    );
     const [isSubmitted, setIsSubmitted] = useState(false);
 
     useEffect(() => {
@@ -29,8 +36,12 @@ export function useDictionaryForm(dictionaryId?: number): UseDictionaryFormResul
         }
     }, [dictionary]);
 
-    const errors = useMemo(() => validateDictionaryForm(state), [state]);
-    const words = useMemo(() => parseVocabularyColumns(state.words).rows, [state.words]);
+    const errors = useMemo(() => validateDictionaryForm(state, isEditMode), [state, isEditMode]);
+    // Создание: разбор трёх колонок (null — не сходятся); редактирование: строки с id как есть.
+    const words = useMemo(
+        () => (isEditMode ? buildWordRowsPayload(state.wordRows) : parseVocabularyColumns(state.words).rows),
+        [isEditMode, state.words, state.wordRows],
+    );
 
     const setField = useCallback((patch: Partial<DictionaryFormState>) => {
         setState((prev) => ({ ...prev, ...patch }));
@@ -38,15 +49,20 @@ export function useDictionaryForm(dictionaryId?: number): UseDictionaryFormResul
     const setWords = useCallback((patch: Partial<DictionaryWordsInput>) => {
         setState((prev) => ({ ...prev, words: { ...prev.words, ...patch } }));
     }, []);
+    const setWordRows = useCallback((wordRows: DictionaryWordRow[]) => {
+        setState((prev) => ({ ...prev, wordRows }));
+    }, []);
     const markSubmitted = useCallback(() => setIsSubmitted(true), []);
 
     return {
         state,
         errors,
+        isEditMode,
         isSubmitted,
         markSubmitted,
         setField,
         setWords,
+        setWordRows,
         words,
         isLoading,
         loadError,

@@ -5,11 +5,14 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Строка словаря в теле создания/обновления: все три поля обязательны. */
+/** Строка словаря в теле создания/обновления: все три поля обязательны; id — правка существующей строки. */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class VocabularyWordRequest {
+
+    /** null — новая строка; иначе — правка существующей записи словаря. */
+    private Long id;
 
     @NotBlank(message = "Заполните слово")
     private String word;

@@ -3,6 +3,7 @@ package com.aitutor.backend.repositories.vocabulary;
 import com.aitutor.backend.entities.VocabularyAttempt;
 import com.aitutor.backend.enums.VocabularyAttemptStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -38,6 +39,23 @@ public interface VocabularyAttemptRepository extends JpaRepository<VocabularyAtt
 
     /** Попытка ученика (чужая — как несуществующая). */
     Optional<VocabularyAttempt> findByIdAndStudentId(Long id, Long studentId);
+
+    /**
+     * Пересчёт итогов попыток после удаления строк словаря (FK CASCADE снёс их ответы):
+     * total_words и correct_words — по оставшимся ответам. «Произношение» до отметок — 0.
+     */
+    @Modifying
+    @Query(value = """
+            UPDATE vocabulary_attempts a
+            SET total_words = sub.cnt, correct_words = COALESCE(sub.correct, 0)
+            FROM (SELECT attempt_id, COUNT(*) AS cnt,
+                         COUNT(*) FILTER (WHERE is_correct IS TRUE) AS correct
+                  FROM vocabulary_attempt_words
+                  WHERE attempt_id IN (:attemptIds)
+                  GROUP BY attempt_id) sub
+            WHERE a.id = sub.attempt_id
+            """, nativeQuery = true)
+    int recalculateTotals(@Param("attemptIds") Collection<Long> attemptIds);
 
     /**
      * Завершённые попытки словаря (в любом статусе после IN_PROGRESS — у брошенных completed_at

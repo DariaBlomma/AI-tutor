@@ -97,8 +97,13 @@ class VocabularyTrainingServiceTest {
         vocabularyTrainingService = new VocabularyTrainingService(vocabularyRepository, vocabularyWordRepository,
                 vocabularyProgressRepository, vocabularyAttemptRepository, vocabularyStudentStatsRepository,
                 audioFileService);
-        newWordsVocabulary = vocabulary(VocabularyMode.NEW_WORDS);
-        pronunciationVocabulary = vocabulary(VocabularyMode.PRONUNCIATION);
+        // Тексты вопросов и отчётов теперь из словаря — попытки в тестах ссылаются на его строки.
+        newWordsVocabulary = vocabulary(VocabularyMode.NEW_WORDS,
+                dictionaryWord(FIRST_ROW_ID, "believe", "[bɪˈliːv]", "верить"),
+                dictionaryWord(SECOND_ROW_ID, "make up", "[meɪk ʌp]", "выдумывать"));
+        pronunciationVocabulary = vocabulary(VocabularyMode.PRONUNCIATION,
+                dictionaryWord(FIRST_ROW_ID, "believe", "[bɪˈliːv]", "верить"),
+                dictionaryWord(SECOND_ROW_ID, "make up", "[meɪk ʌp]", "выдумывать"));
     }
 
     // ---------- старт и продолжение ----------
@@ -106,7 +111,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void startOrResume_returnsUnfinishedAttemptWithSavedAnswers() {
         VocabularyAttempt active = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"), word(SECOND_ROW_ID, "make up", "выдумывать"));
+                attemptWord(FIRST_ROW_ID), attemptWord(SECOND_ROW_ID));
         active.getWords().get(0).setStudentAnswer("Believe");
         active.getWords().get(0).setIsCorrect(true);
         when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(newWordsVocabulary));
@@ -157,13 +162,11 @@ class VocabularyTrainingServiceTest {
         assertThat(saved.getStatus()).isEqualTo(VocabularyAttemptStatus.IN_PROGRESS);
         assertThat(saved.getStartedAt()).isNotNull();
         assertThat(saved.getTotalWords()).isEqualTo(2);
-        // Снимок слов на момент тренировки в порядке словаря.
+        // Ссылки ответов на строки словаря в порядке словаря; текст — из словаря при выводе.
         assertThat(saved.getWords()).extracting(VocabularyAttemptWord::getWordId)
                 .containsExactly(FIRST_ROW_ID, SECOND_ROW_ID);
-        assertThat(saved.getWords().get(0).getWord()).isEqualTo("believe");
-        assertThat(saved.getWords().get(0).getTranscription()).isEqualTo("[bɪˈliːv]");
-        assertThat(saved.getWords().get(0).getTranslation()).isEqualTo("верить");
         assertThat(saved.getWords().get(0).getSortOrder()).isEqualTo(1);
+        assertThat(saved.getWords().get(0).getStudentAnswer()).isNull();
     }
 
     @Test
@@ -191,7 +194,7 @@ class VocabularyTrainingServiceTest {
         when(vocabularyWordRepository.findDueForStudent(eq(STUDENT_ID), eq(VOCABULARY_ID), any(), eq(true), any()))
                 .thenReturn(List.of());
         VocabularyAttempt last = attempt(newWordsVocabulary, VocabularyAttemptStatus.COMPLETED,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         when(vocabularyAttemptRepository.findFirstByStudentIdAndVocabularyIdOrderByStartedAtDesc(
                 STUDENT_ID, VOCABULARY_ID)).thenReturn(Optional.of(last));
 
@@ -221,7 +224,7 @@ class VocabularyTrainingServiceTest {
     void startOrResume_parallelStart_returnsAttemptStartedFirst() {
         when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(newWordsVocabulary));
         VocabularyAttempt first = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         // Гонка двух одновременных POST (StrictMode, две вкладки): первая проверка — попытки нет,
         // под advisory-локом — уже есть (создана параллельным запросом); вторую не создаём.
         when(vocabularyAttemptRepository.findFirstByStudentIdAndVocabularyIdAndStatusOrderByStartedAtDesc(
@@ -255,7 +258,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void submitAnswer_savesAnswerWithoutFinishing() {
         VocabularyAttempt active = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"), word(SECOND_ROW_ID, "make up", "выдумывать"));
+                attemptWord(FIRST_ROW_ID), attemptWord(SECOND_ROW_ID));
         stubOwned(active);
 
         VocabularyAnswerResponse response = vocabularyTrainingService.submitAnswer(STUDENT_ID, ATTEMPT_ID,
@@ -272,8 +275,10 @@ class VocabularyTrainingServiceTest {
 
     @Test
     void submitAnswer_ignoresCaseAndExtraSpaces() {
-        VocabularyAttempt active = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "to be fond of", "питать слабость к"));
+        Vocabulary custom = vocabulary(VocabularyMode.NEW_WORDS,
+                dictionaryWord(FIRST_ROW_ID, "to be fond of", "[t]", "питать слабость к"));
+        VocabularyAttempt active = attempt(custom, VocabularyAttemptStatus.IN_PROGRESS,
+                attemptWord(FIRST_ROW_ID));
         stubOwned(active);
         stubExistingProgress();
 
@@ -287,7 +292,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void submitAnswer_wrongAnswer_returnsCorrectWord() {
         VocabularyAttempt active = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"), word(SECOND_ROW_ID, "make up", "выдумывать"));
+                attemptWord(FIRST_ROW_ID), attemptWord(SECOND_ROW_ID));
         stubOwned(active);
 
         VocabularyAnswerResponse response = vocabularyTrainingService.submitAnswer(STUDENT_ID, ATTEMPT_ID,
@@ -301,7 +306,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void submitAnswer_lastAnswer_completesAndMovesBoxes() {
         VocabularyAttempt active = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"), word(SECOND_ROW_ID, "make up", "выдумывать"));
+                attemptWord(FIRST_ROW_ID), attemptWord(SECOND_ROW_ID));
         active.getWords().get(1).setStudentAnswer("makeup");
         active.getWords().get(1).setIsCorrect(false);
         stubOwned(active);
@@ -342,7 +347,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void submitAnswer_streakContinuesFromYesterday() {
         VocabularyAttempt active = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         stubOwned(active);
         when(vocabularyProgressRepository.findByStudentIdAndWordIdIn(anyLong(), any())).thenReturn(List.of());
         LocalDate today = LocalDate.now();
@@ -361,7 +366,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void submitAnswer_streakDoesNotGrowSameDay() {
         VocabularyAttempt active = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         stubOwned(active);
         when(vocabularyProgressRepository.findByStudentIdAndWordIdIn(anyLong(), any())).thenReturn(List.of());
         when(vocabularyStudentStatsRepository.findByStudentIdAndVocabularyId(STUDENT_ID, VOCABULARY_ID))
@@ -377,7 +382,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void submitAnswer_pronunciationDictionary_throwsInvalidRequest() {
         VocabularyAttempt active = attempt(pronunciationVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         stubOwned(active);
 
         assertThatThrownBy(() -> vocabularyTrainingService.submitAnswer(STUDENT_ID, ATTEMPT_ID,
@@ -389,7 +394,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void submitAnswer_alreadyAnswered_throwsConflict() {
         VocabularyAttempt active = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         active.getWords().get(0).setStudentAnswer("believe");
         stubOwned(active);
 
@@ -402,7 +407,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void submitAnswer_attemptNotInProgress_throwsConflict() {
         VocabularyAttempt completed = attempt(newWordsVocabulary, VocabularyAttemptStatus.COMPLETED,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         stubOwned(completed);
 
         assertThatThrownBy(() -> vocabularyTrainingService.submitAnswer(STUDENT_ID, ATTEMPT_ID,
@@ -413,7 +418,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void submitAnswer_blankAnswer_throwsInvalidRequest() {
         VocabularyAttempt active = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         stubOwned(active);
 
         assertThatThrownBy(() -> vocabularyTrainingService.submitAnswer(STUDENT_ID, ATTEMPT_ID,
@@ -437,7 +442,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void uploadRecording_storesRecordingAndSetsPendingReviewAfterLastWord() {
         VocabularyAttempt active = attempt(pronunciationVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         stubOwned(active);
         MultipartFile file = new MockMultipartFile("file", "word.webm", "audio/webm", new byte[] {1, 2, 3});
         AudioFile stored = audioFile();
@@ -458,7 +463,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void uploadRecording_notLastWord_attemptStaysInProgress() {
         VocabularyAttempt active = attempt(pronunciationVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"), word(SECOND_ROW_ID, "make up", "выдумывать"));
+                attemptWord(FIRST_ROW_ID), attemptWord(SECOND_ROW_ID));
         stubOwned(active);
         MultipartFile file = new MockMultipartFile("file", "word.webm", "audio/webm", new byte[] {1});
         // Нулевая длительность не сохраняется — null.
@@ -476,7 +481,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void uploadRecording_newWordsDictionary_throwsInvalidRequest() {
         VocabularyAttempt active = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         stubOwned(active);
         MultipartFile file = new MockMultipartFile("file", "word.webm", "audio/webm", new byte[] {1});
 
@@ -492,9 +497,13 @@ class VocabularyTrainingServiceTest {
     @Test
     void getReport_mapsWordsAndTotals() {
         Instant started = Instant.parse("2026-12-27T11:10:00Z");
-        VocabularyAttempt finished = attempt(newWordsVocabulary, VocabularyAttemptStatus.COMPLETED,
-                word(FIRST_ROW_ID, "make a decision", "принять решение"),
-                word(SECOND_ROW_ID, "delicious", "вкусный"));
+        // Отдельный словарь: тексты строк отчёта читаются из него (снимков больше нет).
+        Vocabulary custom = vocabulary(VocabularyMode.NEW_WORDS,
+                dictionaryWord(FIRST_ROW_ID, "make a decision", "[m]", "принять решение"),
+                dictionaryWord(SECOND_ROW_ID, "delicious", "[d]", "вкусный"));
+        VocabularyAttempt finished = attempt(custom, VocabularyAttemptStatus.COMPLETED,
+                attemptWord(FIRST_ROW_ID),
+                attemptWord(SECOND_ROW_ID));
         finished.setStartedAt(started);
         finished.setCompletedAt(started.plus(Duration.ofSeconds(260)));
         finished.setCorrectWords(1);
@@ -530,7 +539,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void getReport_pendingReview_hasNoTotalsAndLinksRecording() {
         VocabularyAttempt pending = attempt(pronunciationVocabulary, VocabularyAttemptStatus.PENDING_REVIEW,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         pending.setCompletedAt(Instant.now());
         AudioFile stored = audioFile();
         pending.getWords().get(0).setAudioFile(stored);
@@ -548,7 +557,7 @@ class VocabularyTrainingServiceTest {
     @Test
     void getReport_inProgress_hasNoTotals() {
         VocabularyAttempt active = attempt(newWordsVocabulary, VocabularyAttemptStatus.IN_PROGRESS,
-                word(FIRST_ROW_ID, "believe", "верить"));
+                attemptWord(FIRST_ROW_ID));
         stubOwned(active);
 
         VocabularyAttemptReportResponse report = vocabularyTrainingService.getReport(STUDENT_ID, ATTEMPT_ID);
@@ -590,7 +599,7 @@ class VocabularyTrainingServiceTest {
                 .thenReturn(Optional.empty());
     }
 
-    private static Vocabulary vocabulary(VocabularyMode mode) {
+    private static Vocabulary vocabulary(VocabularyMode mode, VocabularyWord... words) {
         Vocabulary vocabulary = Vocabulary.builder()
                 .id(VOCABULARY_ID)
                 .title("Unit 5 - Food & Drinks")
@@ -600,6 +609,10 @@ class VocabularyTrainingServiceTest {
                 .createdBy(User.builder().id(10L).role(UserRole.TEACHER).build())
                 .build();
         vocabulary.getStudents().add(User.builder().id(STUDENT_ID).role(UserRole.STUDENT).build());
+        for (VocabularyWord word : words) {
+            word.setVocabulary(vocabulary);
+            vocabulary.getWords().add(word);
+        }
         return vocabulary;
     }
 
@@ -627,14 +640,12 @@ class VocabularyTrainingServiceTest {
         return attempt;
     }
 
-    private static VocabularyAttemptWord word(Long id, String word, String translation) {
+    /** Строка ответа попытки: только ссылка на строку словаря — текст берётся из словаря. */
+    private static VocabularyAttemptWord attemptWord(Long wordId) {
         return VocabularyAttemptWord.builder()
-                .id(id)
-                .wordId(id)
-                .sortOrder(id.intValue())
-                .word(word)
-                .transcription("[t]")
-                .translation(translation)
+                .id(wordId)
+                .wordId(wordId)
+                .sortOrder(wordId.intValue())
                 .build();
     }
 

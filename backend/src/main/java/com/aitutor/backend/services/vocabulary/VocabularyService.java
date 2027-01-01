@@ -19,6 +19,8 @@ import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.course.CourseRepository;
 import com.aitutor.backend.repositories.lesson.LessonRepository;
+import com.aitutor.backend.repositories.vocabulary.VocabularyAttemptRepository;
+import com.aitutor.backend.repositories.vocabulary.VocabularyAttemptWordRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository.VocabularyAssignedStudent;
 import com.aitutor.backend.security.SecurityUtils;
@@ -33,8 +35,10 @@ import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -52,6 +56,8 @@ public class VocabularyService {
     private final LessonRepository lessonRepository;
     private final CourseRepository courseRepository;
     private final VocabularyRepository vocabularyRepository;
+    private final VocabularyAttemptRepository attemptRepository;
+    private final VocabularyAttemptWordRepository attemptWordRepository;
     private final UserRepository userRepository;
     private final StudentProfileRepository studentProfileRepository;
     private final StudentAccessService studentAccessService;
@@ -219,45 +225,51 @@ public class VocabularyService {
     }
 
     /**
-     * Строки слов заменяются телом запроса, но неизменённые строки сохраняются: у совпадающих
-     * по всем трём полям остаются те же записи (и их id) — на них ссылается прогресс учеников
-     * (vocabulary_progress), поэтому пересоздание строк стёрло бы его при любом сохранении.
-     * Изменённая или новая строка — новая запись; пропавшая из запроса удаляется вместе с прогрессом.
+     * Строки слов заменяются телом запроса построчно: строка с id — правка существующей записи
+     * (прогресс учеников при ней), без id — новое слово, пропавший из запроса id — физическое
+     * удаление строки: FK CASCADE сносит прогресс и ответы попыток, итоги которых пересчитываются.
      */
-    private static void applyWords(Vocabulary vocabulary, List<VocabularyWordRequest> rows) {
-        Map<String, VocabularyWord> unmatched = new HashMap<>();
+    private void applyWords(Vocabulary vocabulary, List<VocabularyWordRequest> rows) {
+        Map<Long, VocabularyWord> existingById = new HashMap<>();
         for (VocabularyWord existing : vocabulary.getWords()) {
-            unmatched.putIfAbsent(contentKey(existing.getWord(), existing.getTranscription(), existing.getTranslation()),
-                    existing);
+            existingById.put(existing.getId(), existing);
         }
-        List<VocabularyWord> words = new ArrayList<>(rows.size());
+        List<VocabularyWord> rebuilt = new ArrayList<>(rows.size());
+        Set<Long> keptIds = new HashSet<>();
         for (int i = 0; i < rows.size(); i++) {
             VocabularyWordRequest row = rows.get(i);
-            String word = row.getWord().trim();
-            String transcription = row.getTranscription().trim();
-            String translation = row.getTranslation().trim();
-            // Повтор той же строки в запросе — отдельная запись: одна entity не может лежать в коллекции дважды.
-            VocabularyWord target = unmatched.remove(contentKey(word, transcription, translation));
-            if (target == null) {
+            VocabularyWord target;
+            if (row.getId() == null) {
                 target = VocabularyWord.builder().vocabulary(vocabulary).build();
+            } else {
+                target = existingById.get(row.getId());
+                if (target == null) {
+                    throw new InvalidRequestException("Строки словаря не существует: id=" + row.getId());
+                }
+                keptIds.add(row.getId());
             }
-            target.setWord(word);
-            target.setTranscription(transcription);
-            target.setTranslation(translation);
+            target.setWord(row.getWord().trim());
+            target.setTranscription(row.getTranscription().trim());
+            target.setTranslation(row.getTranslation().trim());
             target.setSortOrder(i + 1);
-            words.add(target);
+            rebuilt.add(target);
+        }
+        List<VocabularyWord> removed = vocabulary.getWords().stream()
+                .filter(word -> word.getId() != null && !keptIds.contains(word.getId()))
+                .toList();
+        if (!removed.isEmpty()) {
+            List<Long> removedIds = removed.stream().map(VocabularyWord::getId).toList();
+            List<Long> attemptIds = attemptWordRepository.findAttemptIdsByWordIds(removedIds);
+            vocabulary.getWords().removeAll(removed);
+            // Flush: DELETE строк (orphanRemoval) исполняется сейчас, каскад БД сносит прогресс
+            // и ответы попыток — до пересчёта их итогов.
+            vocabularyRepository.saveAndFlush(vocabulary);
+            if (!attemptIds.isEmpty()) {
+                attemptRepository.recalculateTotals(attemptIds);
+            }
         }
         vocabulary.getWords().clear();
-        vocabulary.getWords().addAll(words);
-    }
-
-    /** Ключ строки — тройка «слово / транскрипция / перевод»; у старых строк полей может не быть, null = пусто. */
-    private static String contentKey(String word, String transcription, String translation) {
-        return normalized(word) + '\n' + normalized(transcription) + '\n' + normalized(translation);
-    }
-
-    private static String normalized(String value) {
-        return value == null ? "" : value.trim();
+        vocabulary.getWords().addAll(rebuilt);
     }
 
     /**

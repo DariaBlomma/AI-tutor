@@ -16,8 +16,10 @@ export enum VocabularyScope {
     INDIVIDUAL = 'INDIVIDUAL',
 }
 
-/** Строка словаря в теле создания/обновления: все три поля обязательны. */
+/** Строка словаря в теле создания/обновления: все три поля обязательны; id — правка существующей строки. */
 export interface VocabularyWordInput {
+    /** null — новое слово; иначе — правка записи с этим id (прогресс при ней сохраняется). */
+    id?: number;
     word: string;
     transcription: string;
     translation: string;

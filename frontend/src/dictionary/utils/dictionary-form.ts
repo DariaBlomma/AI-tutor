@@ -2,6 +2,7 @@ import { VocabularyMode, VocabularyScope } from '@/dictionary/types';
 import type {
     DictionaryFormErrors,
     DictionaryFormState,
+    DictionaryWordRow,
     DictionaryWordsInput,
     VocabularyColumnsParse,
     VocabularyDetail,
@@ -21,9 +22,10 @@ export const DICTIONARY_FORM_EMPTY_STATE: DictionaryFormState = {
     lessonId: '',
     studentIds: [],
     words: { wordsText: '', transcriptionText: '', translationText: '' },
+    wordRows: [],
 };
 
-/** Состояние формы редактирования из словаря: каждый столбец склеивается в свой textarea. */
+/** Состояние формы редактирования из словаря: колонки для создания; строки с id — для построчного. */
 export function toDictionaryFormState(detail: VocabularyDetail): DictionaryFormState {
     return {
         title: detail.title,
@@ -37,6 +39,12 @@ export function toDictionaryFormState(detail: VocabularyDetail): DictionaryFormS
             transcriptionText: joinVocabularyColumn(detail.words, 'transcription'),
             translationText: joinVocabularyColumn(detail.words, 'translation'),
         },
+        wordRows: detail.words.map((word) => ({
+            id: word.id,
+            word: word.word,
+            transcription: word.transcription,
+            translation: word.translation,
+        })),
     };
 }
 
@@ -108,10 +116,13 @@ export function joinVocabularyColumn(words: ReadonlyArray<VocabularyWordInput>, 
     return words.map((row) => row[key]).join('\n');
 }
 
-/** Проверка формы: название, курс, ученик индивидуального словаря и содержимое. */
-export function validateDictionaryForm(state: DictionaryFormState): DictionaryFormErrors {
+/** Проверка формы: название, курс, ученик индивидуального словаря и содержимое.
+ *  Редактирование проверяет построчный список, создание — три колонки. */
+export function validateDictionaryForm(state: DictionaryFormState, isEditMode = false): DictionaryFormErrors {
     const title = state.title.trim();
-    const words = parseVocabularyColumns(state.words);
+    const words = isEditMode
+        ? validateDictionaryWordRows(state.wordRows)
+        : (parseVocabularyColumns(state.words).error ?? undefined);
     return {
         title: title === ''
             ? 'Заполните название словаря'
@@ -122,8 +133,36 @@ export function validateDictionaryForm(state: DictionaryFormState): DictionaryFo
         students: state.scope === VocabularyScope.INDIVIDUAL && state.studentIds.length !== 1
             ? 'Индивидуальный словарь — ровно один ученик'
             : undefined,
-        words: words.error ?? undefined,
+        words,
     };
+}
+
+/** Проверка построчного редактирования: в каждой строке все три поля, словарь не пустой. */
+export function validateDictionaryWordRows(rows: ReadonlyArray<DictionaryWordRow>): string | undefined {
+    if (rows.length === 0) {
+        return 'Добавьте хотя бы одну строку';
+    }
+    for (let i = 0; i < rows.length; i += 1) {
+        const missing = [
+            rows[i].word.trim() === '' ? 'слово' : null,
+            rows[i].transcription.trim() === '' ? 'транскрипцию' : null,
+            rows[i].translation.trim() === '' ? 'перевод' : null,
+        ].filter((label): label is string => label !== null);
+        if (missing.length > 0) {
+            return `Строка ${i + 1}: не заполнено — ${missing.join(', ')}`;
+        }
+    }
+    return undefined;
+}
+
+/** Строки редактирования → тело сохранения: пробелы обрезаны, id передаётся серверу как есть. */
+export function buildWordRowsPayload(rows: ReadonlyArray<DictionaryWordRow>): VocabularyWordInput[] {
+    return rows.map((row) => ({
+        id: row.id ?? undefined,
+        word: row.word.trim(),
+        transcription: row.transcription.trim(),
+        translation: row.translation.trim(),
+    }));
 }
 
 export function hasDictionaryFormErrors(errors: DictionaryFormErrors): boolean {
