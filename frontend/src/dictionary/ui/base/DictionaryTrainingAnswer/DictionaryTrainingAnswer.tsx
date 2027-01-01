@@ -1,28 +1,34 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
 
 import { BaseButton } from '@/shared/ui-kit/BaseButton/BaseButton.tsx';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
 import type { DictionaryTrainingAnswerProps } from '@/dictionary/types';
+import { DICTIONARY_REVEAL_MS } from '@/dictionary/utils';
 
 import styles from './DictionaryTrainingAnswer.module.scss';
 
 // Поле печатного ответа («Новые слова»): инпут и кнопка «Проверить» — ответ сохраняется на сервере
 // и показывается верность (зелёный/красный, как на экране прохождения задания); при ошибке под
-// вводом — правильное слово. Кнопка меняется на «Далее»: открывает следующее слово. Пустой ввод
-// не считается ответом. Enter тоже отправляет.
+// вводом — правильное слово, введённое слово остаётся в поле. Дальше — как в мэтчинге: результат
+// показывается секунду с небольшим, следующее слово открывается само, «Далее» на это время
+// заблокирована, Enter ничего не делает. Пустой ввод не считается ответом. Ошибка сохранения —
+// автоперехода нет: слово остаётся, можно поправить и проверить снова.
 export function DictionaryTrainingAnswer({ isDisabled, result, onCheck, onNext }: DictionaryTrainingAnswerProps) {
     const [answer, setAnswer] = useState('');
     const isChecked = result !== null;
 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        if (isDisabled) {
+    useEffect(() => {
+        if (!isChecked) {
             return;
         }
-        if (isChecked) {
-            // Введённое слово остаётся в поле до «Далее» — чтобы сверить с правильным ответом.
-            onNext();
+        const timer = setTimeout(onNext, DICTIONARY_REVEAL_MS);
+        return () => clearTimeout(timer);
+    }, [isChecked, onNext]);
+
+    const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (isDisabled || isChecked) {
             return;
         }
         const value = answer.trim();
@@ -44,7 +50,7 @@ export function DictionaryTrainingAnswer({ isDisabled, result, onCheck, onNext }
                     variant="full"
                     error={result?.isCorrect === false ? 'Неверно' : undefined}
                 />
-                <BaseButton type="submit" disabled={isDisabled}>
+                <BaseButton type="submit" disabled={isDisabled || isChecked}>
                     {isChecked ? 'Далее' : 'Проверить'}
                 </BaseButton>
             </div>

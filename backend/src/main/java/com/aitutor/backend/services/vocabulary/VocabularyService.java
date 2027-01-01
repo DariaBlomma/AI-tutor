@@ -53,6 +53,12 @@ public class VocabularyService {
 
     private static final DateTimeFormatter TITLE_DATE = DateTimeFormatter.ofPattern("dd.MM.yyyy");
 
+    /**
+     * Минимум слов в словаре «Новые слова»: перед вписыванием ученик знакомится со словами мэтчингом,
+     * варианты которого собираются из словаря (см. VocabularyTrainingService.MATCHING_MIN_DICTIONARY_WORDS).
+     */
+    static final int NEW_WORDS_MIN_SIZE = VocabularyTrainingService.MATCHING_MIN_DICTIONARY_WORDS;
+
     private final LessonRepository lessonRepository;
     private final CourseRepository courseRepository;
     private final VocabularyRepository vocabularyRepository;
@@ -209,6 +215,10 @@ public class VocabularyService {
 
     /** Заполнить словарь телом запроса: проверки курса/урока; назначение заменяется целиком, строки — с сохранением неизменённых. */
     private void apply(Vocabulary vocabulary, VocabularySaveRequest request, Long userId) {
+        if (request.getMode() == VocabularyMode.NEW_WORDS && request.getWords().size() < NEW_WORDS_MIN_SIZE) {
+            throw new InvalidRequestException(
+                    "В словаре «Новые слова» должно быть не меньше " + NEW_WORDS_MIN_SIZE + " слов");
+        }
         ResolvedPlace place = resolvePlace(request);
         List<User> students = resolveStudents(request, userId, place.course());
 

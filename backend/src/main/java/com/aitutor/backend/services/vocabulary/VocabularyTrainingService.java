@@ -6,6 +6,7 @@ import com.aitutor.backend.dto.vocabulary.VocabularyAttemptReportResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyAttemptReportWordResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyAttemptSessionResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyAttemptWordResponse;
+import com.aitutor.backend.dto.vocabulary.VocabularyMatchingWordResponse;
 import com.aitutor.backend.entities.AudioFile;
 import com.aitutor.backend.entities.Vocabulary;
 import com.aitutor.backend.entities.VocabularyAttempt;
@@ -49,7 +50,9 @@ import java.util.Optional;
  * Тексты вопросов и отчётов всегда из строк словаря (миграция 048) — снимков нет. Последний ответ
  * завершает попытку: «Новые слова» проверяются сразу и двигают коробки Leitner (vocabulary_progress)
  * и streak; «Произношение» уходит на проверку учителю (PENDING_REVIEW) — прогресс применится после
- * его отметок. Брошенную попытку можно продолжить: ответы уже сохранены на сервере.
+ * его отметок. Брошенную попытку можно продолжить: ответы уже сохранены на сервере. Перед первым
+ * вписыванием новых слов — этап знакомства (мэтчинг, showMatching): не хранится и на прогресс не
+ * влияет, повторение и продолжение вписывания проходят без него.
  */
 @Service
 @RequiredArgsConstructor
@@ -66,6 +69,9 @@ public class VocabularyTrainingService {
     static final int MAX_RECORDING_SECONDS = 60;
 
     static final String NOTHING_DUE_MESSAGE = "На сегодня всё. Следующее повторение завтра";
+
+    /** Слов в словаре «Новые слова» — минимум для мэтчинга знакомства: из словаря собираются варианты ответа. */
+    static final int MATCHING_MIN_DICTIONARY_WORDS = 8;
 
     private final VocabularyRepository vocabularyRepository;
     private final VocabularyWordRepository vocabularyWordRepository;
@@ -304,6 +310,7 @@ public class VocabularyTrainingService {
     /** Попытка для прохождения: ученику — только вопрос (перевод или слово с транскрипцией), без английского слова у «Новых слов». */
     private VocabularyAttemptSessionResponse toSession(VocabularyAttempt attempt, Vocabulary vocabulary) {
         boolean pronunciation = vocabulary.getMode() == VocabularyMode.PRONUNCIATION;
+        boolean showMatching = showMatching(attempt);
         Map<Long, VocabularyWord> dictionaryById = new HashMap<>();
         for (VocabularyWord word : vocabulary.getWords()) {
             dictionaryById.put(word.getId(), word);
@@ -317,6 +324,7 @@ public class VocabularyTrainingService {
                             .sortOrder(word.getSortOrder())
                             .prompt(pronunciation ? dictionary.getWord() : dictionary.getTranslation())
                             .transcription(pronunciation ? dictionary.getTranscription() : null)
+                            .word(showMatching ? dictionary.getWord() : null)
                             .answer(word.getStudentAnswer())
                             .audioUrl(audioUrl(word))
                             .build();
@@ -329,8 +337,44 @@ public class VocabularyTrainingService {
                 .mode(vocabulary.getMode())
                 .status(attempt.getStatus())
                 .startedAt(attempt.getStartedAt())
+                .showMatching(showMatching)
+                .matchingWords(showMatching ? toMatchingWords(vocabulary) : null)
                 .words(words)
                 .build();
+    }
+
+    /** Варианты мэтчинга — все слова словаря: даже когда в проходе меньше четырёх новых слов. */
+    private static List<VocabularyMatchingWordResponse> toMatchingWords(Vocabulary vocabulary) {
+        return vocabulary.getWords().stream()
+                .map(word -> VocabularyMatchingWordResponse.builder()
+                        .id(word.getId())
+                        .word(word.getWord())
+                        .build())
+                .toList();
+    }
+
+    /**
+     * Этап знакомства перед вписыванием — только у «Новых слов» на незаконченной попытке, когда слова
+     * прохода ещё не учились: повторение сразу вписывается (мэтчинг подсказал бы ответы). Ушёл во
+     * время вписывания — продолжение тоже без мэтчинга (есть сохранённый ответ). У словаря должно
+     * хватать слов на варианты (минимум 8; старые короче — сразу вписывание).
+     */
+    private boolean showMatching(VocabularyAttempt attempt) {
+        if (attempt.getStatus() != VocabularyAttemptStatus.IN_PROGRESS
+                || attempt.getVocabulary().getMode() != VocabularyMode.NEW_WORDS) {
+            return false;
+        }
+        if (attempt.getVocabulary().getWords().size() < MATCHING_MIN_DICTIONARY_WORDS) {
+            return false;
+        }
+        if (attempt.getWords().stream().anyMatch(VocabularyAttemptWord::isAnswered)) {
+            return false;
+        }
+        List<Long> wordIds = attempt.getWords().stream()
+                .map(VocabularyAttemptWord::getWordId)
+                .filter(Objects::nonNull)
+                .toList();
+        return vocabularyProgressRepository.findByStudentIdAndWordIdIn(attempt.getStudentId(), wordIds).isEmpty();
     }
 
     private VocabularyAttemptReportWordResponse toReportWord(VocabularyAttemptWord word, VocabularyWord dictionary) {

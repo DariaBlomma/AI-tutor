@@ -29,6 +29,15 @@ public class VocabularyAttemptSessionResponse {
 
     private Instant startedAt;
 
+    /**
+     * Этап знакомства перед вписыванием («Новые слова»): слова попытки ещё не учились и не отвечены —
+     * сначала мэтчинг (у слов заполнено поле word), потом вписывание. false — сразу вписывание.
+     */
+    private Boolean showMatching;
+
+    /** Варианты мэтчинга — все слова словаря; заполняется только при showMatching. */
+    private List<VocabularyMatchingWordResponse> matchingWords;
+
     /** Слова попытки в порядке показа с уже сохранёнными ответами. */
     private List<VocabularyAttemptWordResponse> words;
 }

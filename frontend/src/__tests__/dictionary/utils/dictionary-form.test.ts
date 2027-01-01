@@ -5,6 +5,7 @@ import {
     buildWordRowsPayload,
     countVocabularyLines,
     DICTIONARY_FORM_EMPTY_STATE,
+    DICTIONARY_NEW_WORDS_MIN_ROWS,
     hasDictionaryFormErrors,
     isWordsInputEmpty,
     joinVocabularyColumn,
@@ -22,12 +23,19 @@ const columns = (overrides: Partial<DictionaryWordsInput> = {}): DictionaryWords
     ...overrides,
 });
 
+/** Восемь заполненных строк — минимум словаря «Новые слова» (мэтчинг знакомства). */
+const eightRowColumns = (): DictionaryWordsInput => ({
+    wordsText: Array.from({ length: DICTIONARY_NEW_WORDS_MIN_ROWS }, (_, i) => `word ${i + 1}`).join('\n'),
+    transcriptionText: Array.from({ length: DICTIONARY_NEW_WORDS_MIN_ROWS }, (_, i) => `[w${i + 1}]`).join('\n'),
+    translationText: Array.from({ length: DICTIONARY_NEW_WORDS_MIN_ROWS }, (_, i) => `слово ${i + 1}`).join('\n'),
+});
+
 const validState = (overrides: Partial<DictionaryFormState> = {}): DictionaryFormState => ({
     ...DICTIONARY_FORM_EMPTY_STATE,
     title: 'Unit 5 - Food & Drinks',
     courseId: '5',
     studentIds: ['7'],
-    words: columns(),
+    words: eightRowColumns(),
     ...overrides,
 });
 
@@ -38,8 +46,8 @@ describe('countVocabularyLines', () => {
         expect(countVocabularyLines('one\n two \n\n\n')).toStrictEqual(2);
     });
 
-    it('keeps inner blank lines in the count', () => {
-        expect(countVocabularyLines('one\n\nthree')).toStrictEqual(3);
+    it('does not count inner blank lines — the label shows the real words', () => {
+        expect(countVocabularyLines('one\n\nthree')).toStrictEqual(2);
     });
 
     it('normalizes windows line endings', () => {
@@ -101,6 +109,26 @@ describe('parseVocabularyColumns', () => {
             wordsText: 'to be fond of\n\nmake a decision',
             transcriptionText: '[biː fɒnd ɒv]\n[meɪk ə dɪˈsɪʒ.ən]\n[ðeə]',
             translationText: 'питать слабость к\n\nвкусный',
+        }))).toStrictEqual({ rows: null, error: 'Строка 2: не заполнено — слово, перевод' });
+    });
+
+    it('skips a row that is blank in all three columns — a hidden row pasted from Excel', () => {
+        // Пустой ряд не создаёт слово и не сдвигает пары; частично пустой по-прежнему ошибка.
+        expect(parseVocabularyColumns(columns({
+            wordsText: 'to be fond of\n\na glass of water',
+            transcriptionText: '[biː fɒnd ɒv]\n\n[ə ɡlɑːs əv ˈwɔː.tə]',
+            translationText: 'питать слабость к\n\nстакан воды',
+        }))).toStrictEqual({ rows: [
+            { word: 'to be fond of', transcription: '[biː fɒnd ɒv]', translation: 'питать слабость к' },
+            { word: 'a glass of water', transcription: '[ə ɡlɑːs əv ˈwɔː.tə]', translation: 'стакан воды' },
+        ], error: null });
+    });
+
+    it('keeps erroring on a row that is blank in only some columns — a real omission would shift the pairs', () => {
+        expect(parseVocabularyColumns(columns({
+            wordsText: 'to be fond of\n\na glass of water',
+            transcriptionText: '[biː fɒnd ɒv]\n[meɪk ə dɪˈsɪʒ.ən]\n[ə ɡlɑːs əv ˈwɔː.tə]',
+            translationText: 'питать слабость к\n\nстакан воды',
         }))).toStrictEqual({ rows: null, error: 'Строка 2: не заполнено — слово, перевод' });
     });
 });
@@ -219,6 +247,31 @@ describe('validateDictionaryForm', () => {
     it('reports the column parsing error under words', () => {
         expect(validateDictionaryForm(validState({ words: { ...columns(), translationText: '' } })).words)
             .toStrictEqual('Число строк не совпадает: слова — 2, транскрипции — 2, переводы — 0');
+    });
+
+    it('requires eight rows for a new words dictionary', () => {
+        expect(validateDictionaryForm(validState({ words: columns() })).words)
+            .toStrictEqual('В словаре «Новые слова» должно быть не меньше 8 слов');
+    });
+
+    it('lets a pronunciation dictionary be shorter than eight rows', () => {
+        expect(validateDictionaryForm(validState({ mode: VocabularyMode.PRONUNCIATION, words: columns() })).words)
+            .toStrictEqual(undefined);
+    });
+
+    it('checks the row count of the line-by-line list when editing', () => {
+        const rows = Array.from({ length: DICTIONARY_NEW_WORDS_MIN_ROWS - 1 }, (_, i) => ({
+            id: i + 1 as number | null,
+            word: `word ${i + 1}`,
+            transcription: `[w${i + 1}]`,
+            translation: `слово ${i + 1}`,
+        }));
+        expect(validateDictionaryForm(validState({ wordRows: rows }), true).words)
+            .toStrictEqual('В словаре «Новые слова» должно быть не меньше 8 слов');
+        expect(validateDictionaryForm(
+            validState({ wordRows: [...rows, { id: null, word: 'word 8', transcription: '[w8]', translation: 'слово 8' }] }),
+            true,
+        ).words).toStrictEqual(undefined);
     });
 });
 

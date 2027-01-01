@@ -13,6 +13,10 @@ import type {
 /** Максимальная длина названия — как у колонки vocabularies.title. */
 export const DICTIONARY_TITLE_MAX_LENGTH = 300;
 
+/** Минимум строк словаря «Новые слова»: перед вписыванием — мэтчинг знакомства, варианты собираются
+ *  из словаря. Зеркалит VocabularyService.NEW_WORDS_MIN_SIZE бэка. */
+export const DICTIONARY_NEW_WORDS_MIN_ROWS = 8;
+
 /** Пустое состояние формы создания: тип «Общий», вид «Новые слова» по умолчанию. */
 export const DICTIONARY_FORM_EMPTY_STATE: DictionaryFormState = {
     title: '',
@@ -60,9 +64,10 @@ function splitColumn(text: string): string[] {
     return lines;
 }
 
-/** Число значимых строк столбца — подпись «Строк: N» под textarea. */
+/** Число непустых строк столбца — подпись «Строк: N»; пустые строки (например, скрытые строки
+ *  из вставки Excel) не считаются, чтобы подпись показывала настоящие слова. */
 export function countVocabularyLines(text: string): number {
-    return splitColumn(text).length;
+    return splitColumn(text).filter((line) => line !== '').length;
 }
 
 /** Все три столбца пустые — блок в короткой форме урока не сохраняется. */
@@ -74,7 +79,9 @@ export function isWordsInputEmpty(input: DictionaryWordsInput): boolean {
 
 /**
  * Разбор трёх textarea в строки словаря: строка N слова = строка N транскрипции = строка N перевода.
- * Расхождение числа строк или пустая ячейка внутри — ошибка с номером строки, строк нет.
+ * Ряд, пустой во всех трёх полях, — пустая строка из вставки (скрытые строки Excel): он не создаёт
+ * слово и не сдвигает пары. Частично заполненный ряд — ошибка с номером строки, строк нет: иначе
+ * случайный пропуск в одном поле сдвинул бы строки остальных.
  */
 export function parseVocabularyColumns(input: DictionaryWordsInput): VocabularyColumnsParse {
     const words = splitColumn(input.wordsText);
@@ -91,24 +98,26 @@ export function parseVocabularyColumns(input: DictionaryWordsInput): VocabularyC
             error: `Число строк не совпадает: слова — ${words.length}, транскрипции — ${transcriptions.length}, переводы — ${translations.length}`,
         };
     }
+    const rows: VocabularyWordInput[] = [];
     for (let i = 0; i < words.length; i += 1) {
         const missing = [
             words[i] === '' ? 'слово' : null,
             transcriptions[i] === '' ? 'транскрипцию' : null,
             translations[i] === '' ? 'перевод' : null,
         ].filter((label): label is string => label !== null);
+        if (missing.length === 3) {
+            continue; // пустой ряд — не слово
+        }
         if (missing.length > 0) {
             return { rows: null, error: `Строка ${i + 1}: не заполнено — ${missing.join(', ')}` };
         }
-    }
-    return {
-        rows: words.map((word, i) => ({
-            word,
+        rows.push({
+            word: words[i],
             transcription: transcriptions[i],
             translation: translations[i],
-        })),
-        error: null,
-    };
+        });
+    }
+    return { rows, error: null };
 }
 
 /** Столбец строк словаря → текст textarea (одна строка словаря = одна строка текста). */
@@ -117,12 +126,23 @@ export function joinVocabularyColumn(words: ReadonlyArray<VocabularyWordInput>, 
 }
 
 /** Проверка формы: название, курс, ученик индивидуального словаря и содержимое.
- *  Редактирование проверяет построчный список, создание — три колонки. */
+ *  Редактирование проверяет построчный список, создание — три колонки; «Новым словам» нужно
+ *  минимум 8 строк (мэтчинг знакомства). */
 export function validateDictionaryForm(state: DictionaryFormState, isEditMode = false): DictionaryFormErrors {
     const title = state.title.trim();
-    const words = isEditMode
-        ? validateDictionaryWordRows(state.wordRows)
-        : (parseVocabularyColumns(state.words).error ?? undefined);
+    let words: string | undefined;
+    let rowCount: number;
+    if (isEditMode) {
+        words = validateDictionaryWordRows(state.wordRows);
+        rowCount = state.wordRows.length;
+    } else {
+        const parse = parseVocabularyColumns(state.words);
+        words = parse.error ?? undefined;
+        rowCount = parse.rows?.length ?? 0;
+    }
+    if (words === undefined && state.mode === VocabularyMode.NEW_WORDS && rowCount < DICTIONARY_NEW_WORDS_MIN_ROWS) {
+        words = `В словаре «Новые слова» должно быть не меньше ${DICTIONARY_NEW_WORDS_MIN_ROWS} слов`;
+    }
     return {
         title: title === ''
             ? 'Заполните название словаря'

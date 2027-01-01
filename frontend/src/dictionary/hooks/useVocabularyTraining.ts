@@ -9,11 +9,12 @@ import { DictionaryService } from '@/dictionary/services';
 import { VocabularyAttemptStatus } from '@/dictionary/types';
 import type {
     DictionaryTrainingCheckResult,
+    DictionaryTrainingStage,
     UseVocabularyTrainingResult,
     VocabularyAnswerResponse,
     VocabularyAttemptSession,
 } from '@/dictionary/types';
-import { getFirstUnansweredIndex } from '@/dictionary/utils';
+import { buildMatchingOptions, getFirstUnansweredIndex, DICTIONARY_REVEAL_MS } from '@/dictionary/utils';
 
 /** Ключ запроса списка ученика: после завершения попытки список обновляет streak и кнопку «Пройти». */
 const STUDENT_LIST_QUERY_KEY = ['student-dictionaries', 'list'];
@@ -29,10 +30,13 @@ function isDictionaryChangedError(error: unknown): boolean {
 /**
  * Прохождение словаря: при открытии экрана стартует или продолжает попытку (POST attempts), каждый
  * ответ сохраняется на сервере сразу — брошенную попытку можно продолжить с первого неотвеченного
- * слова. Печатный ответ («Новые слова») не переводит дальше сам: «Проверить» сохраняет и показывает
- * верность, «Далее» открывает следующее слово (после последнего — отчёт). Запись («Произношение»)
- * после отправки открывает следующее слово сама — верность отметит учитель. Ответы сеанса отмечаются
- * локально, чтобы следующее слово открылось без перезагрузки.
+ * слова. «Новые слова» с этапом знакомства (showMatching) начинаются мэтчингом: вопросы закрываются
+ * локально (closeMatchingQuestion), никуда не сохраняются и на прогресс не влияют, после последнего —
+ * этап вписывания. Печатный ответ: «Проверить» сохраняет и показывает верность, через секунду с
+ * небольшим следующее слово открывается само; после последнего — отчёт с той же задержкой, чтобы
+ * верность последнего ответа была видна. Запись («Произношение») после отправки открывает следующее
+ * слово сама — верность отметит учитель. Ответы сеанса отмечаются локально, чтобы следующее слово
+ * открылось без перезагрузки.
  */
 export function useVocabularyTraining(vocabularyId: number): UseVocabularyTrainingResult {
     const navigate = useNavigate();
@@ -44,6 +48,8 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
     const [checkResults, setCheckResults] = useState<Readonly<Record<number, boolean>>>({});
     // Результат показанной проверки — держим на экране до «Далее».
     const [checkedResult, setCheckedResult] = useState<DictionaryTrainingCheckResult | null>(null);
+    // Вопросы мэтчинга знакомства, закрытые в этом сеансе, по id: результат этапа никуда не сохраняется.
+    const [matchedIds, setMatchedIds] = useState<ReadonlySet<number>>(() => new Set());
     const redirectedRef = useRef(false);
 
     const startMutation = useMutation({
@@ -52,6 +58,7 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
             setAnsweredIds(new Set());
             setCheckResults({});
             setCheckedResult(null);
+            setMatchedIds(new Set());
             setSession(started);
             if (started.status !== VocabularyAttemptStatus.IN_PROGRESS) {
                 // Наступивших слов нет — сервер отдал последнюю попытку, отчёт по ней открываем сразу.
@@ -81,6 +88,23 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
         void navigate({ to: DICTIONARY_ATTEMPT_REPORT_ROUTE, params: { attemptId: String(attemptId) } });
     }, [navigate, queryClient]);
 
+    // Последний ответ завершает попытку: сначала показываем его верность, затем — отчёт.
+    const reportTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    useEffect(() => () => {
+        if (reportTimerRef.current !== null) {
+            clearTimeout(reportTimerRef.current);
+        }
+    }, []);
+    const scheduleReport = useCallback((attemptId: number) => {
+        if (reportTimerRef.current !== null) {
+            return;
+        }
+        reportTimerRef.current = setTimeout(() => {
+            reportTimerRef.current = null;
+            goToReport(attemptId);
+        }, DICTIONARY_REVEAL_MS);
+    }, [goToReport]);
+
     /** Сохранённый ответ отмечаем; у печатного — запоминаем верность (показывается до «Далее»),
      *  если попытка завершена — уходим на отчёт. answer — текст ответа (для записи null). */
     const handleSaved = useCallback((response: VocabularyAnswerResponse, wordId: number, answer: string | null) => {
@@ -99,9 +123,9 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
             setCheckResults((prev) => ({ ...prev, [wordId]: response.isCorrect as boolean }));
         }
         if (response.status !== VocabularyAttemptStatus.IN_PROGRESS) {
-            goToReport(response.attemptId);
+            scheduleReport(response.attemptId);
         }
-    }, [goToReport]);
+    }, [scheduleReport]);
 
     const attemptId = session?.id ?? null;
     const answerMutation = useMutation({
@@ -171,6 +195,29 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
           ? extractErrorMessage(recordingMutation.error as Error)
           : null;
 
+    // Этап знакомства идёт, пока не закрыты все вопросы мэтчинга; продолжение вписывания и
+    // повторение идут сразу вписыванием — showMatching у сервера false.
+    const stage: DictionaryTrainingStage =
+        session !== null && session.showMatching && matchedIds.size < session.words.length
+            ? 'matching'
+            : 'typing';
+    const matchingWord = stage === 'matching' && session !== null
+        ? session.words[matchedIds.size] ?? null
+        : null;
+    // Варианты вперемешку строятся один раз на вопрос: повторный рендер их не тасует заново.
+    const matchingOptions = useMemo(
+        () => (matchingWord === null || session?.matchingWords == null
+            ? []
+            : buildMatchingOptions(matchingWord, session.matchingWords)),
+        [matchingWord, session],
+    );
+    const closeMatchingQuestion = useCallback(() => {
+        if (matchingWord === null) {
+            return;
+        }
+        setMatchedIds((prev) => new Set(prev).add(matchingWord.id));
+    }, [matchingWord]);
+
     return {
         session,
         isLoading: startMutation.isPending,
@@ -181,6 +228,11 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
         checkedResult,
         checkedWord,
         checkResults,
+        stage,
+        matchingWord,
+        matchingOptions,
+        matchedIds,
+        closeMatchingQuestion,
         nextWord,
         submitAnswer,
         uploadRecording,

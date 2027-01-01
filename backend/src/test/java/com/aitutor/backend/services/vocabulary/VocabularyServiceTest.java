@@ -44,6 +44,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -147,11 +148,12 @@ class VocabularyServiceTest {
         assertThat(response.getLessonId()).isEqualTo(LESSON_ID);
         assertThat(response.getLessonTitle()).isEqualTo("Lesson 1. All Tenses");
         assertThat(response.getStudents()).extracting("id").containsExactly(STUDENT_ID, SECOND_STUDENT_ID);
-        assertThat(response.getWords()).hasSize(2);
+        assertThat(response.getWords()).hasSize(VocabularyService.NEW_WORDS_MIN_SIZE);
         assertThat(response.getWords().get(0).getWord()).isEqualTo("to be fond of");
         assertThat(response.getWords().get(0).getTranscription()).isEqualTo("[biː fɒnd ɒv]");
         assertThat(response.getWords().get(0).getTranslation()).isEqualTo("питать слабость к");
         assertThat(response.getWords().get(1).getSortOrder()).isEqualTo(2);
+        assertThat(response.getWords().get(7).getSortOrder()).isEqualTo(8);
 
         ArgumentCaptor<Vocabulary> captor = ArgumentCaptor.forClass(Vocabulary.class);
         verify(vocabularyRepository).save(captor.capture());
@@ -246,6 +248,43 @@ class VocabularyServiceTest {
         VocabularyDetailResponse response = vocabularyService.create(request, TEACHER_ID);
 
         assertThat(response.getStudents()).isEmpty();
+    }
+
+    @Test
+    void create_newWords_fewerThanEightRows_throwsInvalidRequest() {
+        // Перед вписыванием — мэтчинг знакомства, варианты собираются из словаря: меньше 8 слов нельзя.
+        VocabularySaveRequest request = saveRequest("T", VocabularyScope.SHARED, COURSE_ID, null, List.of());
+        request.setWords(defaultWords().subList(0, VocabularyService.NEW_WORDS_MIN_SIZE - 1));
+
+        assertThatThrownBy(() -> vocabularyService.create(request, TEACHER_ID))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("не меньше 8 слов");
+        verify(vocabularyRepository, never()).save(any(Vocabulary.class));
+    }
+
+    @Test
+    void update_newWords_fewerThanEightRows_throwsInvalidRequest() {
+        Vocabulary existing = existingVocabulary();
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
+        VocabularySaveRequest request = saveRequestWithWords("T", List.of(
+                new VocabularyWordRequest(101L, "believe", "[bɪˈliːv]", "верить"),
+                new VocabularyWordRequest(102L, "make up", "[meɪk ʌp]", "выдумывать")));
+        request.setMode(VocabularyMode.NEW_WORDS);
+
+        assertThatThrownBy(() -> vocabularyService.update(VOCABULARY_ID, request, TEACHER_ID))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("не меньше 8 слов");
+        verify(vocabularyRepository, never()).save(any(Vocabulary.class));
+    }
+
+    @Test
+    void create_pronunciation_fewerThanEightRows_allowed() {
+        VocabularySaveRequest request = saveRequest("T", VocabularyScope.SHARED, COURSE_ID, null, List.of());
+        request.setMode(VocabularyMode.PRONUNCIATION);
+
+        VocabularyDetailResponse response = vocabularyService.create(request, TEACHER_ID);
+
+        assertThat(response.getWords()).hasSize(VocabularyService.NEW_WORDS_MIN_SIZE);
     }
 
     @Test
@@ -345,8 +384,10 @@ class VocabularyServiceTest {
         assertThat(response.getMode()).isEqualTo(VocabularyMode.PRONUNCIATION);
         assertThat(response.getLessonId()).isEqualTo(2L);
         assertThat(response.getStudents()).extracting("id").containsExactly(SECOND_STUDENT_ID);
-        assertThat(response.getWords()).extracting("word").containsExactly("to be fond of", "a glass of water");
-        assertThat(response.getWords()).extracting("sortOrder").containsExactly(1, 2);
+        assertThat(response.getWords()).hasSize(VocabularyService.NEW_WORDS_MIN_SIZE);
+        assertThat(response.getWords().get(0).getWord()).isEqualTo("to be fond of");
+        assertThat(response.getWords().get(1).getWord()).isEqualTo("a glass of water");
+        assertThat(response.getWords()).extracting("sortOrder").containsExactly(1, 2, 3, 4, 5, 6, 7, 8);
         // Автор не меняется при обновлении.
         assertThat(existing.getCreatedBy().getId()).isEqualTo(TEACHER_ID);
         verify(vocabularyRepository).save(existing);
@@ -678,15 +719,22 @@ class VocabularyServiceTest {
                 defaultWords());
     }
 
-    /** Общий словарь без урока и учеников с заданными строками слов. */
+    /** Общий словарь без урока и учеников с заданными строками слов. Вид «Произношение» — без лимита
+     *  8 слов: механика строк слов не зависит от вида словаря. */
     private static VocabularySaveRequest saveRequestWithWords(String title, List<VocabularyWordRequest> words) {
-        return new VocabularySaveRequest(title, VocabularyScope.SHARED, VocabularyMode.NEW_WORDS,
+        return new VocabularySaveRequest(title, VocabularyScope.SHARED, VocabularyMode.PRONUNCIATION,
                 COURSE_ID, null, List.of(), words);
     }
 
+    /** 8 строк — минимум словаря «Новые слова» (мэтчинг знакомства); первые две — с содержанием под ассерты. */
     private static List<VocabularyWordRequest> defaultWords() {
-        return List.of(new VocabularyWordRequest(null, "  to be fond of ", " [biː fɒnd ɒv] ", " питать слабость к "),
-                new VocabularyWordRequest(null, "a glass of water", "[ə ɡlɑːs əv ˈwɔː.tə]", "стакан воды"));
+        List<VocabularyWordRequest> words = new ArrayList<>(List.of(
+                new VocabularyWordRequest(null, "  to be fond of ", " [biː fɒnd ɒv] ", " питать слабость к "),
+                new VocabularyWordRequest(null, "a glass of water", "[ə ɡlɑːs əv ˈwɔː.tə]", "стакан воды")));
+        for (int i = 3; i <= VocabularyService.NEW_WORDS_MIN_SIZE; i++) {
+            words.add(new VocabularyWordRequest(null, "word " + i, "[w" + i + "]", "слово " + i));
+        }
+        return List.copyOf(words);
     }
 
     private static Vocabulary existingVocabulary() {

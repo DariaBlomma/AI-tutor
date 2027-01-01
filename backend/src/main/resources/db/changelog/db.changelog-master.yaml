@@ -95,3 +95,5 @@ databaseChangeLog:
       file: db/changelog/changes/046-vocabulary-attempt-status.sql
   - include:
       file: db/changelog/changes/047-vocabulary-attempt-active-unique.sql
+  - include:
+      file: db/changelog/changes/048-attempt-words-reference-dictionary.sql

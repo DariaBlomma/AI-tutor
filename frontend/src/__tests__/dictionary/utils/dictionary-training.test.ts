@@ -3,12 +3,14 @@ import type { VocabularyAttemptWord } from '@/dictionary/types';
 import { VocabularyAttemptStatus } from '@/dictionary/types';
 import {
     DICTIONARY_NOTHING_DUE_LABEL,
+    buildMatchingOptions,
     formatDictionaryAttemptDate,
     getDictionaryAttemptStats,
     getDictionaryTrainButtonState,
     getDictionaryWordStripState,
     getFirstUnansweredIndex,
     isDictionaryAttemptFinished,
+    shuffled,
 } from '@/dictionary/utils';
 
 describe('getDictionaryTrainButtonState', () => {
@@ -30,9 +32,9 @@ describe('getDictionaryTrainButtonState', () => {
 
 describe('getFirstUnansweredIndex', () => {
     const words = [
-        { id: 1, sortOrder: 1, prompt: 'верить', transcription: null, answer: 'believe', audioUrl: null },
-        { id: 2, sortOrder: 2, prompt: 'выдумывать', transcription: null, answer: null, audioUrl: null },
-        { id: 3, sortOrder: 3, prompt: 'вкусный', transcription: null, answer: null, audioUrl: '/audio/files/x' },
+        { id: 1, sortOrder: 1, prompt: 'верить', transcription: null, word: null, answer: 'believe', audioUrl: null },
+        { id: 2, sortOrder: 2, prompt: 'выдумывать', transcription: null, word: null, answer: null, audioUrl: null },
+        { id: 3, sortOrder: 3, prompt: 'вкусный', transcription: null, word: null, answer: null, audioUrl: '/audio/files/x' },
     ];
 
     it('returns the first word without an answer', () => {
@@ -58,6 +60,61 @@ describe('getFirstUnansweredIndex', () => {
             transcription: word.transcription,
         })) as VocabularyAttemptWord[];
         expect(getFirstUnansweredIndex(withoutAnswers)).toStrictEqual(0);
+    });
+});
+
+describe('shuffled', () => {
+    it('returns a permutation of the same items', () => {
+        expect(shuffled([1, 2, 3, 4], () => 0.5).sort()).toStrictEqual([1, 2, 3, 4]);
+    });
+
+    it('follows the injected random source', () => {
+        // random() = 0 всегда даёт j = 0: каждая карта меняется с первой позицией.
+        expect(shuffled(['a', 'b', 'c', 'd'], () => 0)).toStrictEqual(['b', 'c', 'd', 'a']);
+    });
+
+    it('does not mutate the source list', () => {
+        const source = [1, 2, 3];
+        shuffled(source, () => 0.9);
+        expect(source).toStrictEqual([1, 2, 3]);
+    });
+});
+
+describe('buildMatchingOptions', () => {
+    const pool = [
+        { id: 11, word: 'believe' },
+        { id: 12, word: 'make up' },
+        { id: 13, word: 'delicious' },
+        { id: 14, word: 'reliable' },
+        { id: 15, word: 'give up' },
+    ];
+    const correct: VocabularyAttemptWord = {
+        id: 1, sortOrder: 1, prompt: 'верить', transcription: null, word: 'believe', answer: null, audioUrl: null,
+    };
+
+    it('builds four shuffled options with exactly one correct', () => {
+        const options = buildMatchingOptions(correct, pool, () => 0.4);
+        expect(options).toHaveLength(4);
+        expect(options.filter((option) => option.isCorrect)).toStrictEqual([
+            { key: 'w-1', word: 'believe', isCorrect: true },
+        ]);
+        // Все варианты разные, верное слово среди них.
+        expect(new Set(options.map((option) => option.word)).size).toStrictEqual(4);
+        expect(options.some((option) => option.word === 'believe')).toBe(true);
+    });
+
+    it('does not repeat the correct word among distractors', () => {
+        const options = buildMatchingOptions(correct, [
+            { id: 11, word: 'believe' },
+            { id: 21, word: 'believe' },
+            { id: 13, word: 'delicious' },
+        ], () => 0.1);
+        expect(options.filter((option) => option.word === 'believe')).toHaveLength(1);
+    });
+
+    it('keeps fewer options when the pool is short', () => {
+        const options = buildMatchingOptions(correct, [{ id: 11, word: 'believe' }], () => 0.3);
+        expect(options).toStrictEqual([{ key: 'w-1', word: 'believe', isCorrect: true }]);
     });
 });
 
@@ -120,7 +177,7 @@ describe('formatDictionaryAttemptDate', () => {
 
 describe('getDictionaryWordStripState', () => {
     const word = (id: number): VocabularyAttemptWord =>
-        ({ id, sortOrder: id, prompt: 'верить', transcription: null, answer: null, audioUrl: null });
+        ({ id, sortOrder: id, prompt: 'верить', transcription: null, word: null, answer: null, audioUrl: null });
 
     it('colors checked words green and red by the session check results', () => {
         expect(getDictionaryWordStripState(word(1), null, { 1: true })).toStrictEqual('correct');
@@ -130,6 +187,13 @@ describe('getDictionaryWordStripState', () => {
     it('marks the current word and keeps checked-but-unverified words neutral', () => {
         expect(getDictionaryWordStripState(word(3), 3, {})).toStrictEqual('current');
         expect(getDictionaryWordStripState(word(4), null, {})).toStrictEqual('default');
+    });
+
+    it('shows closed matching questions as done on the matching stage', () => {
+        expect(getDictionaryWordStripState(word(1), 2, {}, new Set([1]))).toStrictEqual('done');
+        expect(getDictionaryWordStripState(word(2), 2, {}, new Set([1]))).toStrictEqual('current');
+        // На этапе вписывания matchedIds не передаются — закрытый мэтчинг не видно.
+        expect(getDictionaryWordStripState(word(1), 1, {})).toStrictEqual('current');
     });
 });
 

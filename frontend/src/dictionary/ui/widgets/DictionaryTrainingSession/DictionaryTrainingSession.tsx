@@ -4,17 +4,20 @@ import { VocabularyMode } from '@/dictionary/types';
 import { useVocabularyTraining } from '@/dictionary/hooks';
 import { DictionaryTrainingAnswer } from '@/dictionary/ui/base/DictionaryTrainingAnswer/DictionaryTrainingAnswer.tsx';
 import { DictionaryTrainingProgress } from '@/dictionary/ui/base/DictionaryTrainingProgress/DictionaryTrainingProgress.tsx';
+import { DictionaryTrainingMatching } from '@/dictionary/ui/widgets/DictionaryTrainingMatching/DictionaryTrainingMatching.tsx';
 import { DictionaryTrainingRecorder } from '@/dictionary/ui/widgets/DictionaryTrainingRecorder/DictionaryTrainingRecorder.tsx';
 import type { DictionaryTrainingSessionProps } from '@/dictionary/types';
 import { getDictionaryWordStripState } from '@/dictionary/utils';
 
 import styles from './DictionaryTrainingSession.module.scss';
 
-// Прохождение словаря: сам начинает или продолжает попытку и показывает по одному слову — «Новые
-// слова»: перевод, поле ввода и кнопка «Проверить» (верность сразу — зелёный/красный номер на
-// полосе, при ошибке — правильное слово), затем «Далее» открывает следующее слово; «Произношение»:
-// слово с транскрипцией и запись, после отправки — следующее слово само. После последнего слова —
-// детальный отчёт.
+// Прохождение словаря: сам начинает или продолжает попытку. «Новые слова» с этапом знакомства
+// начинаются мэтчингом — перевод и четыре карточки английских слов из словаря, вопрос закрывается
+// сам (результат никуда не сохраняется); после всех вопросов — этап вписывания: перевод, поле ввода
+// и кнопка «Проверить» (верность сразу — зелёный/красный номер на полосе, при ошибке — правильное
+// слово), через секунду с небольшим следующее слово открывается само. «Произношение»: слово с
+// транскрипцией и запись, после отправки — следующее слово само. После последнего слова — детальный
+// отчёт.
 export function DictionaryTrainingSession({ dictionaryId }: DictionaryTrainingSessionProps) {
     const training = useVocabularyTraining(dictionaryId);
     const { session, currentWord, checkedWord, checkedResult, isLoading, startError, saveError } = training;
@@ -41,6 +44,36 @@ export function DictionaryTrainingSession({ dictionaryId }: DictionaryTrainingSe
     }
 
     const isPronunciation = session.mode === VocabularyMode.PRONUNCIATION;
+
+    if (training.stage === 'matching' && training.matchingWord !== null) {
+        const matchingWord = training.matchingWord;
+        return (
+            <>
+                <header className={styles.header}>
+                    <h1>{session.title}</h1>
+                </header>
+                <DictionaryTrainingProgress
+                    position={training.matchedIds.size + 1}
+                    total={training.totalWords}
+                />
+                <PositionStrip
+                    cells={session.words.map((word) => ({
+                        key: word.id,
+                        label: String(word.sortOrder),
+                        state: getDictionaryWordStripState(word, matchingWord.id, {}, training.matchedIds),
+                    }))}
+                />
+                <div className={styles.card}>
+                    <DictionaryTrainingMatching
+                        key={matchingWord.id}
+                        prompt={matchingWord.prompt ?? ''}
+                        options={training.matchingOptions}
+                        onAnswered={training.closeMatchingQuestion}
+                    />
+                </div>
+            </>
+        );
+    }
 
     return (
         <>

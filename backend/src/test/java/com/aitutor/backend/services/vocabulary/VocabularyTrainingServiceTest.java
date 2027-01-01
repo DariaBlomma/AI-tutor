@@ -57,9 +57,9 @@ import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 /**
- * Прохождение словаря: старт и продолжение попытки (слова по сроку, без английского слова у «Новых слов»),
- * ответы по словам с сохранением, завершение с коробками Leitner и streak, записи «Произношения»
- * (на проверку учителю) и детальный отчёт.
+ * Прохождение словаря: старт и продолжение попытки (слова по сроку, этап знакомства мэтчингом у
+ * «Новых слов»), ответы по словам с сохранением, завершение с коробками Leitner и streak,
+ * записи «Произношения» (на проверку учителю) и детальный отчёт.
  */
 @ExtendWith(MockitoExtension.class)
 class VocabularyTrainingServiceTest {
@@ -148,9 +148,12 @@ class VocabularyTrainingServiceTest {
 
         // Ученику — только перевод: английское слово и транскрипция в попытку не отдаются.
         assertThat(session.getStatus()).isEqualTo(VocabularyAttemptStatus.IN_PROGRESS);
+        // Словарь короче 8 слов — этап знакомства не показать (не из чего собрать варианты).
+        assertThat(session.getShowMatching()).isFalse();
         assertThat(session.getWords()).hasSize(2);
         assertThat(session.getWords().get(0).getPrompt()).isEqualTo("верить");
         assertThat(session.getWords().get(0).getTranscription()).isNull();
+        assertThat(session.getWords().get(0).getWord()).isNull();
         assertThat(session.getWords().get(0).getAnswer()).isNull();
         assertThat(session.getWords().get(1).getSortOrder()).isEqualTo(2);
 
@@ -183,8 +186,74 @@ class VocabularyTrainingServiceTest {
         VocabularyAttemptSessionResponse session = vocabularyTrainingService.startOrResume(STUDENT_ID, VOCABULARY_ID);
 
         assertThat(session.getMode()).isEqualTo(VocabularyMode.PRONUNCIATION);
+        assertThat(session.getShowMatching()).isFalse();
         assertThat(session.getWords().get(0).getPrompt()).isEqualTo("believe");
         assertThat(session.getWords().get(0).getTranscription()).isEqualTo("[bɪˈliːv]");
+    }
+
+    @Test
+    void startOrResume_newWordsFirstRound_showsMatchingWithEnglishWords() {
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID))
+                .thenReturn(Optional.of(eightWordVocabulary(VocabularyMode.NEW_WORDS)));
+        stubNoActiveAttempt();
+        when(vocabularyWordRepository.findDueForStudent(eq(STUDENT_ID), eq(VOCABULARY_ID), any(), eq(true), any()))
+                .thenReturn(List.of(dictionaryWord(FIRST_ROW_ID, "believe", "[bɪˈliːv]", "верить"),
+                        dictionaryWord(SECOND_ROW_ID, "make up", "[meɪk ʌp]", "выдумывать")));
+        when(vocabularyAttemptRepository.save(any(VocabularyAttempt.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        VocabularyAttemptSessionResponse session = vocabularyTrainingService.startOrResume(STUDENT_ID, VOCABULARY_ID);
+
+        // Этап знакомства: английские слова отдаются попытке — из них собираются варианты мэтчинга
+        // (тексты — из строк словаря, не из заглушек due). Пул вариантов — весь словарь.
+        assertThat(session.getShowMatching()).isTrue();
+        assertThat(session.getWords().get(0).getPrompt()).isEqualTo("слово1");
+        assertThat(session.getWords().get(0).getWord()).isEqualTo("word1");
+        assertThat(session.getWords().get(1).getWord()).isEqualTo("word2");
+        assertThat(session.getWords().get(0).getTranscription()).isNull();
+        assertThat(session.getMatchingWords()).hasSize(VocabularyTrainingService.MATCHING_MIN_DICTIONARY_WORDS);
+        assertThat(session.getMatchingWords().get(0).getId()).isEqualTo(1L);
+        assertThat(session.getMatchingWords().get(0).getWord()).isEqualTo("word1");
+    }
+
+    @Test
+    void startOrResume_reviewOfLearnedWords_hidesMatching() {
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID))
+                .thenReturn(Optional.of(eightWordVocabulary(VocabularyMode.NEW_WORDS)));
+        stubNoActiveAttempt();
+        when(vocabularyWordRepository.findDueForStudent(eq(STUDENT_ID), eq(VOCABULARY_ID), any(), eq(true), any()))
+                .thenReturn(List.of(dictionaryWord(FIRST_ROW_ID, "believe", "[bɪˈliːv]", "верить")));
+        when(vocabularyAttemptRepository.save(any(VocabularyAttempt.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+        // Слова прохода уже учились — повторение сразу вписывается (мэтчинг подсказал бы ответы).
+        when(vocabularyProgressRepository.findByStudentIdAndWordIdIn(anyLong(), any()))
+                .thenReturn(List.of(VocabularyProgress.builder()
+                        .studentId(STUDENT_ID).wordId(FIRST_ROW_ID).box(2).correctCount(1).wrongCount(0).build()));
+
+        VocabularyAttemptSessionResponse session = vocabularyTrainingService.startOrResume(STUDENT_ID, VOCABULARY_ID);
+
+        assertThat(session.getShowMatching()).isFalse();
+        assertThat(session.getWords().get(0).getWord()).isNull();
+    }
+
+    @Test
+    void startOrResume_resumedWithSavedAnswer_hidesMatching() {
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID))
+                .thenReturn(Optional.of(eightWordVocabulary(VocabularyMode.NEW_WORDS)));
+        // Ушёл во время вписывания — продолжение сразу с ввода, без повторного мэтчинга.
+        Vocabulary vocabulary = eightWordVocabulary(VocabularyMode.NEW_WORDS);
+        VocabularyAttempt active = attempt(vocabulary,
+                VocabularyAttemptStatus.IN_PROGRESS, attemptWord(FIRST_ROW_ID), attemptWord(SECOND_ROW_ID));
+        active.getWords().get(0).setStudentAnswer("Believe");
+        active.getWords().get(0).setIsCorrect(true);
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(vocabulary));
+        stubActiveAttempt(active);
+
+        VocabularyAttemptSessionResponse session = vocabularyTrainingService.startOrResume(STUDENT_ID, VOCABULARY_ID);
+
+        assertThat(session.getShowMatching()).isFalse();
+        assertThat(session.getWords().get(0).getWord()).isNull();
+        verify(vocabularyProgressRepository, never()).findByStudentIdAndWordIdIn(anyLong(), any());
     }
 
     @Test
@@ -597,6 +666,15 @@ class VocabularyTrainingServiceTest {
                         .correctCount(5).wrongCount(1).build()));
         when(vocabularyStudentStatsRepository.findByStudentIdAndVocabularyId(anyLong(), anyLong()))
                 .thenReturn(Optional.empty());
+    }
+
+    /** Словарь с восемью строками — минимум, при котором показывается этап знакомства. */
+    private static Vocabulary eightWordVocabulary(VocabularyMode mode) {
+        VocabularyWord[] words = new VocabularyWord[VocabularyTrainingService.MATCHING_MIN_DICTIONARY_WORDS];
+        for (int i = 0; i < words.length; i++) {
+            words[i] = dictionaryWord((long) (i + 1), "word" + (i + 1), "[w" + (i + 1) + "]", "слово" + (i + 1));
+        }
+        return vocabulary(mode, words);
     }
 
     private static Vocabulary vocabulary(VocabularyMode mode, VocabularyWord... words) {

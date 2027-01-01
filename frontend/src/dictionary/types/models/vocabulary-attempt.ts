@@ -12,6 +12,13 @@ export enum VocabularyAttemptStatus {
     COMPLETED = 'COMPLETED',
 }
 
+/** Слово словаря для вариантов мэтчинга знакомства. */
+export interface VocabularyMatchingPoolWord {
+    /** id строки словаря. */
+    id: number;
+    word: string;
+}
+
 /** Слово попытки для прохождения: вопрос ученику и уже сохранённый ответ. */
 export interface VocabularyAttemptWord {
     /** id строки ответа попытки — им подтверждается ответ. */
@@ -21,6 +28,8 @@ export interface VocabularyAttemptWord {
     prompt: string | null;
     /** Только для «Произношения». */
     transcription: string | null;
+    /** Английское слово — только когда показывается мэтчинг знакомства; иначе null/нет поля. */
+    word: string | null;
     /** Сохранённый печатный ответ; null — текста нет. */
     answer: string | null;
     /** URL сохранённой записи (/audio/files/{publicId}); null — записи нет. */
@@ -35,6 +44,10 @@ export interface VocabularyAttemptSession {
     mode: VocabularyMode;
     status: VocabularyAttemptStatus;
     startedAt: string;
+    /** Этап знакомства перед вписыванием: слова попытки не учились и не отвечены (только «Новые слова»). */
+    showMatching: boolean;
+    /** Варианты мэтчинга — все слова словаря; заполняется только при showMatching. */
+    matchingWords: VocabularyMatchingPoolWord[] | null;
     /** Слова в порядке показа с сохранёнными ответами. */
     words: VocabularyAttemptWord[];
 }

@@ -28,6 +28,9 @@ public class VocabularyAttemptWordResponse {
     /** Только для «Произношения»; null — «Новые слова». */
     private String transcription;
 
+    /** Английское слово — только когда показывается мэтчинг («Новые слова»); иначе null. */
+    private String word;
+
     /** Сохранённый печатный ответ; null — текста нет. */
     private String answer;
 

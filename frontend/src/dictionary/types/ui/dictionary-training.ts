@@ -27,8 +27,31 @@ export interface DictionaryTrainingCheckResult {
     correctAnswer: string | null;
 }
 
+/** Этап прохождения «Новых слов»: сначала знакомство мэтчингом, потом вписывание. */
+export type DictionaryTrainingStage = 'matching' | 'typing';
+
+/** Вариант вопроса мэтчинга знакомства: английское слово; isCorrect — верный ответ. */
+export interface DictionaryMatchingOption {
+    /** Устойчивый ключ рендера (префикс различает слова попытки и словаря). */
+    key: string;
+    word: string;
+    isCorrect: boolean;
+}
+
+/** Пропсы вопроса мэтчинга знакомства: перевод и четыре карточки английских слов из словаря.
+ *  Одна попытка: выбор сразу показывает верную карточку (неверный выбор — красным), затем
+ *  вопрос закрывается сам. Результат мэтчинга нигде не сохраняется и на прогресс не влияет. */
+export interface DictionaryTrainingMatchingProps {
+    /** Вопрос — перевод. */
+    prompt: string;
+    /** Варианты вперемешку. */
+    options: DictionaryMatchingOption[];
+    /** Вопрос закрыт — открыть следующий (последний закрывает этап знакомства). */
+    onAnswered: () => void;
+}
+
 /** Пропсы поля печатного ответа («Новые слова»): «Проверить» сохраняет ответ и показывает верность,
- *  кнопка меняется на «Далее» — открывает следующее слово. */
+ *  затем onNext открывает следующее слово сам — виджет держит результат на экране и зовёт его с задержкой. */
 export interface DictionaryTrainingAnswerProps {
     /** Идёт сохранение ответа — инпут заблокирован. */
     isDisabled: boolean;
@@ -121,7 +144,17 @@ export interface UseVocabularyTrainingResult {
     checkedWord: VocabularyAttemptWord | null;
     /** Верности слов этого сеанса по id — для полосы цифр; без проверенных ответов — пустая. */
     checkResults: Readonly<Record<number, boolean>>;
-    /** «Далее»: открыть следующее слово; после последнего — детальный отчёт. */
+    /** Этап прохождения: знакомство мэтчингом (только новые слова) или вписывание. */
+    stage: DictionaryTrainingStage;
+    /** Текущий вопрос мэтчинга; null — этап вписывания. */
+    matchingWord: VocabularyAttemptWord | null;
+    /** Варианты текущего вопроса мэтчинга. */
+    matchingOptions: DictionaryMatchingOption[];
+    /** Вопросы мэтчинга, закрытые в этом сеансе, по id — для полосы цифр. */
+    matchedIds: ReadonlySet<number>;
+    /** Закрыть вопрос мэтчинга: открыть следующий, после последнего — этап вписывания. */
+    closeMatchingQuestion: () => void;
+    /** Открыть следующее слово (виджет зовёт после задержки показа верности); после последнего — детальный отчёт. */
     nextWord: () => void;
     /** Печатный ответ («Новые слова») — сохраняется на сервере; ошибки в saveError. */
     submitAnswer: (answer: string) => void;

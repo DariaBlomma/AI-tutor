@@ -8,7 +8,7 @@ import type {
     UseLessonVocabularyFormResult,
     VocabularyWordInput,
 } from '@/dictionary/types';
-import { isWordsInputEmpty, parseVocabularyColumns } from '@/dictionary/utils';
+import { isWordsInputEmpty, parseVocabularyColumns, DICTIONARY_NEW_WORDS_MIN_ROWS } from '@/dictionary/utils';
 import { useDictionaryCourseStudents } from './useDictionaryCourseStudents.ts';
 
 const EMPTY_WORDS: DictionaryWordsInput = { wordsText: '', transcriptionText: '', translationText: '' };
@@ -65,6 +65,11 @@ export function useLessonVocabularyForm(lessonId: number, courseId: number): Use
             const parsed = parseVocabularyColumns(input);
             if (parsed.error !== null || parsed.rows === null) {
                 nextErrors[source.key] = parsed.error;
+            } else if (source.mode === VocabularyMode.NEW_WORDS
+                    && parsed.rows.length < DICTIONARY_NEW_WORDS_MIN_ROWS) {
+                // Перед вписыванием — мэтчинг знакомства: вариантам нужно не меньше 8 слов в словаре.
+                nextErrors[source.key] =
+                    `В словаре «Новые слова» должно быть не меньше ${DICTIONARY_NEW_WORDS_MIN_ROWS} слов`;
             } else {
                 blocks.push({ ...source, rows: parsed.rows });
             }
