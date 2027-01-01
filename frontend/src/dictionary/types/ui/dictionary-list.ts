@@ -28,6 +28,22 @@ export interface DictionaryStudentFiltersProps {
     onChange: (patch: StudentVocabularyListQuery) => void;
 }
 
+/** Результат хука удаления словарей: состояние и три операции; после успеха списки обновляются сами. */
+export interface UseDictionaryDeletionResult {
+    /** true — удаление в полёте (кнопки попапа заблокированы). */
+    busy: boolean;
+    /** Текст ошибки последнего удаления или null. */
+    error: string | null;
+    /** Сбросить ошибку (закрытие попапа). */
+    clearError: () => void;
+    /** Физически удалить один словарь. */
+    deleteVocabulary: (id: number) => Promise<void>;
+    /** Физически удалить все индивидуальные словари ученика. */
+    deleteByStudent: (studentId: number) => Promise<void>;
+    /** Физически удалить все словари курса (админ). */
+    deleteByCourse: (courseId: number) => Promise<void>;
+}
+
 /** Пропсы таблицы учителя: фильтры — конфигурация запроса. */
 export interface DictionaryTableProps {
     filters: VocabularyListQuery;
@@ -43,14 +59,19 @@ export interface DictionaryViewProps {
     dictionaryId: number;
 }
 
-/** Пропсы строки таблицы учителя: правка (карандаш) доступна, когда canEdit, и ведёт на onEdit;
- *  просмотр (глаз) ведёт на onOpen; статистика (график) — на onStatistics. */
+/** Пропсы строки таблицы учителя: просмотр (глаз) ведёт на onOpen, правка (карандаш) доступна,
+ *  когда canEdit и ведёт на onEdit; статистика (график) — на onStatistics; удаление (корзина)
+ *  рисуется, когда canDelete, ведёт на onDelete, а deleteBtnRef собирает якорь попапа. */
 export interface DictionaryRowProps {
     item: VocabularyListItem;
     canEdit: boolean;
+    canDelete: boolean;
     onOpen: () => void;
     onEdit: () => void;
     onStatistics: () => void;
+    onDelete: () => void;
+    /** Callback-ref кнопки удаления — якорь попапа подтверждения (Map по id словаря). */
+    deleteBtnRef: (el: HTMLButtonElement | null) => void;
 }
 
 /** Пропсы строки таблицы ученика: словарь с числом слов и streak; «Пройти» (или «Продолжить») ведёт на onTrain, «Статистика» пока выключена. */

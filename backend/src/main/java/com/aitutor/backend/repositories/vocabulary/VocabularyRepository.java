@@ -4,6 +4,7 @@ import com.aitutor.backend.entities.User;
 import com.aitutor.backend.entities.Vocabulary;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -17,6 +18,14 @@ public interface VocabularyRepository extends JpaRepository<Vocabulary, Long>, J
 
     /** Словарь по id без удалённых — форма редактирования и обновление. */
     Optional<Vocabulary> findByIdAndDeletedAtIsNull(Long id);
+
+    /**
+     * Физическое удаление словарей одним запросом: каскад БД сносит строки слов, попытки с ответами,
+     * прогресс и streak учеников (FK ON DELETE CASCADE, миграции 043–047). Массовое удаление.
+     */
+    @Modifying(clearAutomatically = true)
+    @Query(value = "DELETE FROM vocabularies WHERE id IN (:ids)", nativeQuery = true)
+    int deleteAllByIds(@Param("ids") Collection<Long> ids);
 
     /** Число слов по списку словарей одним запросом — колонка «Слов» без N+1. */
     @Query("""

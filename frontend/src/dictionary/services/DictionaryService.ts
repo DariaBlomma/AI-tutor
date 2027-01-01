@@ -58,6 +58,21 @@ export class DictionaryService {
         return response.data;
     }
 
+    /** DELETE /api/vocabularies/{id} — физическое удаление: прогресс, попытки и статистика учеников удаляются каскадом. */
+    static async deleteVocabulary(id: number): Promise<void> {
+        await api.delete(`${VOCABULARIES_PATH}/${id}`);
+    }
+
+    /** DELETE /api/vocabularies/by-student/{studentId} — все индивидуальные словари ученика (учитель — свои). */
+    static async deleteDictionariesByStudent(studentId: number): Promise<void> {
+        await api.delete(`${VOCABULARIES_PATH}/by-student/${studentId}`);
+    }
+
+    /** DELETE /api/vocabularies/by-course/{courseId} — все словари курса (админ). */
+    static async deleteDictionariesByCourse(courseId: number): Promise<void> {
+        await api.delete(`${VOCABULARIES_PATH}/by-course/${courseId}`);
+    }
+
     /** POST /api/student/vocabularies/{id}/attempts — старт или продолжение попытки (10 слов с наступившим сроком). */
     static async startAttempt(vocabularyId: number): Promise<VocabularyAttemptSession> {
         const response = await api.post<VocabularyAttemptSession>(`${STUDENT_VOCABULARIES_PATH}/${vocabularyId}/attempts`);

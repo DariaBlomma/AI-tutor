@@ -12,6 +12,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -76,5 +77,23 @@ public class VocabularyController {
                                            @Valid @RequestBody VocabularySaveRequest request,
                                            @AuthenticationPrincipal CustomUserDetails userDetails) {
         return vocabularyService.update(id, request, userDetails.getId());
+    }
+
+    /** Удаление словаря физически (прогресс и статистика учеников удаляются каскадом): учитель — свой индивидуальный, админ — любой. */
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id, @AuthenticationPrincipal CustomUserDetails userDetails) {
+        vocabularyService.delete(id, userDetails.getId());
+    }
+
+    /** Массовое удаление индивидуальных словарей ученика (учитель — свои, админ — все). */
+    @DeleteMapping("/by-student/{studentId}")
+    public void deleteForStudent(@PathVariable Long studentId, @AuthenticationPrincipal CustomUserDetails userDetails) {
+        vocabularyService.deleteForStudent(studentId, userDetails.getId());
+    }
+
+    /** Массовое удаление всех словарей курса — только админ. */
+    @DeleteMapping("/by-course/{courseId}")
+    public void deleteForCourse(@PathVariable Long courseId) {
+        vocabularyService.deleteForCourse(courseId);
     }
 }

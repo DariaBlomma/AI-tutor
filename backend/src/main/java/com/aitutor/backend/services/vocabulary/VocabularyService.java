@@ -135,6 +135,56 @@ public class VocabularyService {
         return vocabularyMapper.toDetail(vocabularyRepository.save(vocabulary));
     }
 
+    // ---------- удаление ----------
+
+    /**
+     * Физическое удаление словаря: у учителя — только свой индивидуальный, админ — любой (и общий).
+     * Каскад БД сносит строки слов, попытки с ответами, прогресс и streak учеников — вместе со
+     * словарём пропадает весь прогресс по нему.
+     */
+    @Transactional
+    public void delete(Long vocabularyId, Long userId) {
+        Vocabulary vocabulary = findVisible(vocabularyId, userId);
+        if (!SecurityUtils.isAdmin() && vocabulary.getScope() != VocabularyScope.INDIVIDUAL) {
+            throw new AccessDeniedException("Удалять можно только индивидуальные словари");
+        }
+        vocabularyRepository.delete(vocabulary);
+    }
+
+    /**
+     * Массовое удаление индивидуальных словарей ученика: учитель — только свои, админ — все.
+     * Удаляется физически, вместе с прогрессом, попытками и статистикой. Возвращает число словарей.
+     */
+    @Transactional
+    public int deleteForStudent(Long studentId, Long userId) {
+        studentAccessService.assertTeacherOwnsStudent(userId, studentId);
+        Specification<Vocabulary> spec = VocabularySpecifications.notDeleted()
+                .and(VocabularySpecifications.hasScope(VocabularyScope.INDIVIDUAL))
+                .and(VocabularySpecifications.assignedToStudent(studentId));
+        if (!SecurityUtils.isAdmin()) {
+            spec = spec.and(VocabularySpecifications.createdBy(userId));
+        }
+        return deleteBySpec(spec);
+    }
+
+    /** Массовое удаление всех словарей курса (и общих, и индивидуальных) — только админ. */
+    @Transactional
+    public int deleteForCourse(Long courseId) {
+        if (!SecurityUtils.isAdmin()) {
+            throw new AccessDeniedException("Словари курса удаляет только админ");
+        }
+        return deleteBySpec(VocabularySpecifications.notDeleted().and(VocabularySpecifications.inCourse(courseId)));
+    }
+
+    /** Физическое удаление выбранных словарей одним запросом (каскад БД — прогресс и статистика тоже). */
+    private int deleteBySpec(Specification<Vocabulary> spec) {
+        List<Long> ids = vocabularyRepository.findAll(spec).stream().map(Vocabulary::getId).toList();
+        if (ids.isEmpty()) {
+            return 0;
+        }
+        return vocabularyRepository.deleteAllByIds(ids);
+    }
+
     /**
      * Словарь без удалённых, видимый запрашивающему: общий — любому, индивидуальный — автору (админ — все).
      * Пакетный: страница статистики проверяет видимость тем же правилом.

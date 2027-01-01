@@ -9,9 +9,18 @@ import styles from './DictionaryRow.module.scss';
 
 // Строка списка учителя: название с чипами, число слов, назначенные ученики списком через
 // запятую и действия. Просмотр (глаз) ведёт на страницу словаря, редактирование (карандаш)
-// доступно автору и админу, статистика (график) — на историю словаря; удаление выключено
-// до своего шага фичи.
-export function DictionaryRow({ item, canEdit, onOpen, onEdit, onStatistics }: DictionaryRowProps) {
+// доступно автору и админу, статистика (график) — на историю словаря. Корзина рисуется только
+// когда canDelete (индивидуальные — у всех учителей, общие — у админа): удаление физическое.
+export function DictionaryRow({
+    item,
+    canEdit,
+    canDelete,
+    onOpen,
+    onEdit,
+    onStatistics,
+    onDelete,
+    deleteBtnRef,
+}: DictionaryRowProps) {
     const isUnassigned = item.students.length === 0;
 
     return (
@@ -43,9 +52,18 @@ export function DictionaryRow({ item, canEdit, onOpen, onEdit, onStatistics }: D
                     <BaseIconButton label={`Статистика словаря «${item.title}»`} onClick={onStatistics}>
                         <IconChart width={14} height={14} />
                     </BaseIconButton>
-                    <BaseIconButton label={`Удалить словарь «${item.title}»`} isDanger disabled>
-                        <IconTrash width={14} height={14} />
-                    </BaseIconButton>
+                    {canDelete && (
+                        // Обёртка — якорь попапа подтверждения: BaseIconButton не принимает ref.
+                        <span ref={deleteBtnRef}>
+                            <BaseIconButton
+                                label={`Удалить словарь «${item.title}»`}
+                                isDanger
+                                onClick={onDelete}
+                            >
+                                <IconTrash width={14} height={14} />
+                            </BaseIconButton>
+                        </span>
+                    )}
                 </DictionaryActions>
             </td>
         </tr>

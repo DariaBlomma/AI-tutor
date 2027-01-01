@@ -66,6 +66,11 @@ public final class VocabularySpecifications {
         };
     }
 
+    /** Только словари конкретного автора (массовое удаление: учитель удаляет свои индивидуальные). */
+    public static Specification<Vocabulary> createdBy(Long userId) {
+        return (root, query, cb) -> cb.equal(root.get("createdBy").get("id"), userId);
+    }
+
     /** Курс и урок подгружаются вместе со списком — их имена нужны в каждой строке. */
     public static Specification<Vocabulary> fetchCourseAndLesson() {
         return (root, query, cb) -> {

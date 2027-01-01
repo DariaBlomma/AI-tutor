@@ -555,6 +555,87 @@ class VocabularyServiceTest {
         verify(studentProfileRepository, never()).findByTeacherId(any());
     }
 
+    // ---------- удаление ----------
+
+    @Test
+    void delete_ownIndividual_deletesVocabulary() {
+        Vocabulary individual = existingVocabulary();
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(individual));
+
+        vocabularyService.delete(VOCABULARY_ID, TEACHER_ID);
+
+        verify(vocabularyRepository).delete(individual);
+    }
+
+    @Test
+    void delete_sharedByTeacher_throwsAccessDenied() {
+        Vocabulary shared = existingVocabulary();
+        shared.setScope(VocabularyScope.SHARED);
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(shared));
+
+        assertThatThrownBy(() -> vocabularyService.delete(VOCABULARY_ID, TEACHER_ID))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("индивидуальные");
+        verify(vocabularyRepository, never()).delete(any(Vocabulary.class));
+    }
+
+    @Test
+    void delete_foreignIndividual_throwsNotFound() {
+        Vocabulary foreign = existingVocabulary();
+        foreign.setCreatedBy(User.builder().id(99L).build());
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(foreign));
+
+        assertThatThrownBy(() -> vocabularyService.delete(VOCABULARY_ID, TEACHER_ID))
+                .isInstanceOf(ResourceNotFoundException.class)
+                .hasMessageContaining("Словарь не найден");
+        verify(vocabularyRepository, never()).delete(any(Vocabulary.class));
+    }
+
+    @Test
+    void delete_sharedByAdmin_allowed() {
+        authenticateAsAdmin();
+        Vocabulary shared = existingVocabulary();
+        shared.setScope(VocabularyScope.SHARED);
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(shared));
+
+        vocabularyService.delete(VOCABULARY_ID, TEACHER_ID);
+
+        verify(vocabularyRepository).delete(shared);
+    }
+
+    @Test
+    void deleteForStudent_teacher_deletesFoundIndividuals() {
+        List<Vocabulary> found = List.of(
+                vocabulary(1L, VocabularyScope.INDIVIDUAL, "a", null),
+                vocabulary(2L, VocabularyScope.INDIVIDUAL, "b", null));
+        when(vocabularyRepository.findAll(ArgumentMatchers.<Specification<Vocabulary>>any())).thenReturn(found);
+        when(vocabularyRepository.deleteAllByIds(List.of(1L, 2L))).thenReturn(2);
+
+        int deleted = vocabularyService.deleteForStudent(STUDENT_ID, TEACHER_ID);
+
+        assertThat(deleted).isEqualTo(2);
+        verify(vocabularyRepository).deleteAllByIds(List.of(1L, 2L));
+    }
+
+    @Test
+    void deleteForCourse_teacher_throwsAccessDenied() {
+        assertThatThrownBy(() -> vocabularyService.deleteForCourse(COURSE_ID))
+                .isInstanceOf(AccessDeniedException.class)
+                .hasMessageContaining("админ");
+        verify(vocabularyRepository, never()).deleteAllByIds(anyList());
+    }
+
+    @Test
+    void deleteForCourse_admin_deletesAllCourseDictionaries() {
+        authenticateAsAdmin();
+        when(vocabularyRepository.findAll(ArgumentMatchers.<Specification<Vocabulary>>any()))
+                .thenReturn(List.of(vocabulary(3L, VocabularyScope.SHARED, "c", null)));
+        when(vocabularyRepository.deleteAllByIds(List.of(3L))).thenReturn(1);
+
+        assertThat(vocabularyService.deleteForCourse(COURSE_ID)).isEqualTo(1);
+        verify(vocabularyRepository).deleteAllByIds(List.of(3L));
+    }
+
     // ---------- helpers ----------
 
     private static VocabularySaveRequest saveRequest(String title, VocabularyScope scope, Long courseId,

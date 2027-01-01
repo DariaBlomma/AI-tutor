@@ -8,7 +8,7 @@ import { Pagination } from '@/shared/ui-kit/Pagination/Pagination.tsx';
 import { LoadingWidget } from '@/shared/ui-kit/Loader/LoadingWidget.tsx';
 import { useTeacherCourses } from '@/teacher/hooks/useTeacherCourses.ts';
 import { TaskBulkActionsBar } from '@/task/ui/widgets/TaskBulkActionsBar/TaskBulkActionsBar.tsx';
-import { TaskDeletePopup } from '@/task/ui/widgets/TaskDeletePopup/TaskDeletePopup.tsx';
+import { ConfirmDeletePopup } from '@/shared/widgets/ConfirmDeletePopup/ConfirmDeletePopup.tsx';
 import { TaskAssignPopup } from '@/task/ui/widgets/TaskAssignPopup/TaskAssignPopup.tsx';
 import { TaskCoursePopup } from '@/task/ui/widgets/TaskCoursePopup/TaskCoursePopup.tsx';
 import { TasksBankFilters } from '@/task/ui/widgets/TasksBankFilters/TasksBankFilters.tsx';
@@ -377,8 +377,8 @@ export function TasksBankView() {
 
             {/* Попап подтверждения удаления — рядом с кнопкой «Удалить» (без полноэкранного затемнения). */}
             {deleteTarget && (
-                <TaskDeletePopup
-                    taskName={deleteTarget.name?.trim() || deleteTarget.publicId}
+                <ConfirmDeletePopup
+                    text={`Удалить задание «${deleteTarget.name?.trim() || deleteTarget.publicId}»?`}
                     busy={deletingId === deleteTarget.id}
                     getAnchorRect={() => getDeleteAnchor(deleteTarget.id)}
                     open
