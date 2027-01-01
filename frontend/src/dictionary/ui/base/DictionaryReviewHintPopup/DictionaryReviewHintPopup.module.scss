@@ -1,0 +1,18 @@
+@use '@/shared/styles/variables' as *;
+
+// Компактный попап-подсказка у кнопки проверки. Позиционирование задаёт Radix Popover.
+.popup {
+  z-index: 120; // поверх нижнего меню (100) и bulk-панели (90)
+  width: 240px;
+  background: $bg;
+  border: 1px solid rgba(157, 124, 242, 0.45);
+  border-radius: var(--r, 6px);
+  padding: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.text {
+  font-size: 13px;
+  color: $c1;
+  line-height: 1.4;
+}

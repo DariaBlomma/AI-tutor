@@ -63,9 +63,11 @@ public class VocabularyMapper {
     /**
      * Строка списка: курс и урок — из словаря, счётчики и ученики — из агрегатов сервиса.
      * assignedStudents — назначенные ученики запрашивающего учителя (для админа — все),
-     * в колонке списка они выводятся списком через запятую, по алфавиту.
+     * в колонке списка они выводятся списком через запятую, по алфавиту. pendingReviewStudentIds —
+     * из них те, чьи попытки «Произношения» ждут проверки (признак кнопки проверки в строке).
      */
-    public VocabularyListItemResponse toListItem(Vocabulary vocabulary, long wordCount, List<User> assignedStudents) {
+    public VocabularyListItemResponse toListItem(Vocabulary vocabulary, long wordCount, List<User> assignedStudents,
+                                                 List<Long> pendingReviewStudentIds) {
         boolean hasLesson = vocabulary.getLesson() != null;
         List<User> students = new ArrayList<>(assignedStudents);
         students.sort(STUDENT_NAME_ORDER);
@@ -73,6 +75,7 @@ public class VocabularyMapper {
                 .id(vocabulary.getId())
                 .title(vocabulary.getTitle())
                 .scope(vocabulary.getScope())
+                .mode(vocabulary.getMode())
                 .courseId(vocabulary.getCourse().getId())
                 .courseName(vocabulary.getCourse().getName())
                 .lessonId(hasLesson ? vocabulary.getLesson().getId() : null)
@@ -80,6 +83,7 @@ public class VocabularyMapper {
                 .createdById(vocabulary.getCreatedBy().getId())
                 .wordCount(wordCount)
                 .students(teacherMapper.toStudentBriefResponseList(students))
+                .pendingReviewStudentIds(pendingReviewStudentIds)
                 .build();
     }
 

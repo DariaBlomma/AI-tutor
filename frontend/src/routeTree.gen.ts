@@ -39,6 +39,7 @@ import { Route as TeacherStudentsIndexRouteImport } from './routes/teacher/stude
 import { Route as TeacherStudentsProfilesRouteImport } from './routes/teacher/students/profiles'
 import { Route as TeacherStudentsReportsRouteImport } from './routes/teacher/students/reports'
 import { Route as CoursesDictionariesDictionaryIdEditRouteImport } from './routes/courses/dictionaries_.$dictionaryId.edit'
+import { Route as CoursesDictionariesDictionaryIdReviewRouteImport } from './routes/courses/dictionaries_.$dictionaryId.review'
 import { Route as CoursesDictionariesDictionaryIdStatisticsRouteImport } from './routes/courses/dictionaries_.$dictionaryId.statistics'
 import { Route as ReportsDictionariesDictionaryIdTrainingRouteImport } from './routes/reports/dictionaries_.$dictionaryId.training'
 import { Route as ReportsDictionariesAttemptsAttemptIdRouteImport } from './routes/reports/dictionaries_.attempts.$attemptId'
@@ -199,6 +200,12 @@ const CoursesDictionariesDictionaryIdEditRoute =
     path: '/courses/dictionaries/$dictionaryId/edit',
     getParentRoute: () => rootRouteImport,
   } as any)
+const CoursesDictionariesDictionaryIdReviewRoute =
+  CoursesDictionariesDictionaryIdReviewRouteImport.update({
+    id: '/courses/dictionaries_/$dictionaryId/review',
+    path: '/courses/dictionaries/$dictionaryId/review',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CoursesDictionariesDictionaryIdStatisticsRoute =
   CoursesDictionariesDictionaryIdStatisticsRouteImport.update({
     id: '/courses/dictionaries_/$dictionaryId/statistics',
@@ -272,6 +279,7 @@ export interface FileRoutesByFullPath {
   '/teacher/students/reports': typeof TeacherStudentsReportsRoute
   '/teacher/students/': typeof TeacherStudentsIndexRoute
   '/courses/dictionaries/$dictionaryId/edit': typeof CoursesDictionariesDictionaryIdEditRoute
+  '/courses/dictionaries/$dictionaryId/review': typeof CoursesDictionariesDictionaryIdReviewRoute
   '/courses/dictionaries/$dictionaryId/statistics': typeof CoursesDictionariesDictionaryIdStatisticsRoute
   '/reports/dictionaries/$dictionaryId/training': typeof ReportsDictionariesDictionaryIdTrainingRoute
   '/reports/dictionaries/attempts/$attemptId': typeof ReportsDictionariesAttemptsAttemptIdRoute
@@ -311,6 +319,7 @@ export interface FileRoutesByTo {
   '/teacher/students/reports': typeof TeacherStudentsReportsRoute
   '/teacher/students': typeof TeacherStudentsIndexRoute
   '/courses/dictionaries/$dictionaryId/edit': typeof CoursesDictionariesDictionaryIdEditRoute
+  '/courses/dictionaries/$dictionaryId/review': typeof CoursesDictionariesDictionaryIdReviewRoute
   '/courses/dictionaries/$dictionaryId/statistics': typeof CoursesDictionariesDictionaryIdStatisticsRoute
   '/reports/dictionaries/$dictionaryId/training': typeof ReportsDictionariesDictionaryIdTrainingRoute
   '/reports/dictionaries/attempts/$attemptId': typeof ReportsDictionariesAttemptsAttemptIdRoute
@@ -351,6 +360,7 @@ export interface FileRoutesById {
   '/teacher/students/reports': typeof TeacherStudentsReportsRoute
   '/teacher/students/': typeof TeacherStudentsIndexRoute
   '/courses/dictionaries_/$dictionaryId/edit': typeof CoursesDictionariesDictionaryIdEditRoute
+  '/courses/dictionaries_/$dictionaryId/review': typeof CoursesDictionariesDictionaryIdReviewRoute
   '/courses/dictionaries_/$dictionaryId/statistics': typeof CoursesDictionariesDictionaryIdStatisticsRoute
   '/reports/dictionaries_/$dictionaryId/training': typeof ReportsDictionariesDictionaryIdTrainingRoute
   '/reports/dictionaries_/attempts/$attemptId': typeof ReportsDictionariesAttemptsAttemptIdRoute
@@ -392,6 +402,7 @@ export interface FileRouteTypes {
     | '/teacher/students/reports'
     | '/teacher/students/'
     | '/courses/dictionaries/$dictionaryId/edit'
+    | '/courses/dictionaries/$dictionaryId/review'
     | '/courses/dictionaries/$dictionaryId/statistics'
     | '/reports/dictionaries/$dictionaryId/training'
     | '/reports/dictionaries/attempts/$attemptId'
@@ -431,6 +442,7 @@ export interface FileRouteTypes {
     | '/teacher/students/reports'
     | '/teacher/students'
     | '/courses/dictionaries/$dictionaryId/edit'
+    | '/courses/dictionaries/$dictionaryId/review'
     | '/courses/dictionaries/$dictionaryId/statistics'
     | '/reports/dictionaries/$dictionaryId/training'
     | '/reports/dictionaries/attempts/$attemptId'
@@ -470,6 +482,7 @@ export interface FileRouteTypes {
     | '/teacher/students/reports'
     | '/teacher/students/'
     | '/courses/dictionaries_/$dictionaryId/edit'
+    | '/courses/dictionaries_/$dictionaryId/review'
     | '/courses/dictionaries_/$dictionaryId/statistics'
     | '/reports/dictionaries_/$dictionaryId/training'
     | '/reports/dictionaries_/attempts/$attemptId'
@@ -506,6 +519,7 @@ export interface RootRouteChildren {
   TeacherStudentsReportsRoute: typeof TeacherStudentsReportsRoute
   TeacherStudentsIndexRoute: typeof TeacherStudentsIndexRoute
   CoursesDictionariesDictionaryIdEditRoute: typeof CoursesDictionariesDictionaryIdEditRoute
+  CoursesDictionariesDictionaryIdReviewRoute: typeof CoursesDictionariesDictionaryIdReviewRoute
   CoursesDictionariesDictionaryIdStatisticsRoute: typeof CoursesDictionariesDictionaryIdStatisticsRoute
   ReportsDictionariesDictionaryIdTrainingRoute: typeof ReportsDictionariesDictionaryIdTrainingRoute
   ReportsDictionariesAttemptsAttemptIdRoute: typeof ReportsDictionariesAttemptsAttemptIdRoute
@@ -725,6 +739,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesDictionariesDictionaryIdEditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/courses/dictionaries_/$dictionaryId/review': {
+      id: '/courses/dictionaries_/$dictionaryId/review'
+      path: '/courses/dictionaries/$dictionaryId/review'
+      fullPath: '/courses/dictionaries/$dictionaryId/review'
+      preLoaderRoute: typeof CoursesDictionariesDictionaryIdReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/courses/dictionaries_/$dictionaryId/statistics': {
       id: '/courses/dictionaries_/$dictionaryId/statistics'
       path: '/courses/dictionaries/$dictionaryId/statistics'
@@ -836,6 +857,8 @@ const rootRouteChildren: RootRouteChildren = {
   TeacherStudentsIndexRoute: TeacherStudentsIndexRoute,
   CoursesDictionariesDictionaryIdEditRoute:
     CoursesDictionariesDictionaryIdEditRoute,
+  CoursesDictionariesDictionaryIdReviewRoute:
+    CoursesDictionariesDictionaryIdReviewRoute,
   CoursesDictionariesDictionaryIdStatisticsRoute:
     CoursesDictionariesDictionaryIdStatisticsRoute,
   ReportsDictionariesDictionaryIdTrainingRoute:

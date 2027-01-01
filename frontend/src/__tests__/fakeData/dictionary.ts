@@ -22,6 +22,7 @@ export const fakeVocabularyListItem: VocabularyListItem = {
     id: 1,
     title: 'Unit 5 - Food & Drinks',
     scope: VocabularyScope.SHARED,
+    mode: VocabularyMode.NEW_WORDS,
     courseId: 5,
     courseName: 'A2 Elementary',
     lessonId: 12,
@@ -29,6 +30,7 @@ export const fakeVocabularyListItem: VocabularyListItem = {
     createdById: 10,
     wordCount: 2,
     students: [fakeVocabularyStudent, fakeStudentBrief],
+    pendingReviewStudentIds: [],
 };
 
 /** Полный fake StudentVocabularyListItem: тот же общий словарь глазами ученика — streak 6, 7 слов по сроку. */

@@ -14,3 +14,4 @@ export * from './useVocabularyAttemptReport';
 export * from './useVocabularyDetail';
 export * from './useVocabularyStatisticsPage';
 export * from './useVocabularyTraining';
+export * from './useDictionaryReview';

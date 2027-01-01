@@ -60,18 +60,24 @@ export interface DictionaryViewProps {
 }
 
 /** Пропсы строки таблицы учителя: просмотр (глаз) ведёт на onOpen, правка (карандаш) доступна,
- *  когда canEdit и ведёт на onEdit; статистика (график) — на onStatistics; удаление (корзина)
- *  рисуется, когда canDelete, ведёт на onDelete, а deleteBtnRef собирает якорь попапа. */
+ *  когда canEdit и ведёт на onEdit; статистика (график) — на onStatistics; наушники у «Произношения»
+ *  рисуются всегда, включены когда canReview и ведут на onReview, reviewBtnRef собирает якорь
+ *  попапа-подсказки; удаление (корзина) рисуется, когда canDelete, ведёт на onDelete, а deleteBtnRef
+ *  собирает якорь попапа. */
 export interface DictionaryRowProps {
     item: VocabularyListItem;
     canEdit: boolean;
     canDelete: boolean;
+    canReview: boolean;
     onOpen: () => void;
     onEdit: () => void;
     onStatistics: () => void;
+    onReview: () => void;
     onDelete: () => void;
     /** Callback-ref кнопки удаления — якорь попапа подтверждения (Map по id словаря). */
     deleteBtnRef: (el: HTMLButtonElement | null) => void;
+    /** Callback-ref кнопки проверки — якорь попапа-подсказки (Map по id словаря). */
+    reviewBtnRef: (el: HTMLButtonElement | null) => void;
 }
 
 /** Пропсы строки таблицы ученика: словарь с числом слов и streak; «Пройти» (или «Продолжить») ведёт на onTrain, «Статистика» пока выключена. */

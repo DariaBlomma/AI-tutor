@@ -40,6 +40,31 @@ public interface VocabularyAttemptRepository extends JpaRepository<VocabularyAtt
     /** Попытка ученика (чужая — как несуществующая). */
     Optional<VocabularyAttempt> findByIdAndStudentId(Long id, Long studentId);
 
+    /** Старейшая попытка ученика на проверке по словарю — с неё начинается проверка «Произношения». */
+    Optional<VocabularyAttempt> findFirstByVocabularyIdAndStudentIdAndStatusOrderByStartedAtAsc(
+            Long vocabularyId, Long studentId, VocabularyAttemptStatus status);
+
+    /**
+     * Ученики с попытками на проверке по списку словарей (пары без дублей) — признак кнопки
+     * проверки в строке списка учителя. Ученики — только свои запрашивающего (админу — все).
+     */
+    @Query(value = """
+            SELECT DISTINCT a.vocabulary_id AS vocabularyId, a.student_id AS studentId
+            FROM vocabulary_attempts a
+            WHERE a.status = 'PENDING_REVIEW'
+              AND a.vocabulary_id IN (:vocabularyIds)
+              AND a.student_id IN (:studentIds)
+            """, nativeQuery = true)
+    List<VocabularyPendingReview> findPendingReview(@Param("vocabularyIds") Collection<Long> vocabularyIds,
+                                                    @Param("studentIds") Collection<Long> studentIds);
+
+    /** Projection для findPendingReview: у какого словаря чей ученик ждёт проверки. */
+    interface VocabularyPendingReview {
+        Long getVocabularyId();
+
+        Long getStudentId();
+    }
+
     /**
      * Пересчёт итогов попыток после удаления строк словаря (FK CASCADE снёс их ответы):
      * total_words и correct_words — по оставшимся ответам. «Произношение» до отметок — 0.

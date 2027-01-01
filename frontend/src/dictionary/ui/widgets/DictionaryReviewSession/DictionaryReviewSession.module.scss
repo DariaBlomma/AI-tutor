@@ -1,0 +1,130 @@
+@use '@/shared/styles/variables' as *;
+
+.header {
+  margin-bottom: 16px;
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+  }
+}
+
+.student {
+  margin-top: 4px;
+  font-size: 15px;
+  color: var(--c3);
+}
+
+// Карточка слова: слово с транскрипцией, запись ученика и отметки — как карточка пункта,
+// на всю ширину страницы.
+.card {
+  margin-top: 16px;
+  background: rgba(157, 124, 242, 0.05);
+  border: 1px solid rgba(157, 124, 242, 0.2);
+  border-radius: var(--r);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+}
+
+.word {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--c1);
+}
+
+.transcription {
+  margin: 0;
+  font-size: 16px;
+  color: var(--c3);
+}
+
+// Плеер не тянется на всю карточку: фиксированная разумная ширина по центру
+// (обёртка AudioPlayer — width: 100%, при центрировании карточки ей нужна своя ширина).
+.audio {
+  width: 360px;
+  max-width: 100%;
+  min-height: 40px;
+}
+
+.noAudio {
+  font-size: 14px;
+  color: var(--c3);
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+// Кнопки-иконки отметки — размер и подложка как у иконок действий в строках списков,
+// цвета вердиктов — как в отчёте по заданию (✓ зелёный, ✗ красный). После нажатия
+// подложка чуть плотнее до автоперехода; заливки в цвет нет.
+.mark {
+  width: 30px;
+  height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(107, 203, 119, 0.4);
+  border-radius: var(--r);
+  background: rgba(107, 203, 119, 0.12);
+  color: var(--ok);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: rgba(107, 203, 119, 0.22);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.incorrect {
+  border-color: rgba(255, 107, 107, 0.4);
+  background: rgba(255, 107, 107, 0.12);
+  color: var(--err);
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 107, 107, 0.22);
+  }
+}
+
+.picked {
+  background: rgba(107, 203, 119, 0.35);
+}
+
+.incorrect.picked {
+  background: rgba(255, 107, 107, 0.35);
+}
+
+.markError {
+  margin: 0;
+  font-size: 14px;
+  color: var(--err);
+}
+
+.notice {
+  font-size: 14px;
+  color: var(--c3);
+}
+
+.error {
+  padding: 16px 0;
+  font-size: 15px;
+  color: var(--c1);
+}
+
+.errorDetail {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--c3);
+}

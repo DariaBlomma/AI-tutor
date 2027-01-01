@@ -1,6 +1,7 @@
 package com.aitutor.backend.dto.vocabulary;
 
 import com.aitutor.backend.dto.student.StudentBriefResponse;
+import com.aitutor.backend.enums.VocabularyMode;
 import com.aitutor.backend.enums.VocabularyScope;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,6 +23,9 @@ public class VocabularyListItemResponse {
 
     private VocabularyScope scope;
 
+    /** Вид словаря (новые слова / произношение) — признак кнопки проверки в строке. */
+    private VocabularyMode mode;
+
     private Long courseId;
 
     private String courseName;
@@ -38,4 +42,7 @@ public class VocabularyListItemResponse {
 
     /** Ученики учителя, которым словарь назначен (админу считаем всех назначенных); у индивидуального — ровно один. */
     private List<StudentBriefResponse> students;
+
+    /** Свои ученики (админу — все), чьи попытки ждут проверки («Произношение») — признак кнопки проверки. */
+    private List<Long> pendingReviewStudentIds;
 }

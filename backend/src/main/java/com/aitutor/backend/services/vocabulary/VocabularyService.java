@@ -109,10 +109,18 @@ public class VocabularyService {
                         .collect(Collectors.groupingBy(VocabularyAssignedStudent::getVocabularyId,
                                 Collectors.mapping(VocabularyAssignedStudent::getStudent, Collectors.toList())));
 
+        // Чьи попытки «Произношения» ждут проверки — признак кнопки проверки в строке.
+        Map<Long, List<Long>> pendingReviewByVocabulary = studentIds.isEmpty() ? Map.of()
+                : attemptRepository.findPendingReview(vocabularyIds, studentIds).stream()
+                        .collect(Collectors.groupingBy(VocabularyAttemptRepository.VocabularyPendingReview::getVocabularyId,
+                                Collectors.mapping(VocabularyAttemptRepository.VocabularyPendingReview::getStudentId,
+                                        Collectors.toList())));
+
         return vocabularies.stream()
                 .map(vocabulary -> vocabularyMapper.toListItem(vocabulary,
                         wordCounts.getOrDefault(vocabulary.getId(), 0L),
-                        studentsByVocabulary.getOrDefault(vocabulary.getId(), List.of())))
+                        studentsByVocabulary.getOrDefault(vocabulary.getId(), List.of()),
+                        pendingReviewByVocabulary.getOrDefault(vocabulary.getId(), List.of())))
                 .toList();
     }
 

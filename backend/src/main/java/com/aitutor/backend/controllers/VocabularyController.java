@@ -2,11 +2,15 @@ package com.aitutor.backend.controllers;
 
 import com.aitutor.backend.dto.vocabulary.VocabularyDetailResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyListItemResponse;
+import com.aitutor.backend.dto.vocabulary.VocabularyReviewAttemptResponse;
+import com.aitutor.backend.dto.vocabulary.VocabularyReviewMarkRequest;
+import com.aitutor.backend.dto.vocabulary.VocabularyReviewMarkResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularySaveRequest;
 import com.aitutor.backend.dto.vocabulary.VocabularyStatisticsResponse;
 import com.aitutor.backend.enums.VocabularyMode;
 import com.aitutor.backend.enums.VocabularyScope;
 import com.aitutor.backend.security.CustomUserDetails;
+import com.aitutor.backend.services.vocabulary.VocabularyReviewService;
 import com.aitutor.backend.services.vocabulary.VocabularyService;
 import com.aitutor.backend.services.vocabulary.VocabularyStatisticsService;
 import jakarta.validation.Valid;
@@ -37,6 +41,7 @@ import java.util.List;
 public class VocabularyController {
 
     private final VocabularyService vocabularyService;
+    private final VocabularyReviewService reviewService;
     private final VocabularyStatisticsService vocabularyStatisticsService;
 
     /** Список словарей: общие — любых авторов, индивидуальные — свои; все фильтры опциональны. */
@@ -63,6 +68,24 @@ public class VocabularyController {
                                                    @RequestParam(required = false) Long studentId,
                                                    @AuthenticationPrincipal CustomUserDetails userDetails) {
         return vocabularyStatisticsService.statistics(id, userDetails.getId(), studentId);
+    }
+
+    /** Старейшая попытка ученика на проверке («Произношение»); studentId — из фильтра списка. */
+    @GetMapping("/{id}/review")
+    public VocabularyReviewAttemptResponse review(
+            @PathVariable Long id,
+            @RequestParam Long studentId,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return reviewService.startOrResume(userDetails.getId(), id, studentId);
+    }
+
+    /** Отметка слова верно/неверно; последний отмеченный слов завершает проверку и двигает прогресс ученика. */
+    @PostMapping("/attempts/{attemptId}/review")
+    public VocabularyReviewMarkResponse reviewMark(
+            @PathVariable Long attemptId,
+            @Valid @RequestBody VocabularyReviewMarkRequest request,
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return reviewService.mark(userDetails.getId(), attemptId, request);
     }
 
     /** Создание словаря: одно сохранение — один словарь. */

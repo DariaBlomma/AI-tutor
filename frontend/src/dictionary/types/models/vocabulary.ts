@@ -69,6 +69,8 @@ export interface VocabularyListItem {
     id: number;
     title: string;
     scope: VocabularyScope;
+    /** Вид словаря (новые слова / произношение) — признак кнопки проверки в строке. */
+    mode: VocabularyMode;
     courseId: number;
     courseName: string;
     /** null — словарь без урока. */
@@ -79,6 +81,8 @@ export interface VocabularyListItem {
     wordCount: number;
     /** Ученики учителя, которым словарь назначен (у индивидуального — ровно один). */
     students: StudentBrief[];
+    /** Свои ученики, чьи попытки «Произношения» ждут проверки — признак кнопки проверки. */
+    pendingReviewStudentIds: number[];
 }
 
 /** Часть строки списка словарей, по которой строятся чипы: общая для строки учителя и ученика. */

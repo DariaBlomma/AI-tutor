@@ -212,8 +212,9 @@ public class VocabularyTrainingService {
      * Коробки Leitner по словам завершённой тренировки: верно — коробка +1 (не выше MAX_BOX), срок —
      * интервал новой коробки; ошибка — Box 1, срок завтра. Нового слова (без строки прогресса) считаем
      * Box 1. Затем — streak: занимался вчера или сегодня — растёт, с разрывом — начинается заново.
+     * Package-private: тот же прогресс применяется и при проверке «Произношения» учителем.
      */
-    private void applyReviewProgress(Long studentId, VocabularyAttempt attempt, LocalDate today) {
+    void applyReviewProgress(Long studentId, VocabularyAttempt attempt, LocalDate today) {
         List<Long> wordIds = attempt.getWords().stream()
                 .map(VocabularyAttemptWord::getWordId)
                 .filter(Objects::nonNull)

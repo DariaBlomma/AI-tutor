@@ -19,6 +19,12 @@ export const DICTIONARY_STATISTICS_ROUTE = '/courses/dictionaries/$dictionaryId/
 /** Тот же роут по id (id не префикс id просмотра): нужен useSearch({ from }). */
 export const DICTIONARY_STATISTICS_ROUTE_ID = '/courses/dictionaries_/$dictionaryId/statistics';
 
+/** Проверка «Произношения» учителем (id — параметр роута, studentId — search): наушники в строке списка. */
+export const DICTIONARY_REVIEW_ROUTE = '/courses/dictionaries/$dictionaryId/review';
+
+/** Тот же роут по id: нужен useSearch({ from }). */
+export const DICTIONARY_REVIEW_ROUTE_ID = '/courses/dictionaries_/$dictionaryId/review';
+
 /** Таб «Словари» внутри «ДЗ» (ученик): список словарей ученика. */
 export const DICTIONARY_STUDENT_LIST_ROUTE = '/reports/dictionaries';
 

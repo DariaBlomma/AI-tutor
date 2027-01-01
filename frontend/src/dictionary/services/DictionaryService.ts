@@ -11,6 +11,9 @@ import type {
     VocabularyDetail,
     VocabularyListItem,
     VocabularyListQuery,
+    VocabularyReviewAttempt,
+    VocabularyReviewMarkPayload,
+    VocabularyReviewMarkResponse,
     VocabularySavePayload,
     VocabularyStatistics,
     VocabularyStatisticsQuery,
@@ -43,6 +46,19 @@ export class DictionaryService {
     /** GET /api/vocabularies/{id}/statistics — история и статистика словаря по ученикам. */
     static async getVocabularyStatistics(id: number, query: VocabularyStatisticsQuery = {}): Promise<VocabularyStatistics> {
         const response = await api.get<VocabularyStatistics>(`${VOCABULARIES_PATH}/${id}/statistics`, { params: query });
+        return response.data;
+    }
+
+    /** GET /api/vocabularies/{id}/review?studentId= — старейшая попытка ученика на проверке («Произношение»); когда проверять нечего — ошибка бэка. */
+    static async getReviewAttempt(vocabularyId: number, studentId: number): Promise<VocabularyReviewAttempt> {
+        const response = await api.get<VocabularyReviewAttempt>(`${VOCABULARIES_PATH}/${vocabularyId}/review`,
+            { params: { studentId } });
+        return response.data;
+    }
+
+    /** POST /api/vocabularies/attempts/{attemptId}/review — отметка слова верно/неверно; последний отмеченный слов завершает проверку. */
+    static async markReviewAnswer(attemptId: number, payload: VocabularyReviewMarkPayload): Promise<VocabularyReviewMarkResponse> {
+        const response = await api.post<VocabularyReviewMarkResponse>(`${VOCABULARIES_PATH}/attempts/${attemptId}/review`, payload);
         return response.data;
     }
 
