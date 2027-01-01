@@ -533,7 +533,7 @@ class VocabularyServiceTest {
                 .thenReturn(List.of(assigned(1L, student(STUDENT_ID)), assigned(1L, student(SECOND_STUDENT_ID)),
                         assigned(2L, student(STUDENT_ID))));
 
-        List<VocabularyListItemResponse> items = vocabularyService.list(TEACHER_ID, null, null, null);
+        List<VocabularyListItemResponse> items = vocabularyService.list(TEACHER_ID, null, null, null, null);
 
         assertThat(items).extracting("id").containsExactly(1L, 2L, 3L);
 
@@ -567,7 +567,7 @@ class VocabularyServiceTest {
         when(vocabularyRepository.findAll(ArgumentMatchers.<Specification<Vocabulary>>any(), any(Sort.class)))
                 .thenReturn(List.of());
 
-        vocabularyService.list(TEACHER_ID, null, null, null);
+        vocabularyService.list(TEACHER_ID, null, null, null, null);
 
         ArgumentCaptor<Sort> sortCaptor = ArgumentCaptor.forClass(Sort.class);
         verify(vocabularyRepository).findAll(ArgumentMatchers.<Specification<Vocabulary>>any(), sortCaptor.capture());
@@ -581,7 +581,7 @@ class VocabularyServiceTest {
         when(vocabularyRepository.findAll(ArgumentMatchers.<Specification<Vocabulary>>any(), any(Sort.class)))
                 .thenReturn(List.of());
 
-        List<VocabularyListItemResponse> items = vocabularyService.list(TEACHER_ID, null, null, null);
+        List<VocabularyListItemResponse> items = vocabularyService.list(TEACHER_ID, null, null, null, null);
 
         assertThat(items).isEmpty();
         verify(vocabularyRepository, never()).countWordsByVocabularyIds(anyList());
@@ -595,7 +595,7 @@ class VocabularyServiceTest {
         when(vocabularyRepository.countWordsByVocabularyIds(List.of(2L))).thenReturn(List.of(wordCount(2L, 5L)));
         when(studentProfileRepository.findByTeacherId(TEACHER_ID)).thenReturn(List.of());
 
-        List<VocabularyListItemResponse> items = vocabularyService.list(TEACHER_ID, null, null, null);
+        List<VocabularyListItemResponse> items = vocabularyService.list(TEACHER_ID, null, null, null, null);
 
         assertThat(items).hasSize(1);
         assertThat(items.get(0).getWordCount()).isEqualTo(5L);
@@ -605,7 +605,7 @@ class VocabularyServiceTest {
 
     @Test
     void list_studentFilter_notOwnedStudent_throwsAccessDenied() {
-        assertThatThrownBy(() -> vocabularyService.list(TEACHER_ID, null, null, FOREIGN_STUDENT_ID))
+        assertThatThrownBy(() -> vocabularyService.list(TEACHER_ID, null, null, null, FOREIGN_STUDENT_ID))
                 .isInstanceOf(AccessDeniedException.class)
                 .hasMessageContaining("не привязан");
         verify(vocabularyRepository, never()).findAll(ArgumentMatchers.<Specification<Vocabulary>>any(), any(Sort.class));
@@ -623,7 +623,7 @@ class VocabularyServiceTest {
                 .thenReturn(List.of(assigned(1L, student(FOREIGN_STUDENT_ID))));
 
         List<VocabularyListItemResponse> items =
-                vocabularyService.list(TEACHER_ID, VocabularyScope.SHARED, COURSE_ID, FOREIGN_STUDENT_ID);
+                vocabularyService.list(TEACHER_ID, VocabularyScope.SHARED, null, COURSE_ID, FOREIGN_STUDENT_ID);
 
         assertThat(items).hasSize(1);
         assertThat(items.get(0).getStudents()).extracting("id").containsExactly(FOREIGN_STUDENT_ID);

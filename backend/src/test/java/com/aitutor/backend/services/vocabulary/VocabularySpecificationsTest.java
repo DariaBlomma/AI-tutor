@@ -1,6 +1,7 @@
 package com.aitutor.backend.services.vocabulary;
 
 import com.aitutor.backend.entities.Vocabulary;
+import com.aitutor.backend.enums.VocabularyMode;
 import com.aitutor.backend.enums.VocabularyScope;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
@@ -43,6 +44,8 @@ class VocabularySpecificationsTest {
     private Join<Object, Object> students;
     @Mock
     private Path<Object> scopePath;
+    @Mock
+    private Path<Object> modePath;
     @Mock
     private Path<Object> createdByPath;
     @Mock
@@ -105,6 +108,27 @@ class VocabularySpecificationsTest {
         when(cb.conjunction()).thenReturn(conjunction);
 
         Specification<Vocabulary> spec = VocabularySpecifications.hasScope(null);
+
+        assertThat(spec.toPredicate(root, query, cb)).isSameAs(conjunction);
+        verifyNoInteractions(root);
+    }
+
+    @Test
+    void hasMode_withMode_equalsMode() {
+        when(root.get("mode")).thenReturn(modePath);
+        when(cb.equal(modePath, VocabularyMode.NEW_WORDS)).thenReturn(eqShared);
+
+        Specification<Vocabulary> spec = VocabularySpecifications.hasMode(VocabularyMode.NEW_WORDS);
+
+        assertThat(spec.toPredicate(root, query, cb)).isSameAs(eqShared);
+        verify(cb, never()).conjunction();
+    }
+
+    @Test
+    void hasMode_withoutMode_isNoOp() {
+        when(cb.conjunction()).thenReturn(conjunction);
+
+        Specification<Vocabulary> spec = VocabularySpecifications.hasMode(null);
 
         assertThat(spec.toPredicate(root, query, cb)).isSameAs(conjunction);
         verifyNoInteractions(root);

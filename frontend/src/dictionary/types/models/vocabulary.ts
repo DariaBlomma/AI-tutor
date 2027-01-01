@@ -87,6 +87,7 @@ export type DictionaryChipSource = Pick<VocabularyListItem, 'scope' | 'courseNam
 /** Фильтры списка словарей — query-параметры GET /api/vocabularies; все опциональны. */
 export interface VocabularyListQuery {
     scope?: VocabularyScope;
+    mode?: VocabularyMode;
     courseId?: number;
     studentId?: number;
 }
@@ -113,4 +114,6 @@ export interface StudentVocabularyListItem {
 /** Фильтры списка словарей ученика — query-параметры GET /api/student/vocabularies; опциональны. */
 export interface StudentVocabularyListQuery {
     courseId?: number;
+    scope?: VocabularyScope;
+    mode?: VocabularyMode;
 }

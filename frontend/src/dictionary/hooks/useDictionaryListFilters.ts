@@ -5,13 +5,13 @@ import { DICTIONARY_LIST_ROUTE } from '@/dictionary/data';
 import type { UseDictionaryListFiltersResult, VocabularyListQuery } from '@/dictionary/types';
 
 /**
- * Фильтры страницы «Словари» живут в URL (?scope=&courseId=&studentId=): возврат на страницу
+ * Фильтры страницы «Словари» живут в URL (?scope=&mode=&courseId=&studentId=): возврат на страницу
  * и смена таба их не сбрасывают.
  */
 export function useDictionaryListFilters(): UseDictionaryListFiltersResult {
     const navigate = useNavigate({ from: DICTIONARY_LIST_ROUTE });
-    const { scope, courseId, studentId } = useSearch({ from: DICTIONARY_LIST_ROUTE });
-    const filters = useMemo(() => ({ scope, courseId, studentId }), [scope, courseId, studentId]);
+    const { scope, mode, courseId, studentId } = useSearch({ from: DICTIONARY_LIST_ROUTE });
+    const filters = useMemo(() => ({ scope, mode, courseId, studentId }), [scope, mode, courseId, studentId]);
 
     // undefined-поля уходят из URL: Router не сериализует их в query, validateSearch их отбрасывает.
     const updateFilters = useCallback((patch: VocabularyListQuery) => {

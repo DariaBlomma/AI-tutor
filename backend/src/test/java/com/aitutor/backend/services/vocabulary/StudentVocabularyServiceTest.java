@@ -87,7 +87,7 @@ class StudentVocabularyServiceTest {
                 STUDENT_ID, VOCABULARY_IDS, VocabularyAttemptStatus.IN_PROGRESS))
                 .thenReturn(List.of(activeAttempt(900L, 2L)));
 
-        List<StudentVocabularyListItemResponse> items = studentVocabularyService.list(STUDENT_ID, null);
+        List<StudentVocabularyListItemResponse> items = studentVocabularyService.list(STUDENT_ID, null, null, null);
 
         assertThat(items).extracting("id").containsExactly(1L, 2L, 3L);
 
@@ -125,7 +125,7 @@ class StudentVocabularyServiceTest {
         when(vocabularyRepository.findAll(ArgumentMatchers.<Specification<Vocabulary>>any(), any(Sort.class)))
                 .thenReturn(List.of());
 
-        studentVocabularyService.list(STUDENT_ID, COURSE_ID);
+        studentVocabularyService.list(STUDENT_ID, COURSE_ID, null, null);
 
         verify(vocabularyRepository).findAll(ArgumentMatchers.<Specification<Vocabulary>>any(),
                 ArgumentMatchers.same(VocabularySpecifications.LIST_ORDER));
@@ -136,7 +136,7 @@ class StudentVocabularyServiceTest {
         when(vocabularyRepository.findAll(ArgumentMatchers.<Specification<Vocabulary>>any(), any(Sort.class)))
                 .thenReturn(List.of());
 
-        List<StudentVocabularyListItemResponse> items = studentVocabularyService.list(STUDENT_ID, null);
+        List<StudentVocabularyListItemResponse> items = studentVocabularyService.list(STUDENT_ID, null, null, null);
 
         assertThat(items).isEmpty();
         verify(vocabularyRepository, never()).countWordsByVocabularyIds(anyList());

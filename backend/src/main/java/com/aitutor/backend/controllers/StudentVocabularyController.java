@@ -5,6 +5,8 @@ import com.aitutor.backend.dto.vocabulary.VocabularyAnswerRequest;
 import com.aitutor.backend.dto.vocabulary.VocabularyAnswerResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyAttemptReportResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyAttemptSessionResponse;
+import com.aitutor.backend.enums.VocabularyMode;
+import com.aitutor.backend.enums.VocabularyScope;
 import com.aitutor.backend.security.CustomUserDetails;
 import com.aitutor.backend.services.vocabulary.StudentVocabularyService;
 import com.aitutor.backend.services.vocabulary.VocabularyTrainingService;
@@ -36,12 +38,14 @@ public class StudentVocabularyController {
     private final StudentVocabularyService studentVocabularyService;
     private final VocabularyTrainingService vocabularyTrainingService;
 
-    /** Словари, назначенные ученику; фильтр по курсу опционален. */
+    /** Словари, назначенные ученику; фильтры по курсу, охвату и виду опциональны. */
     @GetMapping
     public List<StudentVocabularyListItemResponse> list(
             @RequestParam(required = false) Long courseId,
+            @RequestParam(required = false) VocabularyScope scope,
+            @RequestParam(required = false) VocabularyMode mode,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        return studentVocabularyService.list(userDetails.getId(), courseId);
+        return studentVocabularyService.list(userDetails.getId(), courseId, scope, mode);
     }
 
     /** Старт или продолжение попытки: незаконченная отдаётся с сохранёнными ответами, иначе создаётся на 10 наступивших слов. */

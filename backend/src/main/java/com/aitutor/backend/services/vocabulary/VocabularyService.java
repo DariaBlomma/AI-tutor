@@ -73,10 +73,10 @@ public class VocabularyService {
 
     /**
      * Список словарей с фильтрами (все опциональны): scope — общий/индивидуальный,
-     * courseId, studentId — назначенные ученику (ученик должен быть своим).
+     * mode — новые слова/произношение, courseId, studentId — назначенные ученику (ученик должен быть своим).
      */
     @Transactional(readOnly = true)
-    public List<VocabularyListItemResponse> list(Long teacherId, VocabularyScope scope,
+    public List<VocabularyListItemResponse> list(Long teacherId, VocabularyScope scope, VocabularyMode mode,
                                                  Long courseId, Long studentId) {
         if (studentId != null) {
             studentAccessService.assertTeacherOwnsStudent(teacherId, studentId);
@@ -86,6 +86,7 @@ public class VocabularyService {
         Specification<Vocabulary> spec = VocabularySpecifications.notDeleted()
                 .and(VocabularySpecifications.visibleTo(teacherId, isAdmin))
                 .and(VocabularySpecifications.hasScope(scope))
+                .and(VocabularySpecifications.hasMode(mode))
                 .and(VocabularySpecifications.inCourse(courseId))
                 .and(VocabularySpecifications.assignedToStudent(studentId))
                 .and(VocabularySpecifications.fetchCourseAndLesson());

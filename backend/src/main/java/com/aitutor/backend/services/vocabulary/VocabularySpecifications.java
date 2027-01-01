@@ -1,6 +1,7 @@
 package com.aitutor.backend.services.vocabulary;
 
 import com.aitutor.backend.entities.Vocabulary;
+import com.aitutor.backend.enums.VocabularyMode;
 import com.aitutor.backend.enums.VocabularyScope;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.JoinType;
@@ -46,6 +47,13 @@ public final class VocabularySpecifications {
         return (root, query, cb) -> scope == null
                 ? cb.conjunction()
                 : cb.equal(root.get("scope"), scope);
+    }
+
+    /** По виду (новые слова / произношение); null — любые. */
+    public static Specification<Vocabulary> hasMode(VocabularyMode mode) {
+        return (root, query, cb) -> mode == null
+                ? cb.conjunction()
+                : cb.equal(root.get("mode"), mode);
     }
 
     /** По курсу; null — любой курс. */

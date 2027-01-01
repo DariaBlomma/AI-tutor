@@ -31,11 +31,14 @@ export const DICTIONARY_ATTEMPT_REPORT_ROUTE = '/reports/dictionaries/attempts/$
 /** Search списка без фильтров — обязателен в redirect/Link на роут с validateSearch. */
 export const DICTIONARY_LIST_SEARCH_ALL = {
     scope: undefined,
+    mode: undefined,
     courseId: undefined,
     studentId: undefined,
 };
 
 /** Search списка ученика без фильтров. */
 export const DICTIONARY_STUDENT_LIST_SEARCH_ALL = {
+    scope: undefined,
+    mode: undefined,
     courseId: undefined,
 };

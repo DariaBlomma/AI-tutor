@@ -4,6 +4,7 @@ import com.aitutor.backend.dto.vocabulary.VocabularyDetailResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyListItemResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularySaveRequest;
 import com.aitutor.backend.dto.vocabulary.VocabularyStatisticsResponse;
+import com.aitutor.backend.enums.VocabularyMode;
 import com.aitutor.backend.enums.VocabularyScope;
 import com.aitutor.backend.security.CustomUserDetails;
 import com.aitutor.backend.services.vocabulary.VocabularyService;
@@ -42,10 +43,11 @@ public class VocabularyController {
     @GetMapping
     public List<VocabularyListItemResponse> list(
             @RequestParam(required = false) VocabularyScope scope,
+            @RequestParam(required = false) VocabularyMode mode,
             @RequestParam(required = false) Long courseId,
             @RequestParam(required = false) Long studentId,
             @AuthenticationPrincipal CustomUserDetails userDetails) {
-        return vocabularyService.list(userDetails.getId(), scope, courseId, studentId);
+        return vocabularyService.list(userDetails.getId(), scope, mode, courseId, studentId);
     }
 
     /** Словарь целиком — форма редактирования. */

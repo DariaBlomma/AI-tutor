@@ -1,10 +1,8 @@
 import type { BaseSegmentedOption } from '@/shared/ui-kit/BaseSegmentedControl/types';
+import type { BaseSelectOption } from '@/shared/ui-kit/BaseSelectSingle/types';
 import { VocabularyScope } from '@/dictionary/types';
 
-/** Значение фильтра «Все» в переключателе: пустая строка = ничего не выбрано (как в селектах). */
-export const VOCABULARY_SCOPE_FILTER_ALL = '';
-
-/** Подписи охвата в фильтре списка — множественным числом, как называется сам список. */
+/** Подписи охвата в фильтрах списков — множественным числом, как называется сам список. */
 export const VOCABULARY_SCOPE_LABELS: Record<VocabularyScope, string> = {
     [VocabularyScope.SHARED]: 'Общие',
     [VocabularyScope.INDIVIDUAL]: 'Индивидуальные',
@@ -16,11 +14,9 @@ export const VOCABULARY_SCOPE_FORM_LABELS: Record<VocabularyScope, string> = {
     [VocabularyScope.INDIVIDUAL]: 'Индивидуальный',
 };
 
-/** Опции переключателя фильтра списка: «Все» + значения охвата в порядке enum. */
-export const VOCABULARY_SCOPE_FILTER_OPTIONS: ReadonlyArray<BaseSegmentedOption> = [
-    { value: VOCABULARY_SCOPE_FILTER_ALL, label: 'Все' },
-    ...Object.values(VocabularyScope).map((scope) => ({ value: scope, label: VOCABULARY_SCOPE_LABELS[scope] })),
-];
+/** Опции селекта фильтра «Охват» списков: значения охвата в порядке enum. Пустое значение — «Все» (плейсхолдер). */
+export const VOCABULARY_SCOPE_FILTER_OPTIONS: ReadonlyArray<BaseSelectOption> =
+    Object.values(VocabularyScope).map((scope) => ({ value: scope, label: VOCABULARY_SCOPE_LABELS[scope] }));
 
 /** Опции переключателя типа в форме — в порядке enum. */
 export const VOCABULARY_SCOPE_FORM_OPTIONS: ReadonlyArray<BaseSegmentedOption<VocabularyScope>> = Object.values(

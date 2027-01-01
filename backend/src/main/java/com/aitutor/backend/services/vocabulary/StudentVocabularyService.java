@@ -5,6 +5,8 @@ import com.aitutor.backend.entities.Vocabulary;
 import com.aitutor.backend.entities.VocabularyAttempt;
 import com.aitutor.backend.entities.VocabularyStudentStats;
 import com.aitutor.backend.enums.VocabularyAttemptStatus;
+import com.aitutor.backend.enums.VocabularyMode;
+import com.aitutor.backend.enums.VocabularyScope;
 import com.aitutor.backend.mappers.VocabularyMapper;
 import com.aitutor.backend.repositories.vocabulary.VocabularyAttemptRepository;
 import com.aitutor.backend.repositories.vocabulary.VocabularyRepository;
@@ -35,11 +37,14 @@ public class StudentVocabularyService {
     private final VocabularyStudentStatsRepository vocabularyStudentStatsRepository;
     private final VocabularyMapper vocabularyMapper;
 
-    /** Словари, назначенные ученику; courseId — опциональный фильтр. Новые внизу, как в списке учителя. */
+    /** Словари, назначенные ученику; courseId, scope и mode — опциональные фильтры. Новые внизу, как в списке учителя. */
     @Transactional(readOnly = true)
-    public List<StudentVocabularyListItemResponse> list(Long studentId, Long courseId) {
+    public List<StudentVocabularyListItemResponse> list(Long studentId, Long courseId,
+                                                        VocabularyScope scope, VocabularyMode mode) {
         Specification<Vocabulary> spec = VocabularySpecifications.notDeleted()
                 .and(VocabularySpecifications.assignedToStudent(studentId))
+                .and(VocabularySpecifications.hasScope(scope))
+                .and(VocabularySpecifications.hasMode(mode))
                 .and(VocabularySpecifications.inCourse(courseId))
                 .and(VocabularySpecifications.fetchCourseAndLesson());
         List<Vocabulary> vocabularies = vocabularyRepository.findAll(spec, VocabularySpecifications.LIST_ORDER);
