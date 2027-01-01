@@ -326,6 +326,7 @@ public class VocabularyTrainingService {
                             .transcription(pronunciation ? dictionary.getTranscription() : null)
                             .word(showMatching ? dictionary.getWord() : null)
                             .answer(word.getStudentAnswer())
+                            .isCorrect(word.getIsCorrect())
                             .audioUrl(audioUrl(word))
                             .build();
                 })

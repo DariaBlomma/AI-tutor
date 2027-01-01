@@ -52,20 +52,17 @@ export function getFirstUnansweredIndex(
     return words.findIndex((word) => word.answer == null && word.audioUrl == null && !answeredIds.has(word.id));
 }
 
-/** Состояние ячейки слова на полосе прохождения: верно/неверно по проверке этого сеанса, отвеченное
- *  без вердикта (запись «Произношения») — нейтральное, текущее — выделено. matchedIds — вопросы
- *  мэтчинга знакомства закрыли: на его этапе показываются пройденными, на вписывании — как обычно. */
+/** Состояние ячейки слова на полосе прохождения: верно/неверно — из верности слова попытки (с сервера
+ *  и из ответов этого сеанса), закрытый вопрос мэтчинга — 'done' на его этапе, текущее — выделено. */
 export function getDictionaryWordStripState(
     word: VocabularyAttemptWord,
     currentWordId: number | null,
-    checkResults: Readonly<Record<number, boolean>> = {},
     matchedIds: ReadonlySet<number> = new Set(),
 ): PositionStripCellState {
-    const isCorrect = checkResults[word.id];
-    if (isCorrect === true) {
+    if (word.isCorrect === true) {
         return 'correct';
     }
-    if (isCorrect === false) {
+    if (word.isCorrect === false) {
         return 'incorrect';
     }
     if (matchedIds.has(word.id)) {

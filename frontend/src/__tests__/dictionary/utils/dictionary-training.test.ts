@@ -32,9 +32,9 @@ describe('getDictionaryTrainButtonState', () => {
 
 describe('getFirstUnansweredIndex', () => {
     const words = [
-        { id: 1, sortOrder: 1, prompt: 'верить', transcription: null, word: null, answer: 'believe', audioUrl: null },
-        { id: 2, sortOrder: 2, prompt: 'выдумывать', transcription: null, word: null, answer: null, audioUrl: null },
-        { id: 3, sortOrder: 3, prompt: 'вкусный', transcription: null, word: null, answer: null, audioUrl: '/audio/files/x' },
+        { id: 1, sortOrder: 1, prompt: 'верить', transcription: null, word: null, answer: 'believe', isCorrect: true, audioUrl: null },
+        { id: 2, sortOrder: 2, prompt: 'выдумывать', transcription: null, word: null, answer: null, isCorrect: null, audioUrl: null },
+        { id: 3, sortOrder: 3, prompt: 'вкусный', transcription: null, word: null, answer: null, isCorrect: null, audioUrl: '/audio/files/x' },
     ];
 
     it('returns the first word without an answer', () => {
@@ -89,7 +89,7 @@ describe('buildMatchingOptions', () => {
         { id: 15, word: 'give up' },
     ];
     const correct: VocabularyAttemptWord = {
-        id: 1, sortOrder: 1, prompt: 'верить', transcription: null, word: 'believe', answer: null, audioUrl: null,
+        id: 1, sortOrder: 1, prompt: 'верить', transcription: null, word: 'believe', answer: null, isCorrect: null, audioUrl: null,
     };
 
     it('builds four shuffled options with exactly one correct', () => {
@@ -176,24 +176,24 @@ describe('formatDictionaryAttemptDate', () => {
 });
 
 describe('getDictionaryWordStripState', () => {
-    const word = (id: number): VocabularyAttemptWord =>
-        ({ id, sortOrder: id, prompt: 'верить', transcription: null, word: null, answer: null, audioUrl: null });
+    const word = (id: number, isCorrect: boolean | null = null): VocabularyAttemptWord =>
+        ({ id, sortOrder: id, prompt: 'верить', transcription: null, word: null, answer: null, isCorrect, audioUrl: null });
 
-    it('colors checked words green and red by the session check results', () => {
-        expect(getDictionaryWordStripState(word(1), null, { 1: true })).toStrictEqual('correct');
-        expect(getDictionaryWordStripState(word(2), null, { 2: false })).toStrictEqual('incorrect');
+    it('colors words green and red by the attempt word correctness — resumed answers included', () => {
+        expect(getDictionaryWordStripState(word(1, true), null)).toStrictEqual('correct');
+        expect(getDictionaryWordStripState(word(2, false), null)).toStrictEqual('incorrect');
     });
 
-    it('marks the current word and keeps checked-but-unverified words neutral', () => {
-        expect(getDictionaryWordStripState(word(3), 3, {})).toStrictEqual('current');
-        expect(getDictionaryWordStripState(word(4), null, {})).toStrictEqual('default');
+    it('marks the current word and keeps answered-but-unverified words neutral', () => {
+        expect(getDictionaryWordStripState(word(3), 3)).toStrictEqual('current');
+        expect(getDictionaryWordStripState(word(4), null)).toStrictEqual('default');
     });
 
     it('shows closed matching questions as done on the matching stage', () => {
-        expect(getDictionaryWordStripState(word(1), 2, {}, new Set([1]))).toStrictEqual('done');
-        expect(getDictionaryWordStripState(word(2), 2, {}, new Set([1]))).toStrictEqual('current');
+        expect(getDictionaryWordStripState(word(1), 2, new Set([1]))).toStrictEqual('done');
+        expect(getDictionaryWordStripState(word(2), 2, new Set([1]))).toStrictEqual('current');
         // На этапе вписывания matchedIds не передаются — закрытый мэтчинг не видно.
-        expect(getDictionaryWordStripState(word(1), 1, {})).toStrictEqual('current');
+        expect(getDictionaryWordStripState(word(1), 1)).toStrictEqual('current');
     });
 });
 

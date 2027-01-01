@@ -34,6 +34,9 @@ public class VocabularyAttemptWordResponse {
     /** Сохранённый печатный ответ; null — текста нет. */
     private String answer;
 
+    /** Верность сохранённого ответа; null — ответа нет или это запись («Произношение» ждёт учителя). */
+    private Boolean isCorrect;
+
     /** URL сохранённой записи (/audio/files/{publicId}); null — записи нет. */
     private String audioUrl;
 }

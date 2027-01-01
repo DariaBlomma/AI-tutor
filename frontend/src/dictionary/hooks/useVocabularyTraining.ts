@@ -44,9 +44,7 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
     const [session, setSession] = useState<VocabularyAttemptSession | null>(null);
     // Ответы этого сеанса: у записи нет URL в ответе сервера — отмечаем по id слова.
     const [answeredIds, setAnsweredIds] = useState<ReadonlySet<number>>(() => new Set());
-    // Верности проверенных слов сеанса — для полосы цифр.
-    const [checkResults, setCheckResults] = useState<Readonly<Record<number, boolean>>>({});
-    // Результат показанной проверки — держим на экране до «Далее».
+    // Результат показанной проверки — держим на экране до автоперехода.
     const [checkedResult, setCheckedResult] = useState<DictionaryTrainingCheckResult | null>(null);
     // Вопросы мэтчинга знакомства, закрытые в этом сеансе, по id: результат этапа никуда не сохраняется.
     const [matchedIds, setMatchedIds] = useState<ReadonlySet<number>>(() => new Set());
@@ -56,7 +54,6 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
         mutationFn: () => DictionaryService.startAttempt(vocabularyId),
         onSuccess: (started) => {
             setAnsweredIds(new Set());
-            setCheckResults({});
             setCheckedResult(null);
             setMatchedIds(new Set());
             setSession(started);
@@ -105,13 +102,15 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
         }, DICTIONARY_REVEAL_MS);
     }, [goToReport]);
 
-    /** Сохранённый ответ отмечаем; у печатного — запоминаем верность (показывается до «Далее»),
-     *  если попытка завершена — уходим на отчёт. answer — текст ответа (для записи null). */
+    /** Сохранённый ответ отмечаем (верность слова — для полосы цифр), если попытка завершена —
+     *  уходим на отчёт после задержки. answer — текст ответа (для записи null). */
     const handleSaved = useCallback((response: VocabularyAnswerResponse, wordId: number, answer: string | null) => {
         setSession((prev) => prev === null ? prev : {
             ...prev,
             status: response.status,
-            words: prev.words.map((word) => word.id === wordId && answer !== null ? { ...word, answer } : word),
+            words: prev.words.map((word) => word.id === wordId
+                ? { ...word, answer: answer ?? word.answer, isCorrect: response.isCorrect }
+                : word),
         });
         setAnsweredIds((prev) => new Set(prev).add(wordId));
         setCheckedResult(
@@ -119,9 +118,6 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
                 ? null
                 : { wordId, isCorrect: response.isCorrect, correctAnswer: response.correctWord ?? null },
         );
-        if (response.isCorrect != null) {
-            setCheckResults((prev) => ({ ...prev, [wordId]: response.isCorrect as boolean }));
-        }
         if (response.status !== VocabularyAttemptStatus.IN_PROGRESS) {
             scheduleReport(response.attemptId);
         }
@@ -227,7 +223,6 @@ export function useVocabularyTraining(vocabularyId: number): UseVocabularyTraini
         totalWords: session?.words.length ?? 0,
         checkedResult,
         checkedWord,
-        checkResults,
         stage,
         matchingWord,
         matchingOptions,

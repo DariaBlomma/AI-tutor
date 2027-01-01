@@ -60,7 +60,7 @@ export function DictionaryTrainingSession({ dictionaryId }: DictionaryTrainingSe
                     cells={session.words.map((word) => ({
                         key: word.id,
                         label: String(word.sortOrder),
-                        state: getDictionaryWordStripState(word, matchingWord.id, {}, training.matchedIds),
+                        state: getDictionaryWordStripState(word, matchingWord.id, training.matchedIds),
                     }))}
                 />
                 <div className={styles.card}>
@@ -81,13 +81,13 @@ export function DictionaryTrainingSession({ dictionaryId }: DictionaryTrainingSe
                 <h1>{session.title}</h1>
             </header>
             <DictionaryTrainingProgress position={displayedWord.sortOrder} total={training.totalWords} />
-            <PositionStrip
-                cells={session.words.map((word) => ({
-                    key: word.id,
-                    label: String(word.sortOrder),
-                    state: getDictionaryWordStripState(word, displayedWord.id, training.checkResults),
-                }))}
-            />
+                <PositionStrip
+                    cells={session.words.map((word) => ({
+                        key: word.id,
+                        label: String(word.sortOrder),
+                        state: getDictionaryWordStripState(word, displayedWord.id),
+                    }))}
+                />
             <div className={styles.card}>
                 <p className={styles.prompt}>{displayedWord.prompt}</p>
                 {displayedWord.transcription && (

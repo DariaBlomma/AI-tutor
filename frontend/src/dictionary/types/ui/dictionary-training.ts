@@ -142,8 +142,6 @@ export interface UseVocabularyTrainingResult {
     checkedResult: DictionaryTrainingCheckResult | null;
     /** Слово, чей результат проверки показан, пока не нажато «Далее»; null — обычно. */
     checkedWord: VocabularyAttemptWord | null;
-    /** Верности слов этого сеанса по id — для полосы цифр; без проверенных ответов — пустая. */
-    checkResults: Readonly<Record<number, boolean>>;
     /** Этап прохождения: знакомство мэтчингом (только новые слова) или вписывание. */
     stage: DictionaryTrainingStage;
     /** Текущий вопрос мэтчинга; null — этап вписывания. */

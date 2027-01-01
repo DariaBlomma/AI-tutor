@@ -128,6 +128,9 @@ class VocabularyTrainingServiceTest {
         assertThat(session.getWords().get(0).getId()).isEqualTo(FIRST_ROW_ID);
         assertThat(session.getWords().get(0).getPrompt()).isEqualTo("верить");
         assertThat(session.getWords().get(0).getAnswer()).isEqualTo("Believe");
+        // Верность пройденных слов возвращается с попыткой — полоса цифр красит её и после возобновления.
+        assertThat(session.getWords().get(0).getIsCorrect()).isTrue();
+        assertThat(session.getWords().get(1).getIsCorrect()).isNull();
         assertThat(session.getWords().get(1).getAnswer()).isNull();
         assertThat(session.getWords().get(1).getAudioUrl()).isNull();
         verify(vocabularyWordRepository, never()).findDueForStudent(anyLong(), anyLong(), any(), anyBoolean(), any());
@@ -154,6 +157,7 @@ class VocabularyTrainingServiceTest {
         assertThat(session.getWords().get(0).getPrompt()).isEqualTo("верить");
         assertThat(session.getWords().get(0).getTranscription()).isNull();
         assertThat(session.getWords().get(0).getWord()).isNull();
+        assertThat(session.getWords().get(0).getIsCorrect()).isNull();
         assertThat(session.getWords().get(0).getAnswer()).isNull();
         assertThat(session.getWords().get(1).getSortOrder()).isEqualTo(2);
 

@@ -32,6 +32,8 @@ export interface VocabularyAttemptWord {
     word: string | null;
     /** Сохранённый печатный ответ; null — текста нет. */
     answer: string | null;
+    /** Верность сохранённого ответа; null — ответа нет или это запись («Произношение» ждёт учителя). */
+    isCorrect: boolean | null;
     /** URL сохранённой записи (/audio/files/{publicId}); null — записи нет. */
     audioUrl: string | null;
 }
