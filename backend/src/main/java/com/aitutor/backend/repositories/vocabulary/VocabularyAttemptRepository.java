@@ -38,4 +38,14 @@ public interface VocabularyAttemptRepository extends JpaRepository<VocabularyAtt
 
     /** Попытка ученика (чужая — как несуществующая). */
     Optional<VocabularyAttempt> findByIdAndStudentId(Long id, Long studentId);
+
+    /**
+     * Завершённые попытки словаря (в любом статусе после IN_PROGRESS — у брошенных completed_at
+     * пуст) — страница статистики у учителя. Индекс (vocabulary_id, completed_at DESC) — 045.
+     */
+    List<VocabularyAttempt> findByVocabularyIdAndCompletedAtIsNotNullOrderByCompletedAtDesc(Long vocabularyId);
+
+    /** То же по списку учеников (фильтр «Ученик» на странице статистики). */
+    List<VocabularyAttempt> findByVocabularyIdAndStudentIdInAndCompletedAtIsNotNullOrderByCompletedAtDesc(
+            Long vocabularyId, Collection<Long> studentIds);
 }

@@ -16,4 +16,7 @@ public interface VocabularyStudentStatsRepository extends JpaRepository<Vocabula
 
     /** Streak ученика по одному словарю — обновляется при завершении тренировки по сроку. */
     Optional<VocabularyStudentStats> findByStudentIdAndVocabularyId(Long studentId, Long vocabularyId);
+
+    /** Streak учеников одного словаря одним запросом — страница статистики. */
+    List<VocabularyStudentStats> findByVocabularyIdAndStudentIdIn(Long vocabularyId, Collection<Long> studentIds);
 }

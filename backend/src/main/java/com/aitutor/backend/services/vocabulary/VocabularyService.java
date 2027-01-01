@@ -135,8 +135,11 @@ public class VocabularyService {
         return vocabularyMapper.toDetail(vocabularyRepository.save(vocabulary));
     }
 
-    /** Словарь без удалённых, видимый запрашивающему: общий — любому, индивидуальный — автору (админ — все). */
-    private Vocabulary findVisible(Long vocabularyId, Long userId) {
+    /**
+     * Словарь без удалённых, видимый запрашивающему: общий — любому, индивидуальный — автору (админ — все).
+     * Пакетный: страница статистики проверяет видимость тем же правилом.
+     */
+    Vocabulary findVisible(Long vocabularyId, Long userId) {
         Vocabulary vocabulary = vocabularyRepository.findByIdAndDeletedAtIsNull(vocabularyId)
                 .orElseThrow(() -> new ResourceNotFoundException("Словарь не найден: id=" + vocabularyId));
         boolean visible = SecurityUtils.isAdmin()

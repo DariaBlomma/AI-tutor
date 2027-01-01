@@ -1,9 +1,9 @@
 import { Fragment } from 'react';
 import type { ReportsCompletedTableProps } from '@/reports/types/ui';
-import { formatAttemptDate, formatMechanic, formatMonthLabel } from '@/reports/utils';
+import { formatAttemptDate, formatMechanic } from '@/reports/utils';
+import { formatMonthLabel, getResultTone } from '@/shared/utils';
 import { IconClipboard } from '@/shared/icons/IconClipboard.tsx';
 import { isControlWork } from '@/task/utils';
-import { getResultTone } from '@/shared/utils';
 import { ResultToneValue } from '@/shared/widgets/ResultToneValue/ResultToneValue.tsx';
 import { TASK_SOURCE_LINKS } from '@/task/data';
 import { taskSourceLabel } from '@/task/types';

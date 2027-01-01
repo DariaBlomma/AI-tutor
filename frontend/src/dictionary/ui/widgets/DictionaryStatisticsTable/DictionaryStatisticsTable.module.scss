@@ -1,0 +1,81 @@
+@use '@/shared/styles/variables' as *;
+
+.wrapper {
+  overflow-x: auto;
+}
+
+.notice {
+  padding: 16px 0;
+  color: $c3;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  color: var(--c1);
+
+  th {
+    text-align: left;
+    padding: 10px 12px;
+    font-weight: 600;
+    color: var(--c3);
+    white-space: nowrap;
+    border-bottom: 1px solid rgba(157, 124, 242, 0.2);
+  }
+
+  td {
+    padding: 10px 12px;
+    vertical-align: top;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+}
+
+.monthCell {
+  padding: 10px 12px;
+  background: rgba(157, 124, 242, 0.08);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.streak {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.streakIcon {
+  color: #ffa63c;
+}
+
+.noValue {
+  color: $c3;
+}
+
+.history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.attempt {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.date {
+  color: $c3;
+  font-variant-numeric: tabular-nums;
+}
+
+.score {
+  font-variant-numeric: tabular-nums;
+}
+
+.pending {
+  color: $c3;
+}

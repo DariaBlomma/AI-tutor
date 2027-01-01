@@ -1,5 +1,5 @@
 import { BaseIconButton } from '@/shared/ui-kit/BaseIconButton/BaseIconButton.tsx';
-import { IconEye, IconPencil, IconStudents, IconTrash } from '@/shared/icons';
+import { IconChart, IconEye, IconPencil, IconStudents, IconTrash } from '@/shared/icons';
 import { DictionaryActions } from '@/dictionary/ui/base/DictionaryActions/DictionaryActions.tsx';
 import { DictionaryTitle } from '@/dictionary/ui/base/DictionaryTitle/DictionaryTitle.tsx';
 import type { DictionaryRowProps } from '@/dictionary/types';
@@ -8,9 +8,9 @@ import { formatDictionaryStudents, getDictionaryChips } from '@/dictionary/utils
 import styles from './DictionaryRow.module.scss';
 
 // Строка списка учителя: название с чипами, число слов, назначенные ученики списком через
-// запятую и действия. Редактирование (карандаш) работает у автора и админа; просмотр,
-// назначение и удаление выключены до своих шагов фичи.
-export function DictionaryRow({ item, canEdit, onEdit }: DictionaryRowProps) {
+// запятую и действия. Редактирование (карандаш) работает у автора и админа, статистика (график)
+// ведёт на историю словаря; просмотр и удаление выключены до своих шагов фичи.
+export function DictionaryRow({ item, canEdit, onEdit, onStatistics }: DictionaryRowProps) {
     const isUnassigned = item.students.length === 0;
 
     return (
@@ -39,8 +39,8 @@ export function DictionaryRow({ item, canEdit, onEdit }: DictionaryRowProps) {
                     >
                         <IconPencil width={14} height={14} />
                     </BaseIconButton>
-                    <BaseIconButton label="Назначить учеников" disabled>
-                        <IconStudents width={14} height={14} />
+                    <BaseIconButton label={`Статистика словаря «${item.title}»`} onClick={onStatistics}>
+                        <IconChart width={14} height={14} />
                     </BaseIconButton>
                     <BaseIconButton label={`Удалить словарь «${item.title}»`} isDanger disabled>
                         <IconTrash width={14} height={14} />

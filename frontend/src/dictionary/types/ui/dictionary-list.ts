@@ -38,11 +38,13 @@ export interface DictionaryStudentTableProps {
     filters: StudentVocabularyListQuery;
 }
 
-/** Пропсы строки таблицы учителя: правка (карандаш) доступна, когда canEdit, и ведёт на onEdit. */
+/** Пропсы строки таблицы учителя: правка (карандаш) доступна, когда canEdit, и ведёт на onEdit;
+ *  статистика (график) ведёт на onStatistics. */
 export interface DictionaryRowProps {
     item: VocabularyListItem;
     canEdit: boolean;
     onEdit: () => void;
+    onStatistics: () => void;
 }
 
 /** Пропсы строки таблицы ученика: словарь с числом слов и streak; «Пройти» (или «Продолжить») ведёт на onTrain, «Статистика» пока выключена. */

@@ -4,6 +4,7 @@ import type {
     VocabularyAttemptReport,
     VocabularyDetail,
     VocabularyListItem,
+    VocabularyStatistics,
 } from '@/dictionary/types';
 import { fakeStudentBrief } from './student';
 
@@ -121,4 +122,85 @@ export const fakeVocabularyDetail: VocabularyDetail = {
     lessonTitle: 'Lesson 5: Food',
     students: [fakeVocabularyStudent],
     words: fakeVocabularyWords,
+};
+
+/** Полный fake VocabularyStatistics (GET /api/vocabularies/{id}/statistics): два месяца, у Карины
+ *  итоги в каждом и тренировка «Произношения» на проверке, у Ивана — одна выполненная. */
+export const fakeVocabularyStatistics: VocabularyStatistics = {
+    id: 1,
+    title: 'Unit 5 - Food & Drinks',
+    courseName: 'A2 Elementary',
+    lessonTitle: 'Lesson 5: Food',
+    wordCount: 45,
+    students: [fakeVocabularyStudent, fakeStudentBrief],
+    months: [
+        {
+            year: 2026,
+            month: 12,
+            students: [
+                {
+                    student: fakeVocabularyStudent,
+                    streak: 6,
+                    learnedWords: 23,
+                    accuracyPercent: 81,
+                    attempts: [
+                        {
+                            id: 901,
+                            status: VocabularyAttemptStatus.COMPLETED,
+                            completedAt: '2026-12-27T11:30:00Z',
+                            totalWords: 12,
+                            correctWords: 10,
+                            accuracyPercent: 83,
+                        },
+                        {
+                            id: 902,
+                            status: VocabularyAttemptStatus.PENDING_REVIEW,
+                            completedAt: '2026-12-20T09:00:00Z',
+                            totalWords: 10,
+                            correctWords: null,
+                            accuracyPercent: null,
+                        },
+                    ],
+                },
+                {
+                    student: fakeStudentBrief,
+                    streak: 3,
+                    learnedWords: 15,
+                    accuracyPercent: 75,
+                    attempts: [
+                        {
+                            id: 903,
+                            status: VocabularyAttemptStatus.COMPLETED,
+                            completedAt: '2026-12-29T18:00:00Z',
+                            totalWords: 8,
+                            correctWords: 6,
+                            accuracyPercent: 75,
+                        },
+                    ],
+                },
+            ],
+        },
+        {
+            year: 2026,
+            month: 11,
+            students: [
+                {
+                    student: fakeVocabularyStudent,
+                    streak: 6,
+                    learnedWords: 23,
+                    accuracyPercent: 81,
+                    attempts: [
+                        {
+                            id: 900,
+                            status: VocabularyAttemptStatus.COMPLETED,
+                            completedAt: '2026-11-28T10:00:00Z',
+                            totalWords: 10,
+                            correctWords: 7,
+                            accuracyPercent: 70,
+                        },
+                    ],
+                },
+            ],
+        },
+    ],
 };

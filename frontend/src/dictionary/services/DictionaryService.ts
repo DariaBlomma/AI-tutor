@@ -12,6 +12,8 @@ import type {
     VocabularyListItem,
     VocabularyListQuery,
     VocabularySavePayload,
+    VocabularyStatistics,
+    VocabularyStatisticsQuery,
 } from '@/dictionary/types';
 
 const VOCABULARIES_PATH = '/vocabularies';
@@ -35,6 +37,12 @@ export class DictionaryService {
     /** GET /api/vocabularies/{id} — словарь целиком для формы редактирования. */
     static async getVocabulary(id: number): Promise<VocabularyDetail> {
         const response = await api.get<VocabularyDetail>(`${VOCABULARIES_PATH}/${id}`);
+        return response.data;
+    }
+
+    /** GET /api/vocabularies/{id}/statistics — история и статистика словаря по ученикам. */
+    static async getVocabularyStatistics(id: number, query: VocabularyStatisticsQuery = {}): Promise<VocabularyStatistics> {
+        const response = await api.get<VocabularyStatistics>(`${VOCABULARIES_PATH}/${id}/statistics`, { params: query });
         return response.data;
     }
 

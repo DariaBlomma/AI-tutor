@@ -3,9 +3,11 @@ package com.aitutor.backend.controllers;
 import com.aitutor.backend.dto.vocabulary.VocabularyDetailResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularyListItemResponse;
 import com.aitutor.backend.dto.vocabulary.VocabularySaveRequest;
+import com.aitutor.backend.dto.vocabulary.VocabularyStatisticsResponse;
 import com.aitutor.backend.enums.VocabularyScope;
 import com.aitutor.backend.security.CustomUserDetails;
 import com.aitutor.backend.services.vocabulary.VocabularyService;
+import com.aitutor.backend.services.vocabulary.VocabularyStatisticsService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -33,6 +35,7 @@ import java.util.List;
 public class VocabularyController {
 
     private final VocabularyService vocabularyService;
+    private final VocabularyStatisticsService vocabularyStatisticsService;
 
     /** Список словарей: общие — любых авторов, индивидуальные — свои; все фильтры опциональны. */
     @GetMapping
@@ -49,6 +52,14 @@ public class VocabularyController {
     public VocabularyDetailResponse getDetail(@PathVariable Long id,
                                               @AuthenticationPrincipal CustomUserDetails userDetails) {
         return vocabularyService.getDetail(id, userDetails.getId());
+    }
+
+    /** История и статистика словаря по ученикам: месяцы, streak, выучено, точность; studentId — фильтр. */
+    @GetMapping("/{id}/statistics")
+    public VocabularyStatisticsResponse statistics(@PathVariable Long id,
+                                                   @RequestParam(required = false) Long studentId,
+                                                   @AuthenticationPrincipal CustomUserDetails userDetails) {
+        return vocabularyStatisticsService.statistics(id, userDetails.getId(), studentId);
     }
 
     /** Создание словаря: одно сохранение — один словарь. */

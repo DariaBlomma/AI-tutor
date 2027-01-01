@@ -9,6 +9,13 @@ export const DICTIONARY_CREATE_ROUTE = '/courses/dictionaries/new';
 /** Полная форма: редактирование (id — параметр роута). */
 export const DICTIONARY_EDIT_ROUTE = '/courses/dictionaries/$dictionaryId/edit';
 
+/** История и статистика словаря у учителя: URL-path для navigate/Link (search обязателен —
+ *  роут валидирует ?studentId=). */
+export const DICTIONARY_STATISTICS_ROUTE = '/courses/dictionaries/$dictionaryId/statistics';
+
+/** Тот же роут по id (с подчёркиванием — выводит из вложенности списка): нужен useSearch({ from }). */
+export const DICTIONARY_STATISTICS_ROUTE_ID = '/courses/dictionaries_/$dictionaryId/statistics';
+
 /** Таб «Словари» внутри «ДЗ» (ученик): список словарей ученика. */
 export const DICTIONARY_STUDENT_LIST_ROUTE = '/reports/dictionaries';
 

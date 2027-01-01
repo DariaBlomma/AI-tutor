@@ -6,11 +6,10 @@ import {
     formatExamScore,
     formatExamTaskLabel,
     formatMechanic,
-    formatMonthLabel,
 } from '@/reports/utils';
 import { IconClipboard } from '@/shared/icons/IconClipboard.tsx';
 import { isControlWork } from '@/task/utils';
-import { getResultTone, type ResultTone } from '@/shared/utils';
+import { formatMonthLabel, getResultTone, type ResultTone } from '@/shared/utils';
 import { ResultToneValue } from '@/shared/widgets/ResultToneValue/ResultToneValue.tsx';
 import styles from './ReportsExamTable.module.scss';
 

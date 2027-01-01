@@ -23,11 +23,25 @@ public class VocabularyMapper {
 
     private final TeacherMapper teacherMapper;
 
-    /** Словарь целиком: строки по порядку, ученики по id. Вызывать внутри транзакции (ленивые коллекции). */
+    /** Ученики словаря везде по алфавиту (список, форма, статистика): имя-фамилия, без неё — логин;
+     *  при одинаковых именах — по id, чтобы порядок был детерминированным. */
+    public static final Comparator<User> STUDENT_NAME_ORDER = Comparator
+            .comparing(VocabularyMapper::studentDisplayName, String.CASE_INSENSITIVE_ORDER)
+            .thenComparing(User::getId);
+
+    /** Имя-фамилия ученика — зеркалит studentDisplayName фронта; без имён — логин. */
+    public static String studentDisplayName(User user) {
+        String first = user.getFirstName() == null ? "" : user.getFirstName();
+        String last = user.getLastName() == null ? "" : user.getLastName();
+        String full = (first + " " + last).trim();
+        return full.isEmpty() ? user.getUserName() : full;
+    }
+
+    /** Словарь целиком: строки по порядку, ученики по алфавиту. Вызывать внутри транзакции (ленивые коллекции). */
     public VocabularyDetailResponse toDetail(Vocabulary vocabulary) {
         boolean hasLesson = vocabulary.getLesson() != null;
         List<User> students = new ArrayList<>(vocabulary.getStudents());
-        students.sort(Comparator.comparing(User::getId));
+        students.sort(STUDENT_NAME_ORDER);
         List<VocabularyWordResponse> words = vocabulary.getWords().stream()
                 .map(this::toWord)
                 .toList();
@@ -48,12 +62,12 @@ public class VocabularyMapper {
     /**
      * Строка списка: курс и урок — из словаря, счётчики и ученики — из агрегатов сервиса.
      * assignedStudents — назначенные ученики запрашивающего учителя (для админа — все),
-     * в колонке списка они выводятся списком через запятую.
+     * в колонке списка они выводятся списком через запятую, по алфавиту.
      */
     public VocabularyListItemResponse toListItem(Vocabulary vocabulary, long wordCount, List<User> assignedStudents) {
         boolean hasLesson = vocabulary.getLesson() != null;
         List<User> students = new ArrayList<>(assignedStudents);
-        students.sort(Comparator.comparing(User::getId));
+        students.sort(STUDENT_NAME_ORDER);
         return VocabularyListItemResponse.builder()
                 .id(vocabulary.getId())
                 .title(vocabulary.getTitle())
