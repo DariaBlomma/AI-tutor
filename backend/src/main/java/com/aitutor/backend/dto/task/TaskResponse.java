@@ -32,6 +32,8 @@ public class TaskResponse {
     private Set<TaskTypeResponse> taskTypes;
     private List<TaskItemResponse> items;
     private Instant createdAt;
+    /** Автор задания — фронт скрывает действия (редактирование) для чужих заданий (админ может любое). */
+    private Long createdById;
     /** Курсы, в которые добавлено задание. */
     private Set<Long> courseIds;
     /** Первичность: true — обычное/родительское, false — потомок. */
@@ -46,4 +48,8 @@ public class TaskResponse {
     private String examMechanicName;
     /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
     private String examMechanicCriteria;
+    /** Источник задания (миграция 044): код фиксированного или имя «своего» варианта. */
+    private String source;
+    /** Ссылка на источник; только для «своего» варианта (у фиксированных ссылка каноническая на фронте). */
+    private String sourceUrl;
 }

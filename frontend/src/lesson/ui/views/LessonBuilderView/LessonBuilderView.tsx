@@ -2,6 +2,8 @@ import { useState } from 'react';
 
 import { useRouter } from '@tanstack/react-router';
 
+import { AuthService } from '@/auth/services/AuthService.ts';
+import { LessonService } from '@/lesson/services';
 import { useLessonBuilder } from '@/lesson/hooks';
 import { useTaskRefs } from '@/task/hooks';
 import type { LessonSection, LessonBuilderViewProps } from '@/lesson/types';
@@ -10,6 +12,7 @@ import { STYLE_OPTIONS } from '@/lesson/data';
 import { LessonSectionType, LessonStyle } from '@/lesson/types';
 import { CEFR_LEVEL_OPTIONS } from '@/shared/data';
 import { BaseInputText } from '@/shared/ui-kit/BaseInputText/BaseInputText.tsx';
+import { BaseConfirmModal } from '@/shared/ui-kit/BaseConfirmModal/BaseConfirmModal.tsx';
 import { BaseSelectMulti } from '@/shared/ui-kit/BaseSelectMulti/BaseSelectMulti.tsx';
 import { BaseSelectMultiCreatable } from '@/shared/ui-kit/BaseSelectMultiCreatable/BaseSelectMultiCreatable.tsx';
 import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle.tsx';
@@ -31,12 +34,20 @@ import styles from './LessonBuilderView.module.scss';
 
 // Страница конструктора урока (только учитель): мета урока + свободный список секций
 // контента с порядком. Сохранение — PUT /teacher/lessons/{id}; после успеха — возврат в курс.
+// Правка и удаление — владельцу курса урока и админу (бэк это же проверяет, 403/400).
 export function LessonBuilderView({ lesson, courseId }: LessonBuilderViewProps) {
     const builder = useLessonBuilder(lesson, courseId);
     const refs = useTaskRefs();
     const router = useRouter();
+    const isTeacher = AuthService.hasTeacherAccess();
+    const isAdmin = AuthService.hasAdminAccess();
+    // lesson === null — режим создания: сохранить может любой учитель; иначе владелец или админ.
+    const canManage = lesson == null || (isTeacher && AuthService.canManageResource(lesson.teacherId));
     // Валидация как в банке заданий: кнопка всегда активна, ошибки показываются по клику.
     const [showErrors, setShowErrors] = useState(false);
+    const [isConfirmOpen, setIsConfirmOpen] = useState(false);
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState<string | null>(null);
 
     // Ошибки мета-полей по клику «Сохранить» (контент секций валидирует validateLessonContent).
     const metaError = builder.title.trim() === ''
@@ -55,6 +66,22 @@ export function LessonBuilderView({ lesson, courseId }: LessonBuilderViewProps) 
         if (savedSlug) {
             await router.invalidate();
             router.navigate({ to: '/courses/$courseId', params: { courseId: String(courseId) } });
+        }
+    };
+
+    // Удаление урока (владелец курса или админ): подтверждение -> DELETE -> возврат в курс.
+    const handleDelete = async () => {
+        if (!lesson) return;
+        setIsDeleting(true);
+        setDeleteError(null);
+        try {
+            await LessonService.deleteLesson(lesson.id);
+            await router.invalidate();
+            router.navigate({ to: '/courses/$courseId', params: { courseId: String(courseId) } });
+        } catch (e) {
+            setDeleteError(e instanceof Error ? e.message : 'Не удалось удалить урок.');
+        } finally {
+            setIsDeleting(false);
         }
     };
 
@@ -127,16 +154,28 @@ export function LessonBuilderView({ lesson, courseId }: LessonBuilderViewProps) 
                     placeholder="Выберите уровни (1–2)"
                     maxVisibleChips={2}
                 />
-                <BaseSelectMultiCreatable
-                    label="Лексические темы"
-                    options={refs.topics.map((topic) => ({ value: String(topic.id), label: topic.name }))}
-                    value={builder.topicIds.map(String)}
-                    onChange={(ids) => builder.setTopicIds(ids.map(Number))}
-                    placeholder="Выберите темы или введите новую"
-                    isClearable
-                    createLabel="тему"
-                    onCreate={(name) => refs.createTopic(name).then((created) => (created ? String(created.id) : null))}
-                />
+                {/* Inline-создание темы — только админ (справочник общий, бэк отдаёт 403 не-админу). */}
+                {isAdmin ? (
+                    <BaseSelectMultiCreatable
+                        label="Лексические темы"
+                        options={refs.topics.map((topic) => ({ value: String(topic.id), label: topic.name }))}
+                        value={builder.topicIds.map(String)}
+                        onChange={(ids) => builder.setTopicIds(ids.map(Number))}
+                        placeholder="Выберите темы или введите новую"
+                        isClearable
+                        createLabel="тему"
+                        onCreate={(name) => refs.createTopic(name).then((created) => (created ? String(created.id) : null))}
+                    />
+                ) : (
+                    <BaseSelectMulti
+                        label="Лексические темы"
+                        options={refs.topics.map((topic) => ({ value: String(topic.id), label: topic.name }))}
+                        value={builder.topicIds.map(String)}
+                        onChange={(ids) => builder.setTopicIds(ids.map(Number))}
+                        placeholder="Выберите темы"
+                        isClearable
+                    />
+                )}
                 <BaseSelectMulti
                     label="Грамматические типы"
                     options={refs.grammarTypes.map((type) => ({ value: String(type.id), label: type.name }))}
@@ -166,14 +205,41 @@ export function LessonBuilderView({ lesson, courseId }: LessonBuilderViewProps) 
             </button>
 
             {visibleError && <div className={styles.error}>{visibleError}</div>}
-            <button
-                type="button"
-                className={styles.save}
-                disabled={builder.isSaving}
-                onClick={handleSave}
-            >
-                {builder.isSaving ? 'Сохраняем…' : 'Сохранить урок'}
-            </button>
+            {canManage ? (
+                <div className={styles.footer}>
+                    <button
+                        type="button"
+                        className={styles.save}
+                        disabled={builder.isSaving}
+                        onClick={handleSave}
+                    >
+                        {builder.isSaving ? 'Сохраняем…' : 'Сохранить урок'}
+                    </button>
+                    {/* Удаление — мягкое (слаг освобождается); подтверждение в модалке. Только у существующего урока. */}
+                    {lesson != null && (
+                        <button
+                            type="button"
+                            className={styles.deleteBtn}
+                            disabled={isDeleting}
+                            onClick={() => setIsConfirmOpen(true)}
+                        >
+                            Удалить урок
+                        </button>
+                    )}
+                </div>
+            ) : (
+                <div className={styles.error}>Править этот урок может только его владелец (или админ).</div>
+            )}
+            {deleteError && <div className={styles.error}>{deleteError}</div>}
+            <BaseConfirmModal
+                open={isConfirmOpen}
+                title="Удалить урок"
+                text={`Удалить урок «${lesson?.title ?? ''}»? Задания урока останутся в банке и в курсе.`}
+                confirmLabel={isDeleting ? 'Удаление…' : 'Удалить'}
+                cancelLabel="Отмена"
+                onConfirm={handleDelete}
+                onCancel={() => setIsConfirmOpen(false)}
+            />
         </div>
     );
 }

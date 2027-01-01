@@ -12,6 +12,7 @@ import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.audio.AudioFileRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
+import com.aitutor.backend.repositories.vocabulary.VocabularyAttemptWordRepository;
 import com.aitutor.backend.security.CustomUserDetails;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -64,6 +65,8 @@ class AudioFileServiceTest {
     @Mock
     private StudentWorkRepository studentWorkRepository;
     @Mock
+    private VocabularyAttemptWordRepository vocabularyAttemptWordRepository;
+    @Mock
     private UserRepository userRepository;
     @Mock
     private AudioReferenceChecker referenceChecker;
@@ -75,7 +78,7 @@ class AudioFileServiceTest {
         AppConfig appConfig = new AppConfig();
         appConfig.getAudio().setStoragePath(storage.toString());
         service = new AudioFileService(appConfig, audioFileRepository, taskRepository, studentWorkRepository,
-                userRepository, new ObjectMapper(), List.of(referenceChecker));
+                vocabularyAttemptWordRepository, userRepository, new ObjectMapper(), List.of(referenceChecker));
         service.initStorage();
     }
 

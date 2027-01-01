@@ -34,7 +34,7 @@ import styles from './LessonTraditionVsRelaxationView.module.scss';
 // в уроке 1), PreListening (банк слов + Concept Check), Listening (аудио, расшифровка под
 // кнопкой, True/False с драг-энд-дропом, открытые вопросы) и финальный Speaking.
 // Обёртка pinScope задаёт объём закрепления банка слов: sticky тянется до конца Listening.
-export function LessonTraditionVsRelaxationView({ lesson }: LessonTraditionVsRelaxationViewProps) {
+export function LessonTraditionVsRelaxationView({ lesson, courseId }: LessonTraditionVsRelaxationViewProps) {
     return (
         // isFestive — новогоднее оформление; ставится вручную (все три урока новогодние).
         <LessonLayout title={lesson.title} isFestive>
@@ -82,7 +82,7 @@ export function LessonTraditionVsRelaxationView({ lesson }: LessonTraditionVsRel
                 />
             </LessonSection>
             {/* Форма словарика — всегда в конце урока (правило: остаётся на любом уроке). */}
-            <DictionaryVocabularyForm lessonId={lesson.id} />
+            <DictionaryVocabularyForm lessonId={lesson.id} courseId={courseId} />
         </LessonLayout>
     );
 }

@@ -21,8 +21,6 @@ import { Route as CoursesCourseIdRouteImport } from './routes/courses/$courseId'
 import { Route as CoursesDictionariesRouteImport } from './routes/courses/dictionaries'
 import { Route as CoursesLessonsRouteImport } from './routes/courses/lessons'
 import { Route as CoursesTheoryRouteImport } from './routes/courses/theory'
-import { Route as GrammarIndexRouteImport } from './routes/grammar/index'
-import { Route as GrammarTopicIdRouteImport } from './routes/grammar/$topicId'
 import { Route as LessonEditorLessonIdRouteImport } from './routes/lesson-editor/$lessonId'
 import { Route as LessonEditorNewRouteImport } from './routes/lesson-editor/new'
 import { Route as LessonsLessonIdRouteImport } from './routes/lessons/$lessonId'
@@ -33,11 +31,18 @@ import { Route as TasksBankPublicIdRouteImport } from './routes/tasks-bank/$publ
 import { Route as TasksBankCreateRouteImport } from './routes/tasks-bank/create'
 import { Route as TasksBankGrammarTypesRouteImport } from './routes/tasks-bank/grammar-types'
 import { Route as TasksBankTopicsRouteImport } from './routes/tasks-bank/topics'
+import { Route as CoursesDictionariesDictionaryIdRouteImport } from './routes/courses/dictionaries_.$dictionaryId_'
+import { Route as CoursesDictionariesNewRouteImport } from './routes/courses/dictionaries_.new'
 import { Route as StudentWorkWorkIdRouteImport } from './routes/student/work.$workId'
 import { Route as TasksBankEditPublicIdRouteImport } from './routes/tasks-bank/edit.$publicId'
 import { Route as TeacherStudentsIndexRouteImport } from './routes/teacher/students/index'
 import { Route as TeacherStudentsProfilesRouteImport } from './routes/teacher/students/profiles'
 import { Route as TeacherStudentsReportsRouteImport } from './routes/teacher/students/reports'
+import { Route as CoursesDictionariesDictionaryIdEditRouteImport } from './routes/courses/dictionaries_.$dictionaryId.edit'
+import { Route as CoursesDictionariesDictionaryIdReviewRouteImport } from './routes/courses/dictionaries_.$dictionaryId.review'
+import { Route as CoursesDictionariesDictionaryIdStatisticsRouteImport } from './routes/courses/dictionaries_.$dictionaryId.statistics'
+import { Route as ReportsDictionariesDictionaryIdTrainingRouteImport } from './routes/reports/dictionaries_.$dictionaryId.training'
+import { Route as ReportsDictionariesAttemptsAttemptIdRouteImport } from './routes/reports/dictionaries_.attempts.$attemptId'
 import { Route as StudentWorkWorkIdExecutionRouteImport } from './routes/student/work.$workId.execution'
 import { Route as StudentWorkWorkIdReportRouteImport } from './routes/student/work.$workId.report'
 import { Route as TeacherStudentsStudentIdWorkWorkIdReportRouteImport } from './routes/teacher/students/$studentId/work/$workId.report'
@@ -103,16 +108,6 @@ const CoursesTheoryRoute = CoursesTheoryRouteImport.update({
   path: '/courses/theory',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GrammarIndexRoute = GrammarIndexRouteImport.update({
-  id: '/grammar/',
-  path: '/grammar/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GrammarTopicIdRoute = GrammarTopicIdRouteImport.update({
-  id: '/grammar/$topicId',
-  path: '/grammar/$topicId',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LessonEditorLessonIdRoute = LessonEditorLessonIdRouteImport.update({
   id: '/lesson-editor/$lessonId',
   path: '/lesson-editor/$lessonId',
@@ -163,6 +158,17 @@ const TasksBankTopicsRoute = TasksBankTopicsRouteImport.update({
   path: '/tasks-bank/topics',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoursesDictionariesDictionaryIdRoute =
+  CoursesDictionariesDictionaryIdRouteImport.update({
+    id: '/courses/dictionaries_/$dictionaryId_',
+    path: '/courses/dictionaries/$dictionaryId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CoursesDictionariesNewRoute = CoursesDictionariesNewRouteImport.update({
+  id: '/courses/dictionaries_/new',
+  path: '/courses/dictionaries/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudentWorkWorkIdRoute = StudentWorkWorkIdRouteImport.update({
   id: '/student/work/$workId',
   path: '/student/work/$workId',
@@ -188,6 +194,36 @@ const TeacherStudentsReportsRoute = TeacherStudentsReportsRouteImport.update({
   path: '/teacher/students/reports',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CoursesDictionariesDictionaryIdEditRoute =
+  CoursesDictionariesDictionaryIdEditRouteImport.update({
+    id: '/courses/dictionaries_/$dictionaryId/edit',
+    path: '/courses/dictionaries/$dictionaryId/edit',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CoursesDictionariesDictionaryIdReviewRoute =
+  CoursesDictionariesDictionaryIdReviewRouteImport.update({
+    id: '/courses/dictionaries_/$dictionaryId/review',
+    path: '/courses/dictionaries/$dictionaryId/review',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const CoursesDictionariesDictionaryIdStatisticsRoute =
+  CoursesDictionariesDictionaryIdStatisticsRouteImport.update({
+    id: '/courses/dictionaries_/$dictionaryId/statistics',
+    path: '/courses/dictionaries/$dictionaryId/statistics',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ReportsDictionariesDictionaryIdTrainingRoute =
+  ReportsDictionariesDictionaryIdTrainingRouteImport.update({
+    id: '/reports/dictionaries_/$dictionaryId/training',
+    path: '/reports/dictionaries/$dictionaryId/training',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ReportsDictionariesAttemptsAttemptIdRoute =
+  ReportsDictionariesAttemptsAttemptIdRouteImport.update({
+    id: '/reports/dictionaries_/attempts/$attemptId',
+    path: '/reports/dictionaries/attempts/$attemptId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const StudentWorkWorkIdExecutionRoute =
   StudentWorkWorkIdExecutionRouteImport.update({
     id: '/execution',
@@ -224,7 +260,6 @@ export interface FileRoutesByFullPath {
   '/courses/dictionaries': typeof CoursesDictionariesRoute
   '/courses/lessons': typeof CoursesLessonsRoute
   '/courses/theory': typeof CoursesTheoryRoute
-  '/grammar/$topicId': typeof GrammarTopicIdRoute
   '/lesson-editor/$lessonId': typeof LessonEditorLessonIdRoute
   '/lesson-editor/new': typeof LessonEditorNewRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
@@ -234,14 +269,20 @@ export interface FileRoutesByFullPath {
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
   '/courses/': typeof CoursesIndexRoute
-  '/grammar/': typeof GrammarIndexRoute
   '/reports/': typeof ReportsIndexRoute
   '/tasks-bank/': typeof TasksBankIndexRoute
+  '/courses/dictionaries/$dictionaryId': typeof CoursesDictionariesDictionaryIdRoute
+  '/courses/dictionaries/new': typeof CoursesDictionariesNewRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
   '/teacher/students/profiles': typeof TeacherStudentsProfilesRoute
   '/teacher/students/reports': typeof TeacherStudentsReportsRoute
   '/teacher/students/': typeof TeacherStudentsIndexRoute
+  '/courses/dictionaries/$dictionaryId/edit': typeof CoursesDictionariesDictionaryIdEditRoute
+  '/courses/dictionaries/$dictionaryId/review': typeof CoursesDictionariesDictionaryIdReviewRoute
+  '/courses/dictionaries/$dictionaryId/statistics': typeof CoursesDictionariesDictionaryIdStatisticsRoute
+  '/reports/dictionaries/$dictionaryId/training': typeof ReportsDictionariesDictionaryIdTrainingRoute
+  '/reports/dictionaries/attempts/$attemptId': typeof ReportsDictionariesAttemptsAttemptIdRoute
   '/student/work/$workId/execution': typeof StudentWorkWorkIdExecutionRoute
   '/student/work/$workId/report': typeof StudentWorkWorkIdReportRoute
   '/teacher/students/$studentId/work/$workId/report': typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
@@ -259,7 +300,6 @@ export interface FileRoutesByTo {
   '/courses/dictionaries': typeof CoursesDictionariesRoute
   '/courses/lessons': typeof CoursesLessonsRoute
   '/courses/theory': typeof CoursesTheoryRoute
-  '/grammar/$topicId': typeof GrammarTopicIdRoute
   '/lesson-editor/$lessonId': typeof LessonEditorLessonIdRoute
   '/lesson-editor/new': typeof LessonEditorNewRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
@@ -269,14 +309,20 @@ export interface FileRoutesByTo {
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
   '/courses': typeof CoursesIndexRoute
-  '/grammar': typeof GrammarIndexRoute
   '/reports': typeof ReportsIndexRoute
   '/tasks-bank': typeof TasksBankIndexRoute
+  '/courses/dictionaries/$dictionaryId': typeof CoursesDictionariesDictionaryIdRoute
+  '/courses/dictionaries/new': typeof CoursesDictionariesNewRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
   '/teacher/students/profiles': typeof TeacherStudentsProfilesRoute
   '/teacher/students/reports': typeof TeacherStudentsReportsRoute
   '/teacher/students': typeof TeacherStudentsIndexRoute
+  '/courses/dictionaries/$dictionaryId/edit': typeof CoursesDictionariesDictionaryIdEditRoute
+  '/courses/dictionaries/$dictionaryId/review': typeof CoursesDictionariesDictionaryIdReviewRoute
+  '/courses/dictionaries/$dictionaryId/statistics': typeof CoursesDictionariesDictionaryIdStatisticsRoute
+  '/reports/dictionaries/$dictionaryId/training': typeof ReportsDictionariesDictionaryIdTrainingRoute
+  '/reports/dictionaries/attempts/$attemptId': typeof ReportsDictionariesAttemptsAttemptIdRoute
   '/student/work/$workId/execution': typeof StudentWorkWorkIdExecutionRoute
   '/student/work/$workId/report': typeof StudentWorkWorkIdReportRoute
   '/teacher/students/$studentId/work/$workId/report': typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
@@ -295,7 +341,6 @@ export interface FileRoutesById {
   '/courses/dictionaries': typeof CoursesDictionariesRoute
   '/courses/lessons': typeof CoursesLessonsRoute
   '/courses/theory': typeof CoursesTheoryRoute
-  '/grammar/$topicId': typeof GrammarTopicIdRoute
   '/lesson-editor/$lessonId': typeof LessonEditorLessonIdRoute
   '/lesson-editor/new': typeof LessonEditorNewRoute
   '/lessons/$lessonId': typeof LessonsLessonIdRoute
@@ -305,14 +350,20 @@ export interface FileRoutesById {
   '/tasks-bank/grammar-types': typeof TasksBankGrammarTypesRoute
   '/tasks-bank/topics': typeof TasksBankTopicsRoute
   '/courses/': typeof CoursesIndexRoute
-  '/grammar/': typeof GrammarIndexRoute
   '/reports/': typeof ReportsIndexRoute
   '/tasks-bank/': typeof TasksBankIndexRoute
+  '/courses/dictionaries_/$dictionaryId_': typeof CoursesDictionariesDictionaryIdRoute
+  '/courses/dictionaries_/new': typeof CoursesDictionariesNewRoute
   '/student/work/$workId': typeof StudentWorkWorkIdRouteWithChildren
   '/tasks-bank/edit/$publicId': typeof TasksBankEditPublicIdRoute
   '/teacher/students/profiles': typeof TeacherStudentsProfilesRoute
   '/teacher/students/reports': typeof TeacherStudentsReportsRoute
   '/teacher/students/': typeof TeacherStudentsIndexRoute
+  '/courses/dictionaries_/$dictionaryId/edit': typeof CoursesDictionariesDictionaryIdEditRoute
+  '/courses/dictionaries_/$dictionaryId/review': typeof CoursesDictionariesDictionaryIdReviewRoute
+  '/courses/dictionaries_/$dictionaryId/statistics': typeof CoursesDictionariesDictionaryIdStatisticsRoute
+  '/reports/dictionaries_/$dictionaryId/training': typeof ReportsDictionariesDictionaryIdTrainingRoute
+  '/reports/dictionaries_/attempts/$attemptId': typeof ReportsDictionariesAttemptsAttemptIdRoute
   '/student/work/$workId/execution': typeof StudentWorkWorkIdExecutionRoute
   '/student/work/$workId/report': typeof StudentWorkWorkIdReportRoute
   '/teacher/students/$studentId/work/$workId/report': typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
@@ -332,7 +383,6 @@ export interface FileRouteTypes {
     | '/courses/dictionaries'
     | '/courses/lessons'
     | '/courses/theory'
-    | '/grammar/$topicId'
     | '/lesson-editor/$lessonId'
     | '/lesson-editor/new'
     | '/lessons/$lessonId'
@@ -342,14 +392,20 @@ export interface FileRouteTypes {
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
     | '/courses/'
-    | '/grammar/'
     | '/reports/'
     | '/tasks-bank/'
+    | '/courses/dictionaries/$dictionaryId'
+    | '/courses/dictionaries/new'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
     | '/teacher/students/profiles'
     | '/teacher/students/reports'
     | '/teacher/students/'
+    | '/courses/dictionaries/$dictionaryId/edit'
+    | '/courses/dictionaries/$dictionaryId/review'
+    | '/courses/dictionaries/$dictionaryId/statistics'
+    | '/reports/dictionaries/$dictionaryId/training'
+    | '/reports/dictionaries/attempts/$attemptId'
     | '/student/work/$workId/execution'
     | '/student/work/$workId/report'
     | '/teacher/students/$studentId/work/$workId/report'
@@ -367,7 +423,6 @@ export interface FileRouteTypes {
     | '/courses/dictionaries'
     | '/courses/lessons'
     | '/courses/theory'
-    | '/grammar/$topicId'
     | '/lesson-editor/$lessonId'
     | '/lesson-editor/new'
     | '/lessons/$lessonId'
@@ -377,14 +432,20 @@ export interface FileRouteTypes {
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
     | '/courses'
-    | '/grammar'
     | '/reports'
     | '/tasks-bank'
+    | '/courses/dictionaries/$dictionaryId'
+    | '/courses/dictionaries/new'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
     | '/teacher/students/profiles'
     | '/teacher/students/reports'
     | '/teacher/students'
+    | '/courses/dictionaries/$dictionaryId/edit'
+    | '/courses/dictionaries/$dictionaryId/review'
+    | '/courses/dictionaries/$dictionaryId/statistics'
+    | '/reports/dictionaries/$dictionaryId/training'
+    | '/reports/dictionaries/attempts/$attemptId'
     | '/student/work/$workId/execution'
     | '/student/work/$workId/report'
     | '/teacher/students/$studentId/work/$workId/report'
@@ -402,7 +463,6 @@ export interface FileRouteTypes {
     | '/courses/dictionaries'
     | '/courses/lessons'
     | '/courses/theory'
-    | '/grammar/$topicId'
     | '/lesson-editor/$lessonId'
     | '/lesson-editor/new'
     | '/lessons/$lessonId'
@@ -412,14 +472,20 @@ export interface FileRouteTypes {
     | '/tasks-bank/grammar-types'
     | '/tasks-bank/topics'
     | '/courses/'
-    | '/grammar/'
     | '/reports/'
     | '/tasks-bank/'
+    | '/courses/dictionaries_/$dictionaryId_'
+    | '/courses/dictionaries_/new'
     | '/student/work/$workId'
     | '/tasks-bank/edit/$publicId'
     | '/teacher/students/profiles'
     | '/teacher/students/reports'
     | '/teacher/students/'
+    | '/courses/dictionaries_/$dictionaryId/edit'
+    | '/courses/dictionaries_/$dictionaryId/review'
+    | '/courses/dictionaries_/$dictionaryId/statistics'
+    | '/reports/dictionaries_/$dictionaryId/training'
+    | '/reports/dictionaries_/attempts/$attemptId'
     | '/student/work/$workId/execution'
     | '/student/work/$workId/report'
     | '/teacher/students/$studentId/work/$workId/report'
@@ -434,7 +500,6 @@ export interface RootRouteChildren {
   CoursesDictionariesRoute: typeof CoursesDictionariesRoute
   CoursesLessonsRoute: typeof CoursesLessonsRoute
   CoursesTheoryRoute: typeof CoursesTheoryRoute
-  GrammarTopicIdRoute: typeof GrammarTopicIdRoute
   LessonEditorLessonIdRoute: typeof LessonEditorLessonIdRoute
   LessonEditorNewRoute: typeof LessonEditorNewRoute
   LessonsLessonIdRoute: typeof LessonsLessonIdRoute
@@ -444,14 +509,20 @@ export interface RootRouteChildren {
   TasksBankGrammarTypesRoute: typeof TasksBankGrammarTypesRoute
   TasksBankTopicsRoute: typeof TasksBankTopicsRoute
   CoursesIndexRoute: typeof CoursesIndexRoute
-  GrammarIndexRoute: typeof GrammarIndexRoute
   ReportsIndexRoute: typeof ReportsIndexRoute
   TasksBankIndexRoute: typeof TasksBankIndexRoute
+  CoursesDictionariesDictionaryIdRoute: typeof CoursesDictionariesDictionaryIdRoute
+  CoursesDictionariesNewRoute: typeof CoursesDictionariesNewRoute
   StudentWorkWorkIdRoute: typeof StudentWorkWorkIdRouteWithChildren
   TasksBankEditPublicIdRoute: typeof TasksBankEditPublicIdRoute
   TeacherStudentsProfilesRoute: typeof TeacherStudentsProfilesRoute
   TeacherStudentsReportsRoute: typeof TeacherStudentsReportsRoute
   TeacherStudentsIndexRoute: typeof TeacherStudentsIndexRoute
+  CoursesDictionariesDictionaryIdEditRoute: typeof CoursesDictionariesDictionaryIdEditRoute
+  CoursesDictionariesDictionaryIdReviewRoute: typeof CoursesDictionariesDictionaryIdReviewRoute
+  CoursesDictionariesDictionaryIdStatisticsRoute: typeof CoursesDictionariesDictionaryIdStatisticsRoute
+  ReportsDictionariesDictionaryIdTrainingRoute: typeof ReportsDictionariesDictionaryIdTrainingRoute
+  ReportsDictionariesAttemptsAttemptIdRoute: typeof ReportsDictionariesAttemptsAttemptIdRoute
   TeacherStudentsStudentIdWorkWorkIdReportRoute: typeof TeacherStudentsStudentIdWorkWorkIdReportRoute
   TeacherStudentsStudentIdWorkWorkIdReviewRoute: typeof TeacherStudentsStudentIdWorkWorkIdReviewRoute
 }
@@ -542,20 +613,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CoursesTheoryRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/grammar/': {
-      id: '/grammar/'
-      path: '/grammar'
-      fullPath: '/grammar/'
-      preLoaderRoute: typeof GrammarIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/grammar/$topicId': {
-      id: '/grammar/$topicId'
-      path: '/grammar/$topicId'
-      fullPath: '/grammar/$topicId'
-      preLoaderRoute: typeof GrammarTopicIdRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/lesson-editor/$lessonId': {
       id: '/lesson-editor/$lessonId'
       path: '/lesson-editor/$lessonId'
@@ -626,6 +683,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TasksBankTopicsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/courses/dictionaries_/$dictionaryId_': {
+      id: '/courses/dictionaries_/$dictionaryId_'
+      path: '/courses/dictionaries/$dictionaryId'
+      fullPath: '/courses/dictionaries/$dictionaryId'
+      preLoaderRoute: typeof CoursesDictionariesDictionaryIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/dictionaries_/new': {
+      id: '/courses/dictionaries_/new'
+      path: '/courses/dictionaries/new'
+      fullPath: '/courses/dictionaries/new'
+      preLoaderRoute: typeof CoursesDictionariesNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/student/work/$workId': {
       id: '/student/work/$workId'
       path: '/student/work/$workId'
@@ -659,6 +730,41 @@ declare module '@tanstack/react-router' {
       path: '/teacher/students/reports'
       fullPath: '/teacher/students/reports'
       preLoaderRoute: typeof TeacherStudentsReportsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/dictionaries_/$dictionaryId/edit': {
+      id: '/courses/dictionaries_/$dictionaryId/edit'
+      path: '/courses/dictionaries/$dictionaryId/edit'
+      fullPath: '/courses/dictionaries/$dictionaryId/edit'
+      preLoaderRoute: typeof CoursesDictionariesDictionaryIdEditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/dictionaries_/$dictionaryId/review': {
+      id: '/courses/dictionaries_/$dictionaryId/review'
+      path: '/courses/dictionaries/$dictionaryId/review'
+      fullPath: '/courses/dictionaries/$dictionaryId/review'
+      preLoaderRoute: typeof CoursesDictionariesDictionaryIdReviewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/courses/dictionaries_/$dictionaryId/statistics': {
+      id: '/courses/dictionaries_/$dictionaryId/statistics'
+      path: '/courses/dictionaries/$dictionaryId/statistics'
+      fullPath: '/courses/dictionaries/$dictionaryId/statistics'
+      preLoaderRoute: typeof CoursesDictionariesDictionaryIdStatisticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports/dictionaries_/$dictionaryId/training': {
+      id: '/reports/dictionaries_/$dictionaryId/training'
+      path: '/reports/dictionaries/$dictionaryId/training'
+      fullPath: '/reports/dictionaries/$dictionaryId/training'
+      preLoaderRoute: typeof ReportsDictionariesDictionaryIdTrainingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reports/dictionaries_/attempts/$attemptId': {
+      id: '/reports/dictionaries_/attempts/$attemptId'
+      path: '/reports/dictionaries/attempts/$attemptId'
+      fullPath: '/reports/dictionaries/attempts/$attemptId'
+      preLoaderRoute: typeof ReportsDictionariesAttemptsAttemptIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/student/work/$workId/execution': {
@@ -731,7 +837,6 @@ const rootRouteChildren: RootRouteChildren = {
   CoursesDictionariesRoute: CoursesDictionariesRoute,
   CoursesLessonsRoute: CoursesLessonsRoute,
   CoursesTheoryRoute: CoursesTheoryRoute,
-  GrammarTopicIdRoute: GrammarTopicIdRoute,
   LessonEditorLessonIdRoute: LessonEditorLessonIdRoute,
   LessonEditorNewRoute: LessonEditorNewRoute,
   LessonsLessonIdRoute: LessonsLessonIdRoute,
@@ -741,14 +846,25 @@ const rootRouteChildren: RootRouteChildren = {
   TasksBankGrammarTypesRoute: TasksBankGrammarTypesRoute,
   TasksBankTopicsRoute: TasksBankTopicsRoute,
   CoursesIndexRoute: CoursesIndexRoute,
-  GrammarIndexRoute: GrammarIndexRoute,
   ReportsIndexRoute: ReportsIndexRoute,
   TasksBankIndexRoute: TasksBankIndexRoute,
+  CoursesDictionariesDictionaryIdRoute: CoursesDictionariesDictionaryIdRoute,
+  CoursesDictionariesNewRoute: CoursesDictionariesNewRoute,
   StudentWorkWorkIdRoute: StudentWorkWorkIdRouteWithChildren,
   TasksBankEditPublicIdRoute: TasksBankEditPublicIdRoute,
   TeacherStudentsProfilesRoute: TeacherStudentsProfilesRoute,
   TeacherStudentsReportsRoute: TeacherStudentsReportsRoute,
   TeacherStudentsIndexRoute: TeacherStudentsIndexRoute,
+  CoursesDictionariesDictionaryIdEditRoute:
+    CoursesDictionariesDictionaryIdEditRoute,
+  CoursesDictionariesDictionaryIdReviewRoute:
+    CoursesDictionariesDictionaryIdReviewRoute,
+  CoursesDictionariesDictionaryIdStatisticsRoute:
+    CoursesDictionariesDictionaryIdStatisticsRoute,
+  ReportsDictionariesDictionaryIdTrainingRoute:
+    ReportsDictionariesDictionaryIdTrainingRoute,
+  ReportsDictionariesAttemptsAttemptIdRoute:
+    ReportsDictionariesAttemptsAttemptIdRoute,
   TeacherStudentsStudentIdWorkWorkIdReportRoute:
     TeacherStudentsStudentIdWorkWorkIdReportRoute,
   TeacherStudentsStudentIdWorkWorkIdReviewRoute:

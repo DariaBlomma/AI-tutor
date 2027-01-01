@@ -18,16 +18,15 @@ import com.aitutor.backend.enums.TaskMechanic;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
-import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.services.audio.WorkRecordingService;
+import com.aitutor.backend.services.access.StudentAccessService;
 import com.aitutor.backend.services.speaking.SpeakingReviewService;
 import com.aitutor.backend.services.student.StudentWorkService;
 import com.aitutor.backend.services.task.TaskItemAnswers;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -53,7 +52,7 @@ public class TeacherReportService {
 
     private final StudentWorkRepository studentWorkRepository;
     private final StudentWorkItemProgressRepository progressRepository;
-    private final StudentProfileRepository studentProfileRepository;
+    private final StudentAccessService studentAccessService;
     private final StudentWorkService studentWorkService;
     private final TaskItemAnswers taskItemAnswers;
     private final SpeakingReviewService speakingReviewService;
@@ -178,6 +177,8 @@ public class TeacherReportService {
                 .recordingPurged(recording.purged())
                 .examMechanicName(task.getExamMechanic() == null ? null : task.getExamMechanic().getName())
                 .examMechanicCriteria(speakingReviewService.criteria(task.getExamMechanic()))
+                .source(task.getSource())
+                .sourceUrl(task.getSourceUrl())
                 .build();
     }
 
@@ -248,11 +249,7 @@ public class TeacherReportService {
     }
 
     private void assertTeacherOwnsStudent(Long teacherId, Long studentId) {
-        boolean owns = studentProfileRepository.findByTeacherId(teacherId).stream()
-                .anyMatch(p -> p.getUser().getId().equals(studentId));
-        if (!owns) {
-            throw new AccessDeniedException("Ученик не привязан к этому учителю: id=" + studentId);
-        }
+        studentAccessService.assertTeacherOwnsStudent(teacherId, studentId);
     }
 
     private List<String> topicNames(Set<Topic> topics) {

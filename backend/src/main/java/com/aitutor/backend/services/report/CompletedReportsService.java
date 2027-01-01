@@ -15,12 +15,11 @@ import com.aitutor.backend.enums.ExamType;
 import com.aitutor.backend.enums.ExecutionVariant;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.mappers.report.CompletedReportMapper;
-import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
+import com.aitutor.backend.services.access.StudentAccessService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,7 +46,7 @@ import java.util.Map;
 public class CompletedReportsService {
 
     private final StudentWorkRepository studentWorkRepository;
-    private final StudentProfileRepository studentProfileRepository;
+    private final StudentAccessService studentAccessService;
     private final CompletedReportMapper mapper;
 
     /** Сводка по собственным выполненным работам ученика (обычные задания). */
@@ -170,16 +169,14 @@ public class CompletedReportsService {
                 .grammarTypes(mapper.grammarTypes(task))
                 .topics(mapper.topics(task))
                 .levels(mapper.levels(task))
+                .source(task.getSource())
+                .sourceUrl(task.getSourceUrl())
                 .attempts(attempts)
                 .build();
     }
 
     private void assertTeacherOwnsStudent(Long teacherId, Long studentId) {
-        boolean owns = studentProfileRepository.findByTeacherId(teacherId).stream()
-                .anyMatch(p -> p.getUser().getId().equals(studentId));
-        if (!owns) {
-            throw new AccessDeniedException("Ученик не привязан к этому учителю: id=" + studentId);
-        }
+        studentAccessService.assertTeacherOwnsStudent(teacherId, studentId);
     }
 
     // ---------- экзаменационные задания ----------

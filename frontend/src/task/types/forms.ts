@@ -3,6 +3,7 @@ import type {
     ExamMechanicDropdownItem,
     ExamType,
     TaskMechanic,
+    TaskSourceSelectValue,
 } from '@/task/types/models';
 import type { CefrLevel } from '@/shared/data';
 
@@ -44,6 +45,15 @@ export interface CreateTaskFormState {
     isPrimary: boolean;
     /** Родитель дочернего задания; в обычном создании null. */
     parentTaskId: number | null;
+    /**
+     * Источник задания (tasks.source): фиксированный вариант (enum TaskSource) или
+     * «свой вариант» (TASK_SOURCE_CUSTOM). По умолчанию — «Наш сайт» (дефолт бэка).
+     */
+    source: TaskSourceSelectValue;
+    /** Имя «своего» источника (tasks.source при TASK_SOURCE_CUSTOM); у фиксированных пусто. */
+    sourceName: string;
+    /** Ссылка источника (tasks.source_url): обязательна только у «своего» варианта. */
+    sourceUrl: string;
     materialTitle: string;
     /**
      * Rich-текст материала (tasks.context.text) — HTML из rich-text редактора (BaseRichTextEditor);
@@ -158,6 +168,10 @@ export interface TaskFormErrors {
     gapFillWordBank?: string;
     /** Ошибка списка пояснений gap fill (строки 1:1 к предложениям, необязательное поле). */
     gapFillExplanations?: string;
+    /** Ошибка имени «своего» источника задания (обязательное при TASK_SOURCE_CUSTOM). */
+    source?: string;
+    /** Ошибка ссылки источника: обязательна у «своего» варианта, http(s)://. */
+    sourceUrl?: string;
     /** id пункта -> текст ошибки (подсветка карточки). */
     items: Record<number, string>;
 }

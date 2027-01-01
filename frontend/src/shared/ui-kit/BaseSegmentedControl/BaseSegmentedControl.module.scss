@@ -1,0 +1,53 @@
+@use '@/shared/styles/variables' as *;
+
+// Сегменты слиты в одну полосу: рамка у контейнера, у сегментов своих рамок нет.
+// Ширина — по словам в сегментах: полоса не растягивается на всю ширину родителя.
+.control {
+  display: inline-flex;
+  width: fit-content;
+  border: 1px solid rgba(157, 124, 242, 0.3);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.option {
+  padding: 8px 14px;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--c3);
+  cursor: pointer;
+  transition: color 0.15s, background-color 0.15s;
+
+  // Кликабельный элемент: hover и active меняют цвет, не размер (правило в global.scss).
+  &:hover:not(:disabled) {
+    color: var(--c1);
+    background: rgba(157, 124, 242, 0.1);
+  }
+
+  &:active:not(:disabled) {
+    color: var(--pl);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+}
+
+.active {
+  background: var(--p);
+  color: var(--c1);
+
+  &:hover:not(:disabled) {
+    background: var(--pd);
+    color: var(--c1);
+  }
+
+  &:active:not(:disabled) {
+    background: var(--pd);
+    color: var(--pl);
+  }
+}

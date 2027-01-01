@@ -8,6 +8,7 @@ import com.aitutor.backend.entities.Task;
 import com.aitutor.backend.enums.ExamMechanicStatus;
 import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.enums.TaskMechanic;
+import com.aitutor.backend.enums.TaskSource;
 import jakarta.persistence.criteria.Join;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
@@ -183,6 +184,26 @@ public final class TaskSpecifications {
                     cb.equal(mechanic.get("status"), ExamMechanicStatus.ARCHIVED)
             );
             return cb.not(cb.exists(sub));
+        };
+    }
+
+    /**
+     * Фильтр по источнику задания (миграция 044): точное совпадение со значением tasks.source —
+     * код фиксированного варианта (FIPI / RESHU_EGE / OUR_SITE) или имя «своего» варианта.
+     * Значение "CUSTOM" — группировка «свой вариант»: все задания, source которых не один
+     * из фиксированных кодов. blank/null — фильтр не применяется.
+     */
+    public static Specification<Task> bySource(String source) {
+        return (root, query, cb) -> {
+            if (source == null || source.isBlank()) {
+                return cb.conjunction();
+            }
+            String value = source.trim();
+            if ("CUSTOM".equals(value)) {
+                return cb.not(root.get("source").in(
+                        java.util.Arrays.stream(TaskSource.values()).map(Enum::name).toList()));
+            }
+            return cb.equal(root.get("source"), value);
         };
     }
 

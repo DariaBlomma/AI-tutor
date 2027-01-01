@@ -33,6 +33,10 @@ export interface WorkReportDetailDto {
     speakingQuestions: string[] | null;
     /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
     examMechanicName: string | null;
+    /** Источник задания (миграция 044): код фиксированного или имя «своего» варианта. */
+    source?: string | null;
+    /** Ссылка на источник: только у «своего» варианта (у фиксированных — TASK_SOURCE_LINKS). */
+    sourceUrl?: string | null;
     /** Критерии оценки механики (HTML из rich-редактора); null — механика без критериев. */
     examMechanicCriteria: string | null;
     /** Запись устного ответа ученика (пока не удалена очисткой); null — записи нет или механика без записи. */

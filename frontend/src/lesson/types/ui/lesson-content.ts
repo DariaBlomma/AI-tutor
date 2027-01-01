@@ -7,7 +7,7 @@ import type {
     ConceptCheckSituation,
     ListeningStatement,
 } from './lesson';
-import type { LessonMeta } from '../models/lesson';
+import type { LessonDetail } from '../models/lesson';
 import type { GapItem, TenseAspect, TenseAxis, TenseCellPosition, TenseSentence } from '@/grammar/types';
 
 /** Типы секций контента урока (зеркалят допустимые type валидатора бэкенда). */
@@ -128,8 +128,9 @@ export interface LessonTheoryDbItem {
 }
 
 /**
- * Элемент секции THEORY — статическая тема из кода фронта (страница /grammar/$topicId):
- * рендерится компонентом TOPIC_THEORY, снимок не нужен — код авторитетен.
+ * Легаси-элемент секции THEORY — статическая тема из кода фронта. Страницы /grammar и
+ * статическое отображение удалены: элемент валидатором по-прежнему принимается (старый
+ * контент в БД), но нигде не рендерится — LessonTheoryBlock его пропускает.
  */
 export interface LessonTheoryStaticItem {
     staticTopicId: string;
@@ -199,6 +200,7 @@ export interface LessonContentDocument {
 
 /** Пропсы рендерера урока по контенту из БД (заменяет хардкод-вьюхи после пересборки). */
 export interface LessonRendererViewProps {
-    lesson: LessonMeta;
+    /** Деталь урока: courseId нужен форме словарика (ученики — из курса урока). */
+    lesson: LessonDetail;
     content: LessonContentDocument;
 }

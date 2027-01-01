@@ -21,6 +21,7 @@ public class LessonMapper {
                 .id(lesson.getId())
                 .slug(lesson.getSlug())
                 .title(lesson.getTitle())
+                .teacherId(lesson.getCourse().getTeacher().getId())
                 .sortOrder(lesson.getSortOrder())
                 // Копия, а не ссылка: уровни — @ElementCollection LAZY, сериализация JSON идёт
                 // уже после закрытия сессии; итерация (Set.copyOf) внутри транзакции их инициализирует.
@@ -40,6 +41,7 @@ public class LessonMapper {
                 .sortOrder(lesson.getSortOrder())
                 .courseId(lesson.getCourse().getId())
                 .courseName(lesson.getCourse().getName())
+                .teacherId(lesson.getCourse().getTeacher().getId())
                 .levels(copyLevels(lesson))
                 .topics(toTopics(lesson))
                 .taskTypes(toTaskTypes(lesson))

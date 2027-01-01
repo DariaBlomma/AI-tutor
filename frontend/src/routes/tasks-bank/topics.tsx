@@ -4,8 +4,8 @@ import { AuthService } from '@/auth/services/AuthService.ts';
 
 export const Route = createFileRoute('/tasks-bank/topics')({
     loader: () => {
-        // Управление справочником — только для учителя.
-        if (!AuthService.hasTeacherAccess()) {
+        // Управление лексическими темами — только админ (как грам. типы).
+        if (!AuthService.hasAdminAccess()) {
             throw redirect({ to: '/tasks-bank' });
         }
     },

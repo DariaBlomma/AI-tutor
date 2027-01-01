@@ -1,0 +1,75 @@
+@use '@/shared/styles/variables' as *;
+
+.header {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+  }
+}
+
+// Дата попытки — второстепенной строкой под названием словаря.
+.date {
+  margin: 0;
+  font-size: 14px;
+  color: var(--c3);
+}
+
+// Статус «Произношения» после сдачи: ждёт отметок учителя.
+.badge {
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: rgba(255, 166, 60, 0.15);
+  border: 1px solid rgba(255, 166, 60, 0.4);
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffa63c;
+}
+
+.sectionTitle {
+  margin: 24px 0 16px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+// Вертикальные отступы между чипами и боксом статистики.
+.stats {
+  margin: 24px 0 0;
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 14px;
+  color: var(--c3);
+}
+
+.continueButton {
+  width: auto;
+}
+
+.error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 15px;
+
+  button {
+    width: auto;
+    margin-top: 8px;
+  }
+}
+
+// Детали ошибки (текст сервера) мельче и приглушённее.
+.errorDetail {
+  font-size: 13px;
+  color: var(--c3);
+}

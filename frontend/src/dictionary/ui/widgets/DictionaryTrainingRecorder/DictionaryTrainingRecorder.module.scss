@@ -1,0 +1,101 @@
+@use '@/shared/styles/variables' as *;
+
+.recorder {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--c1);
+}
+
+.recordingDot {
+  flex: 0 0 auto;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--err);
+  animation: blink 1.2s ease-in-out infinite;
+}
+
+.timerLimit {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--c3);
+}
+
+.status {
+  font-size: 14px;
+  color: var(--c3);
+}
+
+.error {
+  font-size: 14px;
+  color: var(--err);
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.button {
+  width: 100%;
+  padding: 16px 20px;
+  border: none;
+  border-radius: var(--r);
+  color: var(--c1);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.08);
+  }
+
+  &:active:not(:disabled) {
+    filter: brightness(0.9);
+  }
+}
+
+.buttonPrimary {
+  background: linear-gradient(135deg, var(--p), var(--pd));
+  box-shadow: 0 6px 20px rgba(157, 124, 242, 0.3);
+}
+
+.buttonSecondary {
+  background: transparent;
+  border: 1px solid var(--p);
+  color: var(--p);
+}
+
+.buttonStop {
+  background: transparent;
+  border: 1px solid var(--err);
+  color: var(--err);
+
+  &:hover:not(:disabled) {
+    background: rgba(255, 107, 107, 0.12);
+    filter: none;
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.3;
+  }
+}

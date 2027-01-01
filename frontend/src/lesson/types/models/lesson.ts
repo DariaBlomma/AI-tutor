@@ -15,6 +15,8 @@ export interface LessonMeta {
     id: number;
     slug: string;
     title: string;
+    /** Владелец курса урока — фронт прячет правку/удаление на чужих уроках (админ может любой). */
+    teacherId?: number | null;
     sortOrder: number;
     levels: CefrLevel[];
     topics: Topic[];

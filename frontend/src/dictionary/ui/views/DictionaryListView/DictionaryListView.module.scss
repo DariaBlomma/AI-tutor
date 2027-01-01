@@ -8,11 +8,45 @@
   color: $c1;
 }
 
-.title {
-  font-size: 24px;
-  font-weight: 700;
+// Кнопка создания и фильтры на одной горизонтали; на узком экране переносятся.
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
 }
 
-.empty {
-  color: $c3;
+// Массовые удаления — справа тулбара.
+.bulk {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.bulkDelete {
+  padding: 8px 14px;
+  border: 1px solid rgba(255, 107, 107, 0.55);
+  border-radius: var(--r, 6px);
+  background: transparent;
+  color: #ff6b6b;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s;
+
+  &:hover {
+    background: rgba(255, 107, 107, 0.12);
+  }
+
+  &:active {
+    transform: scale(0.97);
+  }
+}
+
+.error {
+  margin: 0;
+  color: #ff6b6b;
 }

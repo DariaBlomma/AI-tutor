@@ -1,0 +1,99 @@
+@use '@/shared/styles/variables' as *;
+
+// Стили карточки пункта разбора — единые для отчёта по заданиям и отчёта по словарю
+// (перенесены из ReportPositionItem.module.scss).
+.card {
+    padding: 16px;
+    background: rgba(157, 124, 242, 0.05);
+    border: 1px solid rgba(157, 124, 242, 0.2);
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.headerLabel {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--c1);
+}
+
+.status {
+    font-size: 18px;
+}
+
+/* Бейдж без вердикта («Лишнее», «На проверке»): нейтральный серо-фиолетовый. */
+.badge {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+    padding: 3px 10px;
+    border-radius: 10px;
+    color: var(--c3);
+    background: rgba(157, 124, 242, 0.12);
+    border: 1px solid rgba(157, 124, 242, 0.25);
+}
+
+.correct {
+    color: var(--ok);
+}
+
+.wrong {
+    color: var(--err);
+}
+
+.prompt {
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    background: rgba(157, 124, 242, 0.08);
+    color: var(--c1);
+    border-radius: 4px;
+}
+
+.answers {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.answerRow {
+    display: flex;
+    align-items: center;
+    padding: 8px 12px;
+    font-size: 13px;
+    border-radius: 4px;
+}
+
+.toneNone {
+    // Без тона — как «лишний» ответ в отчёте: нейтральный, без подложки и рамки.
+}
+
+.toneWrong {
+    background: rgba(255, 107, 107, 0.08);
+    border-left: 2px solid var(--err);
+}
+
+.toneCorrect {
+    background: rgba(107, 203, 119, 0.08);
+    border-left: 2px solid var(--ok);
+}
+
+.answerLabel {
+    color: var(--c3);
+    font-size: 11px;
+    margin-right: 8px;
+}
+
+.answerValue {
+    font-weight: 500;
+    color: var(--c1);
+}

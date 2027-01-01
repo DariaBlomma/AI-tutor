@@ -18,6 +18,8 @@ export interface TasksBankQueryFilters {
     courseIdsFilter: string[];
     /** Галочка «Включать смешанные задания»: по умолчанию включена (сброс фильтров тоже её включает). */
     includeMixed: boolean;
+    /** Источник задания: код фиксированного, «CUSTOM» (свой вариант) или null — фильтр не выбран. */
+    source: string | null;
     /** Ученик фильтра «Не выполнено учеником»; null — фильтр выключен. */
     excludeStudentId: number | null;
 }
@@ -56,6 +58,10 @@ export interface TasksBankFiltersState {
     changeCourseIds: (value: string[]) => void;
     includeMixed: boolean;
     changeIncludeMixed: (value: boolean) => void;
+
+    /** Источник задания: код фиксированного, «CUSTOM» (свой вариант) или null — фильтр не выбран. */
+    source: string | null;
+    changeSource: (value: string | null) => void;
 
     /** Ученик фильтра «Не выполнено учеником»; null — фильтр выключен. */
     excludeStudentId: number | null;
@@ -96,6 +102,8 @@ export interface TasksBankFiltersProps {
     topicId: number | null;
     courseIdsFilter: string[];
     includeMixed: boolean;
+    /** Источник задания: код фиксированного, «CUSTOM» (свой вариант) или null — не выбран. */
+    source: string | null;
     courseOptions: { value: string; label: string }[];
     teacherCoursesLoading: boolean;
     onCreateCourse: (name: string) => Promise<string | null>;
@@ -108,6 +116,8 @@ export interface TasksBankFiltersProps {
     changeTopic: (value: number | null) => void;
     changeCourseIds: (value: string[]) => void;
     changeIncludeMixed: (value: boolean) => void;
+    /** Смена фильтра источника: код фиксированного, «CUSTOM» или null (сброс). */
+    changeSource: (value: string | null) => void;
     /** Опции селекта ученика фильтра «Не выполнено учеником»: «Все ученики» + ученики учителя. */
     studentOptions: BaseSelectOption<string>[];
     /** Выбранный ученик; null — фильтр выключен. */

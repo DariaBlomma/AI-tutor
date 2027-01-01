@@ -1,4 +1,5 @@
 import type { CreateTaskFormState, TaskExamContext, TaskFormErrors, TaskItemDraft, TaskMechanic } from '@/task/types';
+import { TASK_SOURCE_CUSTOM } from '@/task/types';
 import { isRichTextBlank } from '@/shared/utils';
 import { ANSWER_MAX_LENGTH, GAP_MARK, INSTRUCTION_MAX_LENGTH, TASK_NAME_MAX_LENGTH, TFNS_ANSWERS } from '@/task/data';
 import { parseMatchingStatements, monologueImagesCount, monologueImagesRequired, validateMatchingAnswersKey } from './examFormat.ts';
@@ -6,6 +7,16 @@ import { parseGapFillLines, parseWordBank, validateGapFillPromptLine } from './g
 import { isTextRequiredMechanic } from './task-constraints.ts';
 
 const blank = (value: string): boolean => value.trim().length === 0;
+
+/** Ссылка «своего» источника: валидный абсолютный http(s) URL (зеркалит проверку TaskService.resolveSource). */
+export function isValidSourceUrl(url: string): boolean {
+    try {
+        const uri = new URL(url.trim());
+        return (uri.protocol === 'http:' || uri.protocol === 'https:') && uri.hostname.length > 0;
+    } catch {
+        return false;
+    }
+}
 
 /** Нужен ли заданию текст-материал (tasks.context type=TEXT) — по механике задания. */
 export function needsText(mechanic: TaskMechanic): boolean {
@@ -56,6 +67,18 @@ export function validateTaskForm(form: CreateTaskFormState, exam: TaskExamContex
         errors.levels = 'Выберите хотя бы один уровень языка';
     } else if (form.levels.length > 2) {
         errors.levels = 'Максимум 2 уровня языка';
+    }
+
+    // Источник: у «своего» варианта имя и ссылка обязательны, ссылка — абсолютный http(s) URL.
+    if (form.source === TASK_SOURCE_CUSTOM) {
+        if (blank(form.sourceName)) {
+            errors.source = 'Укажите название источника';
+        }
+        if (blank(form.sourceUrl)) {
+            errors.sourceUrl = 'Укажите ссылку на источник';
+        } else if (!isValidSourceUrl(form.sourceUrl)) {
+            errors.sourceUrl = 'Ссылка должна начинаться с http:// или https://';
+        }
     }
 
     const isExam = form.examType !== 'NONE';
@@ -238,6 +261,8 @@ export function isFormValid(errors: TaskFormErrors, grammarTypesSelected: boolea
         !errors.name &&
         !errors.instruction &&
         !errors.levels &&
+        !errors.source &&
+        !errors.sourceUrl &&
         !errors.text &&
         !errors.itemsCount &&
         !errors.examMechanic &&

@@ -8,7 +8,7 @@ import { Pagination } from '@/shared/ui-kit/Pagination/Pagination.tsx';
 import { LoadingWidget } from '@/shared/ui-kit/Loader/LoadingWidget.tsx';
 import { useTeacherCourses } from '@/teacher/hooks/useTeacherCourses.ts';
 import { TaskBulkActionsBar } from '@/task/ui/widgets/TaskBulkActionsBar/TaskBulkActionsBar.tsx';
-import { TaskDeletePopup } from '@/task/ui/widgets/TaskDeletePopup/TaskDeletePopup.tsx';
+import { ConfirmDeletePopup } from '@/shared/widgets/ConfirmDeletePopup/ConfirmDeletePopup.tsx';
 import { TaskAssignPopup } from '@/task/ui/widgets/TaskAssignPopup/TaskAssignPopup.tsx';
 import { TaskCoursePopup } from '@/task/ui/widgets/TaskCoursePopup/TaskCoursePopup.tsx';
 import { TasksBankFilters } from '@/task/ui/widgets/TasksBankFilters/TasksBankFilters.tsx';
@@ -24,11 +24,11 @@ import styles from './TasksBankView.module.scss';
 // и пагинация — серверные (GET /api/tasks); темы — временный клиентский фильтр в пределах страницы
 // (на бэке эндпоинта topicId пока нет).
 // Управление справочниками (создание/редактирование/удаление) — на отдельных страницах
-// /tasks-bank/topics и /tasks-bank/grammar-types (кнопка «+» у чипов, только учитель).
+// /tasks-bank/topics и /tasks-bank/grammar-types (кнопка «+» у чипов, только админ).
 export function TasksBankView() {
     const isTeacher = AuthService.hasTeacherAccess();
-    // Действия с заданием (удаление) доступны только владельцу — бэк это же проверяет (403).
-    const currentUserId = AuthService.getUserId();
+    // Управление лексическими темами и грам. типами — только админ (справочники общие).
+    const isAdmin = AuthService.hasAdminAccess();
 
     // Множественный выбор карточек (чекбоксы — только учителю) для bulk-действий.
     // Выбор сохраняется между страницами и фильтрами; очистка — при закрытии модалки или удалении задания.
@@ -119,6 +119,8 @@ export function TasksBankView() {
         changeCourseIds,
         includeMixed,
         changeIncludeMixed,
+        source,
+        changeSource,
         excludeStudentId,
         changeStudent,
         studentOptions,
@@ -180,7 +182,7 @@ export function TasksBankView() {
         }
     }, [isLoading]);
 
-    // Удаление задания (только владелец): подтверждение в попапе у кнопки -> DELETE /api/tasks/{id} -> перезагрузка страницы.
+    // Удаление задания (владелец или админ): подтверждение в попапе у кнопки -> DELETE /api/tasks/{id} -> перезагрузка страницы.
     const confirmDelete = useCallback(async () => {
         if (!deleteTarget) return;
         const task = deleteTarget;
@@ -289,6 +291,7 @@ export function TasksBankView() {
                         topicId={topicId}
                         courseIdsFilter={courseIdsFilter}
                         includeMixed={includeMixed}
+                        source={source}
                         courseOptions={courseOptions}
                         teacherCoursesLoading={teacherCourses.isLoading}
                         onCreateCourse={createCourse}
@@ -300,14 +303,15 @@ export function TasksBankView() {
                         changeTopic={changeTopic}
                         changeCourseIds={changeCourseIds}
                         changeIncludeMixed={changeIncludeMixed}
+                        changeSource={changeSource}
                         studentOptions={studentOptions}
                         excludeStudentId={excludeStudentId}
                         studentFilterDisabled={studentFilterDisabled}
                         studentFilterPlaceholder={studentFilterPlaceholder}
                         changeStudent={changeStudent}
                         onClearAll={isTeacher ? clearAllFilters : undefined}
-                    manageGrammarTypesTo={isTeacher ? '/tasks-bank/grammar-types' : undefined}
-                    manageTopicsTo={isTeacher ? '/tasks-bank/topics' : undefined}
+                    manageGrammarTypesTo={isAdmin ? '/tasks-bank/grammar-types' : undefined}
+                    manageTopicsTo={isAdmin ? '/tasks-bank/topics' : undefined}
                 />
                 </aside>
 
@@ -333,7 +337,7 @@ export function TasksBankView() {
                                         task={task}
                                         selectable={isTeacher}
                                         selected={selectedIds.has(task.id)}
-                                        canManage={isTeacher && task.createdById != null && task.createdById === currentUserId}
+                                        canManage={isTeacher && AuthService.canManageResource(task.createdById)}
                                         deleting={deletingId === task.id}
                                         onToggleSelect={toggleSelect}
                                         onDelete={openDeletePopup}
@@ -373,8 +377,8 @@ export function TasksBankView() {
 
             {/* Попап подтверждения удаления — рядом с кнопкой «Удалить» (без полноэкранного затемнения). */}
             {deleteTarget && (
-                <TaskDeletePopup
-                    taskName={deleteTarget.name?.trim() || deleteTarget.publicId}
+                <ConfirmDeletePopup
+                    text={`Удалить задание «${deleteTarget.name?.trim() || deleteTarget.publicId}»?`}
                     busy={deletingId === deleteTarget.id}
                     getAnchorRect={() => getDeleteAnchor(deleteTarget.id)}
                     open

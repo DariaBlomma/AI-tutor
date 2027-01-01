@@ -1,0 +1,57 @@
+@use '@/shared/styles/variables' as *;
+
+.header {
+  margin-bottom: 16px;
+
+  h1 {
+    font-size: 24px;
+    font-weight: 700;
+  }
+}
+
+// Карточка слова: вопрос и поле ответа — как карточка пункта задания.
+.card {
+  margin-top: 16px;
+  background: rgba(157, 124, 242, 0.05);
+  border: 1px solid rgba(157, 124, 242, 0.2);
+  border-radius: var(--r);
+  padding: 20px;
+}
+
+.prompt {
+  margin: 0 0 8px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--c1);
+}
+
+.transcription {
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: var(--c3);
+}
+
+.notice {
+  font-size: 14px;
+  color: var(--c3);
+}
+
+.error {
+  padding: 16px 0;
+  font-size: 15px;
+  color: var(--c1);
+}
+
+// Детали ошибки (текст сервера) мельче и приглушённее.
+.errorDetail {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--c3);
+}
+
+.saveError {
+  margin-top: 12px;
+  font-size: 14px;
+  color: var(--err);
+}

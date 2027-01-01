@@ -20,6 +20,7 @@ import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.course.CourseRepository;
 import com.aitutor.backend.repositories.course.CourseTaskRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
+import com.aitutor.backend.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +47,11 @@ public class CourseService {
 
     @Transactional(readOnly = true)
     public List<CourseSummaryResponse> getAll(Long teacherId) {
-        return courseRepository.findByTeacherIdAndDeletedAtIsNullOrderByCreatedAtDesc(teacherId)
+        // Учитель видит свои курсы; админ — курсы всех учителей (может править любые).
+        List<Course> courses = SecurityUtils.isAdmin()
+                ? courseRepository.findByDeletedAtIsNullOrderByCreatedAtDesc()
+                : courseRepository.findByTeacherIdAndDeletedAtIsNullOrderByCreatedAtDesc(teacherId);
+        return courses
                 .stream()
                 .map(c -> CourseSummaryResponse.builder()
                         .id(c.getId())
@@ -69,8 +74,12 @@ public class CourseService {
                 .filter(t -> t.getDeletedAt() == null)
                 .orElseThrow(() -> new ResourceNotFoundException("Задание не найдено: id=" + taskId));
 
-        Set<Long> courseIdsWithTask = new HashSet<>(courseTaskRepository.findCourseIdsByTaskId(teacherId, taskId));
-        return courseRepository.findByTeacherIdAndDeletedAtIsNullOrderByCreatedAtDesc(teacherId)
+        Set<Long> courseIdsWithTask = new HashSet<>(SecurityUtils.isAdmin()
+                ? courseTaskRepository.findCourseIdsByTaskIdAllTeachers(taskId)
+                : courseTaskRepository.findCourseIdsByTaskId(teacherId, taskId));
+        return (SecurityUtils.isAdmin()
+                ? courseRepository.findByDeletedAtIsNullOrderByCreatedAtDesc()
+                : courseRepository.findByTeacherIdAndDeletedAtIsNullOrderByCreatedAtDesc(teacherId))
                 .stream()
                 .map(c -> CourseByTaskResponse.builder()
                         .id(c.getId())
@@ -118,9 +127,10 @@ public class CourseService {
 
     @Transactional
     public CourseResponse update(Long id, CourseRequest request, Long teacherId) {
-        Course course = findOwnedActiveCourse(id, teacherId);
+        Course course = findEditableActiveCourse(id, teacherId);
         String name = request.getName().trim();
-        if (courseRepository.existsActiveByTeacherIdAndName(teacherId, name)
+        // Уникальность проверяем по учителю-владельцу курса (при правке админом это не сам админ)
+        if (courseRepository.existsActiveByTeacherIdAndName(course.getTeacher().getId(), name)
                 && !course.getName().equalsIgnoreCase(name)) {
             throw new ConflictException("Курс с названием '" + name + "' уже существует");
         }
@@ -133,7 +143,7 @@ public class CourseService {
     /** Мягкое удаление курса; связи course_tasks остаются в БД как история (FK ON DELETE CASCADE сработает только при физическом удалении). */
     @Transactional
     public void delete(Long id, Long teacherId) {
-        Course course = findOwnedActiveCourse(id, teacherId);
+        Course course = findEditableActiveCourse(id, teacherId);
         course.setDeletedAt(Instant.now());
     }
 
@@ -144,7 +154,7 @@ public class CourseService {
      */
     @Transactional
     public CourseResponse addTask(Long courseId, CourseTaskAddRequest request, Long teacherId) {
-        Course course = findOwnedActiveCourse(courseId, teacherId);
+        Course course = findEditableActiveCourse(courseId, teacherId);
 
         Task task = taskRepository.findWithRelationsById(request.getTaskId())
                 .orElseThrow(() -> new ResourceNotFoundException("Задание не найдено: id=" + request.getTaskId()));
@@ -175,7 +185,7 @@ public class CourseService {
     /** Убрать задание из курса: удаляется связь, задание остаётся в банке. Позиции уплотняются. */
     @Transactional
     public CourseResponse removeTask(Long courseId, Long taskId, Long teacherId) {
-        Course course = findOwnedActiveCourse(courseId, teacherId);
+        Course course = findEditableActiveCourse(courseId, teacherId);
         CourseTask link = courseTaskRepository.findByCourseIdAndTaskId(course.getId(), taskId)
                 .orElseThrow(() -> new ResourceNotFoundException("Задания нет в курсе: id=" + taskId));
         courseTaskRepository.delete(link);
@@ -192,7 +202,7 @@ public class CourseService {
      */
     @Transactional
     public CourseResponse reorder(Long courseId, List<Long> taskIds, Long teacherId) {
-        Course course = findOwnedActiveCourse(courseId, teacherId);
+        Course course = findEditableActiveCourse(courseId, teacherId);
         List<CourseTask> links = courseTaskRepository.findWithTasksByCourseId(course.getId());
 
         if (taskIds.stream().distinct().count() != taskIds.size()) {
@@ -273,9 +283,12 @@ public class CourseService {
             List<Long> missing = ids.stream().filter(id -> !found.contains(id)).toList();
             throw new InvalidRequestException("Ученики не найдены: " + missing);
         }
-        for (StudentProfile profile : profiles) {
-            if (!profile.getTeacher().getId().equals(teacherId)) {
-                throw new InvalidRequestException("Ученик не привязан к вам: id=" + profile.getUser().getId());
+        // Админ может привязать любого ученика; учитель — только своих.
+        if (!SecurityUtils.isAdmin()) {
+            for (StudentProfile profile : profiles) {
+                if (!profile.getTeacher().getId().equals(teacherId)) {
+                    throw new InvalidRequestException("Ученик не привязан к вам: id=" + profile.getUser().getId());
+                }
             }
         }
         course.setStudents(profiles.stream()
@@ -283,12 +296,24 @@ public class CourseService {
                 .collect(java.util.stream.Collectors.toCollection(HashSet::new)));
     }
 
-    /** Курс виден и редактируется только его владельцем; чужой/удалённый курс — как несуществующий или 403. */
+    /** Курс виден владельцу и админу; чужой/удалённый курс — как несуществующий или 403. */
     private Course findOwnedActiveCourse(Long id, Long teacherId) {
         Course course = courseRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Курс не найден: id=" + id));
-        if (!course.getTeacher().getId().equals(teacherId)) {
+        if (!course.getTeacher().getId().equals(teacherId) && !SecurityUtils.isAdmin()) {
             throw new org.springframework.security.access.AccessDeniedException("Курс принадлежит другому учителю");
+        }
+        return course;
+    }
+
+    /**
+     * Правка курса (update/delete/состав заданий): учитель — только владелец и пока курс
+     * ещё не назначен ученикам (course_students пуст); админ может править любой.
+     */
+    private Course findEditableActiveCourse(Long id, Long teacherId) {
+        Course course = findOwnedActiveCourse(id, teacherId);
+        if (!SecurityUtils.isAdmin() && !course.getStudents().isEmpty()) {
+            throw new InvalidRequestException("Курс назначен ученикам — правка недоступна");
         }
         return course;
     }
@@ -339,7 +364,7 @@ public class CourseService {
         }
 
         for (Long courseId : courseIds) {
-            Course course = findOwnedActiveCourse(courseId, teacherId);
+            Course course = findEditableActiveCourse(courseId, teacherId);
             int size = courseTaskRepository.countByCourseId(courseId);
 
             for (Long taskId : taskIds) {

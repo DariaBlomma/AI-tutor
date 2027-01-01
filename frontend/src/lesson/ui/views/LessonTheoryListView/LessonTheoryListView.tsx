@@ -4,22 +4,20 @@ import { AuthService } from '@/auth/services/AuthService.ts';
 import { toImageUrl } from '@/shared/utils';
 import { SectionTabs } from '@/shared/widgets/SectionTabs/SectionTabs.tsx';
 import { COURSE_SECTION_TABS } from '@/course/data';
-import { GRAMMAR_TOPICS, TOPIC_THEORY } from '@/grammar/data';
 import { useTaskRefs } from '@/task/hooks';
 import { BaseModal } from '@/shared/ui-kit/BaseModal/BaseModal.tsx';
 import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle.tsx';
 import { BaseSelectSingleCreatable } from '@/shared/ui-kit/BaseSelectSingleCreatable/BaseSelectSingleCreatable.tsx';
 import { LessonTheoryForm } from '@/lesson/ui/widgets/LessonTheoryForm/LessonTheoryForm.tsx';
 import { useTheoryBlocksPage } from '@/lesson/hooks';
-import { staticTopicIdsForGrammarType } from '@/lesson/utils/lesson-content-render';
 
 import styles from './LessonTheoryListView.module.scss';
 
 // Страница «Теория» (таб внутри «Курсов», учитель): сингл-селект «Грамматический тип»
 // (тот же справочник, что у заданий; без опции «Все типы»). Пока тип не выбран —
-// подсказка; после выбора — сразу картинки этого типа: статические готовые темы
-// (с бейджем «Готовая тема», ссылка на страницу темы) и картинки блоков из БД,
-// описание — рядом с картинкой. Без карточек-обёрток; правка — не из этого экрана.
+// подсказка; после выбора — картинки блоков из БД, описание — рядом с картинкой.
+// Статические темы из кода фронта больше не отображаем — теория только с бэка
+// (файлы статики в коде остались, отображение отключено).
 export function LessonTheoryListView() {
     const refs = useTaskRefs();
     const isAdmin = AuthService.hasAdminAccess();
@@ -40,10 +38,6 @@ export function LessonTheoryListView() {
     const typeOptions = refs.grammarTypes.map((type) => ({ value: String(type.id), label: type.name }));
     const selectedType = refs.grammarTypes.find((type) => String(type.id) === selectedTypeId) ?? null;
 
-    // Статические темы для типа — общий матч по слагу/названию (lesson-content-render).
-    const staticTopics = selectedType
-        ? GRAMMAR_TOPICS.filter((topic) => staticTopicIdsForGrammarType(selectedType.name).includes(topic.id))
-        : [];
     const dbBlocks = selectedType
         ? blocks.filter((block) => block.grammarTypeId === selectedType.id)
         : [];
@@ -85,16 +79,12 @@ export function LessonTheoryListView() {
             {selectedType && (
                 <section className={styles.section}>
                     {isLoading && <p className={styles.empty}>Загружаем блоки…</p>}
-                    {!isLoading && staticTopics.length === 0 && dbBlocks.length === 0 && !error && (
+                    {!isLoading && dbBlocks.length === 0 && !error && (
                         <p className={styles.empty}>
                             Для этого типа пока нет теории. Создайте блок кнопкой «Создать теорию».
                         </p>
                     )}
                     <div className={styles.images}>
-                        {staticTopics.map((topic) => {
-                            const Theory = TOPIC_THEORY[topic.id];
-                            return Theory ? <Theory key={topic.id} /> : null;
-                        })}
                         {dbBlocks.map((block) => (
                             <div key={block.id} className={styles.imageItem}>
                                 {block.images.map((url) => (

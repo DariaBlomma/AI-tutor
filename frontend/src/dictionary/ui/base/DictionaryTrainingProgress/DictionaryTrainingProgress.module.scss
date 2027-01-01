@@ -1,0 +1,30 @@
+.progress {
+  margin-bottom: 20px;
+}
+
+.progressTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.progressLabel {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.progressBar {
+  height: 4px;
+  background: rgba(157, 124, 242, 0.15);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.progressFill {
+  height: 100%;
+  background: var(--p);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}

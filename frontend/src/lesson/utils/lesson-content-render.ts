@@ -10,21 +10,7 @@ import type {
 } from '@/lesson/types';
 import type { LessonQuestion, LessonSpeakingStep, LessonWordBankSection } from '@/lesson/types';
 import type { TenseCellPosition, WordBankEntry } from '@/grammar/types';
-import { GRAMMAR_TOPICS } from '@/grammar/data';
 import { sectionItemId } from '@/lesson/utils/lesson-content-utils';
-
-/**
- * Статические темы (из кода фронта) для грамматического типа: матч по слагу имени типа
- * («All tenses» → all-tenses) или точному совпадению названия. Общая для вкладки
- * «Теория» и пикера THEORY-секции в конструкторе.
- */
-export function staticTopicIdsForGrammarType(typeName: string): string[] {
-    const normalized = typeName.trim().toLowerCase();
-    const slug = normalized.replace(/\s+/g, '-');
-    return GRAMMAR_TOPICS
-        .filter((topic) => topic.id === slug || topic.title.trim().toLowerCase() === normalized)
-        .map((topic) => topic.id);
-}
 
 /** Вопросы секции → пропсы LessonSpeakingBlock (id по позиции). */
 export function toSpeakingQuestionGroups(questions: LessonQuestion[]): SpeakingQuestionGroup[] {

@@ -1,0 +1,11 @@
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end; // кнопки по правому краю ячейки — где удаление
+  gap: 6px;
+
+  // Иконки чуть ярче базового цвета текста — действия строки заметнее.
+  button {
+    color: #fff;
+  }
+}

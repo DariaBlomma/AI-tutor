@@ -168,6 +168,16 @@ export class AuthService {
         return this.getUserRole() === 'ADMIN';
     }
 
+    /**
+     * Правка ресурса: владелец или админ (задания/курсы/уроки — единая схема прав).
+     * ownerId null/undefined → управлять нельзя (старые данные без автора).
+     */
+    static canManageResource(ownerId: number | null | undefined): boolean {
+        if (this.hasAdminAccess()) return true;
+        const userId = this.getUserId();
+        return ownerId != null && userId != null && ownerId === userId;
+    }
+
     private static decodeJwtPayload(token?: string): Record<string, unknown> | undefined {
         try {
             const payload = token?.split('.')[1];

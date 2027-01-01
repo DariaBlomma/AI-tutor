@@ -14,13 +14,12 @@ import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.InvalidRequestException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
-import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.WorkReviewRepository;
+import com.aitutor.backend.services.access.StudentAccessService;
 import com.aitutor.backend.services.audio.WorkRecordingService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.databind.JsonNode;
@@ -44,8 +43,8 @@ public class SpeakingReviewService {
 
     private final StudentWorkRepository studentWorkRepository;
     private final WorkReviewRepository workReviewRepository;
-    private final StudentProfileRepository studentProfileRepository;
     private final UserRepository userRepository;
+    private final StudentAccessService studentAccessService;
     private final ObjectMapper objectMapper;
     private final WorkRecordingService workRecordingService;
 
@@ -186,13 +185,9 @@ public class SpeakingReviewService {
         return work;
     }
 
-    /** Ученик жёстко привязан к одному учителю (student_profiles.teacher_id) — чужой ученик даёт 403. */
+    /** Ученик жёстко привязан к одному учителю (student_profiles.teacher_id) — чужой ученик даёт 403 (админ — любой). */
     private void assertTeacherOwnsStudent(Long teacherId, Long studentId) {
-        boolean owns = studentProfileRepository.findByTeacherId(teacherId).stream()
-                .anyMatch(p -> p.getUser().getId().equals(studentId));
-        if (!owns) {
-            throw new AccessDeniedException("Ученик не привязан к этому учителю: id=" + studentId);
-        }
+        studentAccessService.assertTeacherOwnsStudent(teacherId, studentId);
     }
 
     /** Необязательные rich-text поля: пустой HTML («<p></p>», пробелы) не сохраняем — только null. */

@@ -18,5 +18,8 @@ public class CatalogCourseResponse {
 
     private String name;
 
+    /** Владелец курса — фронт прячет правку/удаление на чужих курсах (админ может любой). */
+    private Long teacherId;
+
     private List<LessonSummaryResponse> lessons;
 }

@@ -1,91 +1,37 @@
-import { useMemo, useState } from 'react';
-
 import { AuthService } from '@/auth/services/AuthService.ts';
-import { extractErrorMessage } from '@/core/api/utils/errors';
-import { DictionaryService } from '@/dictionary/services';
-import type { DictionaryVocabularyFormProps } from '@/dictionary/types';
-import { splitVocabularyLines } from '@/dictionary/utils';
-import { useTeacherStudents } from '@/teacher/hooks';
-import { BaseInputTextarea } from '@/shared/ui-kit/BaseInputTextarea/BaseInputTextarea.tsx';
+import { BaseButton } from '@/shared/ui-kit/BaseButton/BaseButton.tsx';
 import { BaseSelectSingle } from '@/shared/ui-kit/BaseSelectSingle/BaseSelectSingle.tsx';
+import type { DictionaryVocabularyFormProps } from '@/dictionary/types';
+import { useLessonVocabularyForm } from '@/dictionary/hooks';
+import { DictionaryWordsFields } from '@/dictionary/ui/base/DictionaryWordsFields/DictionaryWordsFields.tsx';
 
 import styles from './DictionaryVocabularyForm.module.scss';
 
-// Форма словарика (только учитель): два блока — «Новые слова» (голубой) и
-// «Произношение» (зелёный) — два отдельных словаря, строки между ними не сопоставляются.
-// Ввод — чистый текст: каждая строка textarea → строка словарика, переносы сохраняются.
-// Пустой блок не сохраняется; при пустых обоих сохранять нечего.
-export function DictionaryVocabularyForm({ lessonId }: DictionaryVocabularyFormProps) {
-    const { students, isLoading: isLoadingStudents } = useTeacherStudents();
-    const [newWords, setNewWords] = useState('');
-    const [pronunciation, setPronunciation] = useState('');
-    const [studentId, setStudentId] = useState<string | null>(null);
-    const [error, setError] = useState<string | null>(null);
-    const [createdTitles, setCreatedTitles] = useState<string[] | null>(null);
-    const [isSubmitting, setIsSubmitting] = useState(false);
-
-    const studentOptions = useMemo(
-        () => students.map((student) => ({
-            value: String(student.id),
-            label: [student.firstName, student.lastName].filter(Boolean).join(' ') || student.userName,
-        })),
-        [students],
-    );
-
-    const newWordsLines = splitVocabularyLines(newWords);
-    const pronunciationLines = splitVocabularyLines(pronunciation);
-    const canSubmit = studentId !== null
-        && (newWordsLines.length > 0 || pronunciationLines.length > 0)
-        && !isSubmitting;
+// Короткая форма словарика на странице урока (только учитель): два блока — «Новые слова» (голубой)
+// и «Произношение» (зелёный) — по три textarea в каждом; на широком экране все шесть полей в один
+// ряд, уже — двумя рядами по три. Один ученик на оба блока, ученики — из курса урока; название —
+// автотитул. Пустой блок не сохраняется; при пустых обоих сохранять нечего.
+export function DictionaryVocabularyForm({ lessonId, courseId }: DictionaryVocabularyFormProps) {
+    const form = useLessonVocabularyForm(lessonId, courseId);
 
     if (!AuthService.hasTeacherAccess()) {
         return null;
     }
 
-    const handleSave = async () => {
-        if (!canSubmit) {
-            return;
-        }
-        setError(null);
-        setCreatedTitles(null);
-        setIsSubmitting(true);
-        try {
-            const created = await DictionaryService.createVocabularies({
-                lessonId,
-                studentId: Number(studentId),
-                newWords: newWordsLines,
-                pronunciations: pronunciationLines,
-            });
-            setCreatedTitles(created.map((vocabulary) => vocabulary.title));
-        } catch (e) {
-            setError(extractErrorMessage(e as Error));
-        } finally {
-            setIsSubmitting(false);
-        }
-    };
-
     return (
         <section className={styles.section}>
             <h2 className={styles.title}>Словарик</h2>
             <div className={styles.blocks}>
-                <div className={styles.blockWords}>
-                    <BaseInputTextarea
-                        label="Новые слова"
-                        value={newWords}
-                        onChange={(e) => setNewWords(e.target.value)}
-                        placeholder="Одна строка — одно слово или фраза"
-                        rows={6}
-                        disabled={isSubmitting}
-                    />
+                <div className={`${styles.block} ${styles.blockWords}`}>
+                    <h3 className={styles.blockTitle}>Новые слова</h3>
+                    <DictionaryWordsFields value={form.newWords.value} error={form.newWords.error} onChange={form.newWords.set} />
                 </div>
-                <div className={styles.blockPronunciation}>
-                    <BaseInputTextarea
-                        label="Произношение"
-                        value={pronunciation}
-                        onChange={(e) => setPronunciation(e.target.value)}
-                        placeholder="Одна строка — произношение"
-                        rows={6}
-                        disabled={isSubmitting}
+                <div className={`${styles.block} ${styles.blockPronunciation}`}>
+                    <h3 className={styles.blockTitle}>Произношение</h3>
+                    <DictionaryWordsFields
+                        value={form.pronunciation.value}
+                        error={form.pronunciation.error}
+                        onChange={form.pronunciation.set}
                     />
                 </div>
             </div>
@@ -93,27 +39,23 @@ export function DictionaryVocabularyForm({ lessonId }: DictionaryVocabularyFormP
                 <BaseSelectSingle
                     label="Ученик"
                     isRequired
-                    options={studentOptions}
-                    value={studentId}
-                    onChange={setStudentId}
+                    ariaLabel="Ученик"
+                    options={form.studentOptions}
+                    value={form.studentId}
+                    onChange={form.setStudentId}
                     placeholder="Выберите ученика"
                     isSearchable
-                    isDisabled={isSubmitting || isLoadingStudents}
+                    isDisabled={form.isSaving || form.isStudentsLoading}
                     className={styles.studentSelect}
                 />
-                <button
-                    type="button"
-                    className={styles.submit}
-                    disabled={!canSubmit}
-                    onClick={handleSave}
-                >
-                    {isSubmitting ? 'Сохраняем…' : 'Сохранить'}
-                </button>
+                <BaseButton onClick={() => void form.handleSave()} disabled={form.isSaving}>
+                    {form.isSaving ? 'Сохраняем…' : 'Сохранить'}
+                </BaseButton>
             </div>
-            {createdTitles && (
-                <p className={styles.success}>Сохранено: {createdTitles.join('; ')}</p>
+            {form.error && <p className={styles.error}>{form.error}</p>}
+            {form.savedTitles && (
+                <p className={styles.success}>Сохранено: {form.savedTitles.join('; ')}</p>
             )}
-            {error && <p className={styles.error}>{error}</p>}
         </section>
     );
 }

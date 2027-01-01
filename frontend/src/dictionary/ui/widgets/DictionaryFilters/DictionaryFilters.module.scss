@@ -1,0 +1,7 @@
+// Одна горизонталь: переключатель охвата и оба селекта; на узком экране переносятся.
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}

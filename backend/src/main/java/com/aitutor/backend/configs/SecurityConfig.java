@@ -87,10 +87,11 @@ public class SecurityConfig {
                         .requestMatchers("/teacher/**").hasAnyRole("TEACHER", "ADMIN")
                         .requestMatchers("/student/**").hasRole("STUDENT")
 
-                        // Словарики (прототип): пока только создание учителем на странице урока.
+                        // Словари учителя: список и создание словариков на странице урока;
+                        // админ видит все словари (надмножество учителя).
                         // Каталог учебного контента (/catalog/**) читается обеими ролями —
                         // попадает под anyRequest().authenticated().
-                        .requestMatchers("/vocabularies/**").hasRole("TEACHER")
+                        .requestMatchers("/vocabularies/**").hasAnyRole("TEACHER", "ADMIN")
 
                         // Загруженные аудиофайлы: заливать, читать метаданные и удалять может только учитель;
                         // воспроизведение (/audio/files/{id}) — любой аутентифицированный, доступ к конкретному

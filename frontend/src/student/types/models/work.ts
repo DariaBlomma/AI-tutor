@@ -38,6 +38,10 @@ export interface StudentWorkDetailResponse {
     isMixed?: boolean | null;
     /** Имя экзамен-механики из каталога (exam_mechanics.name, как в дропдауне); null для обычных заданий. */
     examMechanicName?: string | null;
+    /** Источник задания (миграция 044): код фиксированного или имя «своего» варианта. */
+    source?: string | null;
+    /** Ссылка на источник: только у «своего» варианта (у фиксированных — TASK_SOURCE_LINKS). */
+    sourceUrl?: string | null;
     /** Вариант выполнения (тренировка или контрольная) — от него зависит режим записи устного ответа. */
     executionVariant: ExecutionVariant;
 }

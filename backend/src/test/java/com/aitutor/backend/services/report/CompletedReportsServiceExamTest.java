@@ -13,6 +13,7 @@ import com.aitutor.backend.enums.TaskAssignmentStatus;
 import com.aitutor.backend.mappers.report.CompletedReportMapper;
 import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
+import com.aitutor.backend.services.access.StudentAccessService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -49,7 +50,8 @@ class CompletedReportsServiceExamTest {
 
     @BeforeEach
     void setUp() {
-        service = new CompletedReportsService(studentWorkRepository, studentProfileRepository, mapper);
+        service = new CompletedReportsService(studentWorkRepository,
+                new StudentAccessService(studentProfileRepository), mapper);
     }
 
     @Test

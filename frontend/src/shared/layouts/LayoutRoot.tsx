@@ -20,8 +20,6 @@ const NAV_ACTIVE_BY_PATH: Record<string, AppBottomNavActive> = {
     '/lesson-editor': 'courses',
     // Список учеников учителя (drill-down к работам перекрывается зоной отчётов ниже).
     '/teacher/students': 'students',
-    // Темы грамматики — страницы живут без пункта меню (сайдбар виден, ничего не подсвечено).
-    '/grammar': 'grammar',
     // Страницы выполнения работ студентом — под «Главная».
     '/student/work': 'home',
 };

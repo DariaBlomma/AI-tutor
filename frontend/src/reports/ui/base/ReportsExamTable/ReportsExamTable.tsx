@@ -1,26 +1,17 @@
 import { Fragment } from 'react';
-import type { ReportsExamTableProps, ResultTone } from '@/reports/types/ui';
+import type { ReportsExamTableProps } from '@/reports/types/ui';
 import {
     formatAttemptDate,
     formatExamAverage,
     formatExamScore,
     formatExamTaskLabel,
     formatMechanic,
-    formatMonthLabel,
-    getResultTone,
 } from '@/reports/utils';
 import { IconClipboard } from '@/shared/icons/IconClipboard.tsx';
 import { isControlWork } from '@/task/utils';
+import { formatMonthLabel, getResultTone, type ResultTone } from '@/shared/utils';
+import { ResultToneValue } from '@/shared/widgets/ResultToneValue/ResultToneValue.tsx';
 import styles from './ReportsExamTable.module.scss';
-
-/** Соответствие тона результата CSS-классу модуля. */
-const TONE_CLASS: Record<ResultTone, string> = {
-    low: styles.toneLow,
-    belowAverage: styles.toneBelowAverage,
-    average: styles.toneAverage,
-    good: styles.toneGood,
-    perfect: styles.tonePerfect,
-};
 
 /** Тон попытки по отношению балла к максимуму. */
 function attemptTone(score: number, maxScore: number): ResultTone {
@@ -88,11 +79,10 @@ export function ReportsExamTable({ months, onDateClick }: ReportsExamTableProps)
                                     <td>
                                         <ul className={styles.attempts}>
                                             {row.attempts.map((attempt) => (
-                                                <li
-                                                    key={attempt.workId}
-                                                    className={`${styles.result} ${TONE_CLASS[attemptTone(attempt.score, attempt.maxScore)]}`}
-                                                >
-                                                    {formatExamScore(attempt.score)}
+                                                <li key={attempt.workId} className={styles.result}>
+                                                    <ResultToneValue tone={attemptTone(attempt.score, attempt.maxScore)}>
+                                                        {formatExamScore(attempt.score)}
+                                                    </ResultToneValue>
                                                 </li>
                                             ))}
                                         </ul>

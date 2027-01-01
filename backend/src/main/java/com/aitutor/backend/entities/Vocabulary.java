@@ -1,17 +1,23 @@
 package com.aitutor.backend.entities;
 
-import com.aitutor.backend.enums.VocabularyKind;
+import com.aitutor.backend.enums.VocabularyMode;
+import com.aitutor.backend.enums.VocabularyScope;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
- * Словарик (прототип): «Новые слова» или «Произношение», привязан к уроку и к одному ученику.
- * Строки словарика — в vocabulary_words (чистый текст, одна строка textarea = одна запись).
- * Таблица: vocabularies (миграция 034). Soft-delete через deletedAt.
+ * Словарь: список слов ({@link VocabularyWord}) для курса (курс обязателен, урок — опционально).
+ * Два независимых параметра: {@link #mode} — как проходится словарь, {@link #scope} — для кого.
+ * Ученики, которым словарь назначен, — vocabulary_students (миграция 043): INDIVIDUAL — ровно
+ * один ученик, SHARED — сколько угодно; правило проверяется на сервисном уровне.
+ * Общие словары видны всем учителям, индивидуальные — только автору ({@link #createdBy}).
+ * Таблица: vocabularies. Soft-delete через deletedAt.
  */
 @Getter
 @Setter
@@ -29,26 +35,39 @@ public class Vocabulary {
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "lesson_id", nullable = false)
-    private Lesson lesson;
+    @JoinColumn(name = "course_id", nullable = false)
+    private Course course;
 
-    /** Ученик, за которым закреплён словарик. */
+    /** Урок, к которому привязан словарь; null — словарь на уровне курса. */
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "student_id", nullable = false)
-    private User student;
+    @JoinColumn(name = "lesson_id")
+    private Lesson lesson;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
-    private VocabularyKind kind;
+    private VocabularyMode mode;
 
-    /** Автогенерация: «{Урок}. New words | дд.ММ.гггг». */
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private VocabularyScope scope;
+
     @Column(nullable = false, length = 300)
     private String title;
 
-    /** Создатель словарика — учитель. */
+    /** Автор словаря — учитель. */
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "created_by", nullable = false)
     private User createdBy;
+
+    /** Ученики, которым словарь назначен (vocabulary_students). */
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(
+            name = "vocabulary_students",
+            joinColumns = @JoinColumn(name = "vocabulary_id"),
+            inverseJoinColumns = @JoinColumn(name = "student_id")
+    )
+    @Builder.Default
+    private Set<User> students = new HashSet<>();
 
     @OneToMany(mappedBy = "vocabulary", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("sortOrder ASC")

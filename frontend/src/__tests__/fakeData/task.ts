@@ -1,10 +1,4 @@
-import type {
-    CreateTaskFormState,
-    ExamFormatRules,
-    ExamMechanicDropdownItem,
-    TaskItemDraft,
-    TaskResponseDto,
-} from '@/task/types';
+import { TaskSource, type CreateTaskFormState, type ExamFormatRules, type ExamMechanicDropdownItem, type TaskItemDraft, type TaskResponseDto } from '@/task/types';
 
 // Полные схемы-фикстуры домена «задание» (чикагская школа: тесты берут их с {...fake, override},
 // чтобы ловить потерю/затирание соседних полей — FRONTEND_CODE_STYLE.md, раздел 11.3).
@@ -31,6 +25,9 @@ export const fakeTaskFormState: CreateTaskFormState = {
     examMechanicId: null,
     isPrimary: true,
     parentTaskId: null,
+    source: TaskSource.OUR_SITE,
+    sourceName: '',
+    sourceUrl: '',
     materialTitle: '',
     materialText: '',
     audioUrl: '',

@@ -15,6 +15,7 @@ import com.aitutor.backend.repositories.lesson.LessonRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
 import com.aitutor.backend.repositories.task.TaskTypeRepository;
 import com.aitutor.backend.repositories.theory.TheoryBlockRepository;
+import com.aitutor.backend.security.SecurityUtils;
 import com.aitutor.backend.services.lesson.content.LessonContentValidator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;
@@ -58,9 +59,10 @@ public class LessonService {
     public Lesson create(LessonRequest request, Long teacherId) {
         Course course = courseRepository.findByIdAndDeletedAtIsNull(request.getCourseId())
                 .orElseThrow(() -> new ResourceNotFoundException("Курс не найден"));
-        if (!course.getTeacher().getId().equals(teacherId)) {
+        if (!course.getTeacher().getId().equals(teacherId) && !SecurityUtils.isAdmin()) {
             throw new AccessDeniedException("Курс принадлежит другому учителю");
         }
+        assertCourseEditable(course);
 
         Lesson lesson = Lesson.builder()
                 .course(course)
@@ -87,6 +89,7 @@ public class LessonService {
         Lesson lesson = lessonRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Урок не найден: id=" + id));
         assertOwnedByTeacher(lesson, teacherId);
+        assertCourseEditable(lesson.getCourse());
 
         lesson.setTitle(request.getTitle().trim());
         lesson.setLevels(new HashSet<>(request.getLevels()));
@@ -103,13 +106,21 @@ public class LessonService {
         Lesson lesson = lessonRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Урок не найден: id=" + id));
         assertOwnedByTeacher(lesson, teacherId);
+        assertCourseEditable(lesson.getCourse());
         lesson.setDeletedAt(Instant.now());
     }
 
-    /** Учитель — владелец курса урока (админ под /teacher/** — надмножество). */
+    /** Учитель — владелец курса урока (админ — надмножество и правит любые уроки). */
     private void assertOwnedByTeacher(Lesson lesson, Long teacherId) {
-        if (!Objects.equals(lesson.getCourse().getTeacher().getId(), teacherId)) {
+        if (!Objects.equals(lesson.getCourse().getTeacher().getId(), teacherId) && !SecurityUtils.isAdmin()) {
             throw new AccessDeniedException("Урок принадлежит другому учителю");
+        }
+    }
+
+    /** Правка курса/уроков учителем — только пока курс ещё не назначен ученикам; админ может всегда. */
+    private static void assertCourseEditable(Course course) {
+        if (!SecurityUtils.isAdmin() && !course.getStudents().isEmpty()) {
+            throw new InvalidRequestException("Курс назначен ученикам — правка недоступна");
         }
     }
 

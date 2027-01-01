@@ -5,6 +5,8 @@ import type { LessonMeta } from '@/lesson/types';
 export interface CourseCatalogCourse {
     id: number;
     name: string;
+    /** Владелец курса — фронт прячет правку/удаление на чужих курсах (админ может любой). */
+    teacherId?: number | null;
     /** Уроки курса в порядке sort_order. */
     lessons: LessonMeta[];
 }

@@ -12,65 +12,72 @@
 }
 
 .title {
+  margin: 0;
   font-size: 16px;
   font-weight: 600;
 }
 
+// 800px и шире — оба блока в одну строку (шесть полей рядом); 700–799px — второй блок
+// уезжает вниз, в каждом блоке по три поля в ряд; уже 700px поля встают вертикально
+// (см. DictionaryWordsFields).
 .blocks {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  display: flex;
   gap: 12px;
+
+  @media (max-width: 799px) {
+    flex-direction: column;
+  }
 }
 
 // Блоки ввода: светло-голубой — «Новые слова», светло-зелёный — «Произношение»
 // (тёмная тема: мягкие подложки + цветные рамки).
-.blockWords {
+.block {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
   padding: 12px;
-  border: 1px solid rgba(144, 202, 249, 0.4);
   border-radius: 12px;
+}
+
+.blockWords {
+  border: 1px solid rgba(144, 202, 249, 0.4);
   background: rgba(144, 202, 249, 0.12);
 }
 
 .blockPronunciation {
-  padding: 12px;
   border: 1px solid rgba(107, 203, 119, 0.4);
-  border-radius: 12px;
   background: rgba(107, 203, 119, 0.12);
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .row {
   display: flex;
-  gap: 12px;
   align-items: flex-end;
   flex-wrap: wrap;
+  gap: 12px;
 }
 
 .studentSelect {
   flex: 1;
   min-width: 220px;
-}
-
-.submit {
-  padding: 8px 16px;
-  border: none;
-  border-radius: $radius;
-  background: $p;
-  color: $c1;
-  font-size: 14px;
-  cursor: pointer;
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
-
-.success {
-  color: $ok;
-  font-size: 13px;
+  max-width: 360px;
 }
 
 .error {
-  color: $err;
+  margin: 0;
   font-size: 13px;
+  color: $err;
+}
+
+.success {
+  margin: 0;
+  font-size: 13px;
+  color: $ok;
 }

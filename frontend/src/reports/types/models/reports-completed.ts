@@ -27,6 +27,10 @@ export interface TaskReportRow {
     topics: string[];
     /** Уровни CEFR (A1, A2, ...). */
     levels: string[];
+    /** Источник задания (миграция 044): код фиксированного или имя «своего» варианта. */
+    source?: string | null;
+    /** Ссылка на источник: только у «своего» варианта. */
+    sourceUrl?: string | null;
     /** Попытки выполнения задания в рамках месяца. */
     attempts: TaskAttempt[];
 }

@@ -40,6 +40,11 @@ export interface UseImageFileUploadParams {
     onRemoved: () => void;
     /** Загрузка началась/закончилась: форму нельзя отправлять, пока файл грузится. */
     onUploadingChange?: (uploading: boolean) => void;
+    /**
+     * Поле принимает и SVG: только админ в редакторе уроков (бэк грузит SVG тоже только
+     * от админа). По умолчанию — false, учителю попытка грузить SVG даёт понятную ошибку.
+     */
+    allowSvg?: boolean;
 }
 
 export interface UseImageFileUploadResult {

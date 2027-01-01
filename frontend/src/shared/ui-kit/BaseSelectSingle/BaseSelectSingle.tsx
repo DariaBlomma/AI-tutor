@@ -84,9 +84,10 @@ export function BaseSelectSingle<TValue extends string = string>({
         isSearchable={isSearchable}
         aria-label={ariaLabel}
         styles={selectStyles}
-        menuPortalTarget={
-          typeof document !== "undefined" ? document.body : undefined
-        }
+        // Меню рендерится инлайн (без портала в body) — как в BaseSelectMulti/BaseSelectSingleCreatable:
+        // портал в body ломает меню внутри BaseModal (Radix вешает pointer-events: none на body),
+        // клики по опциям не проходят.
+        menuPortalTarget={undefined}
         menuShouldBlockScroll={false}
         unstyled
         components={{

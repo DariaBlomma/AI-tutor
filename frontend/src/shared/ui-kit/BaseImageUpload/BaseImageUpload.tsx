@@ -3,7 +3,11 @@ import type { ChangeEvent } from 'react';
 import { FormFieldLabel } from '@/shared/ui-kit/FormFieldLabel/FormFieldLabel.tsx';
 import { useImageFileUpload } from '@/shared/hooks';
 import { formatFileSize } from '@/shared/utils';
-import { IMAGE_FILE_ACCEPT, IMAGE_FILE_MAX_SIZE_MB } from '@/shared/data';
+import {
+    IMAGE_FILE_ACCEPT,
+    IMAGE_FILE_ACCEPT_WITH_SVG,
+    IMAGE_FILE_MAX_SIZE_MB,
+} from '@/shared/data';
 import type { BaseImageUploadProps } from '@/shared/types';
 import styles from './BaseImageUpload.module.scss';
 
@@ -16,12 +20,19 @@ export function BaseImageUpload({
     isRequired,
     error,
     disabled = false,
+    allowSvg = false,
     onUploaded,
     onRemoved,
     onUploadingChange,
 }: BaseImageUploadProps) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const { state, upload, remove } = useImageFileUpload({ value, onUploaded, onRemoved, onUploadingChange });
+    const { state, upload, remove } = useImageFileUpload({
+        value,
+        onUploaded,
+        onRemoved,
+        onUploadingChange,
+        allowSvg,
+    });
     const { status, file } = state;
 
     // Файл в поле: грузится на сервер, уже загружен или остался в форме после сбоя замены.
@@ -43,7 +54,7 @@ export function BaseImageUpload({
             <input
                 ref={inputRef}
                 type="file"
-                accept={IMAGE_FILE_ACCEPT}
+                accept={allowSvg ? IMAGE_FILE_ACCEPT_WITH_SVG : IMAGE_FILE_ACCEPT}
                 className={styles.input}
                 disabled={disabled || status === 'uploading'}
                 onChange={handlePick}
@@ -88,7 +99,9 @@ export function BaseImageUpload({
                     <button type="button" className={styles.pickBtn} disabled={disabled} onClick={pick}>
                         Выбрать файл
                     </button>
-                    <div className={styles.hint}>JPEG, PNG или WebP, до {IMAGE_FILE_MAX_SIZE_MB} МБ</div>
+                    <div className={styles.hint}>
+                        {allowSvg ? 'JPEG, PNG, WebP или SVG' : 'JPEG, PNG или WebP'}, до {IMAGE_FILE_MAX_SIZE_MB} МБ
+                    </div>
                 </>
             )}
 

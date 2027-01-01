@@ -1,0 +1,17 @@
+@use '@/shared/styles/variables' as *;
+
+// Список учеников через запятую переносится, а не растягивает колонку.
+.assigned {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.assignedIcon {
+  flex-shrink: 0;
+  color: var(--p);
+}
+
+.unassigned {
+  color: $c3;
+}

@@ -90,27 +90,15 @@
     }
 }
 
+// Ссылка источника в строке таблицы: как обычная ссылка акцентного цвета.
+.sourceLink {
+    color: var(--p);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
 .result {
     color: var(--c1);
     font-weight: 500;
 }
 
-.toneLow {
-    color: #ff6b6b;
-}
-
-.toneBelowAverage {
-    color: #ff9f43;
-}
-
-.toneAverage {
-    color: #ffd93d;
-}
-
-.toneGood {
-    color: #a0e86b;
-}
-
-.tonePerfect {
-    color: #6bcb77;
-}

@@ -89,6 +89,8 @@ export interface TasksQueryParams {
      */
     examMechanicId?: number;
     includeMixed?: boolean;
+    /** Источник задания (миграция 044): код фиксированного или «CUSTOM» (свой вариант). Серверный фильтр. */
+    source?: string;
     /**
      * Фильтр по курсам (мультиселект банка заданий): GET /api/tasks?courseIds=1&courseIds=2 —
      * задания, входящие хотя бы в один выбранный курс. Серверный фильтр.
@@ -114,6 +116,37 @@ export const EXAM_TYPE_OPTIONS: Array<{ value: ExamType; label: string }> = [
     { value: 'OGE', label: 'ОГЭ' },
     { value: 'EGE', label: 'ЕГЭ' },
 ];
+
+/** Зеркалит com.aitutor.backend.enums.TaskSource — фиксированные источники задания (миграция 044).
+ * Код хранится в tasks.source; «свой вариант» — свободный текст имени в той же колонке,
+ * его к этому enum не относим. Канонические ссылки фиксированных источников — TASK_SOURCE_LINKS. */
+export enum TaskSource {
+    FIPI = 'FIPI',
+    RESHU_EGE = 'RESHU_EGE',
+    OUR_SITE = 'OUR_SITE',
+}
+
+/** Псевдо-значение селекта «Источник»: «свой вариант» (tasks.source хранит свободный текст имени). */
+export const TASK_SOURCE_CUSTOM = 'CUSTOM' as const;
+
+/** Значение селекта «Источник» формы задания: фиксированный источник или «свой вариант». */
+export type TaskSourceSelectValue = TaskSource | typeof TASK_SOURCE_CUSTOM;
+
+/** Варианты селекта «Источник» (форма задания и фильтр банка) — без «Все»: пустое значение чистит селект. */
+export const TASK_SOURCE_OPTIONS: Array<{ value: TaskSourceSelectValue; label: string }> = [
+    { value: TaskSource.FIPI, label: 'ФИПИ' },
+    { value: TaskSource.RESHU_EGE, label: 'Решу ЕГЭ' },
+    { value: TaskSource.OUR_SITE, label: 'Ai Tutor' },
+    { value: TASK_SOURCE_CUSTOM, label: 'Свой вариант' },
+];
+
+/** Подпись источника по сохранённому значению tasks.source: код фиксированного -> label,
+ * свободный текст -> как есть. Неизвестный код (на всякий случай) показываем как есть. */
+export function taskSourceLabel(source: string | null | undefined): string {
+    if (!source) return '';
+    const option = TASK_SOURCE_OPTIONS.find((o) => o.value === source);
+    return option?.label ?? source;
+}
 
 /** Layout экзамен-формата (exam_mechanics.format_rules.layout).
  * speaking_questions / speaking_interview / speaking_monologue / manual_text / essay —
@@ -207,6 +240,10 @@ export interface TaskSummary {
     createdById?: number | null;
     /** Курсы, в которые добавлено задание (чипы в карточке). */
     courseIds?: number[];
+    /** Источник задания (миграция 044): код фиксированного или имя «своего» варианта. */
+    source?: string | null;
+    /** Ссылка на источник: только у «своего» варианта (у фиксированных — TASK_SOURCE_LINKS). */
+    sourceUrl?: string | null;
 }
 
 /** task_types — на бэке это сущность, а не enum. Механики пунктов (ItemType) фиксированы. */
@@ -300,6 +337,10 @@ export interface TaskCreateRequestDto {
     taskTypeIds: number[];
     /** Курсы, в которые нужно добавить задание при создании. */
     courseIds?: number[];
+    /** Источник задания: код фиксированного (enum TaskSource) или имя «своего» варианта; null = OUR_SITE. */
+    source?: string | null;
+    /** Ссылка на источник: обязательна только у «своего» варианта (валидация на бэке). */
+    sourceUrl?: string | null;
 }
 
 /** PUT /api/tasks/{id} -> TaskUpdateRequest (com.aitutor.backend.dto.task.TaskUpdateRequest). */
@@ -320,6 +361,10 @@ export interface TaskUpdateRequestDto {
     taskTypeIds: number[];
     /** Актуальный список курсов задания — полная синхронизация при обновлении. */
     courseIds?: number[];
+    /** Источник задания: код фиксированного (enum TaskSource) или имя «своего» варианта; null = OUR_SITE. */
+    source?: string | null;
+    /** Ссылка на источник: обязательна только у «своего» варианта (валидация на бэке). */
+    sourceUrl?: string | null;
 }
 
 /** GET /api/tasks/by-public-id/{publicId}/usage -> TaskUsageResponse (факт использования задания учениками). */
@@ -379,8 +424,14 @@ export interface TaskResponseDto {
     /** Механика задания (на уровне Task). */
     mechanic: TaskMechanic;
     createdAt: string;
+    /** Автор задания — фронт скрывает действия (редактирование) для чужих заданий (админ может любое). */
+    createdById?: number | null;
     /** Курсы, в которые добавлено задание. */
     courseIds?: number[];
+    /** Источник задания (миграция 044): код фиксированного или имя «своего» варианта. */
+    source?: string | null;
+    /** Ссылка на источник: только у «своего» варианта (у фиксированных — TASK_SOURCE_LINKS). */
+    sourceUrl?: string | null;
 }
 
 /** TaskItemResponse из состава TaskResponse. */

@@ -17,6 +17,7 @@ import org.mapstruct.Mapping;
 public interface TaskMapper {
 
     @Mapping(source = "parentTask.id", target = "parentTaskId")
+    @Mapping(source = "createdBy.id", target = "createdById")
     @Mapping(source = "examMechanic.id", target = "examMechanicId")
     @Mapping(source = "examMechanic.name", target = "examMechanicName")
     @Mapping(source = "examMechanic.criteria", target = "examMechanicCriteria")
@@ -49,6 +50,8 @@ public interface TaskMapper {
                 .examMechanicId(task.getExamMechanic() == null ? null : task.getExamMechanic().getId())
                 .examTaskNumber(task.getExamTaskNumber())
                 .examMechanicName(task.getExamMechanic() == null ? null : task.getExamMechanic().getName())
+                .source(task.getSource())
+                .sourceUrl(task.getSourceUrl())
                 .build();
     }
 

@@ -13,6 +13,7 @@ import com.aitutor.backend.repositories.StudentWorkItemProgressRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
+import com.aitutor.backend.services.access.StudentAccessService;
 import com.aitutor.backend.services.task.TaskItemAnswers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -58,7 +59,8 @@ class StudentWorkAssignVariantTest {
     @BeforeEach
     void setUp() {
         service = new StudentWorkService(studentWorkRepository, progressRepository,
-                studentProfileRepository, userRepository, taskRepository, taskItemAnswers);
+                studentProfileRepository, userRepository, taskRepository, taskItemAnswers,
+                new StudentAccessService(studentProfileRepository));
     }
 
     @Test

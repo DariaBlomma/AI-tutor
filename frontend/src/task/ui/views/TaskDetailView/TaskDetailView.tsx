@@ -1,5 +1,6 @@
 import { useMemo, useEffect, useState } from 'react';
 import { Link } from '@tanstack/react-router';
+import { AuthService } from '@/auth/services/AuthService.ts';
 import { useTeacherCourses } from '@/teacher/hooks/useTeacherCourses';
 import { TaskCourseSelectMulti } from '@/task/ui/widgets/TaskCourseSelectMulti/TaskCourseSelectMulti.tsx';
 import { useTaskDetail } from '@/task/hooks/useTaskDetail';
@@ -9,6 +10,7 @@ import { Loader } from '@/shared/ui-kit/Loader/Loader';
 import { BaseRichTextViewer } from '@/shared/ui-kit/BaseRichTextViewer/BaseRichTextViewer.tsx';
 import { isRichTextBlank } from '@/shared/utils';
 import { TaskPreviewChips } from '@/task/ui/widgets/TaskPreviewChips/TaskPreviewChips';
+import { TaskSourceLine } from '@/task/ui/widgets/TaskSourceLine/TaskSourceLine';
 import { TaskAssignPopup } from '@/task/ui/widgets/TaskAssignPopup/TaskAssignPopup';
 import { BackLink } from '@/shared/widgets/BackLink/BackLink.tsx';
 import { TaskDetailItem } from '@/task/ui/widgets/TaskDetailItem/TaskDetailItem';
@@ -35,6 +37,8 @@ interface TaskDetailViewProps {
 export function TaskDetailView({ publicId }: TaskDetailViewProps) {
     const isTeacher = useIsTeacher();
     const { task, isLoading, isError, error, reload } = useTaskDetail(publicId);
+    // Правка — владельцу и админу (бэк это же проверяет, 403). Назначение — любому учителю.
+    const canEdit = Boolean(isTeacher && AuthService.canManageResource(task?.createdById));
 
     // Перезагрузка при каждом входе на экран: после сохранения на странице редактирования
     // просмотр обязан показать свежие данные (useTaskDetail кэша не имеет — staleTime: 0).
@@ -93,6 +97,7 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                 <p className={styles.publicIdText}>{task.publicId}</p>
                 <div className={styles.chips}>
                     <TaskPreviewChips levels={task.levels} examType={task.examType} grammarTypes={task.taskTypes} topics={task.topics} mechanic={task.mechanic} examMechanicName={task.examMechanicName} isMixed={task.isMixed} courseNames={courseNames} />
+                    <TaskSourceLine source={task.source} sourceUrl={task.sourceUrl} />
                 </div>
             </div>
 
@@ -106,9 +111,11 @@ export function TaskDetailView({ publicId }: TaskDetailViewProps) {
                         <StudentAssignmentBadgeContainer taskId={task.id} />
                     </div>
                     {/* Переход на страницу редактирования (роут /tasks-bank/edit/$publicId). */}
-                    <Link to="/tasks-bank/edit/$publicId" params={{ publicId: task.publicId }} className={styles.actionBtn}>
-                        Редактировать
-                    </Link>
+                    {canEdit && (
+                        <Link to="/tasks-bank/edit/$publicId" params={{ publicId: task.publicId }} className={styles.actionBtn}>
+                            Редактировать
+                        </Link>
+                    )}
                     <div className={styles.courseSelect}>
                         {actionError && <div className={styles.error}>{actionError}</div>}
                         <TaskCourseSelectMulti

@@ -1,0 +1,56 @@
+@use '@/shared/styles/variables' as *;
+
+.strip {
+    display: flex;
+    gap: 8px;
+}
+
+.cell {
+    flex: 1;
+    // Ниже читаемой ширины ячейки не сжимаются: при нехватке места PositionStrip прячет
+    // хвост за «…» вместо сплющивания цифр. 34px = паддинги 8×2 + две цифры.
+    min-width: 34px;
+    padding: 8px;
+    border: 1px solid rgba(157, 124, 242, 0.2);
+    border-radius: var(--r);
+    background: rgba(157, 124, 242, 0.03);
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--c3);
+
+    &.done {
+        border-color: rgba(107, 203, 119, 0.4);
+        background: rgba(107, 203, 119, 0.08);
+        color: var(--ok);
+    }
+
+    &.failed {
+        border-color: rgba(255, 107, 107, 0.4);
+        background: rgba(255, 107, 107, 0.08);
+        color: var(--err);
+    }
+
+    &.current {
+        border-color: var(--p);
+        background: rgba(157, 124, 242, 0.15);
+        color: var(--p);
+    }
+
+    &.correct {
+        border-color: rgba(107, 203, 119, 0.4);
+        background: rgba(107, 203, 119, 0.08);
+        color: var(--ok);
+    }
+
+    &.incorrect {
+        border-color: rgba(255, 107, 107, 0.4);
+        background: rgba(255, 107, 107, 0.08);
+        color: var(--err);
+    }
+}
+
+.mark {
+    font-size: 11px;
+    margin-left: 4px;
+}

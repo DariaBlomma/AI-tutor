@@ -8,8 +8,9 @@ import org.junit.jupiter.params.provider.ValueSource;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Определение MIME картинки по magic bytes: только JPEG / PNG / WebP, остальное — null
- * (в том числе GIF и HTML-заглушки).
+ * Определение MIME картинки по magic bytes: JPEG / PNG / WebP / SVG, остальное — null
+ * (в том числе GIF и HTML-заглушки). SVG распознаётся по началу разметки; целиком
+ * файл проверяет SvgSanitizer — детектор только ориентир.
  */
 class ImageMimeDetectorTest {
 
@@ -30,6 +31,24 @@ class ImageMimeDetectorTest {
     @Test
     void webpDetected() {
         assertThat(ImageMimeDetector.detectStrict(WEBP)).isEqualTo("image/webp");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "<svg xmlns=\"http://www.w3.org/2000/svg\"><rect/></svg>",
+            "<?xml version=\"1.0\"?>\n<svg xmlns=\"http://www.w3.org/2000/svg\"/>",
+            "<!-- Generator: Inkscape -->\n<svg width=\"100\"><path d=\"M0 0\"/></svg>",
+    })
+    void svgDetected(String content) {
+        assertThat(ImageMimeDetector.detectStrict(content.getBytes())).isEqualTo(ImageMimeDetector.SVG_MIME);
+    }
+
+    @Test
+    void svgTagBeyondSniffLength_notDetected() {
+        // В первых байтах тега <svg нет — detector тег не находит (валидатор такой файл отвергнет).
+        StringBuilder content = new StringBuilder(" ".repeat(1100));
+        content.append("<svg/>");
+        assertThat(ImageMimeDetector.detectStrict(content.toString().getBytes())).isNull();
     }
 
     @ParameterizedTest

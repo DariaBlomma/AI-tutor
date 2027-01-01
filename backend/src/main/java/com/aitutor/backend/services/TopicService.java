@@ -7,8 +7,10 @@ import com.aitutor.backend.exceptions.ConflictException;
 import com.aitutor.backend.exceptions.ResourceNotFoundException;
 import com.aitutor.backend.mappers.TopicMapper;
 import com.aitutor.backend.repositories.TopicRepository;
+import com.aitutor.backend.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,6 +37,7 @@ public class TopicService {
 
     @Transactional
     public TopicResponse createTopic(TopicRequest request) {
+        assertAdminCanManageTopics();
         String name = request.getName().trim();
 
         // Проверка уникальности только по активным (не удалённым) темам
@@ -52,6 +55,7 @@ public class TopicService {
 
     @Transactional
     public TopicResponse updateTopic(Long id, TopicRequest request) {
+        assertAdminCanManageTopics();
         Topic topic = findTopicOrThrow(id);
         String name = request.getName().trim();
 
@@ -67,6 +71,7 @@ public class TopicService {
     /** Мягкое удаление: тема могла использоваться в заданиях и их истории. */
     @Transactional
     public void deleteTopic(Long id) {
+        assertAdminCanManageTopics();
         Topic topic = findTopicOrThrow(id);
         topic.setDeletedAt(Instant.now());
         log.info("Soft-deleted topic id={}", id);
@@ -77,5 +82,12 @@ public class TopicService {
     public Topic findTopicOrThrow(Long id) {
         return topicRepository.findByIdAndDeletedAtIsNull(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Topic not found with id: " + id));
+    }
+
+    /** Словарная тема — общий справочник: читают все учителя, управляет только админ (как грам. типы). */
+    private static void assertAdminCanManageTopics() {
+        if (!SecurityUtils.isAdmin()) {
+            throw new AccessDeniedException("Управлять лексическими темами может только админ");
+        }
     }
 }

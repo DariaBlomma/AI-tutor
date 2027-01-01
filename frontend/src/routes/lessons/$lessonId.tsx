@@ -17,8 +17,9 @@ import { parseLessonContent } from '@/lesson/utils';
 // Страницы уроков: параметр — слаг урока из БД. Урок с контентом (собран в конструкторе)
 // рендерится универсальным рендерером; без контента — карта слаг → view: известный слаг
 // рендерит готовую хардкод-вьюху (до пересборки урока), остальные — страницу-заглушку.
-// Неизвестный слаг — на каталог курсов.
-const LESSON_VIEWS: Record<string, ComponentType<{ lesson: LessonMeta }>> = {
+// Неизвестный слаг — на каталог курсов. courseId нужен вьюхам для формы словарика
+// (ученики берутся из курса урока); у renderer'а он есть в LessonDetail.
+const LESSON_VIEWS: Record<string, ComponentType<{ lesson: LessonMeta; courseId: number }>> = {
     // Урок 1 («все времена») — создан в интерфейсе под названием «New Year plans and preparations».
     'new-year-plans-and-preparations': LessonAllTensesView,
     // Слаг-запас: название «Lesson 1. All Tenses / Present Simple» (если урок пересоздать).
@@ -77,7 +78,9 @@ function LessonRoute() {
                     { label: course.name, to: `/courses/${course.id}` },
                 ]}
             />
-            {LessonComponent ? <LessonComponent lesson={lesson} /> : <LessonPlaceholderView lesson={lesson} />}
+            {LessonComponent
+                ? <LessonComponent lesson={lesson} courseId={course.id} />
+                : <LessonPlaceholderView lesson={lesson} courseId={course.id} />}
         </>
     );
 }

@@ -29,6 +29,12 @@ public class TaskReportRow {
     /** Уровни CEFR (например, A1, A2). */
     private List<String> levels;
 
+    /** Источник задания (миграция 044): код фиксированного или имя «своего» варианта. */
+    private String source;
+
+    /** Ссылка на источник; только для «своего» варианта. */
+    private String sourceUrl;
+
     /** Попытки выполнения задания в рамках месяца. */
     private List<TaskAttempt> attempts;
 }

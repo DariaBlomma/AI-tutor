@@ -21,6 +21,8 @@ import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.services.task.TaskItemAnswers;
+import com.aitutor.backend.services.access.StudentAccessService;
+import com.aitutor.backend.security.SecurityUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -61,6 +63,7 @@ public class StudentWorkService {
     private final UserRepository userRepository;
     private final TaskRepository taskRepository;
     private final TaskItemAnswers taskItemAnswers;
+    private final StudentAccessService studentAccessService;
 
     /**
      * Пакетное назначение: декартово произведение ученики × задания в одной транзакции.
@@ -77,8 +80,10 @@ public class StudentWorkService {
         List<Long> taskIds = distinct(request.getTaskIds());
 
         // Права: жёсткая привязка ученик ↔ один учитель, поэтому assigned_by не храним —
-        // проверяем, что все ученики числятся за этим учителем в student_profiles.
-        Map<Long, StudentProfile> profilesByUserId = studentProfileRepository.findByTeacherId(teacherId)
+        // проверяем, что все ученики числятся за этим учителем в student_profiles (админ — любой).
+        Map<Long, StudentProfile> profilesByUserId = (SecurityUtils.isAdmin()
+                ? studentProfileRepository.findByUserIdIn(studentIds)
+                : studentProfileRepository.findByTeacherId(teacherId))
                 .stream()
                 .collect(Collectors.toMap(p -> p.getUser().getId(), Function.identity()));
         for (Long studentId : studentIds) {
@@ -142,7 +147,7 @@ public class StudentWorkService {
     public StudentWorkResponse cancel(Long teacherId, Long workId) {
         StudentWork work = studentWorkRepository.findByIdAndDeletedAtIsNull(workId)
                 .orElseThrow(() -> new ResourceNotFoundException("Назначение не найдено: id=" + workId));
-        assertTeacherOwnsStudent(teacherId, work.getStudent().getId());
+        studentAccessService.assertTeacherOwnsStudent(teacherId, work.getStudent().getId());
         if (work.getStatus() != TaskAssignmentStatus.ASSIGNED && work.getStatus() != TaskAssignmentStatus.IN_PROGRESS) {
             throw new InvalidRequestException("Нельзя отменить назначение со статусом " + work.getStatus());
         }
@@ -325,14 +330,6 @@ public class StudentWorkService {
         int expired = studentWorkRepository.expireOverdue(Instant.now());
         if (expired > 0) {
             log.info("Авто-expired назначений с истёкшим дедлайном: {}", expired);
-        }
-    }
-
-    private void assertTeacherOwnsStudent(Long teacherId, Long studentId) {
-        boolean owns = studentProfileRepository.findByTeacherId(teacherId).stream()
-                .anyMatch(p -> p.getUser().getId().equals(studentId));
-        if (!owns) {
-            throw new AccessDeniedException("Ученик не привязан к этому учителю: id=" + studentId);
         }
     }
 

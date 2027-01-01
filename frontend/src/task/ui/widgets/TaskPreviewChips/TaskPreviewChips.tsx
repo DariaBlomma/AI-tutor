@@ -3,10 +3,11 @@ import { mechanicChipLabel } from '@/task/utils';
 import type { TaskPreviewChipsProps } from './types';
 import styles from './TaskPreviewChips.module.scss';
 
-// Чипы задания (грамматические типы → темы → механика → Mixed) — один и тот же вид
+// Чипы задания (грамматические типы → темы → механика → Mixed → курсы) — один и тот же вид
 // и порядок и в превью-карточке списка банка (TasksBankView), и на странице просмотра
 // задания (TaskDetailView). Механику задания показываем чипом один раз — вверху,
-// в пунктах её не дублируем.
+// в пунктах её не дублируем. Источник задания — НЕ чип: он рендерится отдельной серой
+// строкой (TaskSourceLine) там, где он нужен.
 const EXAM_LABEL: Record<string, string> = Object.fromEntries(EXAM_TYPE_OPTIONS.map((o) => [o.value, o.label]));
 
 export function TaskPreviewChips({ grammarTypes, topics, mechanic, examMechanicName, isMixed, levels, examType, courseNames }: TaskPreviewChipsProps) {

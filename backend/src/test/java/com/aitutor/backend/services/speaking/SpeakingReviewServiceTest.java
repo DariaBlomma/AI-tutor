@@ -21,6 +21,7 @@ import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.StudentWorkRepository;
 import com.aitutor.backend.repositories.UserRepository;
 import com.aitutor.backend.repositories.WorkReviewRepository;
+import com.aitutor.backend.services.access.StudentAccessService;
 import com.aitutor.backend.services.audio.WorkRecordingService;
 import com.aitutor.backend.services.audio.WorkRecordingService.WorkRecordingView;
 import org.junit.jupiter.api.BeforeEach;
@@ -69,11 +70,13 @@ class SpeakingReviewServiceTest {
     private WorkRecordingService workRecordingService;
 
     private SpeakingReviewService service;
+    private StudentAccessService studentAccessService;
 
     @BeforeEach
     void setUp() {
+        studentAccessService = new StudentAccessService(studentProfileRepository);
         service = new SpeakingReviewService(studentWorkRepository, workReviewRepository,
-                studentProfileRepository, userRepository, JsonMapper.builder().build(), workRecordingService);
+                userRepository, studentAccessService, JsonMapper.builder().build(), workRecordingService);
     }
 
     // ---------- getReviewForm ----------

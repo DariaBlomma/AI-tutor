@@ -9,8 +9,8 @@ import { SectionTabs } from '@/shared/widgets/SectionTabs/SectionTabs.tsx';
 
 import styles from './CourseCatalogView.module.scss';
 
-// Каталог курсов: карточки курсов. Учитель управляет курсами (создать/редактировать/
-// удалить с привязкой учеников); ученику каталог приходит уже отфильтрованным бэком.
+// Каталог курсов общий: карточки курсов видят все учителя, правка/удаление — только
+// владелец курса (админ может любой). Ученику каталог приходит уже отфильтрованным бэком.
 export function CourseCatalogView() {
     const {
         courses,
@@ -51,7 +51,7 @@ export function CourseCatalogView() {
                     <CourseCard
                         key={course.id}
                         course={course}
-                        canManage={isTeacher}
+                        canManage={isTeacher && AuthService.canManageResource(course.teacherId)}
                         onEdit={() => openEditForm(course)}
                         onDelete={() => requestDelete(course)}
                     />

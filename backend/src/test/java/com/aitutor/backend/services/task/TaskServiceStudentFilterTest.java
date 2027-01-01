@@ -5,6 +5,7 @@ import com.aitutor.backend.entities.StudentProfile;
 import com.aitutor.backend.entities.User;
 import com.aitutor.backend.repositories.StudentProfileRepository;
 import com.aitutor.backend.repositories.task.TaskRepository;
+import com.aitutor.backend.services.access.StudentAccessService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -20,6 +21,7 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -39,13 +41,17 @@ class TaskServiceStudentFilterTest {
     private TaskRepository taskRepository;
     @Mock
     private StudentProfileRepository studentProfileRepository;
+    // Проверку владения учеником сервис делегирует общему StudentAccessService — мокаем его.
+    @Mock
+    private StudentAccessService studentAccessService;
     // Остальные зависимости сервиса этому сценарию не нужны — в конструктор уходят null.
     @InjectMocks
     private TaskService service;
 
     @Test
     void foreignStudent_forbiddenWithoutQuery() {
-        when(studentProfileRepository.findByTeacherId(TEACHER_ID)).thenReturn(List.of(profile(OWN_STUDENT_ID)));
+        doThrow(new AccessDeniedException("Ученик не привязан к этому учителю"))
+                .when(studentAccessService).assertTeacherOwnsStudent(TEACHER_ID, FOREIGN_STUDENT_ID);
 
         assertThatThrownBy(() -> getAllPaged(FOREIGN_STUDENT_ID))
                 .isInstanceOf(AccessDeniedException.class);
@@ -55,7 +61,6 @@ class TaskServiceStudentFilterTest {
 
     @Test
     void ownStudent_queriesTasksPage() {
-        when(studentProfileRepository.findByTeacherId(TEACHER_ID)).thenReturn(List.of(profile(OWN_STUDENT_ID)));
         when(taskRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(Page.empty());
 
         Page<TaskSummaryResponse> page = getAllPaged(OWN_STUDENT_ID);
@@ -75,7 +80,7 @@ class TaskServiceStudentFilterTest {
 
     private Page<TaskSummaryResponse> getAllPaged(Long excludePerformedByStudentId) {
         return service.getAllPaged(null, false, null, null, null, null, null,
-                null, excludePerformedByStudentId, 0, 10, TEACHER_ID);
+                null, excludePerformedByStudentId, null, 0, 10, TEACHER_ID);
     }
 
     private static StudentProfile profile(Long userId) {
