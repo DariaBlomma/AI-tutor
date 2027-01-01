@@ -97,6 +97,7 @@ public class VocabularyStatisticsService {
         return VocabularyStatisticsResponse.builder()
                 .id(vocabulary.getId())
                 .title(vocabulary.getTitle())
+                .scope(vocabulary.getScope())
                 .courseName(vocabulary.getCourse().getName())
                 .lessonTitle(vocabulary.getLesson() != null ? vocabulary.getLesson().getTitle() : null)
                 .wordCount(vocabulary.getWords().size())

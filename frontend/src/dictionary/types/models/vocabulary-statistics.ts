@@ -1,6 +1,7 @@
 // История и статистика словаря у учителя (GET /api/vocabularies/{id}/statistics) — зеркалит
 // com.aitutor.backend.dto.vocabulary.VocabularyStatistics*.
 import type { StudentBrief } from '@/student/types';
+import type { VocabularyScope } from './vocabulary';
 import type { VocabularyAttemptStatus } from './vocabulary-attempt';
 
 /** Строка тренировки в истории ученика; у «Произношения» до проверки учителя итогов нет. */
@@ -40,6 +41,7 @@ export interface VocabularyStatisticsMonth {
 export interface VocabularyStatistics {
     id: number;
     title: string;
+    scope: VocabularyScope;
     courseName: string;
     /** null — словарь без урока. */
     lessonTitle: string | null;

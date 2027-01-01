@@ -129,6 +129,7 @@ export const fakeVocabularyDetail: VocabularyDetail = {
 export const fakeVocabularyStatistics: VocabularyStatistics = {
     id: 1,
     title: 'Unit 5 - Food & Drinks',
+    scope: VocabularyScope.SHARED,
     courseName: 'A2 Elementary',
     lessonTitle: 'Lesson 5: Food',
     wordCount: 45,

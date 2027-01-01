@@ -1,6 +1,7 @@
 package com.aitutor.backend.dto.vocabulary;
 
 import com.aitutor.backend.dto.student.StudentBriefResponse;
+import com.aitutor.backend.enums.VocabularyScope;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,6 +19,8 @@ public class VocabularyStatisticsResponse {
     private Long id;
 
     private String title;
+
+    private VocabularyScope scope;
 
     private String courseName;
 
