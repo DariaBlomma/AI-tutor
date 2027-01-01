@@ -268,8 +268,9 @@ public class VocabularyService {
                 keptIds.add(row.getId());
             }
             target.setWord(row.getWord().trim());
-            target.setTranscription(row.getTranscription().trim());
-            target.setTranslation(row.getTranslation().trim());
+            // Транскрипция и перевод пока nullable в БД (старым строкам их неоткуда) — null трактуем пустым.
+            target.setTranscription(row.getTranscription() == null ? "" : row.getTranscription().trim());
+            target.setTranslation(row.getTranslation() == null ? "" : row.getTranslation().trim());
             target.setSortOrder(i + 1);
             rebuilt.add(target);
         }

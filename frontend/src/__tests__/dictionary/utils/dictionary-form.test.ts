@@ -176,6 +176,19 @@ describe('toDictionaryFormState', () => {
         expect(state.lessonId).toStrictEqual('');
         expect(state.studentIds).toStrictEqual([]);
     });
+
+    it('maps missing transcription and translation of old rows to empty strings', () => {
+        // Прод-данные: бэк не сериализует null-поля — полей в строках нет вовсе (undefined).
+        const detail = {
+            ...fakeVocabularyDetail,
+            words: [{ id: 501, word: 'believe', sortOrder: 1 }],
+        } as unknown as Parameters<typeof toDictionaryFormState>[0];
+        const state = toDictionaryFormState(detail);
+        expect(state.wordRows).toStrictEqual([
+            { id: 501, word: 'believe', transcription: '', translation: '' },
+        ]);
+        expect(state.words.transcriptionText).toStrictEqual('');
+    });
 });
 
 describe('validateDictionaryWordRows', () => {
@@ -196,6 +209,14 @@ describe('validateDictionaryWordRows', () => {
             { id: null, word: '  ', transcription: '', translation: 'выдумывать' },
         ])).toBe('Строка 2: не заполнено — слово, транскрипцию');
     });
+
+    it('does not crash when old rows miss nullable fields — the server omits nulls', () => {
+        // Прод-данные: строки созданы до появления транскрипции и перевода — полей нет вовсе.
+        const rows = [
+            { id: 1, word: 'believe' },
+        ] as unknown as Parameters<typeof validateDictionaryWordRows>[0];
+        expect(validateDictionaryWordRows(rows)).toBe('Строка 1: не заполнено — транскрипцию, перевод');
+    });
 });
 
 describe('buildWordRowsPayload', () => {
@@ -206,6 +227,15 @@ describe('buildWordRowsPayload', () => {
         ])).toStrictEqual([
             { id: 501, word: 'believe', transcription: '[bɪˈliːv]', translation: 'верить' },
             { id: undefined, word: 'make up', transcription: '[meɪk ʌp]', translation: 'выдумывать' },
+        ]);
+    });
+
+    it('maps missing nullable fields of old rows to empty strings', () => {
+        const rows = [
+            { id: 501, word: 'believe' },
+        ] as unknown as Parameters<typeof buildWordRowsPayload>[0];
+        expect(buildWordRowsPayload(rows)).toStrictEqual([
+            { id: 501, word: 'believe', transcription: '', translation: '' },
         ]);
     });
 });

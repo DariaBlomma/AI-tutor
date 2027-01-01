@@ -29,7 +29,9 @@ export const DICTIONARY_FORM_EMPTY_STATE: DictionaryFormState = {
     wordRows: [],
 };
 
-/** Состояние формы редактирования из словаря: колонки для создания; строки с id — для построчного. */
+/** Состояние формы редактирования из словаря: колонки для создания; строки с id — для построчного.
+ *  Старые строки словаря (до миграции 048) могут не иметь транскрипции и перевода — бэк не
+ *  сериализует null-поля: приводим к пустой строке, чтобы валидация и инпуты не падали. */
 export function toDictionaryFormState(detail: VocabularyDetail): DictionaryFormState {
     return {
         title: detail.title,
@@ -46,8 +48,8 @@ export function toDictionaryFormState(detail: VocabularyDetail): DictionaryFormS
         wordRows: detail.words.map((word) => ({
             id: word.id,
             word: word.word,
-            transcription: word.transcription,
-            translation: word.translation,
+            transcription: word.transcription ?? '',
+            translation: word.translation ?? '',
         })),
     };
 }
@@ -157,16 +159,17 @@ export function validateDictionaryForm(state: DictionaryFormState, isEditMode = 
     };
 }
 
-/** Проверка построчного редактирования: в каждой строке все три поля, словарь не пустой. */
+/** Проверка построчного редактирования: в каждой строке все три поля, словарь не пустой. Поля —
+ *  nullable с null-безопасным сравнением: у старых строк бэк не сериализует null (undefined). */
 export function validateDictionaryWordRows(rows: ReadonlyArray<DictionaryWordRow>): string | undefined {
     if (rows.length === 0) {
         return 'Добавьте хотя бы одну строку';
     }
     for (let i = 0; i < rows.length; i += 1) {
         const missing = [
-            rows[i].word.trim() === '' ? 'слово' : null,
-            rows[i].transcription.trim() === '' ? 'транскрипцию' : null,
-            rows[i].translation.trim() === '' ? 'перевод' : null,
+            (rows[i].word ?? '').trim() === '' ? 'слово' : null,
+            (rows[i].transcription ?? '').trim() === '' ? 'транскрипцию' : null,
+            (rows[i].translation ?? '').trim() === '' ? 'перевод' : null,
         ].filter((label): label is string => label !== null);
         if (missing.length > 0) {
             return `Строка ${i + 1}: не заполнено — ${missing.join(', ')}`;
@@ -175,13 +178,14 @@ export function validateDictionaryWordRows(rows: ReadonlyArray<DictionaryWordRow
     return undefined;
 }
 
-/** Строки редактирования → тело сохранения: пробелы обрезаны, id передаётся серверу как есть. */
+/** Строки редактирования → тело сохранения: пробелы обрезаны, id передаётся серверу как есть.
+ *  Поля null-безопасны: у старых строк бэк не сериализует null-поля. */
 export function buildWordRowsPayload(rows: ReadonlyArray<DictionaryWordRow>): VocabularyWordInput[] {
     return rows.map((row) => ({
         id: row.id ?? undefined,
-        word: row.word.trim(),
-        transcription: row.transcription.trim(),
-        translation: row.translation.trim(),
+        word: (row.word ?? '').trim(),
+        transcription: (row.transcription ?? '').trim(),
+        translation: (row.translation ?? '').trim(),
     }));
 }
 

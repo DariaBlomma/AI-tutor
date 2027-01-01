@@ -453,6 +453,20 @@ class VocabularyServiceTest {
     }
 
     @Test
+    void update_nullableTextFields_savedAsEmpty() {
+        Vocabulary existing = existingVocabulary();
+        when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
+        // Прод-данные: строки созданы до появления транскрипции и перевода — null в запросе.
+        VocabularySaveRequest request = saveRequestWithWords("T", List.of(
+                new VocabularyWordRequest(101L, "believe", null, null)));
+
+        vocabularyService.update(VOCABULARY_ID, request, TEACHER_ID);
+
+        assertThat(existing.getWords().get(0).getTranscription()).isEmpty();
+        assertThat(existing.getWords().get(0).getTranslation()).isEmpty();
+    }
+
+    @Test
     void update_unknownWordId_throwsInvalidRequest() {
         Vocabulary existing = existingVocabulary();
         when(vocabularyRepository.findByIdAndDeletedAtIsNull(VOCABULARY_ID)).thenReturn(Optional.of(existing));
