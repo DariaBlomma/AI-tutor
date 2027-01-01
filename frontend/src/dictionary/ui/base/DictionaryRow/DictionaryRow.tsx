@@ -8,9 +8,10 @@ import { formatDictionaryStudents, getDictionaryChips } from '@/dictionary/utils
 import styles from './DictionaryRow.module.scss';
 
 // Строка списка учителя: название с чипами, число слов, назначенные ученики списком через
-// запятую и действия. Редактирование (карандаш) работает у автора и админа, статистика (график)
-// ведёт на историю словаря; просмотр и удаление выключены до своих шагов фичи.
-export function DictionaryRow({ item, canEdit, onEdit, onStatistics }: DictionaryRowProps) {
+// запятую и действия. Просмотр (глаз) ведёт на страницу словаря, редактирование (карандаш)
+// доступно автору и админу, статистика (график) — на историю словаря; удаление выключено
+// до своего шага фичи.
+export function DictionaryRow({ item, canEdit, onOpen, onEdit, onStatistics }: DictionaryRowProps) {
     const isUnassigned = item.students.length === 0;
 
     return (
@@ -29,7 +30,7 @@ export function DictionaryRow({ item, canEdit, onEdit, onStatistics }: Dictionar
             </td>
             <td>
                 <DictionaryActions>
-                    <BaseIconButton label={`Открыть словарь «${item.title}»`} disabled>
+                    <BaseIconButton label={`Открыть словарь «${item.title}»`} onClick={onOpen}>
                         <IconEye width={14} height={14} />
                     </BaseIconButton>
                     <BaseIconButton

@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-/** Словарь целиком — для формы редактирования (GET /vocabularies/{id}, ответы POST и PUT). */
+/** Словарь целиком — форма редактирования и страница просмотра (GET /vocabularies/{id}, ответы POST и PUT). */
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -33,6 +33,9 @@ public class VocabularyDetailResponse {
     private Long lessonId;
 
     private String lessonTitle;
+
+    /** Автор словаря: фронт решает по нему, показывать ли правку (админ может любой). */
+    private Long createdById;
 
     /** Назначенные ученики; у индивидуального словаря — ровно один. */
     private List<StudentBriefResponse> students;

@@ -10,5 +10,6 @@ export * from './useSaveDictionary';
 export * from './useStudentDictionariesPage';
 export * from './useStudentDictionaryListFilters';
 export * from './useVocabularyAttemptReport';
+export * from './useVocabularyDetail';
 export * from './useVocabularyStatisticsPage';
 export * from './useVocabularyTraining';

@@ -1,33 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 
-import { extractErrorMessage } from '@/core/api/utils/errors';
-import { DictionaryService } from '@/dictionary/services';
 import type {
     DictionaryFormState,
     DictionaryWordsInput,
     UseDictionaryFormResult,
 } from '@/dictionary/types';
+import { useVocabularyDetail } from './useVocabularyDetail.ts';
 import {
     DICTIONARY_FORM_EMPTY_STATE,
     parseVocabularyColumns,
     toDictionaryFormState,
     validateDictionaryForm,
 } from '@/dictionary/utils';
-
-/** Словарь целиком для редактирования; без id (создание) запрос не идёт. */
-function useVocabularyDetail(dictionaryId?: number) {
-    const { data, isLoading, error } = useQuery({
-        queryKey: ['dictionaries', 'detail', dictionaryId],
-        queryFn: () => DictionaryService.getVocabulary(dictionaryId ?? 0),
-        enabled: dictionaryId !== undefined,
-    });
-    return {
-        dictionary: data ?? null,
-        isLoading: dictionaryId !== undefined && isLoading,
-        error: error ? extractErrorMessage(error as Error) : null,
-    };
-}
 
 /**
  * Состояние полной формы словаря. Без dictionaryId — создание с пустой формой, с ним —

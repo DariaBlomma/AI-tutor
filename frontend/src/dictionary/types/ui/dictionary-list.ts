@@ -38,11 +38,17 @@ export interface DictionaryStudentTableProps {
     filters: StudentVocabularyListQuery;
 }
 
+/** Пропсы страницы просмотра словаря (id — параметр роута). */
+export interface DictionaryViewProps {
+    dictionaryId: number;
+}
+
 /** Пропсы строки таблицы учителя: правка (карандаш) доступна, когда canEdit, и ведёт на onEdit;
- *  статистика (график) ведёт на onStatistics. */
+ *  просмотр (глаз) ведёт на onOpen; статистика (график) — на onStatistics. */
 export interface DictionaryRowProps {
     item: VocabularyListItem;
     canEdit: boolean;
+    onOpen: () => void;
     onEdit: () => void;
     onStatistics: () => void;
 }

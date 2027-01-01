@@ -9,6 +9,9 @@ export const DICTIONARY_CREATE_ROUTE = '/courses/dictionaries/new';
 /** Полная форма: редактирование (id — параметр роута). */
 export const DICTIONARY_EDIT_ROUTE = '/courses/dictionaries/$dictionaryId/edit';
 
+/** Просмотр словаря (id — параметр роута): 👁 в строке списка учителя. */
+export const DICTIONARY_VIEW_ROUTE = '/courses/dictionaries/$dictionaryId';
+
 /** История и статистика словаря у учителя: URL-path для navigate/Link (search обязателен —
  *  роут валидирует ?studentId=). */
 export const DICTIONARY_STATISTICS_ROUTE = '/courses/dictionaries/$dictionaryId/statistics';

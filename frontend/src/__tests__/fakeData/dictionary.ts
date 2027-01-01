@@ -120,6 +120,7 @@ export const fakeVocabularyDetail: VocabularyDetail = {
     courseName: 'A2 Elementary',
     lessonId: 12,
     lessonTitle: 'Lesson 5: Food',
+    createdById: 10,
     students: [fakeVocabularyStudent],
     words: fakeVocabularyWords,
 };

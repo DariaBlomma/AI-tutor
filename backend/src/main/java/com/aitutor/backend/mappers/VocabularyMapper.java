@@ -54,6 +54,7 @@ public class VocabularyMapper {
                 .courseName(vocabulary.getCourse().getName())
                 .lessonId(hasLesson ? vocabulary.getLesson().getId() : null)
                 .lessonTitle(hasLesson ? vocabulary.getLesson().getTitle() : null)
+                .createdById(vocabulary.getCreatedBy().getId())
                 .students(teacherMapper.toStudentBriefResponseList(students))
                 .words(words)
                 .build();

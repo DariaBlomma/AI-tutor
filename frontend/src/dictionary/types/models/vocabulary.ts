@@ -43,7 +43,7 @@ export interface VocabularySavePayload {
     words: VocabularyWordInput[];
 }
 
-/** Словарь целиком (GET /api/vocabularies/{id}, ответы POST и PUT) — форма редактирования. */
+/** Словарь целиком (GET /api/vocabularies/{id}, ответы POST и PUT) — форма редактирования и страница просмотра. */
 export interface VocabularyDetail {
     id: number;
     title: string;
@@ -54,6 +54,8 @@ export interface VocabularyDetail {
     /** null — словарь без урока. */
     lessonId: number | null;
     lessonTitle: string | null;
+    /** Автор словаря: правка доступна автору (админ может любой). */
+    createdById: number;
     /** Назначенные ученики; у индивидуального — ровно один. */
     students: StudentBrief[];
     /** Строки по порядку. */
