@@ -1,0 +1,31 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.card {
+  background: rgba(157, 124, 242, 0.05);
+  border: 1px solid rgba(157, 124, 242, 0.2);
+  border-radius: 6px;
+  padding: 10px;
+  text-align: center;
+}
+
+.value {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.valueOk { color: var(--ok); }
+.valueErr { color: var(--err); }
+.valueWarn { color: var(--warn); }
+
+.label {
+  font-size: 10px;
+  color: var(--c3);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  line-height: 1.2;
+}

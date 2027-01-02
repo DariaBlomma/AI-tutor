@@ -1,0 +1,59 @@
+@use '@/shared/styles/variables' as *;
+
+.footer {
+  background: var(--bg);
+  border-top: 1px solid rgba(157, 124, 242, 0.2);
+  padding: 14px 0;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+  font-size: 14px;
+}
+
+.label {
+  color: var(--c3);
+}
+
+.value {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ok);
+  text-align: right;
+}
+
+.sub {
+  font-size: 11px;
+  color: var(--c3);
+  text-align: right;
+  margin-top: 2px;
+}
+
+.apply {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--p), var(--pd));
+  border: none;
+  border-radius: 6px;
+  color: var(--c1);
+  font-size: 15px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(157, 124, 242, 0.3);
+
+  &:active { transform: scale(0.97); }
+}
+
+// На десктопе итоговая панель — карточка в боковой колонке (позиционирует виджет).
+@media (min-width: $breakpoint-desktop) {
+  .footer {
+    background: rgba(157, 124, 242, 0.05);
+    border: 1px solid rgba(157, 124, 242, 0.2);
+    border-radius: 6px;
+    padding: 16px;
+  }
+}

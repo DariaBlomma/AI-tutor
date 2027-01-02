@@ -6,6 +6,7 @@ $c1: #F5F5F5;
 $c3: #9B9B9B;
 $err: #FF6B6B;
 $ok: #6BCB77;
+$warn: #FFD93D;
 $radius: 24px;
 $breakpoint-desktop: 1024px;
 
@@ -18,4 +19,5 @@ $breakpoint-desktop: 1024px;
   --c3: #{$c3};
   --err: #{$err};
   --ok: #{$ok};
+  --warn: #{$warn};
 }
