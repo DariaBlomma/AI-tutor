@@ -33,20 +33,24 @@ export function AuthResetPasswordForm({ isPending, onSubmit }: AuthResetPassword
                     type="submit"
                 />
             }
+            // Новый пароль — в верхнем треугольнике, подтверждение — в нижнем
+            top={
+                <BaseInputPassword
+                    className={`${layoutFieldClass} ${styles.inputPass}`}
+                    placeholder="Новый пароль"
+                    autoComplete="new-password"
+                    {...fields.pass.props}
+                />
+            }
+            bottom={
+                <BaseInputPassword
+                    className={`${layoutFieldClass} ${styles.inputConfirm}`}
+                    placeholder="Подтверждение пароля"
+                    autoComplete="new-password"
+                    {...fields.confirm.props}
+                />
+            }
         >
-            <BaseInputPassword
-                className={`${layoutFieldClass} ${styles.inputPass}`}
-                placeholder="Новый пароль"
-                autoComplete="new-password"
-                {...fields.pass.props}
-            />
-
-            <BaseInputPassword
-                className={`${layoutFieldClass} ${styles.inputConfirm}`}
-                placeholder="Подтверждение пароля"
-                autoComplete="new-password"
-                {...fields.confirm.props}
-            />
         </AuthTriangleFormLayout>
     );
 }

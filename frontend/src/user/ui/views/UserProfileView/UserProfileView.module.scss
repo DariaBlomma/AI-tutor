@@ -19,77 +19,13 @@
   text-align: center;
 }
 
-.status {
-  color: $c3;
-  font-size: 14px;
-}
-
 // Ошибка загрузки профиля — красный акцент темы (раньше использовался тот же .status, что и для «Загрузка…»).
 .error {
   color: $err;
   font-size: 14px;
 }
 
-.trianglesWrap {
-  position: relative;
-  width: 320px;
-  height: 520px;
-}
-
-.triFrame {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-}
-
-// Трапециевидная кнопка «Выйти» над верхним треугольником
-.btnLogout {
-  position: absolute;
-  top: -4px;
-  left: 0;
-  width: 100%;
-  height: 36px;
-  padding: 0;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: transform 0.15s, filter 0.15s;
-  z-index: 10;
-
-  &:active {
-    transform: scale(0.97);
-  }
-
-  &:hover {
-    filter: brightness(1.1);
-  }
-}
-
-.btnLogoutBorder {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.btnLogoutText {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #ffffff;
-  font-size: 14px;
-  font-weight: 600;
-  pointer-events: none;
-  z-index: 2;
-}
-
-// Поля внутри треугольников — абсолютное позиционирование (как в макете)
+// Поля внутри зон TriangleFrame — статический поток, горизонталь центрирует зона каркаса.
 .field {
   font-size: 14px;
   font-weight: 500;
@@ -97,11 +33,12 @@
   text-align: center;
 }
 
-// Строка статистики ученика в верхнем треугольнике (макет профиля ученика)
+// Строка статистики ученика в верхнем треугольнике: 8px от зоны (40px от каркаса минус зона с y=32)
 .statsRow {
   display: flex;
   gap: 16px;
   width: 240px;
+  margin-top: 8px;
 }
 
 .statItem {
@@ -122,6 +59,15 @@
   line-height: 1.2;
 }
 
+// Имя/email — обычный поток внутри зоны; ширина блока — контент, центрирует зона.
+.topContent {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding-top: 15px;
+}
+
 // Учитель: имя сверху, email под ним. Ученик: email и имя под статистикой.
 .fieldName {
   font-size: 16px;
@@ -129,47 +75,36 @@
   font-weight: 600;
 }
 
-.topPersonalContent {
-  position: absolute;
-  top: 80px;
-  margin: 0 auto;
-  right: 40px;
+.personal {
+  text-align: center;
+  word-break: break-word;
+  overflow-wrap: break-word;
 }
 
-.bottomTriangleContent {
-  position: absolute;
-  top: 436px;
-  right: 33px;
+.personalStudent {
+  max-width: 150px;
+  margin-top: 30px;
+}
+
+.personalTeacher {
+  max-width: 200px;
+}
+
+// Email ученика — узкая колонка под статистикой (как в макете)
+.personalStudent .fieldEmail {
+  max-width: 105px;
+  margin: 0 auto;
+}
+
+// Нижний треугольник — поток внутри зоны (apex y=280):
+.bottomContent {
+  margin-top: auto;
+  padding-bottom: 5px;
   max-width: 250px;
 }
 
-.trianglesWrap[data-role='STUDENT'] {
-  .topTriangleContent {
-    position: absolute;
-    top: 40px;
-    right: 40px;
-  }
-
-  .topPersonalContent {
-    position: static;
-    max-width: 150px;
-    margin: 0 auto;
-    margin-top: 30px;
-    text-align: center;
-    word-break: break-word;
-    overflow-wrap: break-word;
-  }
-
-  .fieldEmail {
-    max-width: 105px;
-    margin: 0 auto;
-  }
-}
-
-.bottomTriangleText {
-  position: absolute;
-  top: 410px;
-  right: 40px;
+.bottomStudent {
+  margin-top: 130px;
 }
 
 .fieldCode {
@@ -236,8 +171,7 @@
   font-weight: 500;
 }
 
-// Бейдж «Скопировано» — внутри trianglesWrap, по центру треугольника,
-// чуть ниже его нижней вершины (fixed-позишн к вьюпорту уезжал влево от треугольника).
+// Бейдж «Скопировано» — оверлей каркаса: по центру горизонтали, чуть ниже нижней вершины.
 .copiedBadge {
   position: absolute;
   bottom: -44px;
@@ -251,6 +185,51 @@
   padding: 6px 14px;
   border-radius: 6px;
   z-index: 100;
+}
+
+// Трапециевидная кнопка «Выйти» над верхним треугольником (оверлей каркаса)
+.btnLogout {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  width: 100%;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+  z-index: 10;
+
+  &:active {
+    transform: scale(0.97);
+  }
+
+  &:hover {
+    filter: brightness(1.1);
+  }
+}
+
+.btnLogoutBorder {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.btnLogoutText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 2;
 }
 
 // Небольшая метка «Админ» под именем в профиле администратора.

@@ -4,15 +4,17 @@ import { useNavigate } from '@tanstack/react-router';
 
 import { AuthService } from '@/auth/services/AuthService';
 import { buildStudentStatCells } from '@/student/utils/formatStudentStats.ts';
-import { IconCopy, IconLink, IconTrapezoidShape, IconTrianglesFrame } from '@/shared/icons';
+import { IconCopy, IconLink, IconTrapezoidShape } from '@/shared/icons';
 import { Loader } from '@/shared/ui-kit/Loader/Loader';
+import { TriangleFrame } from '@/shared/ui-kit/TriangleFrame/TriangleFrame';
 import { useUserProfile } from '@/user/hooks/useUserProfile';
 
 import styles from './UserProfileView.module.scss';
 
 // Общая страница профиля для учителя и ученика (макет TutorAI):
-// треугольный каркас, имя/email, код учителя с копированием (TEACHER)
-// либо имя привязанного учителя (STUDENT), трапециевидная кнопка «Выйти».
+// треугольный каркас TriangleFrame с зонами-рамками (контент внутри зон — обычный поток),
+// имя/email, код учителя с копированием (TEACHER) либо имя привязанного учителя (STUDENT),
+// трапециевидная кнопка «Выйти».
 export function UserProfileView() {
     const navigate = useNavigate();
     const queryClient = useQueryClient();
@@ -68,88 +70,95 @@ export function UserProfileView() {
             {isError && <p className={styles.error}>Не удалось загрузить профиль</p>}
 
             {profile && (
-                <div className={styles.trianglesWrap} data-role={profile.role}>
-                    <IconTrianglesFrame className={styles.triFrame}/>
+                <TriangleFrame
+                    top={
+                        <div className={styles.topContent}>
+                            {/* Верхний треугольник: у ученика — статистика, ниже email и имя;
+                                у учителя — только имя/email (макет профиля учителя). */}
+                            {profile.role === 'STUDENT' && (
+                                <div className={styles.statsRow}>
+                                    {buildStudentStatCells(profile.stats).map((cell) => (
+                                        <div key={cell.label} className={styles.statItem}>
+                                            <div className={styles.statValue}>{cell.value}</div>
+                                            <div className={styles.statLabel}>{cell.label}</div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
 
+                            <div
+                                className={[
+                                    styles.personal,
+                                    profile.role === 'STUDENT' ? styles.personalStudent : styles.personalTeacher,
+                                ].join(' ')}
+                            >
+                                <div className={`${styles.field} ${styles.fieldName}`}>{displayName}</div>
+                                <div className={`${styles.field} ${styles.fieldEmail}`}>{profile.email}</div>
+                            </div>
+                        </div>
+                    }
+                    bottom={
+                        (profile.role === 'TEACHER' || profile.role === 'ADMIN') ? (
+                            <div className={styles.bottomContent}>
+                                {profile.role === 'ADMIN' && <span className={styles.adminBadge}>Админ</span>}
+                                <div className={`${styles.field} ${styles.fieldCode}`}>
+                                    <span className={styles.codeValue}>{profile.teacherCode}</span>
+                                    <button
+                                        type="button"
+                                        className={styles.copyButton}
+                                        onClick={handleCopyCode}
+                                        aria-label="Скопировать код"
+                                        title="Скопировать код"
+                                    >
+                                        <IconCopy className={styles.copyIcon}/>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        className={styles.copyButton}
+                                        onClick={handleCopyInviteLink}
+                                        aria-label="Скопировать ссылку-приглашение"
+                                        title="Скопировать ссылку-приглашение"
+                                    >
+                                        <IconLink className={styles.copyIconLink}/>
+                                    </button>
+                                </div>
+                                <p className={styles.hint}>
+                                    Отправьте этот код ученику или ссылку-приглашение;<br/>
+                                    по ним он сможет зарегистрироваться к вам
+                                </p>
+                            </div>
+                        ) : (
+                            /* Нижний треугольник ученика: код учителя, подпись и имя учителя */
+                            <div className={styles.bottomStudent}>
+                                <div className={`${styles.field} ${styles.fieldCode}`}>
+                                    <span className={styles.codeValue}>{profile.teacher?.teacherCode ?? '—'}</span>
+                                    <button
+                                        type="button"
+                                        className={styles.copyButton}
+                                        onClick={handleCopyTeacherCode}
+                                        aria-label="Скопировать код учителя"
+                                        title="Скопировать код учителя"
+                                    >
+                                        <IconCopy className={styles.copyIcon}/>
+                                    </button>
+                                </div>
+                                <p className={styles.hint}>Код вашего учителя</p>
+                                <div className={styles.textTeacher}>
+                                    Учитель: {profile.teacher?.fullName ?? '—'}
+                                </div>
+                            </div>
+                        )
+                    }
+                >
+                    {/* Оверлеи каркаса: кнопка «Выйти» над верхним треугольником,
+                        бейдж «Скопировано» под нижней вершиной */}
                     <button type="button" className={styles.btnLogout} onClick={handleLogout}>
                         <IconTrapezoidShape className={styles.btnLogoutBorder} variant="filled"/>
                         <span className={styles.btnLogoutText}>Выйти</span>
                     </button>
 
-                    {/* Верхний треугольник: у ученика — статистика, ниже email и имя;
-                        у учителя — только имя/email (макет профиля учителя). */}
-                    <div className={styles.topTriangleContent}>
-                        {profile.role === 'STUDENT' && (
-                            <div className={styles.statsRow}>
-                                {buildStudentStatCells(profile.stats).map((cell) => (
-                                    <div key={cell.label} className={styles.statItem}>
-                                        <div className={styles.statValue}>{cell.value}</div>
-                                        <div className={styles.statLabel}>{cell.label}</div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
-
-                        <div className={styles.topPersonalContent}>
-                            <div className={`${styles.field} ${styles.fieldName}`}>{displayName}</div>
-                            <div className={`${styles.field} ${styles.fieldEmail}`}>{profile.email}</div>
-                        </div>
-
-                    </div>
-                    {(profile.role === 'TEACHER' || profile.role === 'ADMIN') ? (
-                        <div className={styles.bottomTriangleContent}>
-                            {profile.role === 'ADMIN' && <span className={styles.adminBadge}>Админ</span>}
-                            <div className={`${styles.field} ${styles.fieldCode}`}>
-                                <span className={styles.codeValue}>{profile.teacherCode}</span>
-                                <button
-                                    type="button"
-                                    className={styles.copyButton}
-                                    onClick={handleCopyCode}
-                                    aria-label="Скопировать код"
-                                    title="Скопировать код"
-                                >
-                                    <IconCopy className={styles.copyIcon}/>
-                                </button>
-                                <button
-                                    type="button"
-                                    className={styles.copyButton}
-                                    onClick={handleCopyInviteLink}
-                                    aria-label="Скопировать ссылку-приглашение"
-                                    title="Скопировать ссылку-приглашение"
-                                >
-                                    <IconLink className={styles.copyIconLink}/>
-                                </button>
-                            </div>
-                            <p className={styles.hint}>
-                                Отправьте этот код ученику или ссылку-приглашение;<br/>
-                                по ним он сможет зарегистрироваться к вам
-                            </p>
-                        </div>
-                    ) : (
-                        /* Нижний треугольник ученика: код учителя, подпись и имя учителя */
-                        <div className={styles.bottomTriangleText}>
-                            <div className={`${styles.field} ${styles.fieldCode}`}>
-                                <span className={styles.codeValue}>{profile.teacher?.teacherCode ?? '—'}</span>
-                                <button
-                                    type="button"
-                                    className={styles.copyButton}
-                                    onClick={handleCopyTeacherCode}
-                                    aria-label="Скопировать код учителя"
-                                    title="Скопировать код учителя"
-                                >
-                                    <IconCopy className={styles.copyIcon}/>
-                                </button>
-                            </div>
-                            <p className={styles.hint}>Код вашего учителя</p>
-                            <div className={styles.textTeacher}>
-                                Учитель: {profile.teacher?.fullName ?? '—'}
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Бейдж «Скопировано» — якорится к треугольнику: по центру горизонтали, чуть ниже нижней вершины */}
                     {copied && <span className={styles.copiedBadge} role="status">Скопировано</span>}
-                </div>
+                </TriangleFrame>
             )}
         </div>
     );

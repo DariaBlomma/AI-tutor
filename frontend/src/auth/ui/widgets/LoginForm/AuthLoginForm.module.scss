@@ -1,15 +1,13 @@
 @use '@/shared/styles/variables' as *;
 
-/* Поля по центру треугольников (как в макете логина) */
+/* Поля по центру треугольников (как в макете логина): отступы от зон каркаса, поток */
 .inputUser {
-  top: 70px;
+  margin: 38px auto 0; // 70px от каркаса минус зона с y=32
   max-width: 170px;
-  margin: 0 auto;
   --input-width: 170px;
 }
 .inputPass {
-  top: 450px;
+  margin: 170px auto 0; // 450px от каркаса минус зона с y=280
   max-width: 170px;
-  margin: 0 auto;
   --input-width: 170px;
 }

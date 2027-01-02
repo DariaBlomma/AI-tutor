@@ -1,18 +1,20 @@
 @use '@/shared/styles/variables' as *;
 
+// Поля верхнего треугольника — поток внутри зоны, отступ 37px от каркаса минус зона с y=32.
+// Ширина полей задаётся через --input-width (наследуется инпутам ui-kit), горизонталь
+// центрирует сама зона каркаса.
 .topFields {
-  position: absolute;
-  top: 37px;
-  right: 55px;
+  margin-top: 5px;
+  --input-width: 170px;
 }
 
+// Трапеция ввода кода учителя — поток внутри зоны (450px от каркаса минус зона с y=280);
+// position: relative — якорь для абсолютных border/input внутри.
 .btnCodeWrap {
-  position: absolute;
-  top: 450px;
-  left: 61px;
+  position: relative;
+  margin-top: 170px;
   width: 199px;
   height: 36px;
-  z-index: 10;
 }
 
 .btnCodeBorder {

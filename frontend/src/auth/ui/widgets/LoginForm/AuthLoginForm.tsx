@@ -31,22 +31,24 @@ export function AuthLoginForm({ isPending, onSubmit }: AuthLoginFormProps) {
                     type="submit"
                 />
             }
+            // Поля по центру треугольников (как в макете логина): логин — верхний, пароль — нижний
+            top={
+                <BaseInputText
+                    className={`${layoutFieldClass} ${styles.inputUser}`}
+                    placeholder="Логин или email"
+                    autoComplete="username"
+                    {...fields.userName.props}
+                />
+            }
+            bottom={
+                <BaseInputPassword
+                    className={`${layoutFieldClass} ${styles.inputPass}`}
+                    placeholder="Пароль"
+                    autoComplete="current-password"
+                    {...fields.password.props}
+                />
+            }
         >
-            {/* Поле логина (вход допускает и email) */}
-            <BaseInputText
-                className={`${layoutFieldClass} ${styles.inputUser}`}
-                placeholder="Логин или email"
-                autoComplete="username"
-                {...fields.userName.props}
-            />
-
-            {/* Поле пароля с встроенной иконкой глаза */}
-            <BaseInputPassword
-                className={`${layoutFieldClass} ${styles.inputPass}`}
-                placeholder="Пароль"
-                autoComplete="current-password"
-                {...fields.password.props}
-            />
         </AuthTriangleFormLayout>
     );
 }

@@ -55,61 +55,65 @@ export function AuthSignUpForm({ isPending, inviteCode, onSubmit }: AuthSignUpFo
                     type="submit"
                 />
             }
-        >
-            <div className={styles.topFields}>
-                {/* Поля верхнего треугольника */}
-                <BaseInputPassword
-                    placeholder="Пароль"
-                    autoComplete="new-password"
-                    {...fields.pass.props}
-                />
-                <BaseInputPassword
-                    placeholder="Подтверждение пароля"
-                    autoComplete="new-password"
-                    {...fields.confirm.props}
-                />
-                <BaseInputText
-                    placeholder="Имя"
-                    autoComplete="given-name"
-                    {...fields.first.props}
-                />
-                <BaseInputText
-                    placeholder="Фамилия"
-                    autoComplete="family-name"
-                    {...fields.last.props}
-                />
-                <BaseInputText
-                    inputMode="email"
-                    placeholder="Email"
-                    autoComplete="email"
-                    {...fields.email.props}
-                />
-            </div>
-
-
-            {/* Треугольник-переключатель Учитель/Ученик */}
-            <AuthRoleSwitch role={roleField.value} onChange={(r) => roleField.onChange(r)} />
-
-            {/* Код учителя — только для учеников (трапеция из макета) */}
-            {roleField.value === 'STUDENT' && (
-                <div className={styles.btnCodeWrap}>
-                    <svg className={styles.btnCodeBorder} viewBox="0 0 199 36" preserveAspectRatio="none">
-                        <path
-                            d="M 23 0 L 176 0 L 199 36 L 0 36 Z"
-                            fill="none"
-                            stroke="#9D7CF2"
-                            strokeWidth="2"
-                            strokeLinejoin="round"
-                        />
-                    </svg>
-                    <input
-                        className={styles.inputCode}
-                        type="text"
-                        placeholder="Код учителя"
-                        {...fields.teacherCode.props}
+            // Поля верхнего треугольника
+            top={
+                <div className={styles.topFields}>
+                    <BaseInputPassword
+                        placeholder="Пароль"
+                        autoComplete="new-password"
+                        {...fields.pass.props}
+                    />
+                    <BaseInputPassword
+                        placeholder="Подтверждение пароля"
+                        autoComplete="new-password"
+                        {...fields.confirm.props}
+                    />
+                    <BaseInputText
+                        placeholder="Имя"
+                        autoComplete="given-name"
+                        {...fields.first.props}
+                    />
+                    <BaseInputText
+                        placeholder="Фамилия"
+                        autoComplete="family-name"
+                        {...fields.last.props}
+                    />
+                    <BaseInputText
+                        inputMode="email"
+                        placeholder="Email"
+                        autoComplete="email"
+                        {...fields.email.props}
                     />
                 </div>
-            )}
+            }
+            bottom={
+                <>
+                    {/* Треугольник-переключатель Учитель/Ученик (оверлей зоны) */}
+                    <AuthRoleSwitch role={roleField.value} onChange={(r) => roleField.onChange(r)} />
+
+                    {/* Код учителя — только для учеников (трапеция из макета) */}
+                    {roleField.value === 'STUDENT' && (
+                        <div className={styles.btnCodeWrap}>
+                            <svg className={styles.btnCodeBorder} viewBox="0 0 199 36" preserveAspectRatio="none">
+                                <path
+                                    d="M 23 0 L 176 0 L 199 36 L 0 36 Z"
+                                    fill="none"
+                                    stroke="#9D7CF2"
+                                    strokeWidth="2"
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+                            <input
+                                className={styles.inputCode}
+                                type="text"
+                                placeholder="Код учителя"
+                                {...fields.teacherCode.props}
+                            />
+                        </div>
+                    )}
+                </>
+            }
+        >
         </AuthTriangleFormLayout>
     );
 }

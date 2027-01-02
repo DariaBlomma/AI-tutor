@@ -1,0 +1,35 @@
+.wrap {
+  position: relative;
+  width: 320px;
+}
+
+// SVG остаётся в потоке — задаёт высоту рамки (320×520).
+.frameSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+// Зоны контента — абсолютные рамки по геометрии каркаса (viewBox 400×650 при ширине 320,
+// масштаб 0.8): основание верхнего треугольника y=32, общая вершина y=280, основание
+// нижнего y=528 (рисуется на 8px ниже бокса — overflow: visible у SVG). Контент внутри
+// зон — статический поток, по горизонтали центрируется зоной.
+.topZone,
+.bottomZone {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.topZone {
+  top: 32px;
+  height: 248px;
+}
+
+.bottomZone {
+  top: 280px;
+  height: 248px;
+}

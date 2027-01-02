@@ -31,19 +31,23 @@ export function AuthForgotPasswordForm({ isPending,  onSubmit }: AuthForgotPassw
                     type="submit"
                 />
             }
+            // Поле email у основания верхнего треугольника (как в макете)
+            top={
+                <BaseInputText
+                    className={`${layoutFieldClass} ${styles.inputEmail}`}
+                    inputMode="email"
+                    placeholder="Электронная почта"
+                    autoComplete="email"
+                    {...fields.email.props}
+                />
+            }
+            // Нейтральная подсказка у основания нижнего треугольника (существование аккаунта не раскрываем)
+            bottom={
+                <p className={styles.hintText}>
+                    Мы отправим инструкцию,<br />если этот email найден
+                </p>
+            }
         >
-            <BaseInputText
-                className={`${layoutFieldClass} ${styles.inputEmail}`}
-                inputMode="email"
-                placeholder="Электронная почта"
-                autoComplete="email"
-                {...fields.email.props}
-            />
-
-            {/* Нейтральная подсказка (существование аккаунта не раскрываем) */}
-            <p className={styles.hintText}>
-                Мы отправим инструкцию,<br />если этот email найден
-            </p>
         </AuthTriangleFormLayout>
     );
 }

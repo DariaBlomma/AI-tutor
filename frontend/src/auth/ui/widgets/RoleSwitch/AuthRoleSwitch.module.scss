@@ -1,8 +1,10 @@
 @use '@/shared/styles/variables' as *;
 
 .switch {
+  // Оверлей внутри зоны нижнего треугольника TriangleFrame (зона с y=280):
+  // 40px ниже общей вершины каркаса
   position: absolute;
-  top: 320px;
+  top: 40px;
   left: 90px;
   width: 140px;
   height: 114px;
